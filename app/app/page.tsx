@@ -64,10 +64,10 @@ export default function HomePage() {
         <h2>O que é a eCo.op</h2>
         <p>
           A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se
-          de forma mais justa e reforçar laços de proximidade, solidariedade e apoio mútuo. Permite
-          comprar e vender sem intermediários, investir o nosso tempo a ajudar outras pessoas,
-          emprestar e pedir emprestado, e dar um destino útil a materiais que de outra forma seriam
-          desperdiçados.
+          de forma mais justa, dependendo cada vez menos dos mercados capitalistas e reforçando laços
+          de proximidade, solidariedade e apoio mútuo. Permite comprar e vender sem intermediários,
+          investir o nosso tempo a ajudar outras pessoas, emprestar e pedir emprestado, e dar um
+          destino útil a materiais que de outra forma seriam desperdiçados.
         </p>
         <p>
           No <strong>Mercado</strong>, produtores locais publicam o que têm disponível — fruta, legumes,
@@ -109,9 +109,18 @@ export default function HomePage() {
           A T'inspirar é uma cooperativa integral sediada em Tomar: uma organização sem fins lucrativos
           onde produtores e consumidores (prosumidores) se juntam numa única estrutura para atuar em
           vários setores ao mesmo tempo — consumo e produção, serviços, cultura e artesanato, habitação
-          e construção, agricultura e educação. O seu objetivo é colocar as pessoas e os ecossistemas
+          e construção, agricultura e educação. O seu propósito é colocar as pessoas e os ecossistemas
           (não o lucro) no centro da economia, promovendo modos de vida mais solidários, sustentáveis
           e gratificantes.
+        </p>
+        <p>
+          Ser um projeto da T'inspirar significa valorizar a nossa interdependência e contar com o
+          apoio de pessoas com habilidades distintas, mas valores convergentes. Parte da tua
+          mensalidade (5%) reverte diretamente para a cooperativa, ajudando a pagar despesas comuns e a
+          alimentar um fundo comum, cujo destino é decidido democraticamente pelos cooperadores, em
+          Assembleia Geral. Os restantes 95% destinam-se a remunerar as pessoas que desenvolvem esta
+          app e que investem o seu tempo, dinheiro e energia noutros projetos de cooperação e autonomia
+          comunitária.
         </p>
         <p>
           A T'inspirar faz também parte da <strong>Rede de Cooperativas Integrais</strong>, um movimento

@@ -1,0 +1,66 @@
+{
+  "packageId": "app.vercel.ecooppwabubblewrap.twa",
+  "host": "ecooppwabubblewrap.vercel.app",
+  "name": "eCo.op - Economia Cooperativa",
+  "launcherName": "eCo.op",
+  "display": "standalone",
+  "themeColor": "#2F3D24",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#FAF6EE",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "C:\\Users\\filip\\Desktop\\APP eCo.op\\eCo.op\\android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Mercado",
+      "shortName": "Mercado",
+      "url": "https://ecooppwabubblewrap.vercel.app/produtos",
+      "chosenIconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-192.png"
+    },
+    {
+      "name": "Banco de Serviços",
+      "shortName": "Banco de Ser",
+      "url": "https://ecooppwabubblewrap.vercel.app/banco-servicos",
+      "chosenIconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-192.png"
+    },
+    {
+      "name": "Mensagens",
+      "shortName": "Mensagens",
+      "url": "https://ecooppwabubblewrap.vercel.app/mensagens",
+      "chosenIconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ecooppwabubblewrap.vercel.app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ecooppwabubblewrap.vercel.app/",
+  "minSdkVersion": 21,
+  "orientation": "portrait-primary",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1"
+}

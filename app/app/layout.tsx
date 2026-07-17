@@ -1,23 +1,35 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 
 import './globals.css'
 import NavMenu from '@/components/NavMenu'
-
-
-
+import RegistoServiceWorker from '@/components/RegistoServiceWorker'
 
 export const metadata: Metadata = {
   title: 'eCo.op — produtos locais, pela mão de quem produz',
   description: 'Plataforma que liga produtores e consumidores da região.',
+  manifest: '/manifest.json',
   icons: {
     icon: '/logo.svg',
+    apple: '/icons/icon-192.png',
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'eCo.op',
+  },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#2f3d24',
+  width: 'device-width',
+  initialScale: 1,
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt" suppressHydrationWarning >
       <body>
+        <RegistoServiceWorker />
         <header className="site-header">
           <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', alignSelf: 'center' }}>
             <img src="/logo.svg" alt="Logo eCo.op" style={{ height: '4.5rem', width: 'auto' }} />

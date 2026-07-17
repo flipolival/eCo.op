@@ -1,0 +1,54 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase'
+import type { ComentarioUtilizador } from '@/lib/supabase'
+
+export default function ComentariosRecebidos({ userId }: { userId: string }) {
+  const [comentarios, setComentarios] = useState<ComentarioUtilizador[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function carregar() {
+      const supabase = createClient()
+      const { data, error } = await supabase
+        .from('comentarios_utilizador')
+        .select('*, produtores(*)')
+        .eq('utilizador_id', userId)
+        .order('criado_em', { ascending: false })
+
+      if (error) {
+        console.error(error)
+        setLoading(false)
+        return
+      }
+
+      setComentarios((data as unknown as ComentarioUtilizador[]) || [])
+      setLoading(false)
+    }
+    carregar()
+  }, [userId])
+
+  if (loading) return null
+
+  return (
+    <div className="produtor-box">
+      <h2>Comentários de produtores sobre ti</h2>
+      {comentarios.length === 0 ? (
+        <p className="empty-state">Ainda não tens comentários de produtores.</p>
+      ) : (
+        <ul className="forum-lista-respostas">
+          {comentarios.map((c) => (
+            <li key={c.id} className="forum-resposta">
+              <p className="forum-resposta-autor">
+                <a href={`/produtores/${c.autor_produtor_id}`}>{c.produtores?.nome_negocio || c.produtores?.nome || 'Produtor'}</a> ·{' '}
+                {new Date(c.criado_em).toLocaleDateString('pt-PT')}
+              </p>
+              <p>{c.comentario}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

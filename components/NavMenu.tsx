@@ -201,10 +201,17 @@ export default function NavMenu() {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
           <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}>💬 Fórum</a>
-          {!autenticado && <a href="/registo">Criar conta</a>}
-          {!autenticado && <a href="/login">Entrar</a>}
-          {autenticado && <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}>✉️ Mensagens</a>}
+          {autenticado && (
+            <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}>✉️ Mensagens</a>
+          )}
         </div>
+
+        {!autenticado && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <a href="/registo" style={estiloBotaoNav(COR_MERCADO)}>Criar conta</a>
+            <a href="/login" style={estiloBotaoNav(COR_PERFIL)}>Entrar</a>
+          </div>
+        )}
       </div>
     </nav>
 

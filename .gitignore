@@ -1,0 +1,7 @@
+node_modules/
+.next/
+.bubblewrap/
+android_sdk/
+*.apk
+*.aab
+.env.local

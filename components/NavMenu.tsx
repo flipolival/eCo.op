@@ -1,0 +1,220 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { createClient } from '@/lib/supabase'
+import SinoNotificacoes from './SinoNotificacoes'
+
+export default function NavMenu() {
+  const [autenticado, setAutenticado] = useState<boolean | null>(null)
+  const [ehProdutor, setEhProdutor] = useState(false)
+  const [mercadoAberto, setMercadoAberto] = useState(false)
+  const [menuMobileAberto, setMenuMobileAberto] = useState(false)
+  const [seccoes, setSeccoes] = useState({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true })
+  const menuRef = useRef<HTMLDivElement>(null)
+  const pathname = usePathname()
+
+  function ativo(href: string) {
+    return pathname === href || (href !== '/' && pathname?.startsWith(href))
+  }
+
+  useEffect(() => {
+    const supabase = createClient()
+
+    async function verificarProdutor(userId: string) {
+      const { data: produtor } = await supabase
+        .from('produtores')
+        .select('id')
+        .eq('user_id', userId)
+        .maybeSingle()
+      setEhProdutor(!!produtor)
+    }
+
+    async function carregarSeccoes(userId: string) {
+      const { data } = await supabase
+        .from('preferencias_secoes')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle()
+
+      if (data) {
+        setSeccoes({
+          mercado: data.mercado ?? true,
+          banco_servicos: data.banco_servicos ?? true,
+          biblioteca: data.biblioteca ?? true,
+          cadeia_circular: data.cadeia_circular ?? true,
+        })
+      } else {
+        setSeccoes({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true })
+      }
+    }
+
+    supabase.auth.getUser().then(({ data }) => {
+      setAutenticado(!!data.user)
+      if (data.user) {
+        verificarProdutor(data.user.id)
+        carregarSeccoes(data.user.id)
+      }
+    })
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAutenticado(!!session?.user)
+      if (session?.user) {
+        verificarProdutor(session.user.id)
+        carregarSeccoes(session.user.id)
+      } else {
+        setEhProdutor(false)
+      }
+    })
+
+    function handlePreferenciasAtualizadas() {
+      supabase.auth.getUser().then(({ data }) => {
+        if (data.user) carregarSeccoes(data.user.id)
+      })
+    }
+    window.addEventListener('preferencias-seccoes-atualizadas', handlePreferenciasAtualizadas)
+
+    function handleClickFora(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMercadoAberto(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickFora)
+
+    function handleTeclaEsc(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setMercadoAberto(false)
+        setMenuMobileAberto(false)
+      }
+    }
+    document.addEventListener('keydown', handleTeclaEsc)
+
+    return () => {
+      subscription.subscription.unsubscribe()
+      document.removeEventListener('mousedown', handleClickFora)
+      document.removeEventListener('keydown', handleTeclaEsc)
+      window.removeEventListener('preferencias-seccoes-atualizadas', handlePreferenciasAtualizadas)
+    }
+  }, [])
+
+  useEffect(() => {
+    setMenuMobileAberto(false)
+  }, [pathname])
+
+  const estiloBotaoNav = (cor: string): React.CSSProperties => ({
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.4rem',
+    padding: '0.45rem 0.9rem',
+    borderRadius: '999px',
+    background: cor,
+    color: 'var(--texto)',
+    textDecoration: 'none',
+    fontSize: '0.92rem',
+    fontWeight: 500,
+    border: 'none',
+    cursor: 'pointer',
+    font: 'inherit',
+    marginLeft: 0,
+  })
+
+  const COR_MERCADO = 'rgba(181, 101, 42, 0.16)'
+  const COR_GRUPO_TROCAS = 'rgba(74, 93, 58, 0.14)'
+  const COR_FORUM = 'rgba(47, 107, 122, 0.15)'
+  const COR_MENSAGENS = 'rgba(107, 58, 93, 0.14)'
+  const COR_PERFIL = 'rgba(47, 61, 36, 0.12)'
+
+  return (
+    <>
+    <button
+      className="nav-hamburguer"
+      onClick={() => setMenuMobileAberto((v) => !v)}
+      aria-expanded={menuMobileAberto}
+      aria-label="Abrir menu"
+    >
+      {menuMobileAberto ? '✕' : '☰'}
+    </button>
+    <nav
+      className={menuMobileAberto ? 'aberto' : ''}
+      style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', height: '100%', width: '100%' }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center', flex: 1 }}>
+      {seccoes.mercado && (
+      <div ref={menuRef} style={{ position: 'relative', display: 'inline-block' }}>
+        <button
+          onClick={() => setMercadoAberto(!mercadoAberto)}
+          aria-expanded={mercadoAberto}
+          aria-haspopup="true"
+          style={estiloBotaoNav(COR_MERCADO)}
+        >
+          🛒 Mercado ▾
+        </button>
+
+        {mercadoAberto && (
+          <div className="nav-dropdown-menu">
+            <a href="/produtos" onClick={() => setMercadoAberto(false)}>
+              Ver produtos
+            </a>
+            {autenticado && ehProdutor && (
+              <a href="/produtor/encomendas" onClick={() => setMercadoAberto(false)}>
+                Encomendas recebidas
+              </a>
+            )}
+            {autenticado && (
+              <a href="/minhas-encomendas" onClick={() => setMercadoAberto(false)}>
+                As minhas encomendas
+              </a>
+            )}
+            {autenticado && ehProdutor && (
+              <a href="/produtor/dashboard" onClick={() => setMercadoAberto(false)}>
+                Os meus produtos
+              </a>
+            )}
+            {!ehProdutor && (
+              <a href="/produtor/registo" onClick={() => setMercadoAberto(false)}>
+                Sou Produtor
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+      )}
+
+      {seccoes.banco_servicos && (
+        <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>🕒 Banco de Serviços</a>
+      )}
+      {seccoes.biblioteca && (
+        <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>📦 Biblioteca de Coisas</a>
+      )}
+      {seccoes.cadeia_circular && (
+        <a href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>♻️ Roteiro de Materiais</a>
+      )}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
+        {autenticado && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
+            <SinoNotificacoes />
+          </div>
+        )}
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}>💬 Fórum</a>
+          {!autenticado && <a href="/registo">Criar conta</a>}
+          {!autenticado && <a href="/login">Entrar</a>}
+          {autenticado && <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}>✉️ Mensagens</a>}
+        </div>
+      </div>
+    </nav>
+
+    <div className="bottom-nav">
+      <a href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><span>🛒</span>Mercado</a>
+      <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined}><span>🕒</span>Serviços</a>
+      <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined}><span>📦</span>Coisas</a>
+      <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><span>💬</span>Fórum</a>
+      <a href={autenticado ? '/perfil' : '/login'} aria-current={ativo('/perfil') ? 'page' : undefined}><span>👤</span>Perfil</a>
+    </div>
+    </>
+  )
+}

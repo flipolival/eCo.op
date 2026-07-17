@@ -134,6 +134,9 @@ export default function NavMenu() {
     >
       {menuMobileAberto ? '✕' : '☰'}
     </button>
+    {menuMobileAberto && (
+      <div className="nav-backdrop-mobile" onClick={() => setMenuMobileAberto(false)} />
+    )}
     <nav
       className={menuMobileAberto ? 'aberto' : ''}
       style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', height: '100%', width: '100%' }}
@@ -192,26 +195,25 @@ export default function NavMenu() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
-        {autenticado && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
-            <SinoNotificacoes />
-          </div>
-        )}
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', alignSelf: autenticado ? 'center' : 'flex-end' }}>
           <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}>💬 Fórum</a>
-          {autenticado && (
-            <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}>✉️ Mensagens</a>
-          )}
+          {autenticado && <SinoNotificacoes />}
         </div>
 
-        {!autenticado && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <a href="/registo" style={estiloBotaoNav(COR_MERCADO)}>Criar conta</a>
-            <a href="/login" style={estiloBotaoNav(COR_PERFIL)}>Entrar</a>
-          </div>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          {autenticado && (
+            <>
+              <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
+              <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}>✉️ Mensagens</a>
+            </>
+          )}
+          {!autenticado && (
+            <>
+              <a href="/registo" style={estiloBotaoNav(COR_MERCADO)}>Criar conta</a>
+              <a href="/login" style={estiloBotaoNav(COR_PERFIL)}>Entrar</a>
+            </>
+          )}
+        </div>
       </div>
     </nav>
 

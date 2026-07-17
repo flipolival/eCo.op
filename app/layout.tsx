@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from 'next'
-
 import './globals.css'
 import NavMenu from '@/components/NavMenu'
 import RegistoServiceWorker from '@/components/RegistoServiceWorker'
-
 export const metadata: Metadata = {
   title: 'eCo.op — produtos locais, pela mão de quem produz',
   description: 'Plataforma que liga produtores e consumidores da região.',
@@ -18,24 +16,22 @@ export const metadata: Metadata = {
     title: 'eCo.op',
   },
 }
-
 export const viewport: Viewport = {
   themeColor: '#2f3d24',
   width: 'device-width',
   initialScale: 1,
 }
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt" suppressHydrationWarning >
       <body>
         <RegistoServiceWorker />
-        <header className="site-header">
-          <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', alignSelf: 'center' }}>
-            <img src="/logo.svg" alt="Logo eCo.op" style={{ height: '4.5rem', width: 'auto' }} />
-            <span style={{ lineHeight: 1.15, textAlign: 'center' }}>
-              <span style={{ display: 'block', fontSize: '1.5rem', fontWeight: 700 }}>eCo.op</span>
-              <span style={{ display: 'block', fontSize: '0.95rem' }}>Economia Cooperativa</span>
+        <header className="site-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap', gap: '0.5rem', minWidth: 0 }}>
+          <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', alignSelf: 'center', minWidth: 0, overflow: 'hidden' }}>
+            <img src="/logo.svg" alt="Logo eCo.op" style={{ height: '2.6rem', width: 'auto', flexShrink: 0 }} />
+            <span style={{ lineHeight: 1.15, textAlign: 'left', minWidth: 0, overflow: 'hidden' }}>
+              <span style={{ display: 'block', fontSize: '1.1rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>eCo.op</span>
+              <span style={{ display: 'block', fontSize: '0.75rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Economia Cooperativa</span>
             </span>
           </a>
           <NavMenu />

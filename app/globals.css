@@ -467,12 +467,18 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
     width: 100%;
     flex-wrap: nowrap !important;
   }
-  .site-header nav.aberto > div a,
-  .site-header nav.aberto > div button {
+  .site-header nav.aberto div {
     width: 100%;
+    align-items: stretch !important;
+  }
+  .site-header nav.aberto a,
+  .site-header nav.aberto button {
+    width: 100% !important;
     border-radius: var(--radius-sm) !important;
     justify-content: flex-start !important;
-    white-space: normal;
+    white-space: normal !important;
+    margin-left: 0 !important;
+    box-sizing: border-box;
   }
 
   .bottom-nav { display: flex; }

@@ -29,9 +29,19 @@ export async function ativarPushNotifications(userId: string): Promise<Resultado
     return { ok: false, motivo: 'Não suportado neste navegador/dispositivo.' }
   }
 
-  const vapidPublica = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  const vapidPublica = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim().replace(/^["']|["']$/g, '')
   if (!vapidPublica) {
     return { ok: false, motivo: 'VAPID não configurado no servidor.' }
+  }
+
+  let chaveConvertida: Uint8Array
+  try {
+    chaveConvertida = base64UrlParaUint8Array(vapidPublica)
+  } catch {
+    return { ok: false, motivo: 'A chave VAPID configurada não é um base64url válido — verifica se não ficaram espaços, quebras de linha ou aspas a mais no valor gravado no Vercel.' }
+  }
+  if (chaveConvertida.length !== 65 || chaveConvertida[0] !== 4) {
+    return { ok: false, motivo: 'A chave VAPID configurada não tem o formato esperado (chave pública P-256) — confirma o valor gravado no Vercel, sem espaços/aspas a mais.' }
   }
 
   const permissao = await Notification.requestPermission()
@@ -47,7 +57,7 @@ export async function ativarPushNotifications(userId: string): Promise<Resultado
   if (!subscricao) {
     subscricao = await registo.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: base64UrlParaUint8Array(vapidPublica) as BufferSource,
+      applicationServerKey: chaveConvertida as BufferSource,
     })
   }
 

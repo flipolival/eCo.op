@@ -9,31 +9,25 @@ import { ativarPushNotifications } from '@/lib/pushHelpers'
  * browser. Necessário para a app ser instalável como PWA e para o
  * Bubblewrap conseguir empacotá-la como TWA para a Play Store.
  *
- * Também tenta ativar as notificações push automaticamente, uma única
- * vez por dispositivo — só quando a permissão ainda não foi pedida
- * ('default'), para nunca voltar a incomodar quem já recusou, e só se
- * a pessoa já tiver sessão iniciada (sem sessão não há para onde
- * enviar as notificações).
+ * Nota importante: já não pedimos a permissão de notificações aqui
+ * sozinhos. O Chrome trata pedidos de permissão feitos sem um clique
+ * direto da pessoa como "potencialmente abusivos" e pode mostrar um
+ * aviso de spam — por isso esse pedido passou a acontecer só a partir
+ * de um botão que a pessoa toca mesmo (ver AvisoAtivarPush.tsx).
+ * Aqui só tentamos, silenciosamente, voltar a subscrever se a
+ * permissão já estava concedida mas a subscrição se perdeu por algum
+ * motivo (isso não mostra nenhum diálogo novo, por isso é seguro).
  */
 export default function RegistoServiceWorker() {
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return
 
-    async function tentarAtivarPush() {
-      if (!('Notification' in window)) return
+    async function autoCurarSubscricao() {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return
 
-      // Nunca voltamos a perguntar sozinhos se já foi recusado — só o
-      // próprio utilizador pode mudar isso nas definições do dispositivo.
-      if (Notification.permission === 'denied') return
-
-      if (Notification.permission === 'granted') {
-        // Já há permissão — só vale a pena continuar se ainda não
-        // existir uma subscrição real guardada (ex: falhou antes por
-        // causa de uma chave VAPID mal configurada nessa altura).
-        const registo = await navigator.serviceWorker.ready
-        const subscricaoAtual = await registo.pushManager.getSubscription()
-        if (subscricaoAtual) return
-      }
+      const registo = await navigator.serviceWorker.ready
+      const subscricaoAtual = await registo.pushManager.getSubscription()
+      if (subscricaoAtual) return
 
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
@@ -45,14 +39,14 @@ export default function RegistoServiceWorker() {
       })
     }
 
-    navigator.serviceWorker.register('/sw.js').then(tentarAtivarPush).catch(() => {
+    navigator.serviceWorker.register('/sw.js').then(autoCurarSubscricao).catch(() => {
       // Falha silenciosa: a app continua a funcionar normalmente sem SW,
       // só perde a instalabilidade/casco em cache.
     })
 
     const supabase = createClient()
     const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN') tentarAtivarPush()
+      if (event === 'SIGNED_IN') autoCurarSubscricao()
     })
 
     return () => {

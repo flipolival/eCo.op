@@ -82,6 +82,8 @@ h1, h2, h3 {
   color: var(--verde-escuro);
 }
 
+.nav-icones-mobile { display: none; }
+
 main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
 
 .hero {
@@ -441,6 +443,29 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   .logo span > span:last-child { font-size: 0.65rem !important; }
   .logo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nav-hamburguer { flex-shrink: 0; }
+
+  .nav-icones-mobile {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-icones-mobile::-webkit-scrollbar { display: none; }
+  .nav-icones-mobile a {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.15rem;
+    text-decoration: none;
+    margin-left: 0 !important;
+    border-radius: var(--radius-sm);
+  }
+  .nav-icones-mobile a:active { background: var(--creme-escuro); }
 
   .site-header nav {
     display: none !important;

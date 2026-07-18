@@ -86,7 +86,6 @@ h1, h2, h3 {
   text-underline-offset: 3px;
 }
 
-.linha-perfil-mobile, .linha-notificacoes-mobile { display: none; }
 
 .nav-hamburguer {
   display: none;
@@ -471,7 +470,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
     scrollbar-width: none;
   }
   .nav-icones-mobile::-webkit-scrollbar { display: none; }
-  .nav-icones-mobile a {
+  .nav-icones-mobile a,
+  .nav-icones-mobile button {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -482,14 +482,13 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
     text-decoration: none;
     margin-left: 0 !important;
     border-radius: var(--radius-sm);
+    background: none;
+    border: none;
+    padding: 0;
   }
-  .nav-icones-mobile a:active { background: var(--creme-escuro); }
+  .nav-icones-mobile a:active,
+  .nav-icones-mobile button:active { background: var(--creme-escuro); }
 
-  .linha-perfil-desktop { display: none !important; }
-  .linha-perfil-mobile, .linha-notificacoes-mobile { display: flex !important; }
-  .site-header nav.aberto > div.linha-perfil-desktop { display: none !important; }
-  .site-header nav.aberto > div.linha-perfil-mobile,
-  .site-header nav.aberto > div.linha-notificacoes-mobile { display: flex !important; }
   .site-header nav.aberto .sino-botao-wrapper { width: 100% !important; }
 
   .site-header nav {

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import BotaoNotificacoesPush from '@/components/BotaoNotificacoesPush'
 
 const CATEGORIAS = [
   {
@@ -224,6 +225,16 @@ export default function PreferenciasNotificacoesPage() {
         </div>
         {guardado && <p className="form-mensagem">Preferências guardadas.</p>}
       </form>
+
+      <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '2rem 0' }} />
+
+      <h2>Notificações push</h2>
+      <p style={{ color: 'var(--texto-suave)' }}>
+        Recebe notificações diretamente no telemóvel/computador, mesmo com a app fechada. Isto é
+        uma permissão por dispositivo — se usares a eCo.op em mais do que um telemóvel ou browser,
+        ativa em cada um separadamente.
+      </p>
+      <BotaoNotificacoesPush />
     </section>
   )
 }

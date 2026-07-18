@@ -58,7 +58,7 @@ export async function enviarNotificacaoNovidade({
 
   const { data: subscritores } = await supabase
     .from('preferencias_notificacoes')
-    .select('user_id, email_ativado')
+    .select('user_id, email_ativado, push_ativado')
     .eq(categoria, true)
     .neq('user_id', excluirUserId)
 
@@ -77,6 +77,13 @@ export async function enviarNotificacaoNovidade({
   for (const s of subscritores) {
     if (s.email_ativado) {
       fetch('/api/enviar-email-notificacao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: s.user_id, titulo, mensagem, link }),
+      }).catch(() => {})
+    }
+    if (s.push_ativado) {
+      fetch('/api/enviar-push-notificacao', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: s.user_id, titulo, mensagem, link }),
@@ -116,6 +123,16 @@ export async function enviarNotificacao({ userId, tipo, titulo, mensagem, link }
       }).catch(() => {
         // Falha silenciosa: a notificação dentro da app já foi criada,
         // o email é um extra e não deve bloquear o resto do fluxo.
+      })
+    }
+
+    if (preferencias?.push_ativado) {
+      fetch('/api/enviar-push-notificacao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, titulo, mensagem, link }),
+      }).catch(() => {
+        // Falha silenciosa, pela mesma razão do email acima.
       })
     }
   }

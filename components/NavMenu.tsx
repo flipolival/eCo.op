@@ -10,6 +10,7 @@ export default function NavMenu() {
   const [ehProdutor, setEhProdutor] = useState(false)
   const [mercadoAberto, setMercadoAberto] = useState(false)
   const [menuMobileAberto, setMenuMobileAberto] = useState(false)
+  const [ehMobile, setEhMobile] = useState(false)
   const [seccoes, setSeccoes] = useState({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, forum: true, mensagens: true, notificacoes: true })
   const menuRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
@@ -17,6 +18,19 @@ export default function NavMenu() {
   function ativo(href: string) {
     return pathname === href || (href !== '/' && pathname?.startsWith(href))
   }
+
+  // Decide em JavaScript se mostra a versão desktop ou mobile do bloco
+  // "Perfil + Notificações" — evita por completo o jogo de especificidade
+  // de CSS (!important vs !important) que estava a causar duplicados.
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 700px)')
+    setEhMobile(mq.matches)
+    function handleChange(e: MediaQueryListEvent) {
+      setEhMobile(e.matches)
+    }
+    mq.addEventListener('change', handleChange)
+    return () => mq.removeEventListener('change', handleChange)
+  }, [])
 
   useEffect(() => {
     const supabase = createClient()
@@ -211,14 +225,14 @@ export default function NavMenu() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
-        {autenticado && (
-          <div className="linha-perfil-desktop" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+        {autenticado && !ehMobile && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
             <SinoNotificacoes />
           </div>
         )}
-        {autenticado && (
-          <div className="linha-perfil-mobile" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+        {autenticado && ehMobile && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
           </div>
         )}
@@ -236,8 +250,8 @@ export default function NavMenu() {
           )}
         </div>
 
-        {autenticado && (
-          <div className="linha-notificacoes-mobile" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', width: '100%' }}>
+        {autenticado && ehMobile && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', width: '100%' }}>
             <SinoNotificacoes variante="botao" />
           </div>
         )}

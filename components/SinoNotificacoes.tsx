@@ -165,18 +165,19 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
       {aberto && (
         <div
           style={{
-            position: 'absolute',
-            right: 0,
-            top: '100%',
-            marginTop: '0.5rem',
+            position: 'fixed',
+            top: '4rem',
+            right: '1rem',
+            marginTop: 0,
             width: '320px',
-            maxHeight: '400px',
+            maxWidth: 'calc(100vw - 2rem)',
+            maxHeight: '70vh',
             overflowY: 'auto',
             background: 'white',
             border: '1px solid var(--borda)',
             borderRadius: '6px',
             boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-            zIndex: 50,
+            zIndex: 10000,
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', borderBottom: '1px solid var(--borda)' }}>

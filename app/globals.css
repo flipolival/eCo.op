@@ -56,6 +56,21 @@ h1, h2, h3 {
   text-decoration: none;
 }
 
+.botao-voltar {
+  background: none;
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-sm);
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--verde-escuro);
+  flex-shrink: 0;
+  align-self: center;
+}
+.botao-voltar:hover { background: var(--creme-escuro); }
+
 .site-header nav a {
   margin-left: 1.5rem;
   color: var(--texto);
@@ -445,6 +460,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   .logo span > span:last-child { display: none !important; }
   .logo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nav-hamburguer { flex-shrink: 0; }
+  .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
 
   .nav-icones-mobile {
     display: flex;
@@ -471,6 +487,9 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
 
   .linha-perfil-desktop { display: none !important; }
   .linha-perfil-mobile, .linha-notificacoes-mobile { display: flex !important; }
+  .site-header nav.aberto > div.linha-perfil-desktop { display: none !important; }
+  .site-header nav.aberto > div.linha-perfil-mobile,
+  .site-header nav.aberto > div.linha-notificacoes-mobile { display: flex !important; }
   .site-header nav.aberto .sino-botao-wrapper { width: 100% !important; }
 
   .site-header nav {

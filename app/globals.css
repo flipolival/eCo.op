@@ -71,6 +71,8 @@ h1, h2, h3 {
   text-underline-offset: 3px;
 }
 
+.linha-perfil-mobile, .linha-notificacoes-mobile { display: none; }
+
 .nav-hamburguer {
   display: none;
   background: none;
@@ -466,6 +468,10 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
     border-radius: var(--radius-sm);
   }
   .nav-icones-mobile a:active { background: var(--creme-escuro); }
+
+  .linha-perfil-desktop { display: none !important; }
+  .linha-perfil-mobile, .linha-notificacoes-mobile { display: flex !important; }
+  .site-header nav.aberto .sino-botao-wrapper { width: 100% !important; }
 
   .site-header nav {
     display: none !important;

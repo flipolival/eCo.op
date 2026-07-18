@@ -13,3 +13,63 @@ export function base64UrlParaUint8Array(base64Url: string): Uint8Array {
   }
   return saida
 }
+
+type ResultadoAtivacao =
+  | { ok: true }
+  | { ok: false; motivo: string }
+
+/**
+ * Faz toda a subscrição de notificações push: pede permissão, subscreve
+ * no browser, e guarda a subscrição no servidor + marca a preferência
+ * como ativada. Usado tanto pelo botão manual como pela ativação
+ * automática ao abrir a app pela primeira vez.
+ */
+export async function ativarPushNotifications(userId: string): Promise<ResultadoAtivacao> {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    return { ok: false, motivo: 'Não suportado neste navegador/dispositivo.' }
+  }
+
+  const vapidPublica = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  if (!vapidPublica) {
+    return { ok: false, motivo: 'VAPID não configurado no servidor.' }
+  }
+
+  const permissao = await Notification.requestPermission()
+  if (permissao !== 'granted') {
+    return { ok: false, motivo: 'Permissão recusada.' }
+  }
+
+  const { createClient } = await import('@/lib/supabase')
+  const supabase = createClient()
+
+  const registo = await navigator.serviceWorker.ready
+  let subscricao = await registo.pushManager.getSubscription()
+  if (!subscricao) {
+    subscricao = await registo.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: base64UrlParaUint8Array(vapidPublica) as BufferSource,
+    })
+  }
+
+  const { data: sessao } = await supabase.auth.getSession()
+  const accessToken = sessao.session?.access_token
+  if (!accessToken) {
+    return { ok: false, motivo: 'Sessão inválida.' }
+  }
+
+  const resposta = await fetch('/api/push-subscricao', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId, accessToken, subscription: subscricao.toJSON() }),
+  })
+
+  if (!resposta.ok) {
+    return { ok: false, motivo: 'Não foi possível guardar a subscrição no servidor.' }
+  }
+
+  await supabase
+    .from('preferencias_notificacoes')
+    .upsert({ user_id: userId, push_ativado: true }, { onConflict: 'user_id' })
+
+  return { ok: true }
+}

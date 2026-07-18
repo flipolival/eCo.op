@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import { base64UrlParaUint8Array } from '@/lib/pushHelpers'
+import { ativarPushNotifications } from '@/lib/pushHelpers'
 
 export default function BotaoNotificacoesPush() {
   const [suportado, setSuportado] = useState(true)
@@ -35,49 +35,11 @@ export default function BotaoNotificacoesPush() {
         return
       }
 
-      const permissao = await Notification.requestPermission()
-      if (permissao !== 'granted') {
-        setErro('Permissão de notificações recusada — ativa-a nas definições do browser/telemóvel para continuar.')
+      const resultado = await ativarPushNotifications(userData.user.id)
+      if (!resultado.ok) {
+        setErro(resultado.motivo)
         return
       }
-
-      const vapidPublica = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-      if (!vapidPublica) {
-        setErro('As notificações push ainda não estão configuradas neste servidor.')
-        return
-      }
-
-      const registo = await navigator.serviceWorker.ready
-      const subscricao = await registo.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: base64UrlParaUint8Array(vapidPublica) as BufferSource,
-      })
-
-      const { data: sessao } = await supabase.auth.getSession()
-      const accessToken = sessao.session?.access_token
-      if (!accessToken) {
-        setErro('Sessão inválida, tenta iniciar sessão outra vez.')
-        return
-      }
-
-      const resposta = await fetch('/api/push-subscricao', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: userData.user.id,
-          accessToken,
-          subscription: subscricao.toJSON(),
-        }),
-      })
-
-      if (!resposta.ok) {
-        setErro('Não foi possível guardar a subscrição no servidor.')
-        return
-      }
-
-      await supabase
-        .from('preferencias_notificacoes')
-        .upsert({ user_id: userData.user.id, push_ativado: true }, { onConflict: 'user_id' })
 
       setSubscrito(true)
     } catch (e: any) {

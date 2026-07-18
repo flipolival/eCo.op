@@ -20,7 +20,20 @@ export default function RegistoServiceWorker() {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return
 
     async function tentarAtivarPush() {
-      if (!('Notification' in window) || Notification.permission !== 'default') return
+      if (!('Notification' in window)) return
+
+      // Nunca voltamos a perguntar sozinhos se já foi recusado — só o
+      // próprio utilizador pode mudar isso nas definições do dispositivo.
+      if (Notification.permission === 'denied') return
+
+      if (Notification.permission === 'granted') {
+        // Já há permissão — só vale a pena continuar se ainda não
+        // existir uma subscrição real guardada (ex: falhou antes por
+        // causa de uma chave VAPID mal configurada nessa altura).
+        const registo = await navigator.serviceWorker.ready
+        const subscricaoAtual = await registo.pushManager.getSubscription()
+        if (subscricaoAtual) return
+      }
 
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()

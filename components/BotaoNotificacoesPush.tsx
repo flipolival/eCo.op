@@ -9,12 +9,16 @@ export default function BotaoNotificacoesPush() {
   const [subscrito, setSubscrito] = useState(false)
   const [aProcessar, setAProcessar] = useState(false)
   const [erro, setErro] = useState('')
+  const [permissao, setPermissao] = useState<NotificationPermission | null>(null)
 
   useEffect(() => {
     async function verificar() {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         setSuportado(false)
         return
+      }
+      if ('Notification' in window) {
+        setPermissao(Notification.permission)
       }
       const registo = await navigator.serviceWorker.ready
       const subscricaoAtual = await registo.pushManager.getSubscription()
@@ -36,6 +40,7 @@ export default function BotaoNotificacoesPush() {
       }
 
       const resultado = await ativarPushNotifications(userData.user.id)
+      if ('Notification' in window) setPermissao(Notification.permission)
       if (!resultado.ok) {
         setErro(resultado.motivo)
         return
@@ -100,6 +105,20 @@ export default function BotaoNotificacoesPush() {
 
   return (
     <div>
+      <p style={{ fontSize: '0.8rem', color: 'var(--texto-suave)', margin: '0 0 0.5rem' }}>
+        Estado da permissão neste dispositivo: <strong>{permissao === 'granted' ? 'concedida' : permissao === 'denied' ? 'recusada' : permissao === 'default' ? 'ainda não pedida' : 'desconhecido'}</strong>
+      </p>
+
+      {permissao === 'denied' && (
+        <p className="form-mensagem form-mensagem--erro" style={{ marginBottom: '0.5rem' }}>
+          O browser/Android já tem isto marcado como <strong>recusado</strong> — por segurança, nenhum site
+          consegue voltar a perguntar sozinho depois disso. Tens de ativar manualmente: no Android, vai a
+          Definições → Apps → eCo.op → Notificações (ou, se estiveres no Chrome normal em vez da app instalada,
+          toca no ⓘ ou 🔒 junto ao endereço → Permissões do site → Notificações → Permitir), e depois volta
+          aqui e clica no botão abaixo outra vez.
+        </p>
+      )}
+
       <button
         type="button"
         className="btn btn-primary"

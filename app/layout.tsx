@@ -32,7 +32,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <RegistoServiceWorker />
         <header className="site-header">
-          <BotaoVoltar />
           <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', alignSelf: 'center' }}>
             <img src="/logo.svg" alt="Logo eCo.op" style={{ height: '4.5rem', width: 'auto' }} />
             <span style={{ lineHeight: 1.15, textAlign: 'center' }}>
@@ -42,7 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
           <NavMenu />
         </header>
-        <main>{children}</main>
+        <main>
+          <BotaoVoltar />
+          {children}
+        </main>
         <footer className="site-footer">
           <div className="site-footer-colunas">
             <div>

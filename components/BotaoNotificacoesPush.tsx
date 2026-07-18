@@ -10,6 +10,8 @@ export default function BotaoNotificacoesPush() {
   const [aProcessar, setAProcessar] = useState(false)
   const [erro, setErro] = useState('')
   const [permissao, setPermissao] = useState<NotificationPermission | null>(null)
+  const [resultadoTeste, setResultadoTeste] = useState('')
+  const [aTestar, setATestar] = useState(false)
 
   useEffect(() => {
     async function verificar() {
@@ -95,6 +97,41 @@ export default function BotaoNotificacoesPush() {
     }
   }
 
+  async function testar() {
+    setATestar(true)
+    setResultadoTeste('')
+    const supabase = createClient()
+    const { data: userData } = await supabase.auth.getUser()
+    if (!userData.user) {
+      setResultadoTeste('Precisas de ter sessão iniciada.')
+      setATestar(false)
+      return
+    }
+
+    try {
+      const resposta = await fetch('/api/enviar-push-notificacao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: userData.user.id,
+          titulo: 'Notificação de teste',
+          mensagem: 'Se estás a ver isto no teu telemóvel, o push está a funcionar!',
+          link: '/',
+        }),
+      })
+      const dados = await resposta.json()
+      if (dados.enviado) {
+        setResultadoTeste('O servidor enviou o push com sucesso. Se não chegou ao telemóvel em alguns segundos, o problema está na entrega pelo Android/Chrome, não no servidor.')
+      } else {
+        setResultadoTeste('O servidor NÃO enviou: ' + (dados.motivo || 'razão desconhecida') + '. O problema está do lado do servidor/subscrição.')
+      }
+    } catch (e: any) {
+      setResultadoTeste('Erro ao contactar o servidor: ' + (e?.message || 'desconhecido'))
+    } finally {
+      setATestar(false)
+    }
+  }
+
   if (!suportado) {
     return (
       <p style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
@@ -128,6 +165,17 @@ export default function BotaoNotificacoesPush() {
         {aProcessar ? 'A processar...' : subscrito ? 'Desativar notificações push neste dispositivo' : 'Ativar notificações push neste dispositivo'}
       </button>
       {erro && <p className="form-mensagem form-mensagem--erro" style={{ marginTop: '0.5rem' }}>{erro}</p>}
+
+      {subscrito && (
+        <div style={{ marginTop: '0.75rem' }}>
+          <button type="button" className="btn btn-secondary" onClick={testar} disabled={aTestar}>
+            {aTestar ? 'A enviar teste...' : 'Enviar notificação de teste'}
+          </button>
+          {resultadoTeste && (
+            <p className="form-mensagem" style={{ marginTop: '0.5rem' }}>{resultadoTeste}</p>
+          )}
+        </div>
+      )}
     </div>
   )
 }

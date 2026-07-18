@@ -71,6 +71,18 @@ h1, h2, h3 {
 }
 .botao-voltar:hover { background: var(--creme-escuro); }
 
+.aviso-push-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--creme-escuro);
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.9rem;
+}
+
 .site-header nav a {
   margin-left: 1.5rem;
   color: var(--texto);
@@ -458,8 +470,14 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   .logo span > span:first-child { font-size: 0.85rem !important; }
   .logo span > span:last-child { display: none !important; }
   .logo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .nav-hamburguer { flex-shrink: 0; }
+  .nav-hamburguer { flex-shrink: 0; margin-left: 0.5rem; }
   .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+
+  @media (max-width: 380px) {
+    .nav-hamburguer { margin-left: 0.7rem; }
+    .nav-icones-mobile { gap: 0.2rem; margin-right: 0.5rem; }
+    .nav-icones-mobile a, .nav-icones-mobile button { width: 1.8rem; height: 1.8rem; font-size: 1rem; }
+  }
 
   .nav-icones-mobile {
     display: flex;

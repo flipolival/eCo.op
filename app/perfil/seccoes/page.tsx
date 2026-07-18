@@ -46,6 +46,7 @@ export default function PreferenciasSeccoesPage() {
   const [loading, setLoading] = useState(true)
   const [aGuardar, setAGuardar] = useState(false)
   const [guardado, setGuardado] = useState(false)
+  const [erro, setErro] = useState('')
 
   useEffect(() => {
     async function carregar() {
@@ -86,11 +87,18 @@ export default function PreferenciasSeccoesPage() {
 
     setAGuardar(true)
     setGuardado(false)
+    setErro('')
     const supabase = createClient()
 
-    await supabase
+    const { error: erroSeccoes } = await supabase
       .from('preferencias_secoes')
       .upsert({ user_id: userId, ...preferencias }, { onConflict: 'user_id' })
+
+    if (erroSeccoes) {
+      setErro('Não foi possível guardar: ' + erroSeccoes.message)
+      setAGuardar(false)
+      return
+    }
 
     // Desativar uma secção desativa também as notificações correspondentes
     // (nunca as volta a ligar sozinho ao reativar a secção — isso continua
@@ -155,16 +163,18 @@ export default function PreferenciasSeccoesPage() {
             Escolhe que ícones de acesso rápido aparecem no topo da app quando usada no telemóvel.
           </small>
         </p>
-        {ICONES_CABECALHO.map((icone) => (
-          <label key={icone.chave} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <input
-              type="checkbox"
-              checked={preferencias[icone.chave]}
-              onChange={(e) => setPreferencias({ ...preferencias, [icone.chave]: e.target.checked })}
-            />
-            <span>{icone.icone} {icone.titulo}</span>
-          </label>
-        ))}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+          {ICONES_CABECALHO.map((icone) => (
+            <label key={icone.chave} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flex: '0 0 auto' }}>
+              <input
+                type="checkbox"
+                checked={preferencias[icone.chave]}
+                onChange={(e) => setPreferencias({ ...preferencias, [icone.chave]: e.target.checked })}
+              />
+              <span>{icone.icone} {icone.titulo}</span>
+            </label>
+          ))}
+        </div>
 
         <div className="form-row">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
@@ -172,7 +182,8 @@ export default function PreferenciasSeccoesPage() {
           </button>
           <a href="/perfil" className="btn btn-secondary">Voltar ao perfil</a>
         </div>
-        {guardado && <p className="form-mensagem">Preferências guardadas.</p>}
+        {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+        {guardado && !erro && <p className="form-mensagem">Preferências guardadas.</p>}
       </form>
     </section>
   )

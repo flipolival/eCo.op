@@ -212,9 +212,14 @@ export default function NavMenu() {
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
         {autenticado && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div className="linha-perfil-desktop" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
             <SinoNotificacoes />
+          </div>
+        )}
+        {autenticado && (
+          <div className="linha-perfil-mobile" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
           </div>
         )}
 
@@ -230,6 +235,12 @@ export default function NavMenu() {
             </>
           )}
         </div>
+
+        {autenticado && (
+          <div className="linha-notificacoes-mobile" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', width: '100%' }}>
+            <SinoNotificacoes variante="botao" />
+          </div>
+        )}
       </div>
     </nav>
 

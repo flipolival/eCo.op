@@ -111,6 +111,7 @@ export default function PreferenciasSeccoesPage() {
     if (!preferencias.biblioteca) notificacoesParaDesligar.pedidos_biblioteca = false
     if (!preferencias.biblioteca) notificacoesParaDesligar.novos_itens_biblioteca = false
     if (!preferencias.cadeia_circular) notificacoesParaDesligar.novos_materiais_circulares = false
+    if (!preferencias.cadeia_circular) notificacoesParaDesligar.pedidos_circular = false
 
     if (Object.keys(notificacoesParaDesligar).length > 0) {
       await supabase

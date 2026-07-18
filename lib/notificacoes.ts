@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase'
  */
 const CATEGORIA_POR_TIPO: Record<
   string,
-  'pedidos_servicos' | 'pedidos_biblioteca' | 'encomendas_mercado' | 'forum' | 'comentarios' | 'mensagens'
+  'pedidos_servicos' | 'pedidos_biblioteca' | 'pedidos_circular' | 'encomendas_mercado' | 'forum' | 'comentarios' | 'mensagens'
 > = {
   pedido_troca_boletos: 'pedidos_servicos',
   resposta_pedido_servico: 'pedidos_servicos',
@@ -14,6 +14,8 @@ const CATEGORIA_POR_TIPO: Record<
   pedido_emprestimo: 'pedidos_biblioteca',
   resposta_pedido_biblioteca: 'pedidos_biblioteca',
   estado_emprestimo: 'pedidos_biblioteca',
+  pedido_troca_circular: 'pedidos_circular',
+  estado_troca_circular: 'pedidos_circular',
   nova_encomenda: 'encomendas_mercado',
   estado_encomenda: 'encomendas_mercado',
   resposta_topico: 'forum',

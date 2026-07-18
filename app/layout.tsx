@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import NavMenu from '@/components/NavMenu'
 import RegistoServiceWorker from '@/components/RegistoServiceWorker'
+import AvisoAtivarPush from '@/components/AvisoAtivarPush'
 import BotaoVoltar from '@/components/BotaoVoltar'
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
           <NavMenu />
         </header>
+        <AvisoAtivarPush />
         <main>
           <BotaoVoltar />
           {children}

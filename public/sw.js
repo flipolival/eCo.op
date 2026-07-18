@@ -31,6 +31,47 @@ self.addEventListener('activate', (event) => {
   self.clients.claim()
 })
 
+// Recebe uma notificação push do servidor e mostra-a como notificação
+// nativa do sistema (aparece no telemóvel mesmo com a app fechada).
+self.addEventListener('push', (event) => {
+  let dados = {}
+  try {
+    dados = event.data ? event.data.json() : {}
+  } catch {
+    dados = { titulo: 'eCo.op', mensagem: event.data ? event.data.text() : '' }
+  }
+
+  const titulo = dados.titulo || 'eCo.op'
+  const opcoes = {
+    body: dados.mensagem || '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    data: { link: dados.link || '/' },
+    tag: dados.link || undefined,
+  }
+
+  event.waitUntil(self.registration.showNotification(titulo, opcoes))
+})
+
+// Ao tocar na notificação, abre (ou foca) a app na página relevante.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const link = (event.notification.data && event.notification.data.link) || '/'
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((listaClientes) => {
+      for (const cliente of listaClientes) {
+        if (cliente.url.includes(link) && 'focus' in cliente) {
+          return cliente.focus()
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(link)
+      }
+    })
+  )
+})
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return

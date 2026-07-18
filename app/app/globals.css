@@ -56,6 +56,21 @@ h1, h2, h3 {
   text-decoration: none;
 }
 
+.botao-voltar {
+  background: none;
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-sm);
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--verde-escuro);
+  flex-shrink: 0;
+  align-self: center;
+}
+.botao-voltar:hover { background: var(--creme-escuro); }
+
 .site-header nav a {
   margin-left: 1.5rem;
   color: var(--texto);
@@ -71,6 +86,8 @@ h1, h2, h3 {
   text-underline-offset: 3px;
 }
 
+.linha-perfil-mobile, .linha-notificacoes-mobile { display: none; }
+
 .nav-hamburguer {
   display: none;
   background: none;
@@ -81,6 +98,8 @@ h1, h2, h3 {
   cursor: pointer;
   color: var(--verde-escuro);
 }
+
+.nav-icones-mobile { display: none; }
 
 main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
 
@@ -435,20 +454,51 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
     padding: 0.6rem 1rem;
     gap: 0.5rem;
   }
-  .logo { min-width: 0; flex-shrink: 1; }
-  .logo img { height: 2.6rem !important; flex-shrink: 0; }
-  .logo span > span:first-child { font-size: 1.05rem !important; }
-  .logo span > span:last-child { font-size: 0.65rem !important; }
+  .logo { min-width: 0; flex-shrink: 1; flex-direction: column !important; gap: 0.15rem !important; }
+  .logo img { height: 2rem !important; flex-shrink: 0; }
+  .logo span > span:first-child { font-size: 0.85rem !important; }
+  .logo span > span:last-child { display: none !important; }
   .logo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nav-hamburguer { flex-shrink: 0; }
+  .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+
+  .nav-icones-mobile {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-icones-mobile::-webkit-scrollbar { display: none; }
+  .nav-icones-mobile a {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.15rem;
+    text-decoration: none;
+    margin-left: 0 !important;
+    border-radius: var(--radius-sm);
+  }
+  .nav-icones-mobile a:active { background: var(--creme-escuro); }
+
+  .linha-perfil-desktop { display: none !important; }
+  .linha-perfil-mobile, .linha-notificacoes-mobile { display: flex !important; }
+  .site-header nav.aberto > div.linha-perfil-desktop { display: none !important; }
+  .site-header nav.aberto > div.linha-perfil-mobile,
+  .site-header nav.aberto > div.linha-notificacoes-mobile { display: flex !important; }
+  .site-header nav.aberto .sino-botao-wrapper { width: 100% !important; }
 
   .site-header nav {
     display: none !important;
     position: fixed;
-    top: 4.2rem;
+    top: 3.5rem;
     left: 0;
     right: 0;
-    max-height: calc(100vh - 4.2rem);
+    max-height: calc(100vh - 3.5rem);
     overflow-y: auto;
     background: var(--creme);
     border-bottom: 1px solid var(--borda);
@@ -461,7 +511,22 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
     flex-direction: column !important;
     align-items: stretch !important;
   }
-  .site-header nav.aberto > div { justify-content: flex-start !important; width: 100%; }
+  .site-header nav.aberto > div,
+  .site-header nav.aberto > div > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    flex: none !important;
+    width: 100% !important;
+    gap: 0.5rem !important;
+  }
+  .site-header nav.aberto a,
+  .site-header nav.aberto button:not(.nav-hamburguer) {
+    width: 100%;
+    justify-content: flex-start !important;
+    align-self: stretch !important;
+  }
 
   .nav-backdrop-mobile {
     display: block;
@@ -475,7 +540,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   }
 
   .bottom-nav { display: flex; }
-  main { padding-bottom: 5.5rem; }
+  main { padding-bottom: 5.5rem; padding-top: 0.75rem; }
 }
 
 .bottom-nav {

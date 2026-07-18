@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import NavMenu from '@/components/NavMenu'
 import RegistoServiceWorker from '@/components/RegistoServiceWorker'
+import BotaoVoltar from '@/components/BotaoVoltar'
 
 export const metadata: Metadata = {
   title: 'eCo.op — produtos locais, pela mão de quem produz',
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <RegistoServiceWorker />
         <header className="site-header">
+          <BotaoVoltar />
           <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', alignSelf: 'center' }}>
             <img src="/logo.svg" alt="Logo eCo.op" style={{ height: '4.5rem', width: 'auto' }} />
             <span style={{ lineHeight: 1.15, textAlign: 'center' }}>

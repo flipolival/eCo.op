@@ -10,7 +10,7 @@ export default function NavMenu() {
   const [ehProdutor, setEhProdutor] = useState(false)
   const [mercadoAberto, setMercadoAberto] = useState(false)
   const [menuMobileAberto, setMenuMobileAberto] = useState(false)
-  const [seccoes, setSeccoes] = useState({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true })
+  const [seccoes, setSeccoes] = useState({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, forum: true, mensagens: true, notificacoes: true })
   const menuRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
 
@@ -43,9 +43,12 @@ export default function NavMenu() {
           banco_servicos: data.banco_servicos ?? true,
           biblioteca: data.biblioteca ?? true,
           cadeia_circular: data.cadeia_circular ?? true,
+          forum: data.forum ?? true,
+          mensagens: data.mensagens ?? true,
+          notificacoes: data.notificacoes ?? true,
         })
       } else {
-        setSeccoes({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true })
+        setSeccoes({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, forum: true, mensagens: true, notificacoes: true })
       }
     }
 
@@ -126,6 +129,19 @@ export default function NavMenu() {
 
   return (
     <>
+    <div className="nav-icones-mobile">
+      {seccoes.mercado && <a href="/produtos" aria-label="Mercado" title="Mercado">🛒</a>}
+      {seccoes.banco_servicos && <a href="/banco-servicos" aria-label="Banco de Serviços" title="Banco de Serviços">🕒</a>}
+      {seccoes.biblioteca && <a href="/biblioteca" aria-label="Biblioteca de Coisas" title="Biblioteca de Coisas">📦</a>}
+      {seccoes.cadeia_circular && <a href="/cadeia-circular" aria-label="Roteiro de Materiais" title="Roteiro de Materiais">♻️</a>}
+      {seccoes.forum && <a href="/forum" aria-label="Fórum" title="Fórum">💬</a>}
+      {seccoes.mensagens && autenticado && <a href="/mensagens" aria-label="Mensagens" title="Mensagens">✉️</a>}
+      {seccoes.notificacoes && (autenticado ? (
+        <SinoNotificacoes />
+      ) : (
+        <a href="/login" aria-label="Entrar" title="Entrar">🔔</a>
+      ))}
+    </div>
     <button
       className="nav-hamburguer"
       onClick={() => setMenuMobileAberto((v) => !v)}
@@ -196,9 +212,14 @@ export default function NavMenu() {
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
         {autenticado && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div className="linha-perfil-desktop" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
             <SinoNotificacoes />
+          </div>
+        )}
+        {autenticado && (
+          <div className="linha-perfil-mobile" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
           </div>
         )}
 
@@ -207,12 +228,17 @@ export default function NavMenu() {
           {autenticado && (
             <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}>✉️ Mensagens</a>
           )}
+          {!autenticado && (
+            <>
+              <a href="/registo" style={estiloBotaoNav(COR_MERCADO)}>Criar conta</a>
+              <a href="/login" style={estiloBotaoNav(COR_PERFIL)}>Entrar</a>
+            </>
+          )}
         </div>
 
-        {!autenticado && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <a href="/registo" style={estiloBotaoNav(COR_MERCADO)}>Criar conta</a>
-            <a href="/login" style={estiloBotaoNav(COR_PERFIL)}>Entrar</a>
+        {autenticado && (
+          <div className="linha-notificacoes-mobile" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', width: '100%' }}>
+            <SinoNotificacoes variante="botao" />
           </div>
         )}
       </div>

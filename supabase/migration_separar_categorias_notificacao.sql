@@ -20,6 +20,8 @@ alter table preferencias_notificacoes add column if not exists pedidos_bibliotec
 
 -- Migra o valor das colunas antigas para as novas, para quem já tinha
 -- desativado algo antes desta separação existir.
+alter table preferencias_notificacoes add column if not exists pedidos_circular boolean not null default true;
+
 update preferencias_notificacoes set
   encomendas_mercado = encomendas_trocas,
   pedidos_servicos = pedidos,

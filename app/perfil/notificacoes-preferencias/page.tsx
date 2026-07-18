@@ -22,6 +22,11 @@ const CATEGORIAS = [
     descricao: 'Novos pedidos de empréstimo, e respostas ou atualizações dos teus pedidos.',
   },
   {
+    chave: 'pedidos_circular' as const,
+    titulo: 'Roteiro de Materiais',
+    descricao: 'Novos pedidos de materiais, e respostas ou atualizações dos teus pedidos.',
+  },
+  {
     chave: 'forum' as const,
     titulo: 'Fórum',
     descricao: 'Respostas aos teus tópicos no fórum.',
@@ -65,6 +70,7 @@ type Preferencias = {
   encomendas_mercado: boolean
   pedidos_servicos: boolean
   pedidos_biblioteca: boolean
+  pedidos_circular: boolean
   forum: boolean
   comentarios: boolean
   mensagens: boolean
@@ -79,6 +85,7 @@ const PREFERENCIAS_OMISSAO: Preferencias = {
   encomendas_mercado: true,
   pedidos_servicos: true,
   pedidos_biblioteca: true,
+  pedidos_circular: true,
   forum: true,
   comentarios: true,
   mensagens: true,
@@ -120,6 +127,7 @@ export default function PreferenciasNotificacoesPage() {
           encomendas_mercado: data.encomendas_mercado ?? true,
           pedidos_servicos: data.pedidos_servicos ?? true,
           pedidos_biblioteca: data.pedidos_biblioteca ?? true,
+          pedidos_circular: data.pedidos_circular ?? true,
           forum: data.forum ?? true,
           comentarios: data.comentarios ?? true,
           mensagens: data.mensagens ?? true,

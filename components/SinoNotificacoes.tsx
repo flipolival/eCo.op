@@ -87,7 +87,11 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
   }
 
   return (
-    <div ref={menuRef} style={{ position: 'relative', display: 'inline-block', width: variante === 'botao' ? '100%' : undefined }}>
+    <div
+      ref={menuRef}
+      className={variante === 'botao' ? 'sino-botao-wrapper' : undefined}
+      style={{ position: 'relative', display: 'inline-block', width: variante === 'botao' ? '100%' : undefined }}
+    >
       {variante === 'botao' ? (
         <button
           onClick={() => setAberto(!aberto)}

@@ -211,7 +211,6 @@ export default function NavMenu() {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', alignSelf: autenticado ? 'center' : 'flex-end' }}>
           <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}>💬 Fórum</a>
-          {autenticado && <SinoNotificacoes />}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
@@ -228,6 +227,12 @@ export default function NavMenu() {
             </>
           )}
         </div>
+
+        {autenticado && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', width: '100%' }}>
+            <SinoNotificacoes variante="botao" />
+          </div>
+        )}
       </div>
     </nav>
 

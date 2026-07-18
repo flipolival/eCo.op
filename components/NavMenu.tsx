@@ -10,7 +10,7 @@ export default function NavMenu() {
   const [ehProdutor, setEhProdutor] = useState(false)
   const [mercadoAberto, setMercadoAberto] = useState(false)
   const [menuMobileAberto, setMenuMobileAberto] = useState(false)
-  const [seccoes, setSeccoes] = useState({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true })
+  const [seccoes, setSeccoes] = useState({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, forum: true, mensagens: true, notificacoes: true })
   const menuRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
 
@@ -43,9 +43,12 @@ export default function NavMenu() {
           banco_servicos: data.banco_servicos ?? true,
           biblioteca: data.biblioteca ?? true,
           cadeia_circular: data.cadeia_circular ?? true,
+          forum: data.forum ?? true,
+          mensagens: data.mensagens ?? true,
+          notificacoes: data.notificacoes ?? true,
         })
       } else {
-        setSeccoes({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true })
+        setSeccoes({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, forum: true, mensagens: true, notificacoes: true })
       }
     }
 
@@ -127,18 +130,17 @@ export default function NavMenu() {
   return (
     <>
     <div className="nav-icones-mobile">
-      <a href="/produtos" aria-label="Mercado" title="Mercado">🛒</a>
-      <a href="/banco-servicos" aria-label="Banco de Serviços" title="Banco de Serviços">🕒</a>
-      <a href="/biblioteca" aria-label="Biblioteca de Coisas" title="Biblioteca de Coisas">📦</a>
-      <a href="/cadeia-circular" aria-label="Roteiro de Materiais" title="Roteiro de Materiais">♻️</a>
-      <a href="/forum" aria-label="Fórum" title="Fórum">💬</a>
-      {autenticado && <a href="/mensagens" aria-label="Mensagens" title="Mensagens">✉️</a>}
-      {autenticado ? (
+      {seccoes.mercado && <a href="/produtos" aria-label="Mercado" title="Mercado">🛒</a>}
+      {seccoes.banco_servicos && <a href="/banco-servicos" aria-label="Banco de Serviços" title="Banco de Serviços">🕒</a>}
+      {seccoes.biblioteca && <a href="/biblioteca" aria-label="Biblioteca de Coisas" title="Biblioteca de Coisas">📦</a>}
+      {seccoes.cadeia_circular && <a href="/cadeia-circular" aria-label="Roteiro de Materiais" title="Roteiro de Materiais">♻️</a>}
+      {seccoes.forum && <a href="/forum" aria-label="Fórum" title="Fórum">💬</a>}
+      {seccoes.mensagens && autenticado && <a href="/mensagens" aria-label="Mensagens" title="Mensagens">✉️</a>}
+      {seccoes.notificacoes && (autenticado ? (
         <SinoNotificacoes />
       ) : (
         <a href="/login" aria-label="Entrar" title="Entrar">🔔</a>
-      )}
-      <a href={autenticado ? '/perfil' : '/login'} aria-label={autenticado ? 'O meu perfil' : 'Entrar'} title={autenticado ? 'O meu perfil' : 'Entrar'}>👤</a>
+      ))}
     </div>
     <button
       className="nav-hamburguer"

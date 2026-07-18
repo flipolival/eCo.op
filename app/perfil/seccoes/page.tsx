@@ -10,11 +10,24 @@ const SECCOES = [
   { chave: 'cadeia_circular' as const, titulo: 'Roteiro de Materiais', descricao: 'Matérias-primas, transformação, distribuição e reutilização de resíduos.' },
 ]
 
+const ICONES_CABECALHO = [
+  { chave: 'mercado' as const, icone: '🛒', titulo: 'Mercado' },
+  { chave: 'banco_servicos' as const, icone: '🕒', titulo: 'Banco de Serviços' },
+  { chave: 'biblioteca' as const, icone: '📦', titulo: 'Biblioteca de Coisas' },
+  { chave: 'cadeia_circular' as const, icone: '♻️', titulo: 'Roteiro de Materiais' },
+  { chave: 'forum' as const, icone: '💬', titulo: 'Fórum' },
+  { chave: 'mensagens' as const, icone: '✉️', titulo: 'Mensagens' },
+  { chave: 'notificacoes' as const, icone: '🔔', titulo: 'Notificações' },
+]
+
 type Preferencias = {
   mercado: boolean
   banco_servicos: boolean
   biblioteca: boolean
   cadeia_circular: boolean
+  forum: boolean
+  mensagens: boolean
+  notificacoes: boolean
 }
 
 const PREFERENCIAS_OMISSAO: Preferencias = {
@@ -22,6 +35,9 @@ const PREFERENCIAS_OMISSAO: Preferencias = {
   banco_servicos: true,
   biblioteca: true,
   cadeia_circular: true,
+  forum: true,
+  mensagens: true,
+  notificacoes: true,
 }
 
 export default function PreferenciasSeccoesPage() {
@@ -54,6 +70,9 @@ export default function PreferenciasSeccoesPage() {
           banco_servicos: data.banco_servicos ?? true,
           biblioteca: data.biblioteca ?? true,
           cadeia_circular: data.cadeia_circular ?? true,
+          forum: data.forum ?? true,
+          mensagens: data.mensagens ?? true,
+          notificacoes: data.notificacoes ?? true,
         })
       }
       setLoading(false)
@@ -124,6 +143,26 @@ export default function PreferenciasSeccoesPage() {
               <br />
               <small style={{ color: 'var(--texto-suave)' }}>{sec.descricao}</small>
             </span>
+          </label>
+        ))}
+
+        <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '0.5rem 0' }} />
+
+        <p style={{ margin: 0 }}>
+          <strong>Ícones do cabeçalho (telemóvel)</strong>
+          <br />
+          <small style={{ color: 'var(--texto-suave)' }}>
+            Escolhe que ícones de acesso rápido aparecem no topo da app quando usada no telemóvel.
+          </small>
+        </p>
+        {ICONES_CABECALHO.map((icone) => (
+          <label key={icone.chave} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <input
+              type="checkbox"
+              checked={preferencias[icone.chave]}
+              onChange={(e) => setPreferencias({ ...preferencias, [icone.chave]: e.target.checked })}
+            />
+            <span>{icone.icone} {icone.titulo}</span>
           </label>
         ))}
 

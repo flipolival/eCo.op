@@ -26,10 +26,22 @@ export default function RegistoConsumidorPage() {
 
     const supabase = createClient()
 
-    // 1. Cria a conta de autenticação
+    // 1. Cria a conta de autenticação. Os dados do perfil (nome, tipo,
+    // região) vão como metadados — é a partir deles que um trigger na
+    // base de dados cria a linha em "perfis" (ver
+    // migration_trigger_criar_perfil.sql). Isto é necessário porque, com
+    // a confirmação de email ativada, ainda não há sessão neste preciso
+    // momento, e a RLS bloquearia um insert direto feito por aqui.
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: {
+          nome_exibicao: nome,
+          tipo,
+          regiao: regiao.length >= 3 ? regiao : null,
+        },
+      },
     })
 
     if (authError || !authData.user) {
@@ -38,9 +50,11 @@ export default function RegistoConsumidorPage() {
       return
     }
 
-    // 2. Se foi escolhida uma foto, faz o upload para o bucket "avatares"
-    let fotoUrl: string | null = null
-    if (foto) {
+    // 2. Se foi escolhida uma foto, faz o upload para o bucket "avatares".
+    // Só é possível já aqui se houver sessão ativa imediatamente (ou seja,
+    // se a confirmação de email estiver desativada) — caso contrário, a
+    // pessoa pode adicionar uma foto mais tarde a partir do seu perfil.
+    if (foto && authData.session) {
       const extensao = foto.name.split('.').pop()
       const nomeFicheiro = `${authData.user.id}/${Date.now()}.${extensao}`
 
@@ -48,27 +62,10 @@ export default function RegistoConsumidorPage() {
         .from('avatares')
         .upload(nomeFicheiro, foto)
 
-      if (erroUploadFoto) {
-        setErro('Conta criada, mas houve um erro ao enviar a foto: ' + erroUploadFoto.message)
-      } else {
+      if (!erroUploadFoto) {
         const { data: urlPublica } = supabase.storage.from('avatares').getPublicUrl(nomeFicheiro)
-        fotoUrl = urlPublica.publicUrl
+        await supabase.from('perfis').update({ foto_url: urlPublica.publicUrl }).eq('user_id', authData.user.id)
       }
-    }
-
-    // 3. Cria o perfil público (nome de exibição) associado a esta conta
-    const { error: perfilError } = await supabase.from('perfis').insert({
-      user_id: authData.user.id,
-      nome_exibicao: nome,
-      tipo,
-      foto_url: fotoUrl,
-      regiao: regiao.length >= 3 ? regiao : null,
-    })
-
-    if (perfilError) {
-      setErro(perfilError.message)
-      setLoading(false)
-      return
     }
 
     // Se a confirmação por email estiver desativada, já há sessão iniciada

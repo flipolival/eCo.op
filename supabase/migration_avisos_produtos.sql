@@ -22,14 +22,17 @@ create index if not exists idx_avisos_produtos_estado on avisos_produtos(estado)
 
 alter table avisos_produtos enable row level security;
 
+drop policy if exists "Avisos de produtos são públicos para leitura" on avisos_produtos;
 create policy "Avisos de produtos são públicos para leitura"
   on avisos_produtos for select using (true);
 
+drop policy if exists "Utilizador autenticado cria o seu próprio aviso" on avisos_produtos;
 create policy "Utilizador autenticado cria o seu próprio aviso"
   on avisos_produtos for insert
   with check (auth.uid() = user_id);
 
 -- Um produtor precisa de poder marcar como disponível avisos que não
 -- são seus (foram criados por quem procurou o produto).
+drop policy if exists "Produtores podem marcar avisos como disponíveis" on avisos_produtos;
 create policy "Produtores podem marcar avisos como disponíveis"
   on avisos_produtos for update using (true);

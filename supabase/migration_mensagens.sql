@@ -17,14 +17,17 @@ create index if not exists idx_mensagens_destinatario on mensagens(destinatario_
 
 alter table mensagens enable row level security;
 
+drop policy if exists "Utilizador vê as mensagens que enviou ou recebeu" on mensagens;
 create policy "Utilizador vê as mensagens que enviou ou recebeu"
   on mensagens for select
   using (auth.uid() = remetente_id or auth.uid() = destinatario_id);
 
+drop policy if exists "Utilizador autenticado envia mensagens" on mensagens;
 create policy "Utilizador autenticado envia mensagens"
   on mensagens for insert
   with check (auth.uid() = remetente_id);
 
+drop policy if exists "Destinatário marca mensagens como lidas" on mensagens;
 create policy "Destinatário marca mensagens como lidas"
   on mensagens for update
   using (auth.uid() = destinatario_id);

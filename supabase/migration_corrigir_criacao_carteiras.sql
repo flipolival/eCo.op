@@ -12,6 +12,7 @@
 
 drop policy if exists "Utilizador cria a própria carteira" on boletos_carteiras;
 
+drop policy if exists "Carteiras podem ser criadas ao concluir uma transação" on boletos_carteiras;
 create policy "Carteiras podem ser criadas ao concluir uma transação"
   on boletos_carteiras for insert
   with check (true);

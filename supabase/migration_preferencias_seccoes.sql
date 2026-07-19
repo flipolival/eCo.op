@@ -26,14 +26,17 @@ alter table preferencias_secoes add column if not exists notificacoes boolean no
 
 alter table preferencias_secoes enable row level security;
 
+drop policy if exists "Utilizador vê as suas próprias preferências de secções" on preferencias_secoes;
 create policy "Utilizador vê as suas próprias preferências de secções"
   on preferencias_secoes for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Utilizador cria as suas próprias preferências de secções" on preferencias_secoes;
 create policy "Utilizador cria as suas próprias preferências de secções"
   on preferencias_secoes for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Utilizador atualiza as suas próprias preferências de secções" on preferencias_secoes;
 create policy "Utilizador atualiza as suas próprias preferências de secções"
   on preferencias_secoes for update
   using (auth.uid() = user_id);

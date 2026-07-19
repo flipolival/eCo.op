@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import BotaoNotificacoesPush from '@/components/BotaoNotificacoesPush'
 
 const CATEGORIAS = [
   {
@@ -19,6 +20,11 @@ const CATEGORIAS = [
     chave: 'pedidos_biblioteca' as const,
     titulo: 'Biblioteca de Coisas',
     descricao: 'Novos pedidos de empréstimo, e respostas ou atualizações dos teus pedidos.',
+  },
+  {
+    chave: 'pedidos_circular' as const,
+    titulo: 'Roteiro de Materiais',
+    descricao: 'Novos pedidos de materiais, e respostas ou atualizações dos teus pedidos.',
   },
   {
     chave: 'forum' as const,
@@ -64,6 +70,7 @@ type Preferencias = {
   encomendas_mercado: boolean
   pedidos_servicos: boolean
   pedidos_biblioteca: boolean
+  pedidos_circular: boolean
   forum: boolean
   comentarios: boolean
   mensagens: boolean
@@ -78,6 +85,7 @@ const PREFERENCIAS_OMISSAO: Preferencias = {
   encomendas_mercado: true,
   pedidos_servicos: true,
   pedidos_biblioteca: true,
+  pedidos_circular: true,
   forum: true,
   comentarios: true,
   mensagens: true,
@@ -119,6 +127,7 @@ export default function PreferenciasNotificacoesPage() {
           encomendas_mercado: data.encomendas_mercado ?? true,
           pedidos_servicos: data.pedidos_servicos ?? true,
           pedidos_biblioteca: data.pedidos_biblioteca ?? true,
+          pedidos_circular: data.pedidos_circular ?? true,
           forum: data.forum ?? true,
           comentarios: data.comentarios ?? true,
           mensagens: data.mensagens ?? true,
@@ -145,6 +154,25 @@ export default function PreferenciasNotificacoesPage() {
     await supabase
       .from('preferencias_notificacoes')
       .upsert({ user_id: userId, ...preferencias }, { onConflict: 'user_id' })
+
+    // Desativar uma categoria aqui esconde também o ícone correspondente
+    // no cabeçalho do telemóvel (não volta a mostrá-lo sozinho se
+    // reativares a categoria — isso continua a ser escolha da pessoa em
+    // "Secções visíveis").
+    const iconesParaEsconder: Record<string, boolean> = {}
+    if (!preferencias.encomendas_mercado) iconesParaEsconder.mercado = false
+    if (!preferencias.pedidos_servicos) iconesParaEsconder.banco_servicos = false
+    if (!preferencias.pedidos_biblioteca) iconesParaEsconder.biblioteca = false
+    if (!preferencias.novos_materiais_circulares) iconesParaEsconder.cadeia_circular = false
+    if (!preferencias.forum) iconesParaEsconder.forum = false
+    if (!preferencias.mensagens) iconesParaEsconder.mensagens = false
+
+    if (Object.keys(iconesParaEsconder).length > 0) {
+      await supabase
+        .from('preferencias_secoes')
+        .upsert({ user_id: userId, ...iconesParaEsconder }, { onConflict: 'user_id' })
+      window.dispatchEvent(new Event('preferencias-seccoes-atualizadas'))
+    }
 
     setAGuardar(false)
     setGuardado(true)
@@ -224,6 +252,16 @@ export default function PreferenciasNotificacoesPage() {
         </div>
         {guardado && <p className="form-mensagem">Preferências guardadas.</p>}
       </form>
+
+      <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '2rem 0' }} />
+
+      <h2>Notificações push</h2>
+      <p style={{ color: 'var(--texto-suave)' }}>
+        Recebe notificações diretamente no telemóvel/computador, mesmo com a app fechada. Isto é
+        uma permissão por dispositivo — se usares a eCo.op em mais do que um telemóvel ou browser,
+        ativa em cada um separadamente.
+      </p>
+      <BotaoNotificacoesPush />
     </section>
   )
 }

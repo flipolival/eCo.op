@@ -1,0 +1,254 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useParams } from 'next/navigation'
+import { createClient } from '@/lib/supabase'
+import { enviarNotificacao } from '@/lib/notificacoes'
+import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
+import type { MaterialCircular } from '@/lib/supabase'
+
+const NOMES_ETAPA: Record<string, string> = {
+  materia_prima: 'Matéria-prima',
+  transformacao: 'Transformação',
+  reutilizacao: 'Reutilização de resíduos',
+}
+
+export default function MaterialCircularDetalhePage() {
+  const params = useParams<{ id: string }>()
+  const [material, setMaterial] = useState<MaterialCircular | null>(null)
+  const [userId, setUserId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [aEliminar, setAEliminar] = useState(false)
+
+  const [quantidadePedido, setQuantidadePedido] = useState('')
+  const [metodoPagamento, setMetodoPagamento] = useState<'dinheiro' | 'boletos' | 'doacao'>('doacao')
+  const [mensagemPedido, setMensagemPedido] = useState('')
+  const [aPedir, setAPedir] = useState(false)
+  const [pedidoEnviado, setPedidoEnviado] = useState(false)
+  const [erro, setErro] = useState('')
+
+  useEffect(() => {
+    async function carregar() {
+      const supabase = createClient()
+      const { data: userData } = await supabase.auth.getUser()
+      setUserId(userData.user?.id || null)
+
+      const { data } = await supabase
+        .from('materiais_circulares')
+        .select('*')
+        .eq('id', params.id)
+        .maybeSingle()
+
+      if (data) {
+        const { data: perfil } = await supabase
+          .from('perfis')
+          .select('*')
+          .eq('user_id', data.user_id)
+          .maybeSingle()
+        const materialCompleto = { ...(data as unknown as MaterialCircular), perfis: perfil || undefined }
+        setMaterial(materialCompleto)
+        setMetodoPagamento(
+          materialCompleto.eh_doacao ? 'doacao' : materialCompleto.aceita_dinheiro ? 'dinheiro' : 'boletos'
+        )
+      } else {
+        setMaterial(null)
+      }
+      setLoading(false)
+    }
+    carregar()
+  }, [params.id])
+
+  async function eliminar() {
+    if (!material) return
+    const confirmar = window.confirm('Tens a certeza que queres eliminar esta publicação?')
+    if (!confirmar) return
+
+    setAEliminar(true)
+    const supabase = createClient()
+    await supabase.from('materiais_circulares').update({ ativo: false }).eq('id', material.id)
+    window.location.href = '/cadeia-circular'
+  }
+
+  async function handlePedir(e: React.FormEvent) {
+    e.preventDefault()
+    if (!material) return
+
+    const supabase = createClient()
+    const { data: userData } = await supabase.auth.getUser()
+
+    if (!userData.user) {
+      window.location.href = '/login'
+      return
+    }
+
+    setAPedir(true)
+    setErro('')
+
+    const quantidadeNum = quantidadePedido ? parseFloat(quantidadePedido) : null
+    const custo = material.eh_doacao || !material.preco ? 0 : material.preco * (quantidadeNum || 1)
+
+    if (metodoPagamento === 'boletos' && custo > 0) {
+      const saldoAtual = await obterSaldoAtual(userData.user.id)
+      if (saldoAtual - custo < SALDO_MINIMO) {
+        setErro(
+          `Este pedido deixaria o teu saldo em ${(saldoAtual - custo).toFixed(2)}B, abaixo do limite mínimo de ${SALDO_MINIMO}B.`
+        )
+        setAPedir(false)
+        return
+      }
+    }
+
+    const { error } = await supabase.from('trocas_circulares').insert({
+      material_id: material.id,
+      solicitante_id: userData.user.id,
+      publicador_id: material.user_id,
+      quantidade: quantidadeNum,
+      metodo_pagamento: metodoPagamento,
+      mensagem: mensagemPedido.trim() || null,
+    })
+
+    if (error) {
+      setErro('Não foi possível enviar o pedido: ' + error.message)
+      setAPedir(false)
+      return
+    }
+
+    await enviarNotificacao({
+      userId: material.user_id,
+      tipo: 'pedido_troca_circular',
+      titulo: 'Novo pedido no Roteiro de Materiais',
+      mensagem: `Alguém pediu "${material.titulo}".`,
+      link: '/cadeia-circular/trocas',
+    })
+
+    setPedidoEnviado(true)
+    setAPedir(false)
+  }
+
+  if (loading) return <p>A carregar...</p>
+  if (!material) return <p>Publicação não encontrada.</p>
+
+  const souAutor = userId && userId === material.user_id
+
+  return (
+    <section className="produtos-page">
+      <div className="forum-header">
+        <div>
+          <p className="forum-topico-categoria">
+            {NOMES_ETAPA[material.etapa] || material.etapa} · {material.categoria}
+          </p>
+          <h1>{material.titulo}</h1>
+        </div>
+        <a href="/cadeia-circular" className="btn btn-secondary">Voltar ao Roteiro de Materiais</a>
+      </div>
+
+      {material.foto_url && (
+        <img
+          src={material.foto_url}
+          alt={material.titulo}
+          style={{ width: '100%', maxWidth: '420px', borderRadius: '8px', margin: '0.75rem 0' }}
+        />
+      )}
+
+      <p className="produto-preco">
+        {material.eh_doacao
+          ? 'Doação'
+          : material.preco != null
+          ? material.aceita_dinheiro && material.aceita_boletos
+            ? `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}B`
+            : material.aceita_boletos
+            ? `${material.preco.toFixed(2)}B`
+            : `${material.preco.toFixed(2)}€`
+          : 'Valor a combinar'}
+      </p>
+      {material.quantidade != null && (
+        <p className="produto-quantidade">Quantidade disponível: {material.quantidade} {material.unidade}</p>
+      )}
+      {material.localidade && <p className="produto-local">Localidade: {material.localidade}</p>}
+      {material.descricao && <p>{material.descricao}</p>}
+
+      <p className="produto-local" style={{ marginTop: '1rem' }}>
+        Publicado por: <a href={`/utilizadores/${material.user_id}`}>{material.perfis?.nome_exibicao || 'Utilizador'}</a>
+      </p>
+
+      {souAutor ? (
+        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
+          <button className="btn btn-secondary" style={{ borderColor: '#b5652a', color: '#b5652a' }} onClick={eliminar} disabled={aEliminar}>
+            {aEliminar ? 'A eliminar...' : 'Eliminar publicação'}
+          </button>
+        </div>
+      ) : pedidoEnviado ? (
+        <p className="form-mensagem" style={{ marginTop: '1.5rem' }}>
+          Pedido enviado! Vais ser notificado quando responderem. Acompanha em "As minhas trocas".
+        </p>
+      ) : (
+        <form onSubmit={handlePedir} className="form" style={{ marginTop: '1.5rem', maxWidth: '420px' }}>
+          <h2 style={{ margin: 0 }}>Pedir este material</h2>
+
+          <label>
+            Quantidade desejada (opcional)
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={quantidadePedido}
+              onChange={(e) => setQuantidadePedido(e.target.value)}
+              placeholder={material.unidade}
+            />
+          </label>
+
+          {!material.eh_doacao && material.aceita_dinheiro && material.aceita_boletos ? (
+            <label>
+              Forma de pagamento
+              <div style={{ display: 'flex', gap: '1rem', marginTop: '0.4rem' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                  <input
+                    type="radio"
+                    name="metodo_pagamento"
+                    checked={metodoPagamento === 'dinheiro'}
+                    onChange={() => setMetodoPagamento('dinheiro')}
+                  />
+                  Dinheiro
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                  <input
+                    type="radio"
+                    name="metodo_pagamento"
+                    checked={metodoPagamento === 'boletos'}
+                    onChange={() => setMetodoPagamento('boletos')}
+                  />
+                  Boletos
+                </label>
+              </div>
+            </label>
+          ) : (
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
+              Pagamento: {material.eh_doacao ? 'Doação (grátis)' : material.aceita_boletos ? 'Boletos' : 'Dinheiro'}
+            </p>
+          )}
+
+          <label>
+            Mensagem (opcional)
+            <textarea
+              rows={3}
+              value={mensagemPedido}
+              onChange={(e) => setMensagemPedido(e.target.value)}
+              placeholder="Ex: quando podes entregar, para que precisas..."
+            />
+          </label>
+
+          <button type="submit" className="btn btn-primary" disabled={aPedir}>
+            {aPedir ? 'A enviar...' : 'Enviar pedido'}
+          </button>
+          {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+        </form>
+      )}
+
+      {!souAutor && (
+        <a href={`/mensagens/${material.user_id}`} className="btn btn-secondary" style={{ marginTop: '1rem', display: 'inline-block' }}>
+          Ou envia uma mensagem direta
+        </a>
+      )}
+    </section>
+  )
+}

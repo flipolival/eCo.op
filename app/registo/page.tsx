@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
+import { useLocale } from '@/lib/i18n'
 
 export default function RegistoConsumidorPage() {
+  const { t } = useLocale()
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -80,31 +82,31 @@ export default function RegistoConsumidorPage() {
 
   return (
     <section className="form-page">
-      <h1>Criar conta</h1>
-      <p>Regista-te como visitante/consumidor para poderes participar no fórum. Se és produtor, usa o <a href="/produtor/registo">registo de produtor</a> em vez deste.</p>
+      <h1>{t('reg.criarConta')}</h1>
+      <p>{t('reg.subtitulo')} <a href="/produtor/registo">{t('reg.registoProdutor')}</a> {t('reg.emVezDeste')}</p>
 
       <form onSubmit={handleSubmit} className="form">
         <label>
-          Nome a mostrar no fórum
+          {t('reg.nomeMostrar')}
           <input value={nome} onChange={(e) => setNome(e.target.value)} required />
         </label>
         <label>
-          Tipo de conta
+          {t('reg.tipoConta')}
           <select value={tipo} onChange={(e) => setTipo(e.target.value as 'consumidor' | 'negocio')}>
-            <option value="consumidor">Consumidor (compras pessoais)</option>
-            <option value="negocio">Negócio (compras para revenda/restauração)</option>
+            <option value="consumidor">{t('reg.consumidorTipo')}</option>
+            <option value="negocio">{t('reg.negocioTipo')}</option>
           </select>
         </label>
         <label>
-          Email
+          {t('reg.email')}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label>
-          Zona de interesse (opcional)
+          {t('reg.zonaInteresse')}
           <DesenharRegiaoMapa onChange={setRegiao} />
         </label>
         <label>
-          Palavra-passe
+          {t('reg.palavraPasse')}
           <input
             type="password"
             value={password}
@@ -114,7 +116,7 @@ export default function RegistoConsumidorPage() {
           />
         </label>
         <label>
-          Foto de perfil (opcional)
+          {t('reg.fotoPerfil')}
           <input
             type="file"
             accept="image/*"
@@ -122,7 +124,7 @@ export default function RegistoConsumidorPage() {
           />
         </label>
         <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'A criar conta...' : 'Criar conta'}
+          {loading ? t('reg.aCriarConta') : t('reg.criarConta')}
         </button>
         {mensagem && <p className="form-mensagem">{mensagem}</p>}
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

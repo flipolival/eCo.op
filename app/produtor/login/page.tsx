@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 export default function LoginProdutorPage() {
+  const { t } = useLocale()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [erro, setErro] = useState<string | null>(null)
@@ -30,18 +32,18 @@ export default function LoginProdutorPage() {
 
   return (
     <section className="form-page">
-      <h1>Entrar</h1>
+      <h1>{t('login.titulo')}</h1>
       <form onSubmit={handleSubmit} className="form">
         <label>
-          Email
+          {t('login.email')}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label>
-          Palavra-passe
+          {t('login.palavraPasse')}
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
         <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'A entrar...' : 'Entrar'}
+          {loading ? t('login.aEntrar') : t('login.titulo')}
         </button>
         {erro && <p className="form-mensagem">{erro}</p>}
       </form>

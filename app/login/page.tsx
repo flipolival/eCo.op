@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 export default function LoginPage() {
+  const { t } = useLocale()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [erro, setErro] = useState<string | null>(null)
@@ -37,23 +39,23 @@ export default function LoginPage() {
 
   return (
     <section className="form-page">
-      <h1>Entrar</h1>
-      <p>Entra com a tua conta de consumidor ou de produtor.</p>
+      <h1>{t('login.titulo')}</h1>
+      <p>{t('login.subtitulo')}</p>
       <form onSubmit={handleSubmit} className="form">
         <label>
-          Email
+          {t('login.email')}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label>
-          Palavra-passe
+          {t('login.palavraPasse')}
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
         <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'A entrar...' : 'Entrar'}
+          {loading ? t('login.aEntrar') : t('login.titulo')}
         </button>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
       </form>
-      <p className="aviso-legal">Ainda não tens conta? <a href="/registo">Criar conta de consumidor/negócio</a> ou <a href="/produtor/registo">registar como produtor</a>.</p>
+      <p className="aviso-legal">{t('login.aindaNaoTens')} <a href="/registo">{t('login.criarContaConsumidor')}</a> {t('login.ou')} <a href="/produtor/registo">{t('login.registarProdutor')}</a>.</p>
     </section>
   )
 }

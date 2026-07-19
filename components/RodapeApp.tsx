@@ -24,13 +24,13 @@ export default function RodapeApp() {
           <strong>{t('footer.comunidade')}</strong>
           <a href="/forum">{t('nav.forum')}</a>
           <a href="/#como-funciona">{t('footer.comoFunciona')}</a>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <a href="https://tinspirar.org" target="_blank" rel="noopener noreferrer">T'inspirar</a>
-            <SeletorIdioma className="seletor-idioma-destaque" />
-          </div>
+          <a href="https://tinspirar.org" target="_blank" rel="noopener noreferrer">T'inspirar</a>
         </div>
       </div>
-      <p className="site-footer-linha">{t('footer.linha')}</p>
+      <div className="site-footer-linha-wrapper">
+        <p className="site-footer-linha">{t('footer.linha')}</p>
+        <SeletorIdioma className="seletor-idioma-destaque" />
+      </div>
     </footer>
   )
 }

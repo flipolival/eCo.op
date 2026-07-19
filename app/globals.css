@@ -476,7 +476,26 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
 .site-footer-colunas strong { display: block; color: var(--verde-escuro); margin-bottom: 0.6rem; }
 .site-footer-colunas a { display: block; color: var(--texto-suave); text-decoration: none; margin-bottom: 0.4rem; }
 .site-footer-colunas a:hover { color: var(--terra); }
-.site-footer-linha { text-align: center; margin: 0; padding-top: 1.5rem; border-top: 1px solid var(--borda); }
+.site-footer-linha-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--borda);
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+}
+.site-footer-linha { text-align: center; margin: 0; }
+.site-footer-linha-wrapper .seletor-idioma-destaque {
+  position: absolute;
+  right: 0;
+}
+@media (max-width: 700px) {
+  .site-footer-linha-wrapper { flex-direction: column; gap: 0.75rem; }
+  .site-footer-linha-wrapper .seletor-idioma-destaque { position: static; }
+}
 
 @media (max-width: 700px) {
   .steps-grid, .secoes-grid, .produto-detalhe, .form-row { grid-template-columns: 1fr; }

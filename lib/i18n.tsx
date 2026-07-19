@@ -277,6 +277,25 @@ const TRADUCOES: Traducoes = {
   },
   'forum.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
   'forum.publicarTopico': { pt: 'Publicar tópico', en: 'Publish topic' },
+
+  // Mensagens
+  'msg.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'msg.titulo': { pt: 'Mensagens', en: 'Messages' },
+  'msg.subtitulo': { pt: 'As tuas conversas diretas com outros utilizadores da comunidade.', en: 'Your direct conversations with other community members.' },
+  'msg.semConversas': {
+    pt: 'Ainda não tens nenhuma conversa. Podes começar uma a partir do perfil de um produtor ou utilizador.',
+    en: "You don't have any conversations yet. You can start one from a producer's or user's profile.",
+  },
+  'msg.novas': { pt: 'nova(s)', en: 'new' },
+  'msg.conversaCom': { pt: 'Conversa com', en: 'Conversation with' },
+  'msg.voltarMensagens': { pt: 'Voltar às mensagens', en: 'Back to messages' },
+  'msg.aindaNaoHa': { pt: 'Ainda não há mensagens. Escreve a primeira!', en: 'No messages yet. Write the first one!' },
+  'msg.placeholderMensagem': {
+    pt: 'Escreve a tua mensagem... (podes colar ou arrastar imagens diretamente para aqui)',
+    en: 'Write your message... (you can paste or drag images directly here)',
+  },
+  'msg.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
+  'msg.enviar': { pt: 'Enviar', en: 'Send' },
 }
 
 type LocaleContextType = {

@@ -58,7 +58,7 @@ export default function MeusItensPage() {
             <div>
               <strong>{item.titulo}</strong> · {CATEGORIAS[item.categoria] || item.categoria}
               <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                {item.taxa_desgaste > 0 ? `${item.taxa_desgaste}B/empréstimo` : 'Grátis'} ·{' '}
+                {item.taxa_desgaste > 0 ? `${item.taxa_desgaste}β/empréstimo` : 'Grátis'} ·{' '}
                 {item.disponivel ? 'Disponível' : 'Indisponível'}
               </p>
             </div>

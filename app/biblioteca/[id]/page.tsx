@@ -65,7 +65,7 @@ export default function ItemDetalhePage() {
     const saldoAtual = await obterSaldoAtual(userData.user.id)
     if (saldoAtual - custoTotal < SALDO_MINIMO) {
       setErro(
-        `Este pedido deixaria o teu saldo em ${(saldoAtual - custoTotal).toFixed(2)}B, abaixo do limite mínimo de ${SALDO_MINIMO}B. Escolhe um período mais curto ou espera que o teu saldo suba.`
+        `Este pedido deixaria o teu saldo em ${(saldoAtual - custoTotal).toFixed(2)}β, abaixo do limite mínimo de ${SALDO_MINIMO}β. Escolhe um período mais curto ou espera que o teu saldo suba.`
       )
       setAEnviar(false)
       return
@@ -117,7 +117,7 @@ export default function ItemDetalhePage() {
       </p>
       <p className="produto-preco">
         {item.taxa_desgaste > 0
-          ? `${item.taxa_desgaste}B${item.tipo_taxa === 'total' ? ' / empréstimo' : item.tipo_taxa === 'dia' ? ' / dia' : item.tipo_taxa === 'semana' ? ' / semana' : ' / mês'} (taxa de desgaste)`
+          ? `${item.taxa_desgaste}β${item.tipo_taxa === 'total' ? ' / empréstimo' : item.tipo_taxa === 'dia' ? ' / dia' : item.tipo_taxa === 'semana' ? ' / semana' : ' / mês'} (taxa de desgaste)`
           : 'Grátis'}
       </p>
       {item.descricao && <p>{item.descricao}</p>}
@@ -152,7 +152,7 @@ export default function ItemDetalhePage() {
           )}
           {item.taxa_desgaste > 0 && (
             <p>
-              Custo: <strong>{calcularCustoEmprestimo(item.taxa_desgaste, item.tipo_taxa, dataInicio, dataPrevista).toFixed(2)}B</strong>
+              Custo: <strong>{calcularCustoEmprestimo(item.taxa_desgaste, item.tipo_taxa, dataInicio, dataPrevista).toFixed(2)}β</strong>
               {' '}(taxa de desgaste, paga ao aceitares o empréstimo)
             </p>
           )}

@@ -480,7 +480,7 @@ export default function QuadroPedidos({
                         <>
                           <label>
                             Valor
-                            <input value="10B / hora (fixo)" disabled />
+                            <input value="10β / hora (fixo)" disabled />
                           </label>
                           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                             <label style={{ flex: '1 1 140px' }}>

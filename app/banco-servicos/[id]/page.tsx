@@ -74,7 +74,7 @@ export default function ServicoDetalhePage() {
 
     if (saldoAtual - custoPedido < SALDO_MINIMO) {
       setErro(
-        `Este pedido deixaria o teu saldo em ${(saldoAtual - custoPedido).toFixed(2)}B, abaixo do limite mínimo de ${SALDO_MINIMO}B. Pede menos horas ou espera que o teu saldo suba.`
+        `Este pedido deixaria o teu saldo em ${(saldoAtual - custoPedido).toFixed(2)}β, abaixo do limite mínimo de ${SALDO_MINIMO}β. Pede menos horas ou espera que o teu saldo suba.`
       )
       setAEnviar(false)
       return
@@ -124,7 +124,7 @@ export default function ServicoDetalhePage() {
       <p className="produto-local">
         Por: <a href={`/utilizadores/${servico.user_id}`}>{servico.perfis?.nome_exibicao || 'Utilizador'}</a>
       </p>
-      <p className="produto-preco">{servico.boletos_por_hora}B / hora</p>
+      <p className="produto-preco">{servico.boletos_por_hora}β / hora</p>
       <p className="produto-quantidade">
         Disponibilidade total: {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min / semana
       </p>
@@ -156,7 +156,7 @@ export default function ServicoDetalhePage() {
             Quantas horas precisas?
             <input type="number" step="0.5" min="0.5" value={horas} onChange={(e) => setHoras(e.target.value)} required />
           </label>
-          <p>Custo total: <strong>{custoTotal.toFixed(2)}B</strong></p>
+          <p>Custo total: <strong>{custoTotal.toFixed(2)}β</strong></p>
           <label>
             Mensagem (opcional)
             <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder="Ex: disponibilidade, detalhes do pedido..." />

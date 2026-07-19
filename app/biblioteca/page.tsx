@@ -333,7 +333,7 @@ export default function BibliotecaPage() {
                       <h3>{item.titulo}</h3>
                       <p className="produto-preco">
                         {item.taxa_desgaste > 0
-                          ? `${item.taxa_desgaste}B${item.tipo_taxa === 'total' ? ' / empréstimo' : item.tipo_taxa === 'dia' ? ' / dia' : item.tipo_taxa === 'semana' ? ' / semana' : ' / mês'}`
+                          ? `${item.taxa_desgaste}β${item.tipo_taxa === 'total' ? ' / empréstimo' : item.tipo_taxa === 'dia' ? ' / dia' : item.tipo_taxa === 'semana' ? ' / semana' : ' / mês'}`
                           : 'Grátis'}
                       </p>
                     </div>

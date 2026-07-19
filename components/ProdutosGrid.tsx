@@ -77,9 +77,9 @@ export default function ProdutosGrid({
                 ? 'Oferta (grátis)'
                 : produto.preco
                 ? produto.aceita_dinheiro && produto.aceita_boletos
-                  ? `${produto.preco.toFixed(2)}€ ou ${produto.preco.toFixed(2)}B / ${produto.unidade}`
+                  ? `${produto.preco.toFixed(2)}€ ou ${produto.preco.toFixed(2)}β / ${produto.unidade}`
                   : produto.aceita_boletos
-                  ? `${produto.preco.toFixed(2)}B / ${produto.unidade}`
+                  ? `${produto.preco.toFixed(2)}β / ${produto.unidade}`
                   : `${produto.preco.toFixed(2)}€ / ${produto.unidade}`
                 : 'Preço a combinar'}
             </p>

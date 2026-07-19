@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase'
 import type { ForumTopico, ForumCategoria } from '@/lib/supabase'
+import T from '@/components/T'
 
 export const dynamic = 'force-dynamic'
 
@@ -83,7 +84,7 @@ export default async function ForumPage({
     <section className="forum-page">
       <div className="forum-header">
         <div>
-          <h1>Fórum da comunidade</h1>
+          <h1><T k="forum.titulo" /></h1>
           <p>
             Espaço para produtores e consumidores partilharem experiências sobre
             agricultura, cooperativismo, produtos e tudo o que interessa à
@@ -95,7 +96,7 @@ export default async function ForumPage({
 
       <form className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
         <label style={{ flex: '2 1 260px' }}>
-          Pesquisar
+          <T k="forum.pesquisar" />
           <input
             type="text"
             name="pesquisa"
@@ -104,25 +105,25 @@ export default async function ForumPage({
           />
         </label>
         <label style={{ flex: '1 1 200px' }}>
-          Categoria
+          <T k="forum.categoria" />
           <select name="categoria" defaultValue={categoriaId}>
-            <option value="">Todas as categorias</option>
+            <option value=""><T k="forum.todasCategorias" /></option>
             {categorias.map((cat) => (
               <option key={cat.id} value={cat.id}>{cat.nome}</option>
             ))}
           </select>
         </label>
         <label style={{ flex: '1 1 160px' }}>
-          De
+          <T k="forum.de" />
           <input type="date" name="data_inicio" defaultValue={dataInicio} />
         </label>
         <label style={{ flex: '1 1 160px' }}>
-          Até
+          <T k="forum.ate" />
           <input type="date" name="data_fim" defaultValue={dataFim} />
         </label>
-        <button type="submit" className="btn btn-primary">Filtrar</button>
+        <button type="submit" className="btn btn-primary"><T k="forum.filtrar" /></button>
         {(categoriaId || pesquisa || dataInicio || dataFim) && (
-          <a href="/forum" className="btn btn-secondary">Limpar filtros</a>
+          <a href="/forum" className="btn btn-secondary"><T k="forum.limparFiltros" /></a>
         )}
       </form>
 
@@ -144,10 +145,10 @@ export default async function ForumPage({
         <div className="empty-state">
           <p style={{ margin: '0 0 1rem' }}>
             {categoriaId || pesquisa || dataInicio || dataFim
-              ? 'Nenhum tópico encontrado com estes filtros.'
-              : 'Ainda não há tópicos. Sê o primeiro a partilhar algo com a comunidade.'}
+              ? <T k="forum.nenhumTopico" />
+              : <T k="forum.aindaNaoHa" />}
           </p>
-          <a href="/forum/novo" className="btn btn-primary">Criar novo tópico</a>
+          <a href="/forum/novo" className="btn btn-primary"><T k="forum.criarTopico" /></a>
         </div>
       )}
 
@@ -156,18 +157,18 @@ export default async function ForumPage({
           <li key={topico.id}>
             <a href={`/forum/${topico.id}`} className="forum-topico-link">
               <div className="forum-topico-titulo">
-                {topico.fixado && <span className="forum-fixado">Fixado</span>}
+                {topico.fixado && <span className="forum-fixado"><T k="forum.fixado" /></span>}
                 {topico.titulo}
               </div>
               <div className="forum-topico-meta">
                 <span className="forum-topico-categoria">
-                  {topico.forum_categorias?.nome || 'Geral'}
+                  {topico.forum_categorias?.nome || <T k="forum.geral" />}
                 </span>
-                <span>{topico.forum_respostas?.[0]?.count ?? 0} respostas</span>
+                <span>{topico.forum_respostas?.[0]?.count ?? 0} <T k="forum.respostas" /></span>
               </div>
             </a>
             <p style={{ margin: '0 0 0.75rem', fontSize: '0.8rem', color: 'var(--texto-suave)' }}>
-              por <a href={`/utilizadores/${topico.autor_id}`}>{topico.perfis?.nome_exibicao || 'utilizador'}</a>
+              <T k="forum.por" /> <a href={`/utilizadores/${topico.autor_id}`}>{topico.perfis?.nome_exibicao || <T k="forum.utilizador" />}</a>
             </p>
           </li>
         ))}

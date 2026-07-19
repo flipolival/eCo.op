@@ -10,11 +10,24 @@ const SECCOES = [
   { chave: 'cadeia_circular' as const, titulo: 'Roteiro de Materiais', descricao: 'Matérias-primas, transformação, distribuição e reutilização de resíduos.' },
 ]
 
+const ICONES_CABECALHO = [
+  { chave: 'mercado' as const, icone: '🛒', titulo: 'Mercado' },
+  { chave: 'banco_servicos' as const, icone: '🕒', titulo: 'Banco de Serviços' },
+  { chave: 'biblioteca' as const, icone: '📦', titulo: 'Biblioteca de Coisas' },
+  { chave: 'cadeia_circular' as const, icone: '♻️', titulo: 'Roteiro de Materiais' },
+  { chave: 'forum' as const, icone: '💬', titulo: 'Fórum' },
+  { chave: 'mensagens' as const, icone: '✉️', titulo: 'Mensagens' },
+  { chave: 'notificacoes' as const, icone: '🔔', titulo: 'Notificações' },
+]
+
 type Preferencias = {
   mercado: boolean
   banco_servicos: boolean
   biblioteca: boolean
   cadeia_circular: boolean
+  forum: boolean
+  mensagens: boolean
+  notificacoes: boolean
 }
 
 const PREFERENCIAS_OMISSAO: Preferencias = {
@@ -22,6 +35,9 @@ const PREFERENCIAS_OMISSAO: Preferencias = {
   banco_servicos: true,
   biblioteca: true,
   cadeia_circular: true,
+  forum: true,
+  mensagens: true,
+  notificacoes: true,
 }
 
 export default function PreferenciasSeccoesPage() {
@@ -30,6 +46,7 @@ export default function PreferenciasSeccoesPage() {
   const [loading, setLoading] = useState(true)
   const [aGuardar, setAGuardar] = useState(false)
   const [guardado, setGuardado] = useState(false)
+  const [erro, setErro] = useState('')
 
   useEffect(() => {
     async function carregar() {
@@ -54,6 +71,9 @@ export default function PreferenciasSeccoesPage() {
           banco_servicos: data.banco_servicos ?? true,
           biblioteca: data.biblioteca ?? true,
           cadeia_circular: data.cadeia_circular ?? true,
+          forum: data.forum ?? true,
+          mensagens: data.mensagens ?? true,
+          notificacoes: data.notificacoes ?? true,
         })
       }
       setLoading(false)
@@ -67,11 +87,18 @@ export default function PreferenciasSeccoesPage() {
 
     setAGuardar(true)
     setGuardado(false)
+    setErro('')
     const supabase = createClient()
 
-    await supabase
+    const { error: erroSeccoes } = await supabase
       .from('preferencias_secoes')
       .upsert({ user_id: userId, ...preferencias }, { onConflict: 'user_id' })
+
+    if (erroSeccoes) {
+      setErro('Não foi possível guardar: ' + erroSeccoes.message)
+      setAGuardar(false)
+      return
+    }
 
     // Desativar uma secção desativa também as notificações correspondentes
     // (nunca as volta a ligar sozinho ao reativar a secção — isso continua
@@ -84,6 +111,7 @@ export default function PreferenciasSeccoesPage() {
     if (!preferencias.biblioteca) notificacoesParaDesligar.pedidos_biblioteca = false
     if (!preferencias.biblioteca) notificacoesParaDesligar.novos_itens_biblioteca = false
     if (!preferencias.cadeia_circular) notificacoesParaDesligar.novos_materiais_circulares = false
+    if (!preferencias.cadeia_circular) notificacoesParaDesligar.pedidos_circular = false
 
     if (Object.keys(notificacoesParaDesligar).length > 0) {
       await supabase
@@ -127,13 +155,36 @@ export default function PreferenciasSeccoesPage() {
           </label>
         ))}
 
+        <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '0.5rem 0' }} />
+
+        <p style={{ margin: 0 }}>
+          <strong>Ícones do cabeçalho (telemóvel)</strong>
+          <br />
+          <small style={{ color: 'var(--texto-suave)' }}>
+            Escolhe que ícones de acesso rápido aparecem no topo da app quando usada no telemóvel.
+          </small>
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+          {ICONES_CABECALHO.map((icone) => (
+            <label key={icone.chave} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flex: '0 0 auto' }}>
+              <input
+                type="checkbox"
+                checked={preferencias[icone.chave]}
+                onChange={(e) => setPreferencias({ ...preferencias, [icone.chave]: e.target.checked })}
+              />
+              <span>{icone.icone} {icone.titulo}</span>
+            </label>
+          ))}
+        </div>
+
         <div className="form-row">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? 'A guardar...' : 'Guardar'}
           </button>
           <a href="/perfil" className="btn btn-secondary">Voltar ao perfil</a>
         </div>
-        {guardado && <p className="form-mensagem">Preferências guardadas.</p>}
+        {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+        {guardado && !erro && <p className="form-mensagem">Preferências guardadas.</p>}
       </form>
     </section>
   )

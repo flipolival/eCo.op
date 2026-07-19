@@ -197,6 +197,54 @@ const TRADUCOES: Traducoes = {
   'bib.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'bib.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
   'bib.disponiveis': { pt: 'Coisas disponíveis', en: 'Available things' },
+
+  // Roteiro de Materiais
+  'roteiro.titulo': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
+  'roteiro.cancelar': { pt: 'Cancelar', en: 'Cancel' },
+  'roteiro.publicar': { pt: 'Publicar', en: 'Publish' },
+  'roteiro.tituloItem': { pt: 'Título', en: 'Title' },
+  'roteiro.etapaCadeia': { pt: 'Etapa da cadeia', en: 'Chain stage' },
+  'roteiro.categoria': { pt: 'Categoria', en: 'Category' },
+  'roteiro.vemDe': { pt: 'Este material vem de... (opcional)', en: 'This material comes from... (optional)' },
+  'roteiro.descricao': { pt: 'Descrição', en: 'Description' },
+  'roteiro.fotoOpcional': { pt: 'Foto (opcional)', en: 'Photo (optional)' },
+  'roteiro.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
+  'roteiro.disponiveis': { pt: 'Materiais disponíveis', en: 'Available materials' },
+  'roteiro.pesquisar': { pt: 'Pesquisar', en: 'Search' },
+  'roteiro.todasEtapas': { pt: 'Todas as etapas', en: 'All stages' },
+  'roteiro.materiaPrima': { pt: 'Matéria-prima', en: 'Raw material' },
+  'roteiro.materiaPrimaDesc': {
+    pt: 'Materiais em bruto, sobras ou excedentes — doados ou vendidos a valores baixos.',
+    en: 'Raw materials, leftovers, or surplus — donated or sold at low prices.',
+  },
+  'roteiro.transformacao': { pt: 'Transformação', en: 'Transformation' },
+  'roteiro.transformacaoDesc': {
+    pt: 'Quem transforma matérias-primas em algo novo (oficinas, artesãos, pequenas indústrias).',
+    en: 'Those who transform raw materials into something new (workshops, craftspeople, small industries).',
+  },
+  'roteiro.reutilizacao': { pt: 'Reutilização de resíduos', en: 'Waste reuse' },
+  'roteiro.reutilizacaoDesc': {
+    pt: 'Resíduos ou sobras que podem voltar a entrar na cadeia como nova matéria-prima.',
+    en: 'Waste or leftovers that can re-enter the chain as new raw material.',
+  },
+
+  // Fórum
+  'forum.titulo': { pt: 'Fórum da comunidade', en: 'Community forum' },
+  'forum.pesquisar': { pt: 'Pesquisar', en: 'Search' },
+  'forum.categoria': { pt: 'Categoria', en: 'Category' },
+  'forum.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
+  'forum.de': { pt: 'De', en: 'From' },
+  'forum.ate': { pt: 'Até', en: 'To' },
+  'forum.filtrar': { pt: 'Filtrar', en: 'Filter' },
+  'forum.limparFiltros': { pt: 'Limpar filtros', en: 'Clear filters' },
+  'forum.nenhumTopico': { pt: 'Nenhum tópico encontrado com estes filtros.', en: 'No topics found with these filters.' },
+  'forum.aindaNaoHa': { pt: 'Ainda não há tópicos. Sê o primeiro a partilhar algo com a comunidade.', en: 'There are no topics yet. Be the first to share something with the community.' },
+  'forum.criarTopico': { pt: 'Criar novo tópico', en: 'Create new topic' },
+  'forum.fixado': { pt: 'Fixado', en: 'Pinned' },
+  'forum.respostas': { pt: 'respostas', en: 'replies' },
+  'forum.geral': { pt: 'Geral', en: 'General' },
+  'forum.por': { pt: 'por', en: 'by' },
+  'forum.utilizador': { pt: 'utilizador', en: 'user' },
 }
 
 type LocaleContextType = {

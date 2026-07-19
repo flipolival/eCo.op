@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotoPublicacao } from '@/lib/fotoPublicacao'
+import { useLocale } from '@/lib/i18n'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
 import type { MaterialCircular, PontoMapa } from '@/lib/supabase'
@@ -19,6 +20,9 @@ const CATEGORIAS = [
 ]
 
 export default function CadeiaCircularPage() {
+  const { t } = useLocale()
+  const ETAPA_NOME: Record<string, string> = { materia_prima: t('roteiro.materiaPrima'), transformacao: t('roteiro.transformacao'), reutilizacao: t('roteiro.reutilizacao') }
+  const ETAPA_DESC: Record<string, string> = { materia_prima: t('roteiro.materiaPrimaDesc'), transformacao: t('roteiro.transformacaoDesc'), reutilizacao: t('roteiro.reutilizacaoDesc') }
   const [userId, setUserId] = useState<string | null>(null)
   const [materiais, setMateriais] = useState<MaterialCircular[]>([])
   const [loading, setLoading] = useState(true)
@@ -134,7 +138,7 @@ export default function CadeiaCircularPage() {
       excluirUserId: userId,
       tipo: 'novo_material_circular',
       titulo: 'Nova publicação no Roteiro de Materiais',
-      mensagem: `"${novoMaterial.titulo}" (${ETAPAS.find((e) => e.valor === etapa)?.nome}) foi acabado de publicar.`,
+      mensagem: `"${novoMaterial.titulo}" (${ETAPA_NOME[etapa]}) foi acabado de publicar.`,
       link: `/cadeia-circular/${novoMaterial.id}`,
     })
 
@@ -169,7 +173,7 @@ export default function CadeiaCircularPage() {
     <section className="produtos-page">
       <div className="forum-header">
         <div>
-          <h1>Roteiro de Materiais</h1>
+          <h1>{t('roteiro.titulo')}</h1>
           <p>
             Ligar quem tem matérias-primas (doadas ou vendidas a valores baixos) a quem as transforma,
             e a quem reaproveita os resíduos que sobram — fechando o ciclo da economia circular.
@@ -179,7 +183,7 @@ export default function CadeiaCircularPage() {
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <a href="/cadeia-circular/mapa" className="btn btn-secondary">Ver mapa de rotas</a>
             <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-              {mostrarForm ? 'Cancelar' : 'Publicar'}
+              {mostrarForm ? t('roteiro.cancelar') : t('roteiro.publicar')}
             </button>
           </div>
           {userId && (
@@ -200,24 +204,24 @@ export default function CadeiaCircularPage() {
       {mostrarForm && (
         <form onSubmit={publicar} className="form" style={{ background: 'white', padding: '1.5rem', borderRadius: '6px', border: '1px solid var(--borda)', marginBottom: '2rem' }}>
           <label>
-            Título
+            {t('roteiro.tituloItem')}
             <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
           </label>
 
           <label>
-            Etapa da cadeia
+            {t('roteiro.etapaCadeia')}
             <select value={etapa} onChange={(e) => setEtapa(e.target.value)}>
               {ETAPAS.map((e) => (
-                <option key={e.valor} value={e.valor}>{e.nome}</option>
+                <option key={e.valor} value={e.valor}>{ETAPA_NOME[e.valor]}</option>
               ))}
             </select>
           </label>
           <p style={{ margin: '-0.5rem 0 0', fontSize: '0.8rem', color: 'var(--texto-suave)' }}>
-            {ETAPAS.find((e) => e.valor === etapa)?.descricao}
+            {ETAPA_DESC[etapa]}
           </p>
 
           <label>
-            Categoria
+            {t('roteiro.categoria')}
             <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
               {CATEGORIAS.map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -308,14 +312,14 @@ export default function CadeiaCircularPage() {
 
           {materiais.length > 0 && (
             <label>
-              Este material vem de... (opcional)
+              {t('roteiro.vemDe')}
               <select value={origemId} onChange={(e) => setOrigemId(e.target.value)}>
                 <option value="">Não continua nenhuma publicação existente</option>
                 {ETAPAS.filter((e) => ETAPAS.findIndex((x) => x.valor === e.valor) < ETAPAS.findIndex((x) => x.valor === etapa) || (etapa === 'transformacao' && e.valor === 'transformacao')).map((etapaPrecedente) => {
                   const opcoes = materiais.filter((m) => m.etapa === etapaPrecedente.valor)
                   if (opcoes.length === 0) return null
                   return (
-                    <optgroup key={etapaPrecedente.valor} label={etapaPrecedente.nome}>
+                    <optgroup key={etapaPrecedente.valor} label={ETAPA_NOME[etapaPrecedente.valor]}>
                       {opcoes.map((m) => (
                         <option key={m.id} value={m.id}>{m.titulo}{m.localidade ? ` (${m.localidade})` : ''}</option>
                       ))}
@@ -331,25 +335,25 @@ export default function CadeiaCircularPage() {
           )}
 
           <label>
-            Descrição
+            {t('roteiro.descricao')}
             <textarea rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
           </label>
           <label>
-            Foto (opcional)
+            {t('roteiro.fotoOpcional')}
             <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
           </label>
 
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
-            {aPublicar ? 'A publicar...' : 'Publicar'}
+            {aPublicar ? t('roteiro.aPublicar') : t('roteiro.publicar')}
           </button>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         </form>
       )}
 
-      <h2 style={{ marginTop: '2rem' }}>Materiais disponíveis</h2>
+      <h2 style={{ marginTop: '2rem' }}>{t('roteiro.disponiveis')}</h2>
 
       <label style={{ display: 'block', maxWidth: '360px', marginBottom: '1rem' }}>
-        Pesquisar
+        {t('roteiro.pesquisar')}
         <input
           type="text"
           value={pesquisa}
@@ -364,7 +368,7 @@ export default function CadeiaCircularPage() {
           style={!filtroEtapa ? { background: 'var(--verde-oliva)', color: 'white' } : undefined}
           onClick={() => setFiltroEtapa('')}
         >
-          Todas as etapas
+          {t('roteiro.todasEtapas')}
         </button>
         {ETAPAS.map((e) => (
           <button
@@ -373,7 +377,7 @@ export default function CadeiaCircularPage() {
             style={filtroEtapa === e.valor ? { background: 'var(--verde-oliva)', color: 'white' } : undefined}
             onClick={() => setFiltroEtapa(e.valor)}
           >
-            {e.nome}
+            {ETAPA_NOME[e.valor]}
           </button>
         ))}
       </div>
@@ -398,7 +402,7 @@ export default function CadeiaCircularPage() {
                       ) : (
                         <div className="produto-imagem-placeholder" aria-hidden="true">♻️</div>
                       )}
-                      <span className="produto-badge">{ETAPAS.find((e) => e.valor === material.etapa)?.nome}</span>
+                      <span className="produto-badge">{ETAPA_NOME[material.etapa]}</span>
                     </div>
                     <div className="produto-info">
                       <p className="forum-topico-categoria">{material.categoria}</p>

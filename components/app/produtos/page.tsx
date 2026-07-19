@@ -1,0 +1,153 @@
+import { createClient } from '@/lib/supabase'
+import type { Produto, ForumCategoria } from '@/lib/supabase'
+import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
+import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
+import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
+import T from '@/components/T'
+
+// Garante que esta página vai sempre buscar dados atuais ao Supabase,
+// em vez de mostrar uma versão em cache/desatualizada.
+export const dynamic = 'force-dynamic'
+
+// Esta página corre no servidor. Em produção, troca para o cliente
+// com service role ou usa Server Components com @supabase/ssr no servidor.
+async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?: string, precoMax?: string): Promise<Produto[]> {
+  const supabase = createClient()
+
+  // Quando há filtro de categoria, vai primeiro buscar os ids dos produtos
+  // associados a essa categoria na tabela de relação produto_categorias
+  // (um produto pode ter várias categorias).
+  let idsComCategoria: string[] | null = null
+  if (categoriaId) {
+    const { data: relacoes } = await supabase
+      .from('produto_categorias')
+      .select('produto_id')
+      .eq('categoria_id', categoriaId)
+    idsComCategoria = (relacoes || []).map((r: any) => r.produto_id)
+    if (idsComCategoria.length === 0) return []
+  }
+
+  let query = supabase
+    .from('produtos')
+    .select('*, produtores(*), produto_categorias(categorias(*))')
+    .eq('ativo', true)
+
+  if (idsComCategoria) {
+    query = query.in('id', idsComCategoria)
+  }
+
+  // Pesquisa por palavra-chave no título ou na descrição do produto.
+  // Usa-se ilike (case-insensitive) e escapam-se os caracteres especiais
+  // do PostgREST (%, ,) para evitar quebrar a query com input do utilizador.
+  if (pesquisa) {
+    const termo = pesquisa.trim().replace(/[%,]/g, ' ').replace(/\s+/g, ' ')
+    if (termo) {
+      query = query.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%`)
+    }
+  }
+
+  // Filtro de preço máx. — visível para todos os utilizadores na interface.
+  if (precoMax) {
+    const valor = parseFloat(precoMax)
+    if (!isNaN(valor)) query = query.lte('preco', valor)
+  }
+
+
+  const { data, error } = await query.order('criado_em', { ascending: false })
+
+  if (error) {
+    console.error(error)
+    return []
+  }
+
+  let produtos = (data as unknown as Produto[]) || []
+
+  // Achata a relação produto_categorias -> categorias para facilitar o uso na UI
+  produtos = produtos.map((p: any) => ({
+    ...p,
+    categorias: (p.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
+  }))
+
+  // Filtro de localidade é aplicado aqui porque está numa tabela relacionada
+  // (produtores), e faz-se uma comparação parcial e sem distinguir maiúsculas/minúsculas.
+  if (localidade) {
+    const termo = localidade.toLowerCase()
+    produtos = produtos.filter((p) =>
+      p.produtores?.localidade?.toLowerCase().includes(termo)
+    )
+  }
+
+  return produtos
+}
+
+async function getCategorias(): Promise<ForumCategoria[]> {
+  const supabase = createClient()
+  const { data } = await supabase.from('categorias').select('*').order('nome')
+  return (data as unknown as ForumCategoria[]) || []
+}
+
+export default async function ProdutosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ categoria?: string; localidade?: string; pesquisa?: string; preco_max?: string }>
+}) {
+  const resolvedSearchParams = await searchParams
+  const categoriaId = resolvedSearchParams.categoria || ''
+  const localidade = resolvedSearchParams.localidade || ''
+  const pesquisa = resolvedSearchParams.pesquisa || ''
+  const precoMax = resolvedSearchParams.preco_max || ''
+
+  const [produtos, categorias] = await Promise.all([
+    getProdutos(categoriaId, localidade, pesquisa, precoMax),
+    getCategorias(),
+  ])
+
+  return (
+    <section className="produtos-page">
+      <div className="forum-header">
+        <h1><T k="produtos.titulo" /></h1>
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <a href="/produtos/pedidos" className="btn btn-secondary"><T k="produtos.pedidos" /></a>
+          <BotaoAdicionarProduto />
+        </div>
+      </div>
+
+      <form className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
+        <label style={{ flex: '2 1 260px' }}>
+          <T k="produtos.pesquisar" />
+          <input
+            type="text"
+            name="pesquisa"
+            defaultValue={pesquisa}
+            placeholder="Ex: mel, tomate, queijo..."
+          />
+        </label>
+        <label style={{ flex: '1 1 200px' }}>
+          <T k="produtos.categoria" />
+          <select name="categoria" defaultValue={categoriaId}>
+            <option value=""><T k="produtos.todasCategorias" /></option>
+            {categorias.map((cat) => (
+              <option key={cat.id} value={cat.id}>{cat.nome}</option>
+            ))}
+          </select>
+        </label>
+        <label style={{ flex: '1 1 200px' }}>
+          <T k="produtos.localidade" />
+          <input
+            type="text"
+            name="localidade"
+            defaultValue={localidade}
+            placeholder="Ex: Braga, Sintra..."
+          />
+        </label>
+        <FiltroPrecoNegocio precoMax={precoMax} />
+        <button type="submit" className="btn btn-primary"><T k="produtos.filtrar" /></button>
+        {(categoriaId || localidade || pesquisa || precoMax) && (
+          <a href="/produtos" className="btn btn-secondary"><T k="produtos.limparFiltros" /></a>
+        )}
+      </form>
+
+      <FiltroRegiaoProdutos produtos={produtos} temFiltros={!!(categoriaId || localidade || pesquisa || precoMax)} termoPesquisa={pesquisa} />
+    </section>
+  )
+}

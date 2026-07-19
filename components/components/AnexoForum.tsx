@@ -1,0 +1,35 @@
+type Props = {
+  url?: string | null
+  nome?: string | null
+  tipo?: string | null
+}
+
+export default function AnexoForum({ url, nome, tipo }: Props) {
+  if (!url) return null
+
+  const ehImagem = tipo?.startsWith('image/')
+
+  if (ehImagem) {
+    return (
+      <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '0.6rem' }}>
+        <img
+          src={url}
+          alt={nome || 'Imagem anexada'}
+          style={{ maxWidth: '260px', maxHeight: '260px', borderRadius: '8px', border: '1px solid var(--borda)', display: 'block' }}
+        />
+      </a>
+    )
+  }
+
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="btn btn-secondary"
+      style={{ display: 'inline-block', marginTop: '0.6rem', fontSize: '0.85rem' }}
+    >
+      📎 {nome || 'Ficheiro anexado'}
+    </a>
+  )
+}

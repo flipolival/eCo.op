@@ -1,0 +1,95 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase'
+import type { Produto } from '@/lib/supabase'
+import NotificarProcuraSemResultado from './NotificarProcuraSemResultado'
+
+export default function ProdutosGrid({
+  produtos,
+  temFiltros,
+  termoPesquisa,
+}: {
+  produtos: Produto[]
+  temFiltros: boolean
+  termoPesquisa?: string
+}) {
+  const [tipo, setTipo] = useState<'consumidor' | 'negocio'>('consumidor')
+
+  useEffect(() => {
+    async function verificar() {
+      const supabase = createClient()
+      const { data: userData } = await supabase.auth.getUser()
+      if (!userData.user) return
+
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('tipo')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+
+      if (perfil?.tipo === 'negocio') setTipo('negocio')
+    }
+    verificar()
+  }, [])
+
+  // Um produto sem os campos definidos (produtos antigos) é tratado como
+  // visível por omissão, para não desaparecer produtos já existentes.
+  const produtosVisiveis = produtos.filter((p) =>
+    tipo === 'negocio' ? p.visivel_negocio !== false : p.visivel_consumidor !== false
+  )
+
+  if (produtosVisiveis.length === 0) {
+    if (termoPesquisa) {
+      return <NotificarProcuraSemResultado termo={termoPesquisa} />
+    }
+    return (
+      <p className="empty-state">
+        {temFiltros
+          ? 'Nenhum produto encontrado com estes filtros.'
+          : 'Ainda não há produtos publicados. Volta em breve — os produtores estão a preparar os seus catálogos.'}
+      </p>
+    )
+  }
+
+  return (
+    <div className="produtos-grid">
+      {produtosVisiveis.map((produto) => (
+        <a key={produto.id} href={`/produtos/${produto.id}`} className="produto-card">
+          <div className="produto-imagem">
+            {produto.fotos?.[0] ? (
+              <img src={produto.fotos[0]} alt={produto.titulo} />
+            ) : (
+              <div className="produto-imagem-placeholder" aria-hidden="true">🌿</div>
+            )}
+          </div>
+          <div className="produto-info">
+            <h3>{produto.titulo}</h3>
+            {produto.categorias && produto.categorias.length > 0 && (
+              <div className="forum-categorias" style={{ margin: '0.25rem 0' }}>
+                {produto.categorias.map((cat) => (
+                  <span key={cat.id} className="forum-categoria-badge">{cat.nome}</span>
+                ))}
+              </div>
+            )}
+            <p className="produto-preco">
+              {produto.eh_doacao
+                ? 'Oferta (grátis)'
+                : produto.preco
+                ? produto.aceita_dinheiro && produto.aceita_boletos
+                  ? `${produto.preco.toFixed(2)}€ ou ${produto.preco.toFixed(2)}B / ${produto.unidade}`
+                  : produto.aceita_boletos
+                  ? `${produto.preco.toFixed(2)}B / ${produto.unidade}`
+                  : `${produto.preco.toFixed(2)}€ / ${produto.unidade}`
+                : 'Preço a combinar'}
+            </p>
+            <p className="produto-quantidade">
+              {produto.quantidade_disponivel} {produto.unidade} disponíve{produto.quantidade_disponivel === 1 ? 'l' : 'is'}
+              {produto.produtores?.localidade ? ` · ${produto.produtores.localidade}` : ''}
+            </p>
+          </div>
+        </a>
+      ))}
+    </div>
+  )
+}

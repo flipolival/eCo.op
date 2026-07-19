@@ -1,0 +1,378 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase'
+import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
+import CestoBoletos from '@/components/CestoBoletos'
+import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
+import QuadroPedidos from '@/components/QuadroPedidos'
+import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
+import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
+import { enviarFotoPublicacao } from '@/lib/fotoPublicacao'
+import { useLocale } from '@/lib/i18n'
+import type { ItemBiblioteca, PontoMapa } from '@/lib/supabase'
+
+const CATEGORIAS_BASE = [
+  { valor: 'ferramentas', nome: 'Ferramentas' },
+  { valor: 'jardim', nome: 'Jardim' },
+  { valor: 'cozinha', nome: 'Cozinha' },
+  { valor: 'eletronica', nome: 'Eletrónica' },
+  { valor: 'desporto', nome: 'Desporto' },
+  { valor: 'outro', nome: 'Outro' },
+]
+
+export default function BibliotecaPage() {
+  const { t } = useLocale()
+  const [userId, setUserId] = useState<string | null>(null)
+  const [saldo, setSaldo] = useState<number | null>(null)
+  const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
+  const [itens, setItens] = useState<ItemBiblioteca[]>([])
+  const [categorias, setCategorias] = useState(CATEGORIAS_BASE)
+  const [loading, setLoading] = useState(true)
+  const [filtroCategoria, setFiltroCategoria] = useState('')
+  const [pesquisa, setPesquisa] = useState('')
+  const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
+
+  const [titulo, setTitulo] = useState('')
+  const [categoria, setCategoria] = useState('ferramentas')
+  const [descricao, setDescricao] = useState('')
+  const [foto, setFoto] = useState<File | null>(null)
+  const [erroForm, setErroForm] = useState('')
+  const [taxaDesgaste, setTaxaDesgaste] = useState('0')
+  const [tipoTaxa, setTipoTaxa] = useState('total')
+  const [aPublicar, setAPublicar] = useState(false)
+  const [mostrarForm, setMostrarForm] = useState(false)
+  const [mostrarPedido, setMostrarPedido] = useState(false)
+  const [refreshPedidos, setRefreshPedidos] = useState(0)
+
+  async function carregar() {
+    const supabase = createClient()
+    const { data: userData } = await supabase.auth.getUser()
+
+    if (userData.user) {
+      setUserId(userData.user.id)
+      const s = await obterSaldoAtual(userData.user.id)
+      setSaldo(s)
+
+      const d = await obterDiasSemUso(userData.user.id)
+      setDiasSemUso(d)
+    }
+
+    const { data } = await supabase
+      .from('biblioteca_itens')
+      .select('*')
+      .eq('disponivel', true)
+      .order('criado_em', { ascending: false })
+
+    let lista = (data as unknown as ItemBiblioteca[]) || []
+    const ids = [...new Set(lista.map((i) => i.user_id))]
+    if (ids.length > 0) {
+      const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
+      const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      lista = lista.map((i) => ({ ...i, perfis: mapa.get(i.user_id) }))
+    }
+
+    setItens(lista)
+
+    const { data: categoriasDb } = await supabase
+      .from('categorias_biblioteca')
+      .select('valor, nome')
+      .order('nome')
+    if (categoriasDb && categoriasDb.length > 0) {
+      setCategorias(categoriasDb)
+    }
+
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    carregar()
+  }, [])
+
+  async function publicarItem(e: React.FormEvent) {
+    e.preventDefault()
+    if (!userId) {
+      window.location.href = '/login'
+      return
+    }
+    setAPublicar(true)
+    setErroForm('')
+    const supabase = createClient()
+
+    let fotoUrl: string | null = null
+    if (foto) {
+      const resultado = await enviarFotoPublicacao(foto, userId)
+      if ('erro' in resultado) {
+        setErroForm(resultado.erro)
+        setAPublicar(false)
+        return
+      }
+      fotoUrl = resultado.url
+    }
+
+    const { data: itemCriado, error } = await supabase
+      .from('biblioteca_itens')
+      .insert({
+        user_id: userId,
+        titulo,
+        categoria,
+        descricao,
+        foto_url: fotoUrl,
+        taxa_desgaste: parseFloat(taxaDesgaste) || 0,
+        tipo_taxa: tipoTaxa,
+      })
+      .select('*')
+      .single()
+
+    if (error || !itemCriado) {
+      setErroForm('Não foi possível publicar: ' + (error?.message || ''))
+      setAPublicar(false)
+      return
+    }
+
+    {
+      await enviarNotificacaoNovidade({
+        categoria: 'novos_itens_biblioteca',
+        excluirUserId: userId,
+        tipo: 'novo_item_biblioteca',
+        titulo: 'Novo item na Biblioteca de Coisas',
+        mensagem: `"${itemCriado.titulo}" foi acabado de publicar.`,
+        link: '/biblioteca',
+      })
+
+      setTitulo('')
+      setDescricao('')
+      setFoto(null)
+      setTaxaDesgaste('0')
+      setTipoTaxa('total')
+      setMostrarForm(false)
+      await carregar()
+    }
+    setAPublicar(false)
+  }
+
+  if (loading) return <p>A carregar...</p>
+
+  const itensFiltrados = itens
+    .filter((i) => i.user_id !== userId)
+    .filter((i) => (filtroCategoria ? i.categoria === filtroCategoria : true))
+    .filter((i) => {
+      if (!pesquisa.trim()) return true
+      const termo = pesquisa.trim().toLowerCase()
+      return i.titulo.toLowerCase().includes(termo) || (i.descricao || '').toLowerCase().includes(termo)
+    })
+
+  return (
+    <section className="produtos-page">
+      <div className="forum-header" style={{ alignItems: 'center' }}>
+        <div>
+          <h1>{t('bib.titulo')}</h1>
+          <p>
+            Empresta e pede emprestado ferramentas e objetos à comunidade. Quem
+            empresta pode definir uma taxa de desgaste, cobrada em boletos — a
+            moeda interna que perde 1% de valor a cada 24h.
+          </p>
+        </div>
+        {userId && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', width: '380px' }}>
+            <CestoBoletos diasSemUso={diasSemUso} compacto mostrarLegenda={false} />
+            <div style={{ textAlign: 'left' }}>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>O teu Cesto de Boletos</p>
+              <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
+                {saldo?.toFixed(2)} boletos
+              </p>
+              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver carteira e histórico</a>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', margin: '1rem 0' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+            {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
+          </button>
+          <button
+            className="btn btn-secondary"
+            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+            onClick={() => setMostrarPedido(!mostrarPedido)}
+          >
+            {mostrarPedido ? t('bib.cancelar') : t('bib.pedirAlgo')}
+          </button>
+        </div>
+
+        {userId && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.5rem', width: '380px' }}>
+            <a
+              href="/biblioteca/emprestimos"
+              className="btn btn-secondary"
+              style={{ whiteSpace: 'nowrap', background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+            >
+              Os meus empréstimos
+            </a>
+            <a href="/biblioteca/meus-itens" className="btn btn-secondary" style={{ whiteSpace: 'nowrap' }}>As minhas coisas</a>
+          </div>
+        )}
+      </div>
+
+      <QuadroPedidos
+        variant="formulario"
+        tabela="pedidos_biblioteca"
+        categorias={categorias}
+        userId={userId}
+        aberto={mostrarPedido}
+        onFecharForm={() => setMostrarPedido(false)}
+        onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
+        tipoNotificacao="resposta_pedido_biblioteca"
+        linkNotificacao="/biblioteca"
+        placeholderTitulo="Ex: Preciso de um berbequim emprestado este fim de semana"
+        tabelaCategorias="categorias_biblioteca"
+        onCategoriaCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
+      />
+
+      {mostrarForm && (
+        <form onSubmit={publicarItem} className="form dashboard-novo-produto">
+          <label>
+            {t('bib.tituloItem')}
+            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder="Ex: Berbequim Bosch" />
+          </label>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <label style={{ flex: '1 1 200px' }}>
+              {t('bib.categoria')}
+              <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+                {categorias.map((c) => (
+                  <option key={c.valor} value={c.valor}>{c.nome}</option>
+                ))}
+              </select>
+            </label>
+            <NovaCategoriaGenerica
+              tabela="categorias_biblioteca"
+              pequeno
+              onCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
+            />
+          </div>
+          <div className="form-row">
+            <label>
+              {t('bib.taxaDesgaste')}
+              <input type="number" step="0.5" min="0" value={taxaDesgaste} onChange={(e) => setTaxaDesgaste(e.target.value)} />
+            </label>
+            <label>
+              {t('bib.tipoTaxa')}
+              <select value={tipoTaxa} onChange={(e) => setTipoTaxa(e.target.value)}>
+                <option value="total">{t('bib.valorTotalFixo')}</option>
+                <option value="dia">{t('bib.porDia')}</option>
+                <option value="semana">{t('bib.porSemana')}</option>
+                <option value="mes">{t('bib.porMes')}</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            {t('bib.descricao')}
+            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Estado do item, condições de uso, etc." />
+          </label>
+          <label>
+            {t('bib.fotoOpcional')}
+            <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={aPublicar}>
+            {aPublicar ? t('bib.aPublicar') : t('bib.publicarItem')}
+          </button>
+          {erroForm && <p className="form-mensagem form-mensagem--erro">{erroForm}</p>}
+        </form>
+      )}
+
+      <div className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
+        <label style={{ flex: '2 1 260px' }}>
+          {t('bib.pesquisar')}
+          <input
+            type="text"
+            value={pesquisa}
+            onChange={(e) => setPesquisa(e.target.value)}
+            placeholder="Ex: berbequim, escada..."
+          />
+        </label>
+        <label style={{ flex: '1 1 200px' }}>
+          {t('bib.categoria')}
+          <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
+            <option value="">{t('bib.todasCategorias')}</option>
+            {categorias.map((c) => (
+              <option key={c.valor} value={c.valor}>{c.nome}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <FiltroRegiaoGenerico
+        itens={itensFiltrados}
+        obterRegiaoDoItem={() => null}
+        obterUserIdDoItem={(item) => item.user_id}
+        onRegiaoAtivaChange={setRegiaoAtiva}
+        renderLista={(lista) => (
+          <>
+            <h2 style={{ marginTop: '1rem' }}>{t('bib.disponiveis')}</h2>
+
+            {lista.length === 0 && (
+              <p className="empty-state">Ainda não há itens publicados nesta categoria.</p>
+            )}
+
+            <div className="produtos-grid">
+              {lista.map((item) => (
+                <div key={item.id} className="produto-card" style={{ position: 'relative' }}>
+                  <a href={`/biblioteca/${item.id}`} style={{ display: 'block' }}>
+                    <div className="produto-imagem">
+                      {item.foto_url ? (
+                        <img src={item.foto_url} alt={item.titulo} />
+                      ) : (
+                        <div className="produto-imagem-placeholder" aria-hidden="true">📦</div>
+                      )}
+                      <span className="produto-badge">
+                        {categorias.find((c) => c.valor === item.categoria)?.nome || item.categoria}
+                      </span>
+                    </div>
+                    <div className="produto-info">
+                      <h3>{item.titulo}</h3>
+                      <p className="produto-preco">
+                        {item.taxa_desgaste > 0
+                          ? `${item.taxa_desgaste}B${item.tipo_taxa === 'total' ? ' / empréstimo' : item.tipo_taxa === 'dia' ? ' / dia' : item.tipo_taxa === 'semana' ? ' / semana' : ' / mês'}`
+                          : 'Grátis'}
+                      </p>
+                    </div>
+                  </a>
+                  <p className="produto-local" style={{ padding: '0 1rem 1rem' }}>
+                    Por: <a href={`/utilizadores/${item.user_id}`}>{item.perfis?.nome_exibicao || 'Utilizador'}</a>
+                  </p>
+                  {userId === item.user_id && (
+                    <a
+                      href={`/biblioteca/${item.id}/editar`}
+                      className="btn btn-secondary"
+                      style={{ position: 'absolute', top: '0.75rem', right: '0.75rem', fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
+                    >
+                      Editar
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      />
+
+      <QuadroPedidos
+        variant="lista"
+        refreshKey={refreshPedidos}
+        tabela="pedidos_biblioteca"
+        categorias={categorias}
+        userId={userId}
+        aberto={mostrarPedido}
+        onFecharForm={() => setMostrarPedido(false)}
+        tipoNotificacao="resposta_pedido_biblioteca"
+        linkNotificacao="/biblioteca"
+        placeholderTitulo="Ex: Preciso de um berbequim emprestado este fim de semana"
+        textoBotaoResponder="Tenho isto"
+        formularioOferta="item_biblioteca"
+        pesquisa={pesquisa}
+        regiaoAtiva={regiaoAtiva}
+      />
+    </section>
+  )
+}

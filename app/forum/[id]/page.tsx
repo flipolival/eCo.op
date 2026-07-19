@@ -10,8 +10,10 @@ import EditorMensagemForum from '@/components/EditorMensagemForum'
 import AnexoForum from '@/components/AnexoForum'
 import SeletorAnexoForum from '@/components/SeletorAnexoForum'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
+import { useLocale } from '@/lib/i18n'
 
 export default function TopicoPage() {
+  const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const [topico, setTopico] = useState<ForumTopico | null>(null)
   const [respostas, setRespostas] = useState<ForumResposta[]>([])
@@ -101,7 +103,7 @@ export default function TopicoPage() {
     }
 
     if (!novaResposta.trim()) {
-      setErro('Escreve uma resposta antes de enviar.')
+      setErro(t('forum.escreveResposta'))
       setEnviando(false)
       return
     }
@@ -176,7 +178,7 @@ export default function TopicoPage() {
   }
 
   async function handleEliminarTopico() {
-    const confirmar = window.confirm('Tens a certeza que queres eliminar este tópico? Esta ação não pode ser desfeita.')
+    const confirmar = window.confirm(t('forum.confirmarEliminarTopico'))
     if (!confirmar) return
 
     const supabase = createClient()
@@ -209,7 +211,7 @@ export default function TopicoPage() {
   }
 
   async function handleEliminarResposta(respostaId: string) {
-    const confirmar = window.confirm('Tens a certeza que queres eliminar esta resposta?')
+    const confirmar = window.confirm(t('forum.confirmarEliminarResposta'))
     if (!confirmar) return
 
     const supabase = createClient()
@@ -248,15 +250,15 @@ export default function TopicoPage() {
             />
           </label>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button className="btn btn-primary" onClick={handleGuardarTopico}>Guardar</button>
-            <button className="btn btn-secondary" onClick={() => setAEditarTopico(false)}>Cancelar</button>
+            <button className="btn btn-primary" onClick={handleGuardarTopico}>{t('forum.guardar')}</button>
+            <button className="btn btn-secondary" onClick={() => setAEditarTopico(false)}>{t('forum.cancelar')}</button>
           </div>
         </div>
       ) : (
         <>
           <h1>{topico.titulo}</h1>
           <p className="forum-topico-autor">
-            por <a href={`/utilizadores/${topico.autor_id}`}>{topico.perfis?.nome_exibicao || 'utilizador'}</a> · {new Date(topico.criado_em).toLocaleDateString('pt-PT')}
+            {t('forum.por')} <a href={`/utilizadores/${topico.autor_id}`}>{topico.perfis?.nome_exibicao || t('forum.utilizador')}</a> · {new Date(topico.criado_em).toLocaleDateString('pt-PT')}
           </p>
           <div className="forum-mensagem-conteudo">
             <TextoComLinks texto={topico.conteudo} />
@@ -264,16 +266,16 @@ export default function TopicoPage() {
           </div>
           {souAutorDoTopico && (
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-              <button className="btn btn-secondary" onClick={() => setAEditarTopico(true)}>Editar tópico</button>
+              <button className="btn btn-secondary" onClick={() => setAEditarTopico(true)}>{t('forum.editarTopico')}</button>
               <button className="btn btn-secondary" style={{ borderColor: '#b5652a', color: '#b5652a' }} onClick={handleEliminarTopico}>
-                Eliminar tópico
+                {t('forum.eliminarTopico')}
               </button>
             </div>
           )}
         </>
       )}
 
-      <h2>Respostas ({respostas.length})</h2>
+      <h2>{t('forum.respostasTitulo')} ({respostas.length})</h2>
       <ul className="forum-lista-respostas">
         {respostas.map((resposta) => {
           const souAutorDaResposta = userId && userId === resposta.autor_id
@@ -294,8 +296,8 @@ export default function TopicoPage() {
                     onErro={setErro}
                   />
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button className="btn btn-primary" onClick={() => handleGuardarResposta(resposta.id)}>Guardar</button>
-                    <button className="btn btn-secondary" onClick={() => setRespostaAEditar(null)}>Cancelar</button>
+                    <button className="btn btn-primary" onClick={() => handleGuardarResposta(resposta.id)}>{t('forum.guardar')}</button>
+                    <button className="btn btn-secondary" onClick={() => setRespostaAEditar(null)}>{t('forum.cancelar')}</button>
                   </div>
                 </div>
               ) : (
@@ -311,14 +313,14 @@ export default function TopicoPage() {
                           setConteudoRespostaEditado(resposta.conteudo)
                         }}
                       >
-                        Editar
+                        {t('forum.editar')}
                       </button>
                       <button
                         className="btn btn-secondary"
                         style={{ borderColor: '#b5652a', color: '#b5652a' }}
                         onClick={() => handleEliminarResposta(resposta.id)}
                       >
-                        Eliminar
+                        {t('forum.eliminar')}
                       </button>
                     </div>
                   )}
@@ -327,12 +329,12 @@ export default function TopicoPage() {
             </li>
           )
         })}
-        {respostas.length === 0 && <p className="empty-state">Ainda sem respostas. Sê o primeiro a comentar.</p>}
+        {respostas.length === 0 && <p className="empty-state">{t('forum.semRespostas')}</p>}
       </ul>
 
       <form onSubmit={handleResponder} className="form">
         <label>
-          Responder
+          {t('forum.responder')}
           <EditorMensagemForum
             value={novaResposta}
             onChange={setNovaResposta}
@@ -343,7 +345,7 @@ export default function TopicoPage() {
         </label>
         <SeletorAnexoForum onFicheiro={setFicheiroResposta} />
         <button type="submit" className="btn btn-primary" disabled={enviando}>
-          {enviando ? 'A enviar...' : 'Responder'}
+          {enviando ? t('forum.aEnviar') : t('forum.responder')}
         </button>
         {erro && <p className="form-mensagem">{erro}</p>}
       </form>

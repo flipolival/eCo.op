@@ -8,8 +8,10 @@ import SeletorAnexoForum from '@/components/SeletorAnexoForum'
 import NovaCategoriaForum from '@/components/NovaCategoriaForum'
 import EditorMensagemForum from '@/components/EditorMensagemForum'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
+import { useLocale } from '@/lib/i18n'
 
 export default function NovoTopicoPage() {
+  const { t } = useLocale()
   const [categorias, setCategorias] = useState<ForumCategoria[]>([])
   const [categoriaId, setCategoriaId] = useState('')
   const [titulo, setTitulo] = useState('')
@@ -84,15 +86,15 @@ export default function NovoTopicoPage() {
 
   return (
     <section className="form-page">
-      <h1>Criar novo tópico</h1>
-      <p>Precisas de ter sessão iniciada (como produtor ou consumidor registado) para publicar.</p>
+      <h1>{t('forum.criarTituloPagina')}</h1>
+      <p>{t('forum.precisaSessao')}</p>
 
       <form onSubmit={handleSubmit} className="form">
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
           <label style={{ flex: '1 1 200px' }}>
-            Categoria
+            {t('forum.categoria')}
             <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
-              <option value="">Selecionar categoria</option>
+              <option value="">{t('forum.selecionarCategoria')}</option>
               {categorias.map((cat) => (
                 <option key={cat.id} value={cat.id}>{cat.nome}</option>
               ))}
@@ -101,22 +103,22 @@ export default function NovoTopicoPage() {
           <NovaCategoriaForum onCriada={(nova) => setCategorias((prev) => [...prev, nova as ForumCategoria].sort((a, b) => a.nome.localeCompare(b.nome)))} />
         </div>
         <label>
-          Título
+          {t('forum.tituloCampo')}
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
         </label>
         <label>
-          Mensagem
+          {t('forum.mensagem')}
           <EditorMensagemForum
             value={conteudo}
             onChange={setConteudo}
-            placeholder="Partilha a tua pergunta, dica ou experiência... (podes colar ou arrastar imagens diretamente para aqui)"
+            placeholder={t('forum.placeholderMensagem')}
             minHeight={160}
             onErro={setErro}
           />
         </label>
         <SeletorAnexoForum onFicheiro={setFicheiro} />
         <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'A publicar...' : 'Publicar tópico'}
+          {loading ? t('forum.aPublicar') : t('forum.publicarTopico')}
         </button>
         {erro && <p className="form-mensagem">{erro}</p>}
       </form>

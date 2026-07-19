@@ -20,17 +20,21 @@ create index if not exists idx_pedidos_servicos_ativo on pedidos_servicos(ativo)
 
 alter table pedidos_servicos enable row level security;
 
+drop policy if exists "Pedidos de serviço ativos são públicos" on pedidos_servicos;
 create policy "Pedidos de serviço ativos são públicos"
   on pedidos_servicos for select using (true);
 
+drop policy if exists "Utilizador autenticado cria pedidos de serviço" on pedidos_servicos;
 create policy "Utilizador autenticado cria pedidos de serviço"
   on pedidos_servicos for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Autor edita o seu pedido de serviço" on pedidos_servicos;
 create policy "Autor edita o seu pedido de serviço"
   on pedidos_servicos for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Autor apaga o seu pedido de serviço" on pedidos_servicos;
 create policy "Autor apaga o seu pedido de serviço"
   on pedidos_servicos for delete
   using (auth.uid() = user_id);
@@ -49,17 +53,21 @@ create index if not exists idx_pedidos_biblioteca_ativo on pedidos_biblioteca(at
 
 alter table pedidos_biblioteca enable row level security;
 
+drop policy if exists "Pedidos de biblioteca ativos são públicos" on pedidos_biblioteca;
 create policy "Pedidos de biblioteca ativos são públicos"
   on pedidos_biblioteca for select using (true);
 
+drop policy if exists "Utilizador autenticado cria pedidos de biblioteca" on pedidos_biblioteca;
 create policy "Utilizador autenticado cria pedidos de biblioteca"
   on pedidos_biblioteca for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Autor edita o seu pedido de biblioteca" on pedidos_biblioteca;
 create policy "Autor edita o seu pedido de biblioteca"
   on pedidos_biblioteca for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Autor apaga o seu pedido de biblioteca" on pedidos_biblioteca;
 create policy "Autor apaga o seu pedido de biblioteca"
   on pedidos_biblioteca for delete
   using (auth.uid() = user_id);

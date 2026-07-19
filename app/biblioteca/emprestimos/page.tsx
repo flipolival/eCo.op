@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { transferirBoletos } from '@/lib/boletos'
 import type { EmprestimoBiblioteca } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -16,6 +17,8 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function EmprestimosPage() {
+  const { t } = useLocale()
+  const NOMES_ESTADO_T: Record<string, string> = { pendente: t('bibe.pendente'), aceite: t('bibe.aceite'), aguarda_confirmacao: t('bibe.aguardaConfirmacao'), emprestado: t('bibe.emprestado'), devolvido: t('bibe.devolvido'), cancelada: t('bibe.cancelada') }
   const [userId, setUserId] = useState<string | null>(null)
   const [recebidos, setRecebidos] = useState<EmprestimoBiblioteca[]>([])
   const [enviados, setEnviados] = useState<EmprestimoBiblioteca[]>([])
@@ -116,26 +119,26 @@ export default function EmprestimosPage() {
       userId: outroUserId,
       tipo: 'estado_emprestimo',
       titulo: 'Atualização de um empréstimo',
-      mensagem: `O empréstimo de "${emprestimo.biblioteca_itens?.titulo || 'item'}" está agora: ${NOMES_ESTADO[novoEstado] || novoEstado}.`,
+      mensagem: `O empréstimo de "${emprestimo.biblioteca_itens?.titulo || 'item'}" está agora: ${NOMES_ESTADO_T[novoEstado] || novoEstado}.`,
       link: '/biblioteca/emprestimos',
     })
 
     await carregar()
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('bibe.aCarregar')}</p>
 
   return (
     <section className="dashboard">
       <div className="forum-header">
-        <h1>Os meus empréstimos</h1>
-        <a href="/biblioteca" className="btn btn-secondary">Voltar à Biblioteca de Coisas</a>
+        <h1>{t('bibe.titulo')}</h1>
+        <a href="/biblioteca" className="btn btn-secondary">{t('bibe.voltar')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
-      <h2>Pedidos recebidos (és o responsável)</h2>
-      {recebidos.length === 0 && <p className="empty-state">Ainda não recebeste nenhum pedido.</p>}
+      <h2>{t('bibe.pedidosRecebidos')}</h2>
+      {recebidos.length === 0 && <p className="empty-state">{t('bibe.aindaNaoRecebeste')}</p>}
       <ul className="dashboard-produtos-lista">
         {recebidos.map((emprestimo) => (
           <li key={emprestimo.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
@@ -144,36 +147,36 @@ export default function EmprestimosPage() {
                 <strong>{emprestimo.biblioteca_itens?.titulo}</strong>
                 {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}β</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: <a href={`/utilizadores/${emprestimo.requisitante_id}`}>{emprestimo.perfilRequisitante?.nome_exibicao || 'Utilizador'}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
-                  {emprestimo.data_prevista_devolucao && <> · Devolução prevista: {emprestimo.data_prevista_devolucao}</>}
+                  {t('bibe.de')}: <a href={`/utilizadores/${emprestimo.requisitante_id}`}>{emprestimo.perfilRequisitante?.nome_exibicao || t('bibe.utilizador')}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
+                  {emprestimo.data_prevista_devolucao && <> · {t('bibe.devolucaoPrevista')}: {emprestimo.data_prevista_devolucao}</>}
                 </p>
                 {emprestimo.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{emprestimo.mensagem}"</p>}
               </div>
-              <span className="forum-categoria-badge">{NOMES_ESTADO[emprestimo.estado] || emprestimo.estado}</span>
+              <span className="forum-categoria-badge">{NOMES_ESTADO_T[emprestimo.estado] || emprestimo.estado}</span>
             </div>
             {emprestimo.estado === 'pendente' && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button className="btn btn-secondary" onClick={() => atualizarEstado(emprestimo, 'aceite')}>Aceitar</button>
-                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>Recusar</button>
+                <button className="btn btn-secondary" onClick={() => atualizarEstado(emprestimo, 'aceite')}>{t('bibe.aceitar')}</button>
+                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>{t('bibe.recusar')}</button>
               </div>
             )}
             {emprestimo.estado === 'aceite' && (
-              <button className="btn btn-primary" onClick={() => atualizarEstado(emprestimo, 'aguarda_confirmacao')}>Marcar como entregue</button>
+              <button className="btn btn-primary" onClick={() => atualizarEstado(emprestimo, 'aguarda_confirmacao')}>{t('bibe.marcarEntregue')}</button>
             )}
             {emprestimo.estado === 'aguarda_confirmacao' && (
               <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                A aguardar confirmação de receção por parte de quem pediu.
+                {t('bibe.aguardaRececao')}
               </p>
             )}
             {emprestimo.estado === 'emprestado' && (
-              <button className="btn btn-primary" onClick={() => atualizarEstado(emprestimo, 'devolvido')}>Marcar como devolvido</button>
+              <button className="btn btn-primary" onClick={() => atualizarEstado(emprestimo, 'devolvido')}>{t('bibe.marcarDevolvido')}</button>
             )}
           </li>
         ))}
       </ul>
 
-      <h2 style={{ marginTop: '2rem' }}>Pedidos que fizeste</h2>
-      {enviados.length === 0 && <p className="empty-state">Ainda não pediste nenhum item emprestado.</p>}
+      <h2 style={{ marginTop: '2rem' }}>{t('bibe.pedidosFeitos')}</h2>
+      {enviados.length === 0 && <p className="empty-state">{t('bibe.aindaNaoPediste')}</p>}
       <ul className="dashboard-produtos-lista">
         {enviados.map((emprestimo) => (
           <li key={emprestimo.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
@@ -182,20 +185,20 @@ export default function EmprestimosPage() {
                 <strong>{emprestimo.biblioteca_itens?.titulo}</strong>
                 {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}β</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: <a href={`/utilizadores/${emprestimo.dono_id}`}>{emprestimo.perfilDono?.nome_exibicao || 'Utilizador'}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
+                  {t('bibe.de')}: <a href={`/utilizadores/${emprestimo.dono_id}`}>{emprestimo.perfilDono?.nome_exibicao || t('bibe.utilizador')}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
                 </p>
               </div>
-              <span className="forum-categoria-badge">{NOMES_ESTADO[emprestimo.estado] || emprestimo.estado}</span>
+              <span className="forum-categoria-badge">{NOMES_ESTADO_T[emprestimo.estado] || emprestimo.estado}</span>
             </div>
             {(emprestimo.estado === 'pendente' || emprestimo.estado === 'aceite' || emprestimo.estado === 'aguarda_confirmacao') && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 {emprestimo.estado === 'aguarda_confirmacao' && (
                   <button className="btn btn-primary" onClick={() => atualizarEstado(emprestimo, 'emprestado')}>
-                    Confirmar que recebi o item
+                    {t('bibe.confirmarRecebi')}
                   </button>
                 )}
                 <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>
-                  Cancelar
+                  {t('bibe.cancelar')}
                 </button>
               </div>
             )}

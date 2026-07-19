@@ -6,8 +6,10 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import type { ItemBiblioteca } from '@/lib/supabase'
 import { calcularCustoEmprestimo, obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
+import { useLocale } from '@/lib/i18n'
 
 export default function ItemDetalhePage() {
+  const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const [item, setItem] = useState<ItemBiblioteca | null>(null)
   const [loading, setLoading] = useState(true)
@@ -99,8 +101,8 @@ export default function ItemDetalhePage() {
     setAEnviar(false)
   }
 
-  if (loading) return <p>A carregar...</p>
-  if (!item) return <p>Item não encontrado.</p>
+  if (loading) return <p>{t('bibd.aCarregar')}</p>
+  if (!item) return <p>{t('bibd.naoEncontrado')}</p>
 
   return (
     <section className="produto-detalhe-pagina">
@@ -113,55 +115,55 @@ export default function ItemDetalhePage() {
         />
       )}
       <p className="produto-local">
-        Por: <a href={`/utilizadores/${item.user_id}`}>{item.perfis?.nome_exibicao || 'Utilizador'}</a>
+        {t('bibd.por')}: <a href={`/utilizadores/${item.user_id}`}>{item.perfis?.nome_exibicao || t('bibd.utilizador')}</a>
       </p>
       <p className="produto-preco">
         {item.taxa_desgaste > 0
-          ? `${item.taxa_desgaste}β${item.tipo_taxa === 'total' ? ' / empréstimo' : item.tipo_taxa === 'dia' ? ' / dia' : item.tipo_taxa === 'semana' ? ' / semana' : ' / mês'} (taxa de desgaste)`
-          : 'Grátis'}
+          ? `${item.taxa_desgaste}β ${item.tipo_taxa === 'total' ? t('bibd.porEmprestimo') : item.tipo_taxa === 'dia' ? t('bibd.porDia') : item.tipo_taxa === 'semana' ? t('bibd.porSemana') : t('bibd.porMes')} ${t('bibd.taxaDesgaste')}`
+          : t('bibd.gratis')}
       </p>
       {item.descricao && <p>{item.descricao}</p>}
 
       {userId === item.user_id ? (
-        <p className="form-mensagem">Este é o teu próprio item.</p>
+        <p className="form-mensagem">{t('bibd.proprioItem')}</p>
       ) : !item.disponivel ? (
-        <p className="form-mensagem">Este item não está disponível de momento.</p>
+        <p className="form-mensagem">{t('bibd.naoDisponivel')}</p>
       ) : enviado ? (
         <p className="form-mensagem">
-          Pedido enviado! Vais ser notificado quando o responsável responder.
+          {t('bibd.pedidoEnviado')}
         </p>
       ) : (
         <form onSubmit={pedirEmprestimo} className="form produtor-box">
-          <h2>Pedir emprestado</h2>
+          <h2>{t('bibd.pedirEmprestado')}</h2>
           {item.tipo_taxa !== 'total' ? (
             <div className="form-row">
               <label>
-                Data de início
+                {t('bibd.dataInicio')}
                 <input type="date" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} required />
               </label>
               <label>
-                Data prevista de devolução
+                {t('bibd.dataDevolucao')}
                 <input type="date" value={dataPrevista} onChange={(e) => setDataPrevista(e.target.value)} required />
               </label>
             </div>
           ) : (
             <label>
-              Data prevista de devolução (opcional)
+              {t('bibd.dataDevolucaoOpcional')}
               <input type="date" value={dataPrevista} onChange={(e) => setDataPrevista(e.target.value)} />
             </label>
           )}
           {item.taxa_desgaste > 0 && (
             <p>
-              Custo: <strong>{calcularCustoEmprestimo(item.taxa_desgaste, item.tipo_taxa, dataInicio, dataPrevista).toFixed(2)}β</strong>
-              {' '}(taxa de desgaste, paga ao aceitares o empréstimo)
+              {t('bibd.custo')}: <strong>{calcularCustoEmprestimo(item.taxa_desgaste, item.tipo_taxa, dataInicio, dataPrevista).toFixed(2)}β</strong>
+              {' '}{t('bibd.taxaPagaAoAceitar')}
             </p>
           )}
           <label>
-            Mensagem (opcional)
-            <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder="Ex: para que precisas, quando podes ir buscar..." />
+            {t('bibd.mensagemOpcional')}
+            <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder={t('bibd.placeholderMensagem')} />
           </label>
           <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-            {aEnviar ? 'A enviar...' : 'Pedir emprestado'}
+            {aEnviar ? t('bibd.aEnviar') : t('bibd.pedirEmprestado')}
           </button>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         </form>

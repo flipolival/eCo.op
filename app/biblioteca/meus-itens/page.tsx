@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { ItemBiblioteca } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 const CATEGORIAS: Record<string, string> = {
   ferramentas: 'Ferramentas',
@@ -14,6 +15,7 @@ const CATEGORIAS: Record<string, string> = {
 }
 
 export default function MeusItensPage() {
+  const { t } = useLocale()
   const [itens, setItens] = useState<ItemBiblioteca[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -39,17 +41,17 @@ export default function MeusItensPage() {
     carregar()
   }, [])
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('bibmi.aCarregar')}</p>
 
   return (
     <section className="dashboard">
       <div className="forum-header">
-        <h1>Os meus itens</h1>
-        <a href="/biblioteca" className="btn btn-secondary">Voltar à Biblioteca de Coisas</a>
+        <h1>{t('bibmi.titulo')}</h1>
+        <a href="/biblioteca" className="btn btn-secondary">{t('bibmi.voltar')}</a>
       </div>
 
       {itens.length === 0 && (
-        <p className="empty-state">Ainda não publicaste nenhum item.</p>
+        <p className="empty-state">{t('bibmi.aindaNao')}</p>
       )}
 
       <ul className="dashboard-produtos-lista">
@@ -58,12 +60,12 @@ export default function MeusItensPage() {
             <div>
               <strong>{item.titulo}</strong> · {CATEGORIAS[item.categoria] || item.categoria}
               <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                {item.taxa_desgaste > 0 ? `${item.taxa_desgaste}β/empréstimo` : 'Grátis'} ·{' '}
-                {item.disponivel ? 'Disponível' : 'Indisponível'}
+                {item.taxa_desgaste > 0 ? `${item.taxa_desgaste}β/${t('bibmi.emprestimo')}` : t('bibmi.gratis')} ·{' '}
+                {item.disponivel ? t('bibmi.disponivel') : t('bibmi.indisponivel')}
               </p>
             </div>
             <a href={`/biblioteca/${item.id}/editar`} className="btn btn-secondary">
-              Editar
+              {t('bibmi.editar')}
             </a>
           </li>
         ))}

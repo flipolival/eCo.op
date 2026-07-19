@@ -1,5 +1,1 @@
-repositories {
-  system: GIT
-  local_root_path: "$PROJECT_DIR"
-  revision: "c4b377cb2ff4bdf1f56c8eafcb3e15af34dfab4c"
-}
+generate_error_reason: NO_SUPPORTED_VCS_FOUND

@@ -5,3 +5,4 @@ android_sdk/
 *.apk
 *.aab
 .env.local
+android/ *.zip *.apk *.aab

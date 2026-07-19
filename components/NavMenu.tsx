@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
+import SeletorIdioma from './SeletorIdioma'
 import SinoNotificacoes from './SinoNotificacoes'
 
 export default function NavMenu() {
+  const { t } = useLocale()
   const [autenticado, setAutenticado] = useState<boolean | null>(null)
   const [ehProdutor, setEhProdutor] = useState(false)
   const [mercadoAberto, setMercadoAberto] = useState(false)
@@ -144,23 +147,23 @@ export default function NavMenu() {
   return (
     <>
     <div className="nav-icones-mobile">
-      {seccoes.mercado && <a href="/produtos" aria-label="Mercado" title="Mercado">🛒</a>}
-      {seccoes.banco_servicos && <a href="/banco-servicos" aria-label="Banco de Serviços" title="Banco de Serviços">🕒</a>}
-      {seccoes.biblioteca && <a href="/biblioteca" aria-label="Biblioteca de Coisas" title="Biblioteca de Coisas">📦</a>}
-      {seccoes.cadeia_circular && <a href="/cadeia-circular" aria-label="Roteiro de Materiais" title="Roteiro de Materiais">♻️</a>}
-      {seccoes.forum && <a href="/forum" aria-label="Fórum" title="Fórum">💬</a>}
-      {seccoes.mensagens && autenticado && <a href="/mensagens" aria-label="Mensagens" title="Mensagens">✉️</a>}
+      {seccoes.mercado && <a href="/produtos" aria-label={t('nav.mercado')} title={t('nav.mercado')}>🛒</a>}
+      {seccoes.banco_servicos && <a href="/banco-servicos" aria-label={t('nav.bancoServicos')} title={t('nav.bancoServicos')}>🕒</a>}
+      {seccoes.biblioteca && <a href="/biblioteca" aria-label={t('nav.biblioteca')} title={t('nav.biblioteca')}>📦</a>}
+      {seccoes.cadeia_circular && <a href="/cadeia-circular" aria-label={t('nav.roteiro')} title={t('nav.roteiro')}>♻️</a>}
+      {seccoes.forum && <a href="/forum" aria-label={t('nav.forum')} title={t('nav.forum')}>💬</a>}
+      {seccoes.mensagens && autenticado && <a href="/mensagens" aria-label={t('nav.mensagens')} title={t('nav.mensagens')}>✉️</a>}
       {seccoes.notificacoes && (autenticado ? (
         <SinoNotificacoes />
       ) : (
-        <a href="/login" aria-label="Entrar" title="Entrar">🔔</a>
+        <a href="/login" aria-label={t('nav.entrar')} title={t('nav.entrar')}>🔔</a>
       ))}
     </div>
     <button
       className="nav-hamburguer"
       onClick={() => setMenuMobileAberto((v) => !v)}
       aria-expanded={menuMobileAberto}
-      aria-label="Abrir menu"
+      aria-label={t('nav.abrirMenu')}
     >
       {menuMobileAberto ? '✕' : '☰'}
     </button>
@@ -180,32 +183,32 @@ export default function NavMenu() {
           aria-haspopup="true"
           style={estiloBotaoNav(COR_MERCADO)}
         >
-          🛒 Mercado ▾
+          🛒 {t('nav.mercado')} ▾
         </button>
 
         {mercadoAberto && (
           <div className="nav-dropdown-menu">
             <a href="/produtos" onClick={() => setMercadoAberto(false)}>
-              Ver produtos
+              {t('nav.verProdutos')}
             </a>
             {autenticado && ehProdutor && (
               <a href="/produtor/encomendas" onClick={() => setMercadoAberto(false)}>
-                Encomendas recebidas
+                {t('nav.encomendasRecebidas')}
               </a>
             )}
             {autenticado && (
               <a href="/minhas-encomendas" onClick={() => setMercadoAberto(false)}>
-                As minhas encomendas
+                {t('nav.minhasEncomendas')}
               </a>
             )}
             {autenticado && ehProdutor && (
               <a href="/produtor/dashboard" onClick={() => setMercadoAberto(false)}>
-                Os meus produtos
+                {t('nav.meusProdutos')}
               </a>
             )}
             {!ehProdutor && (
               <a href="/produtor/registo" onClick={() => setMercadoAberto(false)}>
-                Sou Produtor
+                {t('nav.souProdutor')}
               </a>
             )}
           </div>
@@ -214,38 +217,38 @@ export default function NavMenu() {
       )}
 
       {seccoes.banco_servicos && (
-        <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>🕒 Banco de Serviços</a>
+        <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>🕒 {t('nav.bancoServicos')}</a>
       )}
       {seccoes.biblioteca && (
-        <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>📦 Biblioteca de Coisas</a>
+        <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>📦 {t('nav.biblioteca')}</a>
       )}
       {seccoes.cadeia_circular && (
-        <a href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>♻️ Roteiro de Materiais</a>
+        <a href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>♻️ {t('nav.roteiro')}</a>
       )}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
         {autenticado && !ehMobile && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
+            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 {t('nav.meuPerfil')}</a>
             <SinoNotificacoes />
           </div>
         )}
         {autenticado && ehMobile && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 O meu perfil</a>
+            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 {t('nav.meuPerfil')}</a>
           </div>
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}>💬 Fórum</a>
+          <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}>💬 {t('nav.forum')}</a>
           {autenticado && (
-            <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}>✉️ Mensagens</a>
+            <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}>✉️ {t('nav.mensagens')}</a>
           )}
           {!autenticado && (
             <>
-              <a href="/registo" style={estiloBotaoNav(COR_MERCADO)}>Criar conta</a>
-              <a href="/login" style={estiloBotaoNav(COR_PERFIL)}>Entrar</a>
+              <a href="/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.criarConta')}</a>
+              <a href="/login" style={estiloBotaoNav(COR_PERFIL)}>{t('nav.entrar')}</a>
             </>
           )}
         </div>
@@ -255,15 +258,21 @@ export default function NavMenu() {
             <SinoNotificacoes variante="botao" />
           </div>
         )}
+
+        {ehMobile && (
+          <div style={{ display: 'flex', width: '100%', justifyContent: 'flex-start', marginTop: '0.5rem' }}>
+            <SeletorIdioma />
+          </div>
+        )}
       </div>
     </nav>
 
     <div className="bottom-nav">
-      <a href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><span>🛒</span>Mercado</a>
-      <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined}><span>🕒</span>Serviços</a>
-      <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined}><span>📦</span>Coisas</a>
-      <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><span>💬</span>Fórum</a>
-      <a href={autenticado ? '/perfil' : '/login'} aria-current={ativo('/perfil') ? 'page' : undefined}><span>👤</span>Perfil</a>
+      <a href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><span>🛒</span>{t('bottomnav.mercado')}</a>
+      <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined}><span>🕒</span>{t('bottomnav.servicos')}</a>
+      <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined}><span>📦</span>{t('bottomnav.coisas')}</a>
+      <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><span>💬</span>{t('bottomnav.forum')}</a>
+      <a href={autenticado ? '/perfil' : '/login'} aria-current={ativo('/perfil') ? 'page' : undefined}><span>👤</span>{t('bottomnav.perfil')}</a>
     </div>
     </>
   )

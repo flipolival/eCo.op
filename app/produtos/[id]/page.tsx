@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase'
 import type { Produto } from '@/lib/supabase'
 import FormularioEncomenda from '@/components/FormularioEncomenda'
+import T from '@/components/T'
 
 export const dynamic = 'force-dynamic'
 
@@ -74,17 +75,17 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
         )}
         <p className="produto-preco">
           {produto.eh_doacao
-            ? 'Oferta (grátis)'
+            ? <T k="produtos.oferta" />
             : produto.preco
             ? produto.aceita_dinheiro && produto.aceita_boletos
               ? `${produto.preco.toFixed(2)}€ ou ${produto.preco.toFixed(2)}B / ${produto.unidade}`
               : produto.aceita_boletos
               ? `${produto.preco.toFixed(2)}B / ${produto.unidade}`
               : `${produto.preco.toFixed(2)}€ / ${produto.unidade}`
-            : 'Preço a combinar'}
+            : <T k="produtos.precoCombinar" />}
         </p>
         <p className="produto-quantidade">
-          Quantidade disponível: {produto.quantidade_disponivel} {produto.unidade}
+          <T k="produtos.quantidadeDisponivel" />: {produto.quantidade_disponivel} {produto.unidade}
         </p>
         {(produto.encomenda_min_kg != null || produto.encomenda_max_kg != null) && (
           <p className="produto-quantidade">
@@ -104,14 +105,14 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
           </p>
         )}
 
-        <h2>Descrição</h2>
+        <h2><T k="produtos.descricao" /></h2>
         <p>{produto.descricao}</p>
 
-        <h2>Entrega / recolha</h2>
-        <p>{produto.info_entrega || 'A combinar diretamente com o produtor.'}</p>
+        <h2><T k="produtos.entregaRecolha" /></h2>
+        <p>{produto.info_entrega || <T k="produtos.entregaCombinar" />}</p>
 
         <div className="produtor-box">
-          <h2>Produtor</h2>
+          <h2><T k="produtos.produtor" /></h2>
           <p>
             <strong>
               {produtor?.id ? (
@@ -124,12 +125,12 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
           <p>{produtor?.localidade}</p>
           {produtor?.id && (
             <a className="btn btn-secondary" href={`/produtores/${produtor.id}`}>
-              Ver perfil e comentários
+              <T k="produtos.verPerfil" />
             </a>
           )}
           {produtor?.telefone && (
             <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
-              Ligar: {produtor.telefone}
+              <T k="produtos.ligar" />: {produtor.telefone}
             </a>
           )}
           {produtor?.telefone && (
@@ -142,9 +143,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
             </a>
           )}
           {produtor?.email && (
-            <a className="btn btn-secondary" href={`mailto:${produtor.email}`}>
-              Enviar email
-            </a>
+            <a className="btn btn-secondary" href={`mailto:${produtor.email}`}><T k="produtos.enviarEmail" /></a>
           )}
         </div>
 

@@ -9,6 +9,7 @@ import QuadroPedidos from '@/components/QuadroPedidos'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotoPublicacao } from '@/lib/fotoPublicacao'
+import { useLocale } from '@/lib/i18n'
 import type { ItemBiblioteca, PontoMapa } from '@/lib/supabase'
 
 const CATEGORIAS_BASE = [
@@ -21,6 +22,7 @@ const CATEGORIAS_BASE = [
 ]
 
 export default function BibliotecaPage() {
+  const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [saldo, setSaldo] = useState<number | null>(null)
   const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
@@ -164,7 +166,7 @@ export default function BibliotecaPage() {
     <section className="produtos-page">
       <div className="forum-header" style={{ alignItems: 'center' }}>
         <div>
-          <h1>Biblioteca de Coisas</h1>
+          <h1>{t('bib.titulo')}</h1>
           <p>
             Empresta e pede emprestado ferramentas e objetos à comunidade. Quem
             empresta pode definir uma taxa de desgaste, cobrada em boletos — a
@@ -188,14 +190,14 @@ export default function BibliotecaPage() {
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', margin: '1rem 0' }}>
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-            {mostrarForm ? 'Cancelar' : 'Emprestar algo'}
+            {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
           </button>
           <button
             className="btn btn-secondary"
             style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
             onClick={() => setMostrarPedido(!mostrarPedido)}
           >
-            {mostrarPedido ? 'Cancelar' : 'Pedir algo'}
+            {mostrarPedido ? t('bib.cancelar') : t('bib.pedirAlgo')}
           </button>
         </div>
 
@@ -231,12 +233,12 @@ export default function BibliotecaPage() {
       {mostrarForm && (
         <form onSubmit={publicarItem} className="form dashboard-novo-produto">
           <label>
-            Título do item
+            {t('bib.tituloItem')}
             <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder="Ex: Berbequim Bosch" />
           </label>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
             <label style={{ flex: '1 1 200px' }}>
-              Categoria
+              {t('bib.categoria')}
               <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                 {categorias.map((c) => (
                   <option key={c.valor} value={c.valor}>{c.nome}</option>
@@ -251,29 +253,29 @@ export default function BibliotecaPage() {
           </div>
           <div className="form-row">
             <label>
-              Taxa de desgaste (boletos)
+              {t('bib.taxaDesgaste')}
               <input type="number" step="0.5" min="0" value={taxaDesgaste} onChange={(e) => setTaxaDesgaste(e.target.value)} />
             </label>
             <label>
-              Tipo de taxa
+              {t('bib.tipoTaxa')}
               <select value={tipoTaxa} onChange={(e) => setTipoTaxa(e.target.value)}>
-                <option value="total">Valor total (fixo)</option>
-                <option value="dia">Por dia</option>
-                <option value="semana">Por semana</option>
-                <option value="mes">Por mês</option>
+                <option value="total">{t('bib.valorTotalFixo')}</option>
+                <option value="dia">{t('bib.porDia')}</option>
+                <option value="semana">{t('bib.porSemana')}</option>
+                <option value="mes">{t('bib.porMes')}</option>
               </select>
             </label>
           </div>
           <label>
-            Descrição
+            {t('bib.descricao')}
             <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Estado do item, condições de uso, etc." />
           </label>
           <label>
-            Foto (opcional)
+            {t('bib.fotoOpcional')}
             <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
           </label>
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
-            {aPublicar ? 'A publicar...' : 'Publicar item'}
+            {aPublicar ? t('bib.aPublicar') : t('bib.publicarItem')}
           </button>
           {erroForm && <p className="form-mensagem form-mensagem--erro">{erroForm}</p>}
         </form>
@@ -281,7 +283,7 @@ export default function BibliotecaPage() {
 
       <div className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
         <label style={{ flex: '2 1 260px' }}>
-          Pesquisar
+          {t('bib.pesquisar')}
           <input
             type="text"
             value={pesquisa}
@@ -290,9 +292,9 @@ export default function BibliotecaPage() {
           />
         </label>
         <label style={{ flex: '1 1 200px' }}>
-          Categoria
+          {t('bib.categoria')}
           <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
-            <option value="">Todas as categorias</option>
+            <option value="">{t('bib.todasCategorias')}</option>
             {categorias.map((c) => (
               <option key={c.valor} value={c.valor}>{c.nome}</option>
             ))}
@@ -307,7 +309,7 @@ export default function BibliotecaPage() {
         onRegiaoAtivaChange={setRegiaoAtiva}
         renderLista={(lista) => (
           <>
-            <h2 style={{ marginTop: '1rem' }}>Coisas disponíveis</h2>
+            <h2 style={{ marginTop: '1rem' }}>{t('bib.disponiveis')}</h2>
 
             {lista.length === 0 && (
               <p className="empty-state">Ainda não há itens publicados nesta categoria.</p>

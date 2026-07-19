@@ -176,6 +176,27 @@ const TRADUCOES: Traducoes = {
   'banco.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'banco.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
   'banco.disponiveis': { pt: 'Serviços disponíveis', en: 'Available services' },
+
+  // Biblioteca de Coisas
+  'bib.titulo': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
+  'bib.cancelar': { pt: 'Cancelar', en: 'Cancel' },
+  'bib.emprestarAlgo': { pt: 'Emprestar algo', en: 'Lend something' },
+  'bib.pedirAlgo': { pt: 'Pedir algo', en: 'Request something' },
+  'bib.tituloItem': { pt: 'Título do item', en: 'Item title' },
+  'bib.categoria': { pt: 'Categoria', en: 'Category' },
+  'bib.taxaDesgaste': { pt: 'Taxa de desgaste (boletos)', en: 'Wear fee (boletos)' },
+  'bib.tipoTaxa': { pt: 'Tipo de taxa', en: 'Fee type' },
+  'bib.valorTotalFixo': { pt: 'Valor total (fixo)', en: 'Total amount (fixed)' },
+  'bib.porDia': { pt: 'Por dia', en: 'Per day' },
+  'bib.porSemana': { pt: 'Por semana', en: 'Per week' },
+  'bib.porMes': { pt: 'Por mês', en: 'Per month' },
+  'bib.descricao': { pt: 'Descrição', en: 'Description' },
+  'bib.fotoOpcional': { pt: 'Foto (opcional)', en: 'Photo (optional)' },
+  'bib.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
+  'bib.publicarItem': { pt: 'Publicar item', en: 'Publish item' },
+  'bib.pesquisar': { pt: 'Pesquisar', en: 'Search' },
+  'bib.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
+  'bib.disponiveis': { pt: 'Coisas disponíveis', en: 'Available things' },
 }
 
 type LocaleContextType = {

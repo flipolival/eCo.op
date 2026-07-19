@@ -1,0 +1,207 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase'
+import { enviarNotificacao } from '@/lib/notificacoes'
+import { transferirBoletos } from '@/lib/boletos'
+import type { EmprestimoBiblioteca } from '@/lib/supabase'
+
+const NOMES_ESTADO: Record<string, string> = {
+  pendente: 'Pendente',
+  aceite: 'Aceite',
+  aguarda_confirmacao: 'Aguarda confirmação de entrega',
+  emprestado: 'Emprestado',
+  devolvido: 'Devolvido',
+  cancelada: 'Cancelada',
+}
+
+export default function EmprestimosPage() {
+  const [userId, setUserId] = useState<string | null>(null)
+  const [recebidos, setRecebidos] = useState<EmprestimoBiblioteca[]>([])
+  const [enviados, setEnviados] = useState<EmprestimoBiblioteca[]>([])
+  const [loading, setLoading] = useState(true)
+  const [erro, setErro] = useState('')
+
+  async function carregar() {
+    const supabase = createClient()
+    const { data: userData } = await supabase.auth.getUser()
+
+    if (!userData.user) {
+      window.location.href = '/login'
+      return
+    }
+    setUserId(userData.user.id)
+
+    const { data: dataRecebidos } = await supabase
+      .from('biblioteca_emprestimos')
+      .select('*, biblioteca_itens(*)')
+      .eq('dono_id', userData.user.id)
+      .order('criado_em', { ascending: false })
+
+    const { data: dataEnviados } = await supabase
+      .from('biblioteca_emprestimos')
+      .select('*, biblioteca_itens(*)')
+      .eq('requisitante_id', userData.user.id)
+      .order('criado_em', { ascending: false })
+
+    let listaRecebidos = (dataRecebidos as unknown as EmprestimoBiblioteca[]) || []
+    let listaEnviados = (dataEnviados as unknown as EmprestimoBiblioteca[]) || []
+
+    const idsRecebidos = [...new Set(listaRecebidos.map((e) => e.requisitante_id))]
+    const idsEnviados = [...new Set(listaEnviados.map((e) => e.dono_id))]
+    const todosIds = [...new Set([...idsRecebidos, ...idsEnviados])]
+
+    if (todosIds.length > 0) {
+      const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', todosIds)
+      const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      listaRecebidos = listaRecebidos.map((e) => ({ ...e, perfilRequisitante: mapa.get(e.requisitante_id) }))
+      listaEnviados = listaEnviados.map((e) => ({ ...e, perfilDono: mapa.get(e.dono_id) }))
+    }
+
+    setRecebidos(listaRecebidos)
+    setEnviados(listaEnviados)
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    carregar()
+  }, [])
+
+  async function atualizarEstado(emprestimo: EmprestimoBiblioteca, novoEstado: string) {
+    const supabase = createClient()
+    setErro('')
+
+    // Só cobra a taxa de desgaste quando o beneficiário confirma que
+    // recebeu o item (transição de 'aguarda_confirmacao' para
+    // 'emprestado'), nunca quando o dono marca como entregue — nessa
+    // altura fica só a aguardar confirmação.
+    if (novoEstado === 'emprestado' && emprestimo.estado === 'aguarda_confirmacao' && emprestimo.taxa_desgaste > 0) {
+      try {
+        await transferirBoletos(
+          emprestimo.requisitante_id,
+          emprestimo.dono_id,
+          emprestimo.taxa_desgaste,
+          emprestimo.id,
+          `Empréstimo: ${emprestimo.biblioteca_itens?.titulo || 'item'}`
+        )
+      } catch (e: any) {
+        setErro(e.message || 'Não foi possível confirmar a receção do empréstimo.')
+        return
+      }
+    }
+
+    // Ao aceitar, marca o item como indisponível (reservado)
+    if (novoEstado === 'aceite') {
+      await supabase
+        .from('biblioteca_itens')
+        .update({ disponivel: false })
+        .eq('id', emprestimo.item_id)
+    }
+
+    // Ao devolver, o item volta a ficar disponível
+    if (novoEstado === 'devolvido') {
+      await supabase
+        .from('biblioteca_itens')
+        .update({ disponivel: true })
+        .eq('id', emprestimo.item_id)
+    }
+
+    await supabase
+      .from('biblioteca_emprestimos')
+      .update({ estado: novoEstado, atualizado_em: new Date().toISOString() })
+      .eq('id', emprestimo.id)
+
+    const outroUserId = userId === emprestimo.dono_id ? emprestimo.requisitante_id : emprestimo.dono_id
+    await enviarNotificacao({
+      userId: outroUserId,
+      tipo: 'estado_emprestimo',
+      titulo: 'Atualização de um empréstimo',
+      mensagem: `O empréstimo de "${emprestimo.biblioteca_itens?.titulo || 'item'}" está agora: ${NOMES_ESTADO[novoEstado] || novoEstado}.`,
+      link: '/biblioteca/emprestimos',
+    })
+
+    await carregar()
+  }
+
+  if (loading) return <p>A carregar...</p>
+
+  return (
+    <section className="dashboard">
+      <div className="forum-header">
+        <h1>Os meus empréstimos</h1>
+        <a href="/biblioteca" className="btn btn-secondary">Voltar à Biblioteca de Coisas</a>
+      </div>
+
+      {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+
+      <h2>Pedidos recebidos (és o responsável)</h2>
+      {recebidos.length === 0 && <p className="empty-state">Ainda não recebeste nenhum pedido.</p>}
+      <ul className="dashboard-produtos-lista">
+        {recebidos.map((emprestimo) => (
+          <li key={emprestimo.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+              <div>
+                <strong>{emprestimo.biblioteca_itens?.titulo}</strong>
+                {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}B</>}
+                <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
+                  De: <a href={`/utilizadores/${emprestimo.requisitante_id}`}>{emprestimo.perfilRequisitante?.nome_exibicao || 'Utilizador'}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
+                  {emprestimo.data_prevista_devolucao && <> · Devolução prevista: {emprestimo.data_prevista_devolucao}</>}
+                </p>
+                {emprestimo.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{emprestimo.mensagem}"</p>}
+              </div>
+              <span className="forum-categoria-badge">{NOMES_ESTADO[emprestimo.estado] || emprestimo.estado}</span>
+            </div>
+            {emprestimo.estado === 'pendente' && (
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <button className="btn btn-secondary" onClick={() => atualizarEstado(emprestimo, 'aceite')}>Aceitar</button>
+                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>Recusar</button>
+              </div>
+            )}
+            {emprestimo.estado === 'aceite' && (
+              <button className="btn btn-primary" onClick={() => atualizarEstado(emprestimo, 'aguarda_confirmacao')}>Marcar como entregue</button>
+            )}
+            {emprestimo.estado === 'aguarda_confirmacao' && (
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                A aguardar confirmação de receção por parte de quem pediu.
+              </p>
+            )}
+            {emprestimo.estado === 'emprestado' && (
+              <button className="btn btn-primary" onClick={() => atualizarEstado(emprestimo, 'devolvido')}>Marcar como devolvido</button>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <h2 style={{ marginTop: '2rem' }}>Pedidos que fizeste</h2>
+      {enviados.length === 0 && <p className="empty-state">Ainda não pediste nenhum item emprestado.</p>}
+      <ul className="dashboard-produtos-lista">
+        {enviados.map((emprestimo) => (
+          <li key={emprestimo.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+              <div>
+                <strong>{emprestimo.biblioteca_itens?.titulo}</strong>
+                {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}B</>}
+                <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
+                  De: <a href={`/utilizadores/${emprestimo.dono_id}`}>{emprestimo.perfilDono?.nome_exibicao || 'Utilizador'}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
+                </p>
+              </div>
+              <span className="forum-categoria-badge">{NOMES_ESTADO[emprestimo.estado] || emprestimo.estado}</span>
+            </div>
+            {(emprestimo.estado === 'pendente' || emprestimo.estado === 'aceite' || emprestimo.estado === 'aguarda_confirmacao') && (
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                {emprestimo.estado === 'aguarda_confirmacao' && (
+                  <button className="btn btn-primary" onClick={() => atualizarEstado(emprestimo, 'emprestado')}>
+                    Confirmar que recebi o item
+                  </button>
+                )}
+                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>
+                  Cancelar
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

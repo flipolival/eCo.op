@@ -17,16 +17,16 @@
         \"relation\": [\"delegate_permission/common.handle_all_urls\"],
         \"target\": {
             \"namespace\": \"web\",
-            \"site\": \"https://ecoop-app.com\"
+            \"site\": \"https://ecooppwabubblewrap.vercel.app\"
         }
     }]
     
   </string>
     <string name="fallbackType" translatable="false">customtabs</string>
-    <string name="fullScopeUrl" translatable="false">https://ecoop-app.com/</string>
+    <string name="fullScopeUrl" translatable="false">https://ecooppwabubblewrap.vercel.app/</string>
     <string name="generatorApp" translatable="false">bubblewrap-cli</string>
-    <string name="hostName" translatable="false">ecoop-app.com</string>
-    <string name="launchUrl" translatable="false">https://ecoop-app.com/</string>
+    <string name="hostName" translatable="false">ecooppwabubblewrap.vercel.app</string>
+    <string name="launchUrl" translatable="false">https://ecooppwabubblewrap.vercel.app/</string>
     <string name="launcherName" translatable="false">eCo.op</string>
     <string name="orientation" translatable="false">portrait-primary</string>
     <string name="providerAuthority" translatable="false">app.vercel.ecooppwabubblewrap.twa.fileprovider</string>
@@ -36,5 +36,5 @@
     <string name="shortcut_short_name_0" translatable="false">Mercado</string>
     <string name="shortcut_short_name_1" translatable="false">Banco de Ser</string>
     <string name="shortcut_short_name_2" translatable="false">Mensagens</string>
-    <string name="webManifestUrl" translatable="false">https://ecoop-app.com/manifest.json</string>
+    <string name="webManifestUrl" translatable="false">https://ecooppwabubblewrap.vercel.app/manifest.json</string>
 </resources>

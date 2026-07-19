@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 200 280" width="200" height="280">
+  <defs>
+    <linearGradient id="milho" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6c945"/>
+      <stop offset="100%" stop-color="#e8a832"/>
+    </linearGradient>
+    <linearGradient id="folha" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7a9a3c"/>
+      <stop offset="100%" stop-color="#4f7a2a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Folhas atrás da espiga -->
+  <path d="M100,250 C40,210 20,140 55,60 C75,90 85,140 88,200 Z" fill="url(#folha)"/>
+  <path d="M100,250 C160,210 180,140 145,60 C125,90 115,140 112,200 Z" fill="url(#folha)"/>
+  <path d="M100,250 C70,190 68,110 100,40 C132,110 130,190 100,250 Z" fill="#8fae4c" opacity="0.9"/>
+
+  <!-- Corpo da espiga -->
+  <ellipse cx="100" cy="120" rx="42" ry="95" fill="url(#milho)"/>
+
+  <!-- Grãos: grelha em losango -->
+  <g fill="#d99420" opacity="0.55">
+    <!-- linhas horizontais de grãos, alternadas -->
+    <g id="linha">
+      <circle cx="78" cy="45" r="7"/>
+      <circle cx="100" cy="45" r="7"/>
+      <circle cx="122" cy="45" r="7"/>
+    </g>
+    <use href="#linha" y="18"/>
+    <use href="#linha" y="36"/>
+    <use href="#linha" y="54"/>
+    <use href="#linha" y="72"/>
+    <use href="#linha" y="90"/>
+    <use href="#linha" y="108"/>
+    <use href="#linha" y="126"/>
+    <use href="#linha" y="144"/>
+    <use href="#linha" y="162"/>
+  </g>
+  <g fill="#f8d76a" opacity="0.5">
+    <g id="linha2">
+      <circle cx="89" cy="54" r="6"/>
+      <circle cx="111" cy="54" r="6"/>
+    </g>
+    <use href="#linha2" y="18"/>
+    <use href="#linha2" y="36"/>
+    <use href="#linha2" y="54"/>
+    <use href="#linha2" y="72"/>
+    <use href="#linha2" y="90"/>
+    <use href="#linha2" y="108"/>
+    <use href="#linha2" y="126"/>
+    <use href="#linha2" y="144"/>
+  </g>
+
+  <!-- Ponta da espiga -->
+  <path d="M100,25 C90,10 110,10 100,25 Z" fill="#c9821c"/>
+
+  <!-- Cabelo do milho no topo -->
+  <path d="M100,28 C95,10 80,0 70,-8" stroke="#c9a227" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M100,26 C102,8 115,-2 128,-10" stroke="#c9a227" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M100,24 C100,6 100,-6 100,-14" stroke="#c9a227" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>

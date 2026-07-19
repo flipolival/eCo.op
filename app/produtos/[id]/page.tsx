@@ -1,0 +1,158 @@
+import { createClient } from '@/lib/supabase'
+import type { Produto } from '@/lib/supabase'
+import FormularioEncomenda from '@/components/FormularioEncomenda'
+
+export const dynamic = 'force-dynamic'
+
+const UNIDADE_ABREVIADA: Record<string, string> = {
+  kg: 'kg',
+  litro: 'L',
+  unidade: ' un.',
+}
+
+async function getProduto(id: string): Promise<Produto | null> {
+  const supabase = createClient()
+  const { data, error } = await supabase
+    .from('produtos')
+    .select('*, produtores(*), produto_categorias(categorias(*))')
+    .eq('id', id)
+    .single()
+
+  if (error) {
+    console.error(error)
+    return null
+  }
+  const produto = data as any
+  return {
+    ...produto,
+    categorias: (produto.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
+  } as Produto
+}
+
+export default async function ProdutoPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const produto = await getProduto(id)
+
+  if (!produto) {
+    return <p>Produto não encontrado.</p>
+  }
+
+  const produtor = produto.produtores
+
+  return (
+    <section className="produto-detalhe">
+      <div className="produto-detalhe-imagem">
+        <div className="produto-detalhe-imagem-foto">
+          {produto.fotos?.[0] ? (
+            <img src={produto.fotos[0]} alt={produto.titulo} />
+          ) : (
+            <div className="produto-imagem-placeholder">Sem foto</div>
+          )}
+        </div>
+
+        <FormularioEncomenda
+          produtoId={produto.id}
+          produtorId={produtor?.id || ''}
+          donoUserId={produtor?.user_id}
+          unidade={produto.unidade}
+          quantidadeDisponivel={produto.quantidade_disponivel}
+          aceitaDinheiro={produto.aceita_dinheiro}
+          aceitaBoletos={produto.aceita_boletos}
+          ehDoacao={produto.eh_doacao}
+          preco={produto.preco}
+        />
+      </div>
+
+      <div className="produto-detalhe-info">
+        <h1>{produto.titulo}</h1>
+        {produto.categorias && produto.categorias.length > 0 && (
+          <div className="forum-categorias" style={{ margin: '0.5rem 0' }}>
+            {produto.categorias.map((cat) => (
+              <span key={cat.id} className="forum-categoria-badge">{cat.nome}</span>
+            ))}
+          </div>
+        )}
+        <p className="produto-preco">
+          {produto.eh_doacao
+            ? 'Oferta (grátis)'
+            : produto.preco
+            ? produto.aceita_dinheiro && produto.aceita_boletos
+              ? `${produto.preco.toFixed(2)}€ ou ${produto.preco.toFixed(2)}B / ${produto.unidade}`
+              : produto.aceita_boletos
+              ? `${produto.preco.toFixed(2)}B / ${produto.unidade}`
+              : `${produto.preco.toFixed(2)}€ / ${produto.unidade}`
+            : 'Preço a combinar'}
+        </p>
+        <p className="produto-quantidade">
+          Quantidade disponível: {produto.quantidade_disponivel} {produto.unidade}
+        </p>
+        {(produto.encomenda_min_kg != null || produto.encomenda_max_kg != null) && (
+          <p className="produto-quantidade">
+            Volume de encomenda:
+            <br />
+            {produto.encomenda_min_kg != null ? `mínimo ${produto.encomenda_min_kg}${UNIDADE_ABREVIADA[produto.encomenda_unidade || 'kg']}` : ''}
+            {produto.encomenda_min_kg != null && produto.encomenda_max_kg != null ? ' · ' : ''}
+            {produto.encomenda_max_kg != null ? `máximo ${produto.encomenda_max_kg}${UNIDADE_ABREVIADA[produto.encomenda_unidade || 'kg']}` : ''}
+          </p>
+        )}
+        {produto.frequencia_encomenda && (
+          <p className="produto-quantidade">
+            Frequência esperada: {
+              { pontual: 'Pontual', semanal: 'Semanal', quinzenal: 'Quinzenal', mensal: 'Mensal', sazonal: 'Sazonal' }[produto.frequencia_encomenda]
+              || produto.frequencia_encomenda
+            }
+          </p>
+        )}
+
+        <h2>Descrição</h2>
+        <p>{produto.descricao}</p>
+
+        <h2>Entrega / recolha</h2>
+        <p>{produto.info_entrega || 'A combinar diretamente com o produtor.'}</p>
+
+        <div className="produtor-box">
+          <h2>Produtor</h2>
+          <p>
+            <strong>
+              {produtor?.id ? (
+                <a href={`/produtores/${produtor.id}`}>{produtor?.nome_negocio || produtor?.nome}</a>
+              ) : (
+                produtor?.nome_negocio || produtor?.nome
+              )}
+            </strong>
+          </p>
+          <p>{produtor?.localidade}</p>
+          {produtor?.id && (
+            <a className="btn btn-secondary" href={`/produtores/${produtor.id}`}>
+              Ver perfil e comentários
+            </a>
+          )}
+          {produtor?.telefone && (
+            <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
+              Ligar: {produtor.telefone}
+            </a>
+          )}
+          {produtor?.telefone && (
+            <a
+              className="btn btn-secondary"
+              href={`https://wa.me/351${produtor.telefone.replace(/\D/g, '')}`}
+              target="_blank"
+            >
+              WhatsApp
+            </a>
+          )}
+          {produtor?.email && (
+            <a className="btn btn-secondary" href={`mailto:${produtor.email}`}>
+              Enviar email
+            </a>
+          )}
+        </div>
+
+        <p className="aviso-legal">
+          O pagamento e a entrega são combinados diretamente entre o produtor e o
+          consumidor. A plataforma não intervém nem se responsabiliza pela transação.
+        </p>
+      </div>
+    </section>
+  )
+}

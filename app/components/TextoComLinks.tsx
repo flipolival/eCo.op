@@ -1,0 +1,57 @@
+import type { ReactNode } from 'react'
+
+const REGEX_URL = /(https?:\/\/[^\s]+)/g
+const REGEX_IMAGEM_OU_URL = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s]+)/g
+
+/**
+ * Mostra um bloco de texto simples (mensagens do fórum). Transforma:
+ * - `![nome](url)` (inserido automaticamente ao colar uma imagem) numa
+ *   imagem embutida no corpo da mensagem;
+ * - qualquer outra URL numa hiperligação clicável.
+ * O resto do texto continua a ser tratado como texto simples, sem
+ * interpretar HTML.
+ */
+export default function TextoComLinks({ texto, className }: { texto: string; className?: string }) {
+  const nos: ReactNode[] = []
+  let ultimoIndex = 0
+  let chave = 0
+  let match: RegExpExecArray | null
+
+  REGEX_IMAGEM_OU_URL.lastIndex = 0
+  while ((match = REGEX_IMAGEM_OU_URL.exec(texto)) !== null) {
+    if (match.index > ultimoIndex) {
+      nos.push(<span key={chave++}>{texto.slice(ultimoIndex, match.index)}</span>)
+    }
+
+    if (match[2]) {
+      // ![nome](url) — imagem embutida
+      nos.push(
+        <img
+          key={chave++}
+          src={match[2]}
+          alt={match[1] || 'imagem'}
+          style={{ maxWidth: '100%', maxHeight: '400px', borderRadius: '8px', display: 'block', margin: '0.5rem 0' }}
+        />
+      )
+    } else {
+      // URL simples
+      nos.push(
+        <a key={chave++} href={match[3]} target="_blank" rel="noopener noreferrer nofollow ugc">
+          {match[3]}
+        </a>
+      )
+    }
+
+    ultimoIndex = match.index + match[0].length
+  }
+
+  if (ultimoIndex < texto.length) {
+    nos.push(<span key={chave++}>{texto.slice(ultimoIndex)}</span>)
+  }
+
+  return (
+    <div className={className} style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+      {nos}
+    </div>
+  )
+}

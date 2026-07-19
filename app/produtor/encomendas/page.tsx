@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import type { Encomenda } from '@/lib/supabase'
 import ComentarioCliente from '@/components/ComentarioCliente'
+import { useLocale } from '@/lib/i18n'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -15,6 +16,14 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function EncomendasProdutorPage() {
+  const { t } = useLocale()
+  const NOMES_ESTADO_T: Record<string, string> = {
+    pendente: t('encp.pendente'),
+    confirmada: t('encp.confirmada'),
+    entregue: t('encp.aguardaConfirmacao'),
+    concluida: t('encp.concluida'),
+    cancelada: t('encp.cancelada'),
+  }
   const [encomendas, setEncomendas] = useState<Encomenda[]>([])
   const [produtorId, setProdutorId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -143,13 +152,13 @@ export default function EncomendasProdutorPage() {
         userId: encomenda.comprador_id,
         tipo: 'estado_encomenda',
         titulo: 'Atualização da tua encomenda',
-        mensagem: `A tua encomenda de "${encomenda.produtos?.titulo || 'produto'}" está agora: ${NOMES_ESTADO[novoEstado] || novoEstado}.`,
+        mensagem: `A tua encomenda de "${encomenda.produtos?.titulo || 'produto'}" está agora: ${NOMES_ESTADO_T[novoEstado] || novoEstado}.`,
         link: '/minhas-encomendas',
       })
     }
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('encp.aCarregar')}</p>
   if (naoAutorizado) return <p>Esta página é só para contas de produtor.</p>
 
   const encomendasFiltradas = filtroEstado
@@ -159,27 +168,27 @@ export default function EncomendasProdutorPage() {
   return (
     <section className="dashboard">
       <div className="forum-header">
-        <h1>Encomendas recebidas</h1>
-        <a href="/produtor/dashboard" className="btn btn-secondary">Voltar ao painel</a>
+        <h1>{t('encp.titulo')}</h1>
+        <a href="/produtor/dashboard" className="btn btn-secondary">{t('encp.voltarPainel')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
       <div className="form" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: '1rem', maxWidth: '300px' }}>
         <label style={{ flex: 1 }}>
-          Filtrar por estado
+          {t('encp.filtrarPorEstado')}
           <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)}>
-            <option value="">Todos</option>
-            <option value="pendente">Pendente</option>
-            <option value="confirmada">Confirmada</option>
-            <option value="entregue">Entregue</option>
-            <option value="cancelada">Cancelada</option>
+            <option value="">{t('encp.todos')}</option>
+            <option value="pendente">{t('encp.pendente')}</option>
+            <option value="confirmada">{t('encp.confirmada')}</option>
+            <option value="entregue">{t('encp.entregue')}</option>
+            <option value="cancelada">{t('encp.cancelada')}</option>
           </select>
         </label>
       </div>
 
       {encomendasFiltradas.length === 0 && (
-        <p className="empty-state">Ainda não tens encomendas{filtroEstado ? ' com este estado' : ''}.</p>
+        <p className="empty-state">{t('encp.aindaNao')}{filtroEstado ? ' ' + t('encp.comEsteEstado') : ''}.</p>
       )}
 
       <ul className="dashboard-produtos-lista">
@@ -187,14 +196,14 @@ export default function EncomendasProdutorPage() {
           <li key={encomenda.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
               <div>
-                <strong>{encomenda.produtos?.titulo || 'Produto'}</strong> — {encomenda.quantidade} {encomenda.produtos?.unidade}
+                <strong>{encomenda.produtos?.titulo || t('encp.produto')}</strong> — {encomenda.quantidade} {encomenda.produtos?.unidade}
                 {encomenda.metodo_pagamento && (
                   <> · <span style={{ fontSize: '0.8rem', color: 'var(--texto-suave)' }}>
-                    Pagamento: {encomenda.metodo_pagamento === 'boletos' ? 'Boletos' : encomenda.metodo_pagamento === 'doacao' ? 'Doação' : 'Dinheiro'}
+                    {t('encp.pagamento')}: {encomenda.metodo_pagamento === 'boletos' ? t('encp.boletos') : encomenda.metodo_pagamento === 'doacao' ? t('encp.doacao') : t('encp.dinheiro')}
                   </span></>
                 )}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: {encomenda.perfis?.nome_exibicao || 'Utilizador'} · {new Date(encomenda.criado_em).toLocaleString('pt-PT')}
+                  {t('encp.de')}: {encomenda.perfis?.nome_exibicao || t('encp.utilizador')} · {new Date(encomenda.criado_em).toLocaleString('pt-PT')}
                 </p>
                 {encomenda.mensagem && (
                   <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{encomenda.mensagem}"</p>
@@ -212,29 +221,29 @@ export default function EncomendasProdutorPage() {
                   color: encomenda.estado !== 'pendente' ? 'white' : undefined,
                 }}
               >
-                {NOMES_ESTADO[encomenda.estado] || encomenda.estado}
+                {NOMES_ESTADO_T[encomenda.estado] || encomenda.estado}
               </span>
             </div>
             {encomenda.estado !== 'entregue' && encomenda.estado !== 'concluida' && encomenda.estado !== 'cancelada' && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 {encomenda.estado === 'pendente' && (
                   <button className="btn btn-secondary" onClick={() => atualizarEstado(encomenda, 'confirmada')}>
-                    Confirmar
+                    {t('encp.confirmar')}
                   </button>
                 )}
                 {encomenda.estado === 'confirmada' && (
                   <button className="btn btn-secondary" onClick={() => atualizarEstado(encomenda, 'entregue')}>
-                    Marcar como entregue
+                    {t('encp.marcarEntregue')}
                   </button>
                 )}
                 <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(encomenda, 'cancelada')}>
-                  Cancelar
+                  {t('encp.cancelar')}
                 </button>
               </div>
             )}
             {encomenda.estado === 'entregue' && (
               <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                A aguardar confirmação de receção por parte do cliente.
+                {t('encp.aguardaClienteConfirmar')}
               </p>
             )}
             {encomenda.estado === 'concluida' && produtorId && (

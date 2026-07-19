@@ -12,7 +12,7 @@
   "navigationDividerColorDark": "#000000",
   "backgroundColor": "#FAF6EE",
   "enableNotifications": true,
-  "startUrl": "https://ecoop-app.com/",
+  "startUrl": "/",
   "iconUrl": "https://ecoop-app.com/icons/icon-512.png",
   "maskableIconUrl": "https://ecoop-app.com/icons/icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,

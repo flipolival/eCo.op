@@ -9,6 +9,7 @@ import QuadroPedidos from '@/components/QuadroPedidos'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotoPublicacao } from '@/lib/fotoPublicacao'
+import { useLocale } from '@/lib/i18n'
 import type { ServicoBoleto, PontoMapa } from '@/lib/supabase'
 import SeletorDisponibilidadeSemanal, {
   slotsSemanaVazios,
@@ -28,6 +29,7 @@ const CATEGORIAS_BASE = [
 const VALOR_FIXO_HORA = 10
 
 export default function BancoServicosPage() {
+  const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [saldo, setSaldo] = useState<number | null>(null)
   const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
@@ -187,7 +189,7 @@ export default function BancoServicosPage() {
     <section className="produtos-page">
       <div className="forum-header" style={{ alignItems: 'center' }}>
         <div>
-          <h1>Banco de Serviços</h1>
+          <h1>{t('banco.titulo')}</h1>
           <p>
             Troca serviços por boletos — a moeda interna da comunidade. Todos os serviços
             valem {VALOR_FIXO_HORA} boletos/hora. 1 boleto perde 1% do seu valor a cada 24h,
@@ -211,14 +213,14 @@ export default function BancoServicosPage() {
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', margin: '1rem 0' }}>
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-            {mostrarForm ? 'Cancelar' : 'Oferecer um serviço'}
+            {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
           </button>
           <button
             className="btn btn-secondary"
             style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
             onClick={() => setMostrarPedido(!mostrarPedido)}
           >
-            {mostrarPedido ? 'Cancelar' : 'Pedir um serviço'}
+            {mostrarPedido ? t('banco.cancelar') : t('banco.pedirServico')}
           </button>
         </div>
 
@@ -254,12 +256,12 @@ export default function BancoServicosPage() {
       {mostrarForm && (
         <form onSubmit={publicarServico} className="form dashboard-novo-produto">
           <label>
-            Título do serviço
+            {t('banco.tituloServico')}
             <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder="Ex: Explicações de matemática" />
           </label>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
             <label style={{ flex: '1 1 200px' }}>
-              Categoria
+              {t('banco.categoria')}
               <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                 {categorias.map((c) => (
                   <option key={c.valor} value={c.valor}>{c.nome}</option>
@@ -274,8 +276,8 @@ export default function BancoServicosPage() {
           </div>
           <div className="form-row">
             <label>
-              Valor
-              <input value={`${VALOR_FIXO_HORA}B / hora (fixo)`} disabled />
+              {t('banco.valor')}
+              <input value={`${VALOR_FIXO_HORA}` + t('banco.porHoraFixo')} disabled />
             </label>
           </div>
           <div className="form-row">
@@ -289,18 +291,18 @@ export default function BancoServicosPage() {
             </label>
           </div>
           <label>
-            Descrição
+            {t('banco.descricao')}
             <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Explica o que ofereces, experiência, etc." />
           </label>
           <label>
-            Foto (opcional)
+            {t('banco.fotoOpcional')}
             <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
           </label>
 
           <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />
 
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
-            {aPublicar ? 'A publicar...' : 'Publicar serviço'}
+            {aPublicar ? t('banco.aPublicar') : t('banco.publicarServico')}
           </button>
           {erroForm && <p className="form-mensagem form-mensagem--erro">{erroForm}</p>}
         </form>
@@ -308,7 +310,7 @@ export default function BancoServicosPage() {
 
       <div className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
         <label style={{ flex: '2 1 260px' }}>
-          Pesquisar
+          {t('banco.pesquisar')}
           <input
             type="text"
             value={pesquisa}
@@ -317,9 +319,9 @@ export default function BancoServicosPage() {
           />
         </label>
         <label style={{ flex: '1 1 200px' }}>
-          Categoria
+          {t('banco.categoria')}
           <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
-            <option value="">Todas as categorias</option>
+            <option value="">{t('banco.todasCategorias')}</option>
             {categorias.map((c) => (
               <option key={c.valor} value={c.valor}>{c.nome}</option>
             ))}
@@ -334,7 +336,7 @@ export default function BancoServicosPage() {
         onRegiaoAtivaChange={setRegiaoAtiva}
         renderLista={(lista) => (
           <>
-            <h2 style={{ marginTop: '1rem' }}>Serviços disponíveis</h2>
+            <h2 style={{ marginTop: '1rem' }}>{t('banco.disponiveis')}</h2>
 
             {lista.length === 0 && (
               <p className="empty-state">Ainda não há serviços publicados nesta categoria.</p>

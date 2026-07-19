@@ -3,6 +3,7 @@ import type { Produto, ForumCategoria } from '@/lib/supabase'
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
 import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
 import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
+import T from '@/components/T'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -104,16 +105,16 @@ export default async function ProdutosPage({
   return (
     <section className="produtos-page">
       <div className="forum-header">
-        <h1>Produtos disponíveis</h1>
+        <h1><T k="produtos.titulo" /></h1>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <a href="/produtos/pedidos" className="btn btn-secondary">Produtos pedidos</a>
+          <a href="/produtos/pedidos" className="btn btn-secondary"><T k="produtos.pedidos" /></a>
           <BotaoAdicionarProduto />
         </div>
       </div>
 
       <form className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
         <label style={{ flex: '2 1 260px' }}>
-          Pesquisar
+          <T k="produtos.pesquisar" />
           <input
             type="text"
             name="pesquisa"
@@ -122,16 +123,16 @@ export default async function ProdutosPage({
           />
         </label>
         <label style={{ flex: '1 1 200px' }}>
-          Categoria
+          <T k="produtos.categoria" />
           <select name="categoria" defaultValue={categoriaId}>
-            <option value="">Todas as categorias</option>
+            <option value=""><T k="produtos.todasCategorias" /></option>
             {categorias.map((cat) => (
               <option key={cat.id} value={cat.id}>{cat.nome}</option>
             ))}
           </select>
         </label>
         <label style={{ flex: '1 1 200px' }}>
-          Localidade
+          <T k="produtos.localidade" />
           <input
             type="text"
             name="localidade"
@@ -140,9 +141,9 @@ export default async function ProdutosPage({
           />
         </label>
         <FiltroPrecoNegocio precoMax={precoMax} />
-        <button type="submit" className="btn btn-primary">Filtrar</button>
+        <button type="submit" className="btn btn-primary"><T k="produtos.filtrar" /></button>
         {(categoriaId || localidade || pesquisa || precoMax) && (
-          <a href="/produtos" className="btn btn-secondary">Limpar filtros</a>
+          <a href="/produtos" className="btn btn-secondary"><T k="produtos.limparFiltros" /></a>
         )}
       </form>
 

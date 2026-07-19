@@ -1,7 +1,6 @@
 'use client'
 
 import { useLocale } from '@/lib/i18n'
-import SeletorIdioma from '@/components/SeletorIdioma'
 
 export default function HomePage() {
   const { t } = useLocale()
@@ -65,10 +64,6 @@ export default function HomePage() {
           </a>.
         </p>
       </section>
-
-      <div style={{ display: 'flex', justifyContent: 'flex-start', padding: '1rem 0 2rem' }}>
-        <SeletorIdioma />
-      </div>
     </>
   )
 }

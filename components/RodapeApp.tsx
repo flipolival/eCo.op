@@ -1,6 +1,7 @@
 'use client'
 
 import { useLocale } from '@/lib/i18n'
+import SeletorIdioma from './SeletorIdioma'
 
 export default function RodapeApp() {
   const { t } = useLocale()
@@ -23,7 +24,10 @@ export default function RodapeApp() {
           <strong>{t('footer.comunidade')}</strong>
           <a href="/forum">{t('nav.forum')}</a>
           <a href="/#como-funciona">{t('footer.comoFunciona')}</a>
-          <a href="https://tinspirar.org" target="_blank" rel="noopener noreferrer">T'inspirar</a>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <a href="https://tinspirar.org" target="_blank" rel="noopener noreferrer">T'inspirar</a>
+            <SeletorIdioma className="seletor-idioma-destaque" />
+          </div>
         </div>
       </div>
       <p className="site-footer-linha">{t('footer.linha')}</p>

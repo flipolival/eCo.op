@@ -82,6 +82,19 @@ h1, h2, h3 {
 }
 .seletor-idioma-botao[aria-current="true"] { color: var(--verde-escuro); }
 
+.seletor-idioma-destaque .seletor-idioma-botao {
+  font-size: 1rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: white;
+  border: 1px solid var(--borda);
+}
+.seletor-idioma-destaque .seletor-idioma-botao[aria-current="true"] {
+  background: var(--verde-escuro);
+  color: white;
+  text-decoration: none;
+}
+
 .aviso-push-banner {
   display: flex;
   flex-wrap: wrap;

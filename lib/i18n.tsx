@@ -245,6 +245,38 @@ const TRADUCOES: Traducoes = {
   'forum.geral': { pt: 'Geral', en: 'General' },
   'forum.por': { pt: 'por', en: 'by' },
   'forum.utilizador': { pt: 'utilizador', en: 'user' },
+
+  // Fórum — tópico aberto
+  'forum.guardar': { pt: 'Guardar', en: 'Save' },
+  'forum.cancelar': { pt: 'Cancelar', en: 'Cancel' },
+  'forum.editarTopico': { pt: 'Editar tópico', en: 'Edit topic' },
+  'forum.eliminarTopico': { pt: 'Eliminar tópico', en: 'Delete topic' },
+  'forum.confirmarEliminarTopico': {
+    pt: 'Tens a certeza que queres eliminar este tópico? Esta ação não pode ser desfeita.',
+    en: 'Are you sure you want to delete this topic? This action cannot be undone.',
+  },
+  'forum.confirmarEliminarResposta': { pt: 'Tens a certeza que queres eliminar esta resposta?', en: 'Are you sure you want to delete this reply?' },
+  'forum.respostasTitulo': { pt: 'Respostas', en: 'Replies' },
+  'forum.editar': { pt: 'Editar', en: 'Edit' },
+  'forum.eliminar': { pt: 'Eliminar', en: 'Delete' },
+  'forum.semRespostas': { pt: 'Ainda sem respostas. Sê o primeiro a comentar.', en: 'No replies yet. Be the first to comment.' },
+  'forum.responder': { pt: 'Responder', en: 'Reply' },
+  'forum.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
+  'forum.escreveResposta': { pt: 'Escreve uma resposta antes de enviar.', en: 'Write a reply before sending.' },
+  'forum.criarTituloPagina': { pt: 'Criar novo tópico', en: 'Create new topic' },
+  'forum.precisaSessao': {
+    pt: 'Precisas de ter sessão iniciada (como produtor ou consumidor registado) para publicar.',
+    en: 'You need to be logged in (as a registered producer or consumer) to post.',
+  },
+  'forum.selecionarCategoria': { pt: 'Selecionar categoria', en: 'Select category' },
+  'forum.tituloCampo': { pt: 'Título', en: 'Title' },
+  'forum.mensagem': { pt: 'Mensagem', en: 'Message' },
+  'forum.placeholderMensagem': {
+    pt: 'Partilha a tua pergunta, dica ou experiência... (podes colar ou arrastar imagens diretamente para aqui)',
+    en: 'Share your question, tip, or experience... (you can paste or drag images directly here)',
+  },
+  'forum.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
+  'forum.publicarTopico': { pt: 'Publicar tópico', en: 'Publish topic' },
 }
 
 type LocaleContextType = {

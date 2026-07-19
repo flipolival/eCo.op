@@ -20,17 +20,21 @@ create index if not exists idx_comentarios_produtor_alvo on comentarios_produtor
 
 alter table comentarios_produtor enable row level security;
 
+drop policy if exists "Comentários sobre produtores são públicos" on comentarios_produtor;
 create policy "Comentários sobre produtores são públicos"
   on comentarios_produtor for select using (true);
 
+drop policy if exists "Utilizador autenticado comenta um produtor" on comentarios_produtor;
 create policy "Utilizador autenticado comenta um produtor"
   on comentarios_produtor for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Autor edita o seu comentário sobre um produtor" on comentarios_produtor;
 create policy "Autor edita o seu comentário sobre um produtor"
   on comentarios_produtor for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Autor apaga o seu comentário sobre um produtor" on comentarios_produtor;
 create policy "Autor apaga o seu comentário sobre um produtor"
   on comentarios_produtor for delete
   using (auth.uid() = user_id);

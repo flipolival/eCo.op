@@ -17,14 +17,17 @@ create table if not exists preferencias_negocio (
 
 alter table preferencias_negocio enable row level security;
 
+drop policy if exists "Negócio vê as suas próprias preferências" on preferencias_negocio;
 create policy "Negócio vê as suas próprias preferências"
   on preferencias_negocio for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Negócio cria as suas próprias preferências" on preferencias_negocio;
 create policy "Negócio cria as suas próprias preferências"
   on preferencias_negocio for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Negócio atualiza as suas próprias preferências" on preferencias_negocio;
 create policy "Negócio atualiza as suas próprias preferências"
   on preferencias_negocio for update
   using (auth.uid() = user_id);
@@ -37,14 +40,17 @@ create table if not exists preferencias_negocio_categorias (
 
 alter table preferencias_negocio_categorias enable row level security;
 
+drop policy if exists "Negócio vê as suas categorias preferidas" on preferencias_negocio_categorias;
 create policy "Negócio vê as suas categorias preferidas"
   on preferencias_negocio_categorias for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Negócio gere as suas categorias preferidas" on preferencias_negocio_categorias;
 create policy "Negócio gere as suas categorias preferidas"
   on preferencias_negocio_categorias for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Negócio remove as suas categorias preferidas" on preferencias_negocio_categorias;
 create policy "Negócio remove as suas categorias preferidas"
   on preferencias_negocio_categorias for delete
   using (auth.uid() = user_id);

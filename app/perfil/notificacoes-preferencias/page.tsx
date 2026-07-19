@@ -103,6 +103,8 @@ export default function PreferenciasNotificacoesPage() {
   const [aGuardar, setAGuardar] = useState(false)
   const [guardado, setGuardado] = useState(false)
   const [erro, setErro] = useState('')
+  const [aTestarEmail, setATestarEmail] = useState(false)
+  const [resultadoTesteEmail, setResultadoTesteEmail] = useState('')
   const router = useRouter()
 
   useEffect(() => {
@@ -188,6 +190,35 @@ export default function PreferenciasNotificacoesPage() {
 
   if (loading) return <p>A carregar...</p>
 
+  async function testarEmail() {
+    if (!userId) return
+    setATestarEmail(true)
+    setResultadoTesteEmail('')
+
+    try {
+      const resposta = await fetch('/api/enviar-email-notificacao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          titulo: 'Email de teste',
+          mensagem: 'Se estás a ver isto na tua caixa de correio, o email está a funcionar!',
+          link: '/',
+        }),
+      })
+      const dados = await resposta.json()
+      if (dados.enviado) {
+        setResultadoTesteEmail('O servidor enviou o email com sucesso. Verifica a tua caixa de entrada (e a pasta de spam) em alguns minutos.')
+      } else {
+        setResultadoTesteEmail('O servidor NÃO enviou: ' + (dados.motivo || 'razão desconhecida') + '.')
+      }
+    } catch (e: any) {
+      setResultadoTesteEmail('Erro ao contactar o servidor: ' + (e?.message || 'desconhecido'))
+    } finally {
+      setATestarEmail(false)
+    }
+  }
+
   return (
     <section className="form-page">
       <h1>Preferências de notificações</h1>
@@ -260,6 +291,17 @@ export default function PreferenciasNotificacoesPage() {
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         {guardado && !erro && <p className="form-mensagem">Preferências guardadas.</p>}
+
+        {preferencias.email_ativado && (
+          <div style={{ marginTop: '0.5rem' }}>
+            <button type="button" className="btn btn-secondary" onClick={testarEmail} disabled={aTestarEmail}>
+              {aTestarEmail ? 'A enviar teste...' : 'Enviar email de teste'}
+            </button>
+            {resultadoTesteEmail && (
+              <p className="form-mensagem" style={{ marginTop: '0.5rem' }}>{resultadoTesteEmail}</p>
+            )}
+          </div>
+        )}
       </form>
 
       <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '2rem 0' }} />

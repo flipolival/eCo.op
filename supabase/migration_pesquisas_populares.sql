@@ -14,6 +14,7 @@ create table if not exists pesquisas_populares (
 
 alter table pesquisas_populares enable row level security;
 
+drop policy if exists "Pesquisas populares são públicas para leitura" on pesquisas_populares;
 create policy "Pesquisas populares são públicas para leitura"
   on pesquisas_populares for select using (true);
 

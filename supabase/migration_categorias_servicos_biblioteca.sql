@@ -14,9 +14,11 @@ create table if not exists categorias_servicos (
 
 alter table categorias_servicos enable row level security;
 
+drop policy if exists "Categorias de serviços são públicas para leitura" on categorias_servicos;
 create policy "Categorias de serviços são públicas para leitura"
   on categorias_servicos for select using (true);
 
+drop policy if exists "Qualquer utilizador autenticado pode criar categorias de serviços" on categorias_servicos;
 create policy "Qualquer utilizador autenticado pode criar categorias de serviços"
   on categorias_servicos for insert
   with check (auth.uid() is not null);
@@ -38,9 +40,11 @@ create table if not exists categorias_biblioteca (
 
 alter table categorias_biblioteca enable row level security;
 
+drop policy if exists "Categorias da biblioteca são públicas para leitura" on categorias_biblioteca;
 create policy "Categorias da biblioteca são públicas para leitura"
   on categorias_biblioteca for select using (true);
 
+drop policy if exists "Qualquer utilizador autenticado pode criar categorias da biblioteca" on categorias_biblioteca;
 create policy "Qualquer utilizador autenticado pode criar categorias da biblioteca"
   on categorias_biblioteca for insert
   with check (auth.uid() is not null);

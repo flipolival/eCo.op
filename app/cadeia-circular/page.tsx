@@ -249,7 +249,7 @@ export default function CadeiaCircularPage() {
                     disabled={ehDoacao}
                     onChange={(e) => setAceitaBoletos(e.target.checked)}
                   />
-                  Boletos (1€ = 1B)
+                  Boletos (1€ = 1β)
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                   <input
@@ -412,9 +412,9 @@ export default function CadeiaCircularPage() {
                           ? 'Doação'
                           : material.preco != null
                           ? material.aceita_dinheiro && material.aceita_boletos
-                            ? `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}B`
+                            ? `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}β`
                             : material.aceita_boletos
-                            ? `${material.preco.toFixed(2)}B`
+                            ? `${material.preco.toFixed(2)}β`
                             : `${material.preco.toFixed(2)}€`
                           : 'A combinar'}
                       </p>

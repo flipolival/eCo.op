@@ -358,7 +358,7 @@ export default function BancoServicosPage() {
                     </div>
                     <div className="produto-info">
                       <h3>{servico.titulo}</h3>
-                      <p className="produto-preco">{servico.boletos_por_hora}B / hora</p>
+                      <p className="produto-preco">{servico.boletos_por_hora}β / hora</p>
                       <p className="produto-quantidade">
                         Disponibilidade: {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min / semana
                       </p>

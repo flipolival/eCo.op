@@ -78,9 +78,9 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
             ? <T k="produtos.oferta" />
             : produto.preco
             ? produto.aceita_dinheiro && produto.aceita_boletos
-              ? `${produto.preco.toFixed(2)}€ ou ${produto.preco.toFixed(2)}B / ${produto.unidade}`
+              ? `${produto.preco.toFixed(2)}€ ou ${produto.preco.toFixed(2)}β / ${produto.unidade}`
               : produto.aceita_boletos
-              ? `${produto.preco.toFixed(2)}B / ${produto.unidade}`
+              ? `${produto.preco.toFixed(2)}β / ${produto.unidade}`
               : `${produto.preco.toFixed(2)}€ / ${produto.unidade}`
             : <T k="produtos.precoCombinar" />}
         </p>

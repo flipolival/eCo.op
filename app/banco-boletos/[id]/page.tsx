@@ -64,7 +64,7 @@ export default function ServicoDetalhePage() {
 
     if (saldoAtual - custoPedido < SALDO_MINIMO) {
       setErro(
-        `Este pedido deixaria o teu saldo em ${(saldoAtual - custoPedido).toFixed(2)}B, abaixo do limite mínimo de ${SALDO_MINIMO}B. Pede menos horas ou espera que o teu saldo suba.`
+        `Este pedido deixaria o teu saldo em ${(saldoAtual - custoPedido).toFixed(2)}β, abaixo do limite mínimo de ${SALDO_MINIMO}β. Pede menos horas ou espera que o teu saldo suba.`
       )
       setAEnviar(false)
       return

@@ -5,8 +5,10 @@ import { createClient } from '@/lib/supabase'
 import type { Produto, Categoria, PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
+import { useLocale } from '@/lib/i18n'
 
 export default function DashboardProdutorPage() {
+  const { t } = useLocale()
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [produtorId, setProdutorId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -407,7 +409,7 @@ export default function DashboardProdutorPage() {
 
   return (
     <section className="dashboard">
-      <h1>O meu painel</h1>
+      <h1>{t('prod.painel')}</h1>
 
       <div className="forum-header" style={{ marginTop: '-1rem' }}>
         <p></p>
@@ -415,7 +417,7 @@ export default function DashboardProdutorPage() {
       </div>
 
       <div className="dashboard-novo-produto">
-        <h2>Notificações</h2>
+        <h2>{t('prod.notificacoes')}</h2>
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
           <input
             type="checkbox"
@@ -431,15 +433,15 @@ export default function DashboardProdutorPage() {
       </div>
 
       <div className="dashboard-novo-produto">
-        <h2>Adicionar novo produto</h2>
+        <h2>{t('prod.adicionarProduto')}</h2>
         <form onSubmit={adicionarProduto} className="form">
           <label>
-            Título
+            {t('prod.tituloProduto')}
             <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
           </label>
           <div className="form-row">
             <label>
-              Formas de pagamento aceites
+              {t('prod.formasPagamento')}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                   <input
@@ -448,7 +450,7 @@ export default function DashboardProdutorPage() {
                     disabled={ehDoacao}
                     onChange={(e) => setAceitaDinheiro(e.target.checked)}
                   />
-                  Dinheiro (€)
+                  {t('prod.dinheiro')}
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                   <input
@@ -457,7 +459,7 @@ export default function DashboardProdutorPage() {
                     disabled={ehDoacao}
                     onChange={(e) => setAceitaBoletos(e.target.checked)}
                   />
-                  Boletos (1€ = 1B)
+                  {t('prod.boletosTaxa')}
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                   <input
@@ -473,7 +475,7 @@ export default function DashboardProdutorPage() {
                       }
                     }}
                   />
-                  É uma doação (grátis)
+                  {t('prod.ehDoacao')}
                 </label>
               </div>
             </label>
@@ -481,30 +483,30 @@ export default function DashboardProdutorPage() {
           {!ehDoacao && (
             <div className="form-row">
               <label>
-                Preço (€ — igual em boletos, se aceites)
+                {t('prod.preco')}
                 <input type="number" step="0.01" value={preco} onChange={(e) => setPreco(e.target.value)} />
               </label>
             </div>
           )}
           <div className="form-row">
             <label>
-              Quantidade disponível
+              {t('prod.quantidadeDisponivel')}
               <input type="number" step="0.01" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} />
             </label>
             <label>
-              Unidade
+              {t('prod.unidade')}
               <select value={unidade} onChange={(e) => setUnidade(e.target.value)}>
-                <option value="kg">kg</option>
-                <option value="unidade">unidade</option>
-                <option value="litro">litro</option>
-                <option value="duzia">dúzia</option>
-                <option value="caixa">caixa</option>
+                <option value="kg">{t('prod.unidadeKg')}</option>
+                <option value="unidade">{t('prod.unidadeUnidade')}</option>
+                <option value="litro">{t('prod.unidadeLitro')}</option>
+                <option value="duzia">{t('prod.unidadeDuzia')}</option>
+                <option value="caixa">{t('prod.unidadeCaixa')}</option>
               </select>
             </label>
           </div>
           <div className="form-row">
             <label>
-              Volume de encomenda mínimo
+              {t('prod.volumeMin')}
               <input
                 type="number"
                 step="0.1"
@@ -515,7 +517,7 @@ export default function DashboardProdutorPage() {
               />
             </label>
             <label>
-              Volume de encomenda máximo
+              {t('prod.volumeMax')}
               <input
                 type="number"
                 step="0.1"
@@ -527,7 +529,7 @@ export default function DashboardProdutorPage() {
             </label>
           </div>
           <label>
-            Visível para
+            {t('prod.visivelPara')}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                 <input
@@ -535,7 +537,7 @@ export default function DashboardProdutorPage() {
                   checked={visivelConsumidor}
                   onChange={(e) => setVisivelConsumidor(e.target.checked)}
                 />
-                Consumidores
+                {t('prod.consumidores')}
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                 <input
@@ -543,27 +545,27 @@ export default function DashboardProdutorPage() {
                   checked={visivelNegocio}
                   onChange={(e) => setVisivelNegocio(e.target.checked)}
                 />
-                Negócios
+                {t('prod.negocios')}
               </label>
             </div>
           </label>
           <label>
-            Frequência esperada de encomenda
+            {t('prod.frequenciaEsperada')}
             <select value={frequenciaEncomenda} onChange={(e) => setFrequenciaEncomenda(e.target.value)}>
-              <option value="">Não especificada</option>
-              <option value="pontual">Pontual (uma única vez)</option>
-              <option value="semanal">Semanal</option>
-              <option value="quinzenal">Quinzenal</option>
-              <option value="mensal">Mensal</option>
-              <option value="sazonal">Sazonal</option>
+              <option value="">{t('prod.naoEspecificada')}</option>
+              <option value="pontual">{t('prod.pontual')}</option>
+              <option value="semanal">{t('prod.semanal')}</option>
+              <option value="quinzenal">{t('prod.quinzenal')}</option>
+              <option value="mensal">{t('prod.mensal')}</option>
+              <option value="sazonal">{t('prod.sazonal')}</option>
             </select>
           </label>
           <label>
-            Descrição
+            {t('prod.descricao')}
             <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
           </label>
           <label>
-            Categorias
+            {t('prod.categorias')}
             <div className="checkbox-grupo" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
               {categorias.map((cat) => (
                 <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
@@ -576,10 +578,10 @@ export default function DashboardProdutorPage() {
                 </label>
               ))}
             </div>
-            {categorias.length === 0 && <p className="form-mensagem">Sem categorias disponíveis.</p>}
+            {categorias.length === 0 && <p className="form-mensagem">{t('prod.semCategorias')}</p>}
           </label>
           <label>
-            Informação de entrega / recolha
+            {t('prod.infoEntrega')}
             <input
               placeholder="Ex: recolha na quinta, ou entrego na zona de..."
               value={infoEntrega}
@@ -587,7 +589,7 @@ export default function DashboardProdutorPage() {
             />
           </label>
           <label>
-            Fotos do produto
+            {t('prod.fotosProduto')}
             <input
               type="file"
               accept="image/*"
@@ -596,18 +598,18 @@ export default function DashboardProdutorPage() {
             />
           </label>
           {fotos.length > 0 && (
-            <p className="form-mensagem">{fotos.length} foto(s) selecionada(s)</p>
+            <p className="form-mensagem">{fotos.length} {t('prod.fotosSelecionadas')}</p>
           )}
           {erroUpload && <p className="form-mensagem form-mensagem--erro">{erroUpload}</p>}
           <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-            {aEnviar ? 'A publicar...' : 'Publicar produto'}
+            {aEnviar ? t('prod.aPublicar') : t('prod.publicarProduto')}
           </button>
         </form>
       </div>
 
       <div className="dashboard-lista">
-        <h2>Os meus produtos</h2>
-        {produtos.length === 0 && <p>Ainda não tens produtos publicados.</p>}
+        <h2>{t('prod.meusProdutos')}</h2>
+        {produtos.length === 0 && <p>{t('prod.aindaNaoTens')}</p>}
         <ul className="dashboard-produtos-lista">
           {produtos.map((produto: any) => (
             <li key={produto.id} style={{ flexDirection: 'column', alignItems: 'stretch' }}>
@@ -799,7 +801,7 @@ export default function DashboardProdutorPage() {
                       {aGuardarEdicao ? 'A guardar...' : 'Guardar alterações'}
                     </button>
                     <button type="button" className="btn btn-secondary" onClick={cancelarEdicao} disabled={aGuardarEdicao}>
-                      Cancelar
+                      {t('prod.cancelar')}
                     </button>
                   </div>
                 </form>
@@ -819,7 +821,7 @@ export default function DashboardProdutorPage() {
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button className="btn btn-secondary" onClick={() => iniciarEdicao(produto)}>
-                      Editar
+                      {t('prod.editar')}
                     </button>
                     <button className="btn btn-secondary" onClick={() => removerProduto(produto.id)}>
                       Remover
@@ -833,7 +835,7 @@ export default function DashboardProdutorPage() {
       </div>
 
       <div className="dashboard-novo-produto">
-        <h2>Região de atuação</h2>
+        <h2>{t('prod.regiaoAtuacao')}</h2>
         <form onSubmit={handleGuardarRegiao} className="form">
           <DesenharRegiaoMapa valorInicial={regiaoInicial} onChange={setRegiao} />
           <button type="submit" className="btn btn-primary" disabled={aGuardarRegiao}>

@@ -1,6 +1,6 @@
 {
   "packageId": "app.vercel.ecooppwabubblewrap.twa",
-  "host": "ecooppwabubblewrap.vercel.app",
+  "host": "ecoop-app.com",
   "name": "eCo.op - Economia Cooperativa",
   "launcherName": "eCo.op",
   "display": "standalone",
@@ -13,47 +13,37 @@
   "backgroundColor": "#FAF6EE",
   "enableNotifications": true,
   "startUrl": "/",
-<<<<<<< HEAD
   "iconUrl": "https://ecoop-app.com/icons/icon-512.png",
   "maskableIconUrl": "https://ecoop-app.com/icons/icon-maskable-512.png",
-=======
-  "iconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-512.png",
-  "maskableIconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-maskable-512.png",
->>>>>>> parent of f25e9e8 (commit)
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "C:\\Users\\filip\\Desktop\\APP eCo.op\\eCo.op\\android.keystore",
     "alias": "android"
   },
-<<<<<<< HEAD
   "appVersionName": "2",
   "appVersionCode": 2,
-=======
-  "appVersionName": "1",
-  "appVersionCode": 1,
->>>>>>> parent of f25e9e8 (commit)
   "shortcuts": [
     {
       "name": "Mercado",
       "shortName": "Mercado",
-      "url": "https://ecooppwabubblewrap.vercel.app/produtos",
-      "chosenIconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-192.png"
+      "url": "https://ecoop-app.com/produtos",
+      "chosenIconUrl": "https://ecoop-app.com/icons/icon-192.png"
     },
     {
       "name": "Banco de Serviços",
       "shortName": "Banco de Ser",
-      "url": "https://ecooppwabubblewrap.vercel.app/banco-servicos",
-      "chosenIconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-192.png"
+      "url": "https://ecoop-app.com/banco-servicos",
+      "chosenIconUrl": "https://ecoop-app.com/icons/icon-192.png"
     },
     {
       "name": "Mensagens",
       "shortName": "Mensagens",
-      "url": "https://ecooppwabubblewrap.vercel.app/mensagens",
-      "chosenIconUrl": "https://ecooppwabubblewrap.vercel.app/icons/icon-192.png"
+      "url": "https://ecoop-app.com/mensagens",
+      "chosenIconUrl": "https://ecoop-app.com/icons/icon-192.png"
     }
   ],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://ecooppwabubblewrap.vercel.app/manifest.json",
+  "webManifestUrl": "https://ecoop-app.com/manifest.json",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -62,7 +52,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://ecooppwabubblewrap.vercel.app/",
+  "fullScopeUrl": "https://ecoop-app.com/",
   "minSdkVersion": 21,
   "orientation": "portrait-primary",
   "fingerprints": [],
@@ -72,9 +62,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "1"
-<<<<<<< HEAD
+  "appVersion": "2"
 }
-=======
-}
->>>>>>> parent of f25e9e8 (commit)

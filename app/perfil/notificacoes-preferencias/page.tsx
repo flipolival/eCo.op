@@ -171,7 +171,7 @@ export default function PreferenciasNotificacoesPage() {
     if (!preferencias.encomendas_mercado) iconesParaEsconder.mercado = false
     if (!preferencias.pedidos_servicos) iconesParaEsconder.banco_servicos = false
     if (!preferencias.pedidos_biblioteca) iconesParaEsconder.biblioteca = false
-    if (!preferencias.novos_materiais_circulares) iconesParaEsconder.cadeia_circular = false
+    if (!preferencias.pedidos_circular) iconesParaEsconder.cadeia_circular = false
     if (!preferencias.forum) iconesParaEsconder.forum = false
     if (!preferencias.mensagens) iconesParaEsconder.mensagens = false
 

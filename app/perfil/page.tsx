@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import CestoBoletos from '@/components/CestoBoletos'
+import { useLocale } from '@/lib/i18n'
 
 export default function PerfilPage() {
+  const { t } = useLocale()
   const [nomeExibicao, setNomeExibicao] = useState('')
   const [tipo, setTipo] = useState('consumidor')
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
@@ -68,11 +70,11 @@ export default function PerfilPage() {
     router.push('/login')
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('perfil.aCarregar')}</p>
 
   return (
     <section className="form-page" style={{ textAlign: 'center' }}>
-      <h1>O meu perfil</h1>
+      <h1>{t('perfil.titulo')}</h1>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.25rem', margin: '1.5rem 0' }}>
         {fotoUrl ? (
@@ -99,45 +101,45 @@ export default function PerfilPage() {
         )}
         <div style={{ textAlign: 'left' }}>
           <p style={{ fontSize: '1.3rem', fontWeight: 700, margin: 0 }}>{nomeExibicao}</p>
-          <p style={{ margin: 0, opacity: 0.7 }}>{tipo === 'produtor' ? 'Produtor' : 'Consumidor'}</p>
+          <p style={{ margin: 0, opacity: 0.7 }}>{tipo === 'produtor' ? t('perfil.produtor') : t('perfil.consumidor')}</p>
         </div>
       </div>
 
-      <a href="/perfil/editar" className="btn btn-primary">Editar perfil</a>
+      <a href="/perfil/editar" className="btn btn-primary">{t('perfil.editarPerfil')}</a>
 
       {tipo === 'negocio' && (
         <a href="/negocio/preferencias" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-          Preferências de encomenda
+          {t('perfil.preferenciasEncomenda')}
         </a>
       )}
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
       <a href="/perfil/comentarios" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-        Comentários
+        {t('perfil.comentarios')}
       </a>
 
       <a href="/perfil/notificacoes-preferencias" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-        Preferências de notificações
+        {t('perfil.preferenciasNotificacoes')}
       </a>
 
       <a href="/perfil/seccoes" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-        Secções visíveis
+        {t('perfil.seccoesVisiveis')}
       </a>
 
       <div className="produtor-box" style={{ textAlign: 'center' }}>
-        <p style={{ margin: 0, color: 'var(--texto-suave)' }}>Cesto de Boletos</p>
+        <p style={{ margin: 0, color: 'var(--texto-suave)' }}>{t('perfil.cestoBoletos')}</p>
         <p style={{ margin: 0, fontSize: '2rem', fontWeight: 700, color: 'var(--terra)' }}>
-          {cestoBoletos !== null ? cestoBoletos.toFixed(2) : '...'} boletos
+          {cestoBoletos !== null ? cestoBoletos.toFixed(2) : '...'} {t('perfil.boletos')}
         </p>
-        <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver histórico de transações</a>
+        <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>{t('perfil.verHistorico')}</a>
         <CestoBoletos diasSemUso={diasSemUso} />
       </div>
 
       <div className="produtor-box" style={{ textAlign: 'center' }}>
-        <p>Queres entrar com outra conta?</p>
+        <p>{t('perfil.outraConta')}</p>
         <button className="btn btn-secondary" onClick={handleLogout}>
-          Mudar de conta / Sair
+          {t('perfil.mudarConta')}
         </button>
       </div>
     </section>

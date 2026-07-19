@@ -102,6 +102,7 @@ export default function PreferenciasNotificacoesPage() {
   const [loading, setLoading] = useState(true)
   const [aGuardar, setAGuardar] = useState(false)
   const [guardado, setGuardado] = useState(false)
+  const [erro, setErro] = useState('')
   const router = useRouter()
 
   useEffect(() => {
@@ -149,11 +150,18 @@ export default function PreferenciasNotificacoesPage() {
 
     setAGuardar(true)
     setGuardado(false)
+    setErro('')
     const supabase = createClient()
 
-    await supabase
+    const { error: erroPreferencias } = await supabase
       .from('preferencias_notificacoes')
       .upsert({ user_id: userId, ...preferencias }, { onConflict: 'user_id' })
+
+    if (erroPreferencias) {
+      setErro('Não foi possível guardar: ' + erroPreferencias.message)
+      setAGuardar(false)
+      return
+    }
 
     // Desativar uma categoria aqui esconde também o ícone correspondente
     // no cabeçalho do telemóvel (não volta a mostrá-lo sozinho se
@@ -250,7 +258,8 @@ export default function PreferenciasNotificacoesPage() {
           </button>
           <a href="/perfil" className="btn btn-secondary">Voltar ao perfil</a>
         </div>
-        {guardado && <p className="form-mensagem">Preferências guardadas.</p>}
+        {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+        {guardado && !erro && <p className="form-mensagem">Preferências guardadas.</p>}
       </form>
 
       <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '2rem 0' }} />

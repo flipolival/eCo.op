@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { transferirBoletos } from '@/lib/boletos'
 import type { Encomenda } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -14,6 +15,8 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function MinhasEncomendasPage() {
+  const { t } = useLocale()
+  const NOMES_ESTADO_T: Record<string, string> = { pendente: t('enc.pendente'), confirmada: t('enc.confirmada'), entregue: t('enc.entregue'), concluida: t('enc.concluida'), cancelada: t('enc.cancelada') }
   const [encomendas, setEncomendas] = useState<Encomenda[]>([])
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
@@ -103,18 +106,18 @@ export default function MinhasEncomendasPage() {
     setAConfirmar(null)
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('enc.aCarregar')}</p>
 
   return (
     <section className="dashboard">
-      <h1>As minhas encomendas</h1>
+      <h1>{t('enc.titulo')}</h1>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
       {encomendas.length === 0 && (
         <div className="empty-state">
-          <p style={{ margin: '0 0 1rem' }}>Ainda não fizeste nenhuma encomenda.</p>
-          <a href="/produtos" className="btn btn-primary">Explorar produtos</a>
+          <p style={{ margin: '0 0 1rem' }}>{t('enc.aindaNao')}</p>
+          <a href="/produtos" className="btn btn-primary">{t('enc.explorarProdutos')}</a>
         </div>
       )}
 
@@ -124,16 +127,16 @@ export default function MinhasEncomendasPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
               <div>
                 <a href={`/produtos/${encomenda.produto_id}`}>
-                  <strong>{encomenda.produtos?.titulo || 'Produto'}</strong>
+                  <strong>{encomenda.produtos?.titulo || t('enc.produto')}</strong>
                 </a>{' '}
                 — {encomenda.quantidade} {encomenda.produtos?.unidade}
                 {encomenda.metodo_pagamento && (
                   <> · <span style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                    Pagamento: {encomenda.metodo_pagamento === 'boletos' ? 'Boletos' : encomenda.metodo_pagamento === 'doacao' ? 'Doação' : 'Dinheiro'}
+                    {t('enc.pagamento')}: {encomenda.metodo_pagamento === 'boletos' ? t('enc.boletos') : encomenda.metodo_pagamento === 'doacao' ? t('enc.doacao') : t('enc.dinheiro')}
                   </span></>
                 )}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: <a href={`/produtores/${encomenda.produtor_id}`}>{encomenda.produtores?.nome_negocio || encomenda.produtores?.nome}</a> · {new Date(encomenda.criado_em).toLocaleString('pt-PT')}
+                  {t('enc.de')}: <a href={`/produtores/${encomenda.produtor_id}`}>{encomenda.produtores?.nome_negocio || encomenda.produtores?.nome}</a> · {new Date(encomenda.criado_em).toLocaleString('pt-PT')}
                 </p>
               </div>
               <span
@@ -148,12 +151,12 @@ export default function MinhasEncomendasPage() {
                   color: encomenda.estado !== 'pendente' ? 'white' : undefined,
                 }}
               >
-                {NOMES_ESTADO[encomenda.estado] || encomenda.estado}
+                {NOMES_ESTADO_T[encomenda.estado] || encomenda.estado}
               </span>
             </div>
             {(encomenda.estado === 'pendente' || encomenda.estado === 'confirmada') && (
               <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => cancelar(encomenda)}>
-                Cancelar encomenda
+                {t('enc.cancelarEncomenda')}
               </button>
             )}
             {encomenda.estado === 'entregue' && (
@@ -162,7 +165,7 @@ export default function MinhasEncomendasPage() {
                 onClick={() => confirmarRececao(encomenda)}
                 disabled={aConfirmar === encomenda.id}
               >
-                {aConfirmar === encomenda.id ? 'A confirmar...' : 'Confirmar que recebi'}
+                {aConfirmar === encomenda.id ? t('enc.aConfirmar') : t('enc.confirmarRececao')}
               </button>
             )}
           </li>

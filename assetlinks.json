@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.vercel.ecooppwabubblewrap.twa",
+    "sha256_cert_fingerprints": [
+      "C0:19:2B:1E:9F:3A:15:AD:65:9F:B3:78:62:4E:9F:4B:7D:EC:65:98:B6:F0:CA:2D:5A:EC:94:7B:93:1E:C2:39"
+    ]
+  }
+}]

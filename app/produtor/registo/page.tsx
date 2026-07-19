@@ -24,10 +24,26 @@ export default function RegistoProdutorPage() {
 
     const supabase = createClient()
 
-    // 1. Cria a conta de autenticação
+    // 1. Cria a conta de autenticação. Os dados de produtor e do perfil
+    // vão como metadados — um trigger na base de dados usa-os para criar
+    // as linhas em "produtores" e "perfis" (ver
+    // migration_trigger_criar_perfil.sql). É necessário fazer assim
+    // porque, com a confirmação de email ativada, ainda não há sessão
+    // neste momento, e um insert direto por aqui seria bloqueado pela RLS.
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: {
+          tipo: 'produtor',
+          nome,
+          nome_negocio: nomeNegocio,
+          nome_exibicao: nomeNegocio || nome,
+          localidade,
+          regiao: regiao.length >= 3 ? regiao : null,
+          telefone,
+        },
+      },
     })
 
     if (authError || !authData.user) {
@@ -36,27 +52,11 @@ export default function RegistoProdutorPage() {
       return
     }
 
-    // 2. Cria o registo de produtor associado (fica "aprovado: false" até revisão manual)
-    const { error: produtorError } = await supabase.from('produtores').insert({
-      user_id: authData.user.id,
-      nome,
-      nome_negocio: nomeNegocio,
-      localidade,
-      regiao: regiao.length >= 3 ? regiao : null,
-      telefone,
-      email,
-      aprovado: true, // aprovação automática — sem revisão manual
-    })
-
-    if (produtorError) {
-      setMensagem(produtorError.message)
-      setLoading(false)
-      return
-    }
-
-    // 3. Se foi escolhida uma foto, faz o upload para o bucket "avatares"
-    let fotoUrl: string | null = null
-    if (foto) {
+    // 2. Se foi escolhida uma foto, faz o upload para o bucket "avatares".
+    // Só é possível já aqui se houver sessão ativa imediatamente — caso
+    // contrário, a pessoa pode adicionar uma foto mais tarde a partir do
+    // painel de produtor, depois de confirmar o email.
+    if (foto && authData.session) {
       const extensao = foto.name.split('.').pop()
       const nomeFicheiro = `${authData.user.id}/${Date.now()}.${extensao}`
 
@@ -64,25 +64,11 @@ export default function RegistoProdutorPage() {
         .from('avatares')
         .upload(nomeFicheiro, foto)
 
-      if (erroUploadFoto) {
-        console.error('Erro ao enviar a foto de perfil:', erroUploadFoto.message)
-      } else {
+      if (!erroUploadFoto) {
         const { data: urlPublica } = supabase.storage.from('avatares').getPublicUrl(nomeFicheiro)
-        fotoUrl = urlPublica.publicUrl
+        await supabase.from('produtores').update({ foto_url: urlPublica.publicUrl }).eq('user_id', authData.user.id)
+        await supabase.from('perfis').update({ foto_url: urlPublica.publicUrl }).eq('user_id', authData.user.id)
       }
-    }
-
-    // 4. Cria também um perfil no fórum, para poder participar como produtor
-    const { error: perfilError } = await supabase.from('perfis').insert({
-      user_id: authData.user.id,
-      nome_exibicao: nomeNegocio || nome,
-      tipo: 'produtor',
-      foto_url: fotoUrl,
-    })
-
-    if (perfilError) {
-      console.error('Erro ao criar perfil no fórum:', perfilError.message)
-      // Não bloqueia o registo do produtor por causa disto — só regista o erro.
     }
 
     setMensagem(

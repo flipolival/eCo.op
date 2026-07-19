@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Mensagem } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 type Conversa = {
   outroUserId: string
@@ -13,6 +14,7 @@ type Conversa = {
 }
 
 export default function MensagensPage() {
+  const { t } = useLocale()
   const [conversas, setConversas] = useState<Conversa[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -73,16 +75,16 @@ export default function MensagensPage() {
     carregar()
   }, [])
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('msg.aCarregar')}</p>
 
   return (
     <section className="forum-topico-detalhe">
-      <h1>Mensagens</h1>
-      <p>As tuas conversas diretas com outros utilizadores da comunidade.</p>
+      <h1>{t('msg.titulo')}</h1>
+      <p>{t('msg.subtitulo')}</p>
 
       {conversas.length === 0 && (
         <p className="empty-state">
-          Ainda não tens nenhuma conversa. Podes começar uma a partir do perfil de um produtor ou utilizador.
+          {t('msg.semConversas')}
         </p>
       )}
 
@@ -103,7 +105,7 @@ export default function MensagensPage() {
               </p>
               {conversa.naoLidas > 0 && (
                 <span className="forum-categoria-badge" style={{ marginTop: '0.3rem', display: 'inline-block' }}>
-                  {conversa.naoLidas} nova(s)
+                  {conversa.naoLidas} {t('msg.novas')}
                 </span>
               )}
             </a>

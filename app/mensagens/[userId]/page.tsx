@@ -10,8 +10,10 @@ import SeletorAnexoForum from '@/components/SeletorAnexoForum'
 import AnexoForum from '@/components/AnexoForum'
 import TextoComLinks from '@/components/TextoComLinks'
 import type { Mensagem } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 export default function ConversaPage() {
+  const { t } = useLocale()
   const params = useParams<{ userId: string }>()
   const [userId, setUserId] = useState<string | null>(null)
   const [outroNome, setOutroNome] = useState('Utilizador')
@@ -138,14 +140,14 @@ export default function ConversaPage() {
   return (
     <section className="forum-topico-detalhe">
       <div className="forum-header">
-        <h1>Conversa com {outroNome}</h1>
-        <a href="/mensagens" className="btn btn-secondary">Voltar às mensagens</a>
+        <h1>{t('msg.conversaCom')} {outroNome}</h1>
+        <a href="/mensagens" className="btn btn-secondary">{t('msg.voltarMensagens')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
       <ul className="forum-lista-respostas" style={{ maxHeight: '55vh', overflowY: 'auto' }}>
-        {mensagens.length === 0 && <p className="empty-state">Ainda não há mensagens. Escreve a primeira!</p>}
+        {mensagens.length === 0 && <p className="empty-state">{t('msg.aindaNaoHa')}</p>}
         {mensagens.map((m) => {
           const enviadaPorMim = m.remetente_id === userId
           return (
@@ -175,14 +177,14 @@ export default function ConversaPage() {
           <EditorMensagemForum
             value={novaMensagem}
             onChange={setNovaMensagem}
-            placeholder="Escreve a tua mensagem... (podes colar ou arrastar imagens diretamente para aqui)"
+            placeholder={t('msg.placeholderMensagem')}
             minHeight={90}
             onErro={setErro}
           />
         </label>
         <SeletorAnexoForum onFicheiro={setFicheiroAnexo} />
         <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-          {aEnviar ? 'A enviar...' : 'Enviar'}
+          {aEnviar ? t('msg.aEnviar') : t('msg.enviar')}
         </button>
       </form>
     </section>

@@ -6,6 +6,8 @@ NEXT_PUBLIC_VAPID_PUBLIC_KEY=BMGoZ5MtORJRr3DD1IO_zLjfweTWobV6l21Pm39LQyxDACncacx
 VAPID_PRIVATE_KEY=RWqWJyqotcySZ-ik54otQR7TtgevxK_igOUPqSawPAo
 NEXT_PUBLIC_BASE_URL=https://www.ecoop-app.com
 
+Resend (email) - API key: re_2K61YMkm_LdevfvHBHs9w3kF7UtVcGZnZ
+
 
 Certificate fingerprints:
          SHA1: F2:CF:93:BB:9E:45:A5:83:12:EB:41:55:BF:2D:00:07:93:0E:81:36

@@ -91,7 +91,7 @@ export default function MaterialCircularDetalhePage() {
       const saldoAtual = await obterSaldoAtual(userData.user.id)
       if (saldoAtual - custo < SALDO_MINIMO) {
         setErro(
-          `Este pedido deixaria o teu saldo em ${(saldoAtual - custo).toFixed(2)}B, abaixo do limite mínimo de ${SALDO_MINIMO}B.`
+          `Este pedido deixaria o teu saldo em ${(saldoAtual - custo).toFixed(2)}β, abaixo do limite mínimo de ${SALDO_MINIMO}β.`
         )
         setAPedir(false)
         return
@@ -155,9 +155,9 @@ export default function MaterialCircularDetalhePage() {
           ? 'Doação'
           : material.preco != null
           ? material.aceita_dinheiro && material.aceita_boletos
-            ? `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}B`
+            ? `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}β`
             : material.aceita_boletos
-            ? `${material.preco.toFixed(2)}B`
+            ? `${material.preco.toFixed(2)}β`
             : `${material.preco.toFixed(2)}€`
           : 'Valor a combinar'}
       </p>

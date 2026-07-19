@@ -220,7 +220,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                           disabled={edEhDoacao}
                           onChange={(e) => setEdAceitaBoletos(e.target.checked)}
                         />
-                        Boletos (1€ = 1B)
+                        Boletos (1€ = 1β)
                       </label>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                         <input

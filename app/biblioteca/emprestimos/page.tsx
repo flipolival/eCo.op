@@ -142,7 +142,7 @@ export default function EmprestimosPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
               <div>
                 <strong>{emprestimo.biblioteca_itens?.titulo}</strong>
-                {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}B</>}
+                {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}β</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   De: <a href={`/utilizadores/${emprestimo.requisitante_id}`}>{emprestimo.perfilRequisitante?.nome_exibicao || 'Utilizador'}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
                   {emprestimo.data_prevista_devolucao && <> · Devolução prevista: {emprestimo.data_prevista_devolucao}</>}
@@ -180,7 +180,7 @@ export default function EmprestimosPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
               <div>
                 <strong>{emprestimo.biblioteca_itens?.titulo}</strong>
-                {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}B</>}
+                {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}β</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   De: <a href={`/utilizadores/${emprestimo.dono_id}`}>{emprestimo.perfilDono?.nome_exibicao || 'Utilizador'}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
                 </p>

@@ -1,0 +1,402 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase'
+import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
+import CestoBoletos from '@/components/CestoBoletos'
+import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
+import QuadroPedidos from '@/components/QuadroPedidos'
+import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
+import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
+import { enviarFotoPublicacao } from '@/lib/fotoPublicacao'
+import type { ServicoBoleto, PontoMapa } from '@/lib/supabase'
+import SeletorDisponibilidadeSemanal, {
+  slotsSemanaVazios,
+  type SlotsSemana,
+} from '@/components/SeletorDisponibilidadeSemanal'
+
+const CATEGORIAS_BASE = [
+  { valor: 'criancas', nome: 'Cuidar de crianças' },
+  { valor: 'idosos', nome: 'Cuidar de idosos' },
+  { valor: 'animais', nome: 'Cuidar de animais' },
+  { valor: 'aulas', nome: 'Aulas / explicações' },
+  { valor: 'jardinagem', nome: 'Jardinagem' },
+  { valor: 'informatica', nome: 'Informática' },
+  { valor: 'outro', nome: 'Outro' },
+]
+
+const VALOR_FIXO_HORA = 10
+
+export default function BancoServicosPage() {
+  const [userId, setUserId] = useState<string | null>(null)
+  const [saldo, setSaldo] = useState<number | null>(null)
+  const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
+  const [servicos, setServicos] = useState<ServicoBoleto[]>([])
+  const [categorias, setCategorias] = useState(CATEGORIAS_BASE)
+  const [loading, setLoading] = useState(true)
+  const [filtroCategoria, setFiltroCategoria] = useState('')
+  const [pesquisa, setPesquisa] = useState('')
+  const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
+
+  const [titulo, setTitulo] = useState('')
+  const [categoria, setCategoria] = useState('criancas')
+  const [descricao, setDescricao] = useState('')
+  const [foto, setFoto] = useState<File | null>(null)
+  const [erroForm, setErroForm] = useState('')
+  const [horasSemana, setHorasSemana] = useState('0')
+  const [minutosSemana, setMinutosSemana] = useState('0')
+  const [slots, setSlots] = useState<SlotsSemana>(slotsSemanaVazios())
+  const [aPublicar, setAPublicar] = useState(false)
+  const [mostrarForm, setMostrarForm] = useState(false)
+  const [mostrarPedido, setMostrarPedido] = useState(false)
+  const [refreshPedidos, setRefreshPedidos] = useState(0)
+
+  async function carregar() {
+    const supabase = createClient()
+    const { data: userData } = await supabase.auth.getUser()
+
+    if (userData.user) {
+      setUserId(userData.user.id)
+      const s = await obterSaldoAtual(userData.user.id)
+      setSaldo(s)
+
+      const d = await obterDiasSemUso(userData.user.id)
+      setDiasSemUso(d)
+    }
+
+    const { data } = await supabase
+      .from('boletos_servicos')
+      .select('*')
+      .eq('ativo', true)
+      .order('criado_em', { ascending: false })
+
+    let lista = (data as unknown as ServicoBoleto[]) || []
+    const ids = [...new Set(lista.map((s) => s.user_id))]
+    if (ids.length > 0) {
+      const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
+      const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      lista = lista.map((s) => ({ ...s, perfis: mapa.get(s.user_id) }))
+    }
+
+    setServicos(lista)
+
+    const { data: categoriasDb } = await supabase
+      .from('categorias_servicos')
+      .select('valor, nome')
+      .order('nome')
+    if (categoriasDb && categoriasDb.length > 0) {
+      setCategorias(categoriasDb)
+    }
+
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    carregar()
+  }, [])
+
+  async function publicarServico(e: React.FormEvent) {
+    e.preventDefault()
+    if (!userId) {
+      window.location.href = '/login'
+      return
+    }
+    setAPublicar(true)
+    setErroForm('')
+    const supabase = createClient()
+
+    let fotoUrl: string | null = null
+    if (foto) {
+      const resultado = await enviarFotoPublicacao(foto, userId)
+      if ('erro' in resultado) {
+        setErroForm(resultado.erro)
+        setAPublicar(false)
+        return
+      }
+      fotoUrl = resultado.url
+    }
+
+    const { data: servicoCriado, error } = await supabase
+      .from('boletos_servicos')
+      .insert({
+        user_id: userId,
+        titulo,
+        categoria,
+        descricao,
+        foto_url: fotoUrl,
+        boletos_por_hora: VALOR_FIXO_HORA,
+        disponibilidade_horas: parseInt(horasSemana) || 0,
+        disponibilidade_minutos: parseInt(minutosSemana) || 0,
+      })
+      .select('*')
+      .single()
+
+    if (error || !servicoCriado) {
+      setErroForm('Não foi possível publicar: ' + (error?.message || ''))
+      setAPublicar(false)
+      return
+    }
+
+    {
+      await enviarNotificacaoNovidade({
+        categoria: 'novos_servicos',
+        excluirUserId: userId,
+        tipo: 'novo_servico',
+        titulo: 'Novo serviço no Banco de Serviços',
+        mensagem: `"${servicoCriado.titulo}" foi acabado de publicar.`,
+        link: `/banco-servicos/${servicoCriado.id}`,
+      })
+
+      const slotsAtivos = Object.entries(slots)
+        .filter(([, s]) => s.ativo)
+        .map(([dia, s]) => ({
+          servico_id: servicoCriado.id,
+          dia_semana: parseInt(dia),
+          hora_inicio: s.horaInicio,
+          hora_fim: s.horaFim,
+        }))
+
+      if (slotsAtivos.length > 0) {
+        await supabase.from('boletos_disponibilidade').insert(slotsAtivos)
+      }
+
+      setTitulo('')
+      setDescricao('')
+      setFoto(null)
+      setHorasSemana('0')
+      setMinutosSemana('0')
+      setSlots(slotsSemanaVazios())
+      setMostrarForm(false)
+      await carregar()
+    }
+    setAPublicar(false)
+  }
+
+  if (loading) return <p>A carregar...</p>
+
+  const servicosFiltrados = servicos
+    .filter((s) => s.user_id !== userId)
+    .filter((s) => (filtroCategoria ? s.categoria === filtroCategoria : true))
+    .filter((s) => {
+      if (!pesquisa.trim()) return true
+      const termo = pesquisa.trim().toLowerCase()
+      return s.titulo.toLowerCase().includes(termo) || (s.descricao || '').toLowerCase().includes(termo)
+    })
+
+  return (
+    <section className="produtos-page">
+      <div className="forum-header" style={{ alignItems: 'center' }}>
+        <div>
+          <h1>Banco de Serviços</h1>
+          <p>
+            Troca serviços por boletos — a moeda interna da comunidade. Todos os serviços
+            valem {VALOR_FIXO_HORA} boletos/hora. 1 boleto perde 1% do seu valor a cada 24h,
+            para incentivar a troca em vez da acumulação.
+          </p>
+        </div>
+        {userId && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', width: '380px' }}>
+            <CestoBoletos diasSemUso={diasSemUso} compacto mostrarLegenda={false} />
+            <div style={{ textAlign: 'left' }}>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>O teu Cesto de Boletos</p>
+              <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
+                {saldo?.toFixed(2)} boletos
+              </p>
+              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver carteira e histórico</a>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', margin: '1rem 0' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+            {mostrarForm ? 'Cancelar' : 'Oferecer um serviço'}
+          </button>
+          <button
+            className="btn btn-secondary"
+            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+            onClick={() => setMostrarPedido(!mostrarPedido)}
+          >
+            {mostrarPedido ? 'Cancelar' : 'Pedir um serviço'}
+          </button>
+        </div>
+
+        {userId && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.5rem', width: '380px' }}>
+            <a
+              href="/banco-servicos/trocas"
+              className="btn btn-secondary"
+              style={{ whiteSpace: 'nowrap', background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+            >
+              As minhas trocas
+            </a>
+            <a href="/banco-servicos/meus-servicos" className="btn btn-secondary" style={{ whiteSpace: 'nowrap' }}>Os meus serviços</a>
+          </div>
+        )}
+      </div>
+
+      <QuadroPedidos
+        variant="formulario"
+        tabela="pedidos_servicos"
+        categorias={categorias}
+        userId={userId}
+        aberto={mostrarPedido}
+        onFecharForm={() => setMostrarPedido(false)}
+        onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
+        tipoNotificacao="resposta_pedido_servico"
+        linkNotificacao="/banco-servicos"
+        placeholderTitulo="Ex: Preciso de alguém para tomar conta do meu cão no sábado"
+        tabelaCategorias="categorias_servicos"
+        onCategoriaCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
+      />
+
+      {mostrarForm && (
+        <form onSubmit={publicarServico} className="form dashboard-novo-produto">
+          <label>
+            Título do serviço
+            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder="Ex: Explicações de matemática" />
+          </label>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <label style={{ flex: '1 1 200px' }}>
+              Categoria
+              <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+                {categorias.map((c) => (
+                  <option key={c.valor} value={c.valor}>{c.nome}</option>
+                ))}
+              </select>
+            </label>
+            <NovaCategoriaGenerica
+              tabela="categorias_servicos"
+              pequeno
+              onCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
+            />
+          </div>
+          <div className="form-row">
+            <label>
+              Valor
+              <input value={`${VALOR_FIXO_HORA}B / hora (fixo)`} disabled />
+            </label>
+          </div>
+          <div className="form-row">
+            <label>
+              Disponível por semana (horas)
+              <input type="number" min="0" value={horasSemana} onChange={(e) => setHorasSemana(e.target.value)} />
+            </label>
+            <label>
+              Disponível por semana (minutos)
+              <input type="number" min="0" max="59" value={minutosSemana} onChange={(e) => setMinutosSemana(e.target.value)} />
+            </label>
+          </div>
+          <label>
+            Descrição
+            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Explica o que ofereces, experiência, etc." />
+          </label>
+          <label>
+            Foto (opcional)
+            <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
+          </label>
+
+          <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />
+
+          <button type="submit" className="btn btn-primary" disabled={aPublicar}>
+            {aPublicar ? 'A publicar...' : 'Publicar serviço'}
+          </button>
+          {erroForm && <p className="form-mensagem form-mensagem--erro">{erroForm}</p>}
+        </form>
+      )}
+
+      <div className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
+        <label style={{ flex: '2 1 260px' }}>
+          Pesquisar
+          <input
+            type="text"
+            value={pesquisa}
+            onChange={(e) => setPesquisa(e.target.value)}
+            placeholder="Ex: explicações, jardinagem..."
+          />
+        </label>
+        <label style={{ flex: '1 1 200px' }}>
+          Categoria
+          <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
+            <option value="">Todas as categorias</option>
+            {categorias.map((c) => (
+              <option key={c.valor} value={c.valor}>{c.nome}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <FiltroRegiaoGenerico
+        itens={servicosFiltrados}
+        obterRegiaoDoItem={() => null}
+        obterUserIdDoItem={(servico) => servico.user_id}
+        onRegiaoAtivaChange={setRegiaoAtiva}
+        renderLista={(lista) => (
+          <>
+            <h2 style={{ marginTop: '1rem' }}>Serviços disponíveis</h2>
+
+            {lista.length === 0 && (
+              <p className="empty-state">Ainda não há serviços publicados nesta categoria.</p>
+            )}
+
+            <div className="produtos-grid">
+              {lista.map((servico) => (
+                <div key={servico.id} className="produto-card" style={{ position: 'relative' }}>
+                  <a href={`/banco-servicos/${servico.id}`} style={{ display: 'block' }}>
+                    <div className="produto-imagem">
+                      {servico.foto_url ? (
+                        <img src={servico.foto_url} alt={servico.titulo} />
+                      ) : (
+                        <div className="produto-imagem-placeholder" aria-hidden="true">🕒</div>
+                      )}
+                      <span className="produto-badge">
+                        {categorias.find((c) => c.valor === servico.categoria)?.nome || servico.categoria}
+                      </span>
+                    </div>
+                    <div className="produto-info">
+                      <h3>{servico.titulo}</h3>
+                      <p className="produto-preco">{servico.boletos_por_hora}B / hora</p>
+                      <p className="produto-quantidade">
+                        Disponibilidade: {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min / semana
+                      </p>
+                    </div>
+                  </a>
+                  <p className="produto-local" style={{ padding: '0 1rem 1rem' }}>
+                    Por: <a href={`/utilizadores/${servico.user_id}`}>{servico.perfis?.nome_exibicao || 'Utilizador'}</a>
+                  </p>
+                  {userId === servico.user_id && (
+                    <a
+                      href={`/banco-servicos/${servico.id}/editar`}
+                      className="btn btn-secondary"
+                      style={{ position: 'absolute', top: '0.75rem', right: '0.75rem', fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
+                    >
+                      Editar
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      />
+
+      <QuadroPedidos
+        variant="lista"
+        refreshKey={refreshPedidos}
+        tabela="pedidos_servicos"
+        categorias={categorias}
+        userId={userId}
+        aberto={mostrarPedido}
+        onFecharForm={() => setMostrarPedido(false)}
+        tipoNotificacao="resposta_pedido_servico"
+        linkNotificacao="/banco-servicos"
+        placeholderTitulo="Ex: Preciso de alguém para tomar conta do meu cão no sábado"
+        textoBotaoResponder="Posso ajudar"
+        formularioOferta="servico"
+        pesquisa={pesquisa}
+        regiaoAtiva={regiaoAtiva}
+      />
+    </section>
+  )
+}

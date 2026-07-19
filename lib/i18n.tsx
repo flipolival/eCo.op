@@ -296,6 +296,42 @@ const TRADUCOES: Traducoes = {
   },
   'msg.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
   'msg.enviar': { pt: 'Enviar', en: 'Send' },
+
+  // Perfil
+  'perfil.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'perfil.titulo': { pt: 'O meu perfil', en: 'My profile' },
+  'perfil.produtor': { pt: 'Produtor', en: 'Producer' },
+  'perfil.consumidor': { pt: 'Consumidor', en: 'Consumer' },
+  'perfil.editarPerfil': { pt: 'Editar perfil', en: 'Edit profile' },
+  'perfil.preferenciasEncomenda': { pt: 'Preferências de encomenda', en: 'Order preferences' },
+  'perfil.comentarios': { pt: 'Comentários', en: 'Reviews' },
+  'perfil.preferenciasNotificacoes': { pt: 'Preferências de notificações', en: 'Notification preferences' },
+  'perfil.seccoesVisiveis': { pt: 'Secções visíveis', en: 'Visible sections' },
+  'perfil.cestoBoletos': { pt: 'Cesto de Boletos', en: 'Boletos Basket' },
+  'perfil.boletos': { pt: 'boletos', en: 'boletos' },
+  'perfil.verHistorico': { pt: 'Ver histórico de transações', en: 'View transaction history' },
+  'perfil.outraConta': { pt: 'Queres entrar com outra conta?', en: 'Want to log in with another account?' },
+  'perfil.mudarConta': { pt: 'Mudar de conta / Sair', en: 'Switch account / Log out' },
+
+  // Minhas Encomendas
+  'enc.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'enc.titulo': { pt: 'As minhas encomendas', en: 'My orders' },
+  'enc.aindaNao': { pt: 'Ainda não fizeste nenhuma encomenda.', en: "You haven't placed any orders yet." },
+  'enc.explorarProdutos': { pt: 'Explorar produtos', en: 'Explore products' },
+  'enc.produto': { pt: 'Produto', en: 'Product' },
+  'enc.pagamento': { pt: 'Pagamento', en: 'Payment' },
+  'enc.boletos': { pt: 'Boletos', en: 'Boletos' },
+  'enc.doacao': { pt: 'Doação', en: 'Donation' },
+  'enc.dinheiro': { pt: 'Dinheiro', en: 'Cash' },
+  'enc.de': { pt: 'De', en: 'From' },
+  'enc.cancelarEncomenda': { pt: 'Cancelar encomenda', en: 'Cancel order' },
+  'enc.aConfirmar': { pt: 'A confirmar...', en: 'Confirming...' },
+  'enc.confirmarRececao': { pt: 'Confirmar que recebi', en: 'Confirm receipt' },
+  'enc.pendente': { pt: 'Pendente', en: 'Pending' },
+  'enc.confirmada': { pt: 'Confirmada', en: 'Confirmed' },
+  'enc.entregue': { pt: 'Aguarda confirmação de entrega', en: 'Awaiting delivery confirmation' },
+  'enc.concluida': { pt: 'Concluída', en: 'Completed' },
+  'enc.cancelada': { pt: 'Cancelada', en: 'Cancelled' },
 }
 
 type LocaleContextType = {

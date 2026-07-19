@@ -616,12 +616,12 @@ export default function DashboardProdutorPage() {
               {idEmEdicao === produto.id ? (
                 <form onSubmit={(e) => guardarEdicao(e, produto.id)} className="form">
                   <label>
-                    Título
+                    {t('prod.tituloProduto')}
                     <input value={edTitulo} onChange={(e) => setEdTitulo(e.target.value)} required />
                   </label>
                   <div className="form-row">
                     <label>
-                      Formas de pagamento aceites
+                      {t('prod.formasPagamento')}
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                           <input
@@ -630,7 +630,7 @@ export default function DashboardProdutorPage() {
                             disabled={edEhDoacao}
                             onChange={(e) => setEdAceitaDinheiro(e.target.checked)}
                           />
-                          Dinheiro (€)
+                          {t('prod.dinheiro')}
                         </label>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                           <input
@@ -639,7 +639,7 @@ export default function DashboardProdutorPage() {
                             disabled={edEhDoacao}
                             onChange={(e) => setEdAceitaBoletos(e.target.checked)}
                           />
-                          Boletos (1€ = 1B)
+                          {t('prod.boletosTaxa')}
                         </label>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                           <input
@@ -655,7 +655,7 @@ export default function DashboardProdutorPage() {
                               }
                             }}
                           />
-                          É uma doação (grátis)
+                          {t('prod.ehDoacao')}
                         </label>
                       </div>
                     </label>
@@ -663,30 +663,30 @@ export default function DashboardProdutorPage() {
                   {!edEhDoacao && (
                     <div className="form-row">
                       <label>
-                        Preço (€ — igual em boletos, se aceites)
+                        {t('prod.preco')}
                         <input type="number" step="0.01" value={edPreco} onChange={(e) => setEdPreco(e.target.value)} />
                       </label>
                     </div>
                   )}
                   <div className="form-row">
                     <label>
-                      Quantidade disponível
+                      {t('prod.quantidadeDisponivel')}
                       <input type="number" step="0.01" value={edQuantidade} onChange={(e) => setEdQuantidade(e.target.value)} />
                     </label>
                     <label>
-                      Unidade
+                      {t('prod.unidade')}
                       <select value={edUnidade} onChange={(e) => setEdUnidade(e.target.value)}>
-                        <option value="kg">kg</option>
-                        <option value="unidade">unidade</option>
-                        <option value="litro">litro</option>
-                        <option value="duzia">dúzia</option>
-                        <option value="caixa">caixa</option>
+                        <option value="kg">{t('prod.unidadeKg')}</option>
+                        <option value="unidade">{t('prod.unidadeUnidade')}</option>
+                        <option value="litro">{t('prod.unidadeLitro')}</option>
+                        <option value="duzia">{t('prod.unidadeDuzia')}</option>
+                        <option value="caixa">{t('prod.unidadeCaixa')}</option>
                       </select>
                     </label>
                   </div>
                   <div className="form-row">
                     <label>
-                      Volume de encomenda mínimo
+                      {t('prod.volumeMin')}
                       <input
                         type="number"
                         step="0.1"
@@ -697,7 +697,7 @@ export default function DashboardProdutorPage() {
                       />
                     </label>
                     <label>
-                      Volume de encomenda máximo
+                      {t('prod.volumeMax')}
                       <input
                         type="number"
                         step="0.1"
@@ -709,7 +709,7 @@ export default function DashboardProdutorPage() {
                     </label>
                   </div>
                   <label>
-                    Visível para
+                    {t('prod.visivelPara')}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                         <input
@@ -717,7 +717,7 @@ export default function DashboardProdutorPage() {
                           checked={edVisivelConsumidor}
                           onChange={(e) => setEdVisivelConsumidor(e.target.checked)}
                         />
-                        Consumidores
+                        {t('prod.consumidores')}
                       </label>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                         <input
@@ -725,27 +725,27 @@ export default function DashboardProdutorPage() {
                           checked={edVisivelNegocio}
                           onChange={(e) => setEdVisivelNegocio(e.target.checked)}
                         />
-                        Negócios
+                        {t('prod.negocios')}
                       </label>
                     </div>
                   </label>
                   <label>
-                    Frequência esperada de encomenda
+                    {t('prod.frequenciaEsperada')}
                     <select value={edFrequenciaEncomenda} onChange={(e) => setEdFrequenciaEncomenda(e.target.value)}>
-                      <option value="">Não especificada</option>
-                      <option value="pontual">Pontual (uma única vez)</option>
-                      <option value="semanal">Semanal</option>
-                      <option value="quinzenal">Quinzenal</option>
-                      <option value="mensal">Mensal</option>
-                      <option value="sazonal">Sazonal</option>
+                      <option value="">{t('prod.naoEspecificada')}</option>
+                      <option value="pontual">{t('prod.pontual')}</option>
+                      <option value="semanal">{t('prod.semanal')}</option>
+                      <option value="quinzenal">{t('prod.quinzenal')}</option>
+                      <option value="mensal">{t('prod.mensal')}</option>
+                      <option value="sazonal">{t('prod.sazonal')}</option>
                     </select>
                   </label>
                   <label>
-                    Descrição
+                    {t('prod.descricao')}
                     <textarea value={edDescricao} onChange={(e) => setEdDescricao(e.target.value)} />
                   </label>
                   <label>
-                    Categorias
+                    {t('prod.categorias')}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
                       {categorias.map((cat) => (
                         <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
@@ -760,15 +760,15 @@ export default function DashboardProdutorPage() {
                     </div>
                   </label>
                   <label>
-                    Informação de entrega / recolha
+                    {t('prod.infoEntrega')}
                     <input
                       value={edInfoEntrega}
                       onChange={(e) => setEdInfoEntrega(e.target.value)}
                     />
                   </label>
                   <label>
-                    Fotos atuais
-                    {edFotosExistentes.length === 0 && <p className="form-mensagem">Sem fotos.</p>}
+                    {t('prod.fotosAtuais')}
+                    {edFotosExistentes.length === 0 && <p className="form-mensagem">{t('prod.semFotos')}</p>}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.4rem' }}>
                       {edFotosExistentes.map((url) => (
                         <div key={url} style={{ position: 'relative' }}>
@@ -778,7 +778,7 @@ export default function DashboardProdutorPage() {
                             onClick={() => removerFotoExistente(url)}
                             className="btn btn-secondary"
                             style={{ position: 'absolute', top: -8, right: -8, padding: '0 6px', lineHeight: '1.4rem' }}
-                            title="Remover foto"
+                            title={t('prod.removerFoto')}
                           >
                             ×
                           </button>
@@ -787,7 +787,7 @@ export default function DashboardProdutorPage() {
                     </div>
                   </label>
                   <label>
-                    Adicionar novas fotos
+                    {t('prod.adicionarNovasFotos')}
                     <input
                       type="file"
                       accept="image/*"
@@ -798,7 +798,7 @@ export default function DashboardProdutorPage() {
                   {erroEdicao && <p className="form-mensagem form-mensagem--erro">{erroEdicao}</p>}
                   <div className="form-row">
                     <button type="submit" className="btn btn-primary" disabled={aGuardarEdicao}>
-                      {aGuardarEdicao ? 'A guardar...' : 'Guardar alterações'}
+                      {aGuardarEdicao ? t('prod.aGuardar') : t('prod.guardarAlteracoes')}
                     </button>
                     <button type="button" className="btn btn-secondary" onClick={cancelarEdicao} disabled={aGuardarEdicao}>
                       {t('prod.cancelar')}
@@ -816,7 +816,7 @@ export default function DashboardProdutorPage() {
                       />
                     )}
                     <div>
-                      <strong>{produto.titulo}</strong> — {produto.quantidade_disponivel} {produto.unidade} disponíveis
+                      <strong>{produto.titulo}</strong> — {produto.quantidade_disponivel} {produto.unidade} {t('prod.disponiveis')}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -824,7 +824,7 @@ export default function DashboardProdutorPage() {
                       {t('prod.editar')}
                     </button>
                     <button className="btn btn-secondary" onClick={() => removerProduto(produto.id)}>
-                      Remover
+                      {t('prod.remover')}
                     </button>
                   </div>
                 </div>

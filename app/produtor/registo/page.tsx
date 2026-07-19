@@ -4,8 +4,10 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
+import { useLocale } from '@/lib/i18n'
 
 export default function RegistoProdutorPage() {
+  const { t } = useLocale()
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -79,39 +81,38 @@ export default function RegistoProdutorPage() {
 
   return (
     <section className="form-page">
-      <h1>Registar como produtor</h1>
+      <h1>{t('regp.titulo')}</h1>
       <p>
-        Cria a tua conta para publicares os teus produtos. Após o registo, a tua
-        conta passa por uma breve validação antes de ficar visível ao público.
+        {t('regp.subtitulo')}
       </p>
 
       <form onSubmit={handleSubmit} className="form">
         <label>
-          Nome
+          {t('regp.nome')}
           <input value={nome} onChange={(e) => setNome(e.target.value)} required />
         </label>
         <label>
-          Nome do negócio (opcional)
+          {t('regp.nomeNegocio')}
           <input value={nomeNegocio} onChange={(e) => setNomeNegocio(e.target.value)} />
         </label>
         <label>
-          Localidade
+          {t('regp.localidade')}
           <input value={localidade} onChange={(e) => setLocalidade(e.target.value)} required />
         </label>
         <label>
-          Região de atuação (opcional)
+          {t('regp.regiaoAtuacao')}
           <DesenharRegiaoMapa onChange={setRegiao} />
         </label>
         <label>
-          Telefone
+          {t('regp.telefone')}
           <input value={telefone} onChange={(e) => setTelefone(e.target.value)} required />
         </label>
         <label>
-          Email
+          {t('regp.email')}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label>
-          Palavra-passe
+          {t('regp.palavraPasse')}
           <input
             type="password"
             value={password}
@@ -121,7 +122,7 @@ export default function RegistoProdutorPage() {
           />
         </label>
         <label>
-          Foto de perfil (opcional)
+          {t('regp.fotoPerfil')}
           <input
             type="file"
             accept="image/*"
@@ -130,7 +131,7 @@ export default function RegistoProdutorPage() {
         </label>
 
         <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'A criar conta...' : 'Criar conta de produtor'}
+          {loading ? t('regp.aCriarConta') : t('regp.criarContaProdutor')}
         </button>
 
         {mensagem && <p className="form-mensagem">{mensagem}</p>}

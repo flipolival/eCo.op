@@ -413,6 +413,52 @@ const TRADUCOES: Traducoes = {
   'encp.marcarEntregue': { pt: 'Marcar como entregue', en: 'Mark as delivered' },
   'encp.cancelar': { pt: 'Cancelar', en: 'Cancel' },
   'encp.aguardaClienteConfirmar': { pt: 'A aguardar confirmação de receção por parte do cliente.', en: 'Awaiting receipt confirmation from the customer.' },
+
+  // Login
+  'login.titulo': { pt: 'Entrar', en: 'Log in' },
+  'login.subtitulo': { pt: 'Entra com a tua conta de consumidor ou de produtor.', en: 'Log in with your consumer or producer account.' },
+  'login.email': { pt: 'Email', en: 'Email' },
+  'login.palavraPasse': { pt: 'Palavra-passe', en: 'Password' },
+  'login.aEntrar': { pt: 'A entrar...', en: 'Logging in...' },
+  'login.aindaNaoTens': { pt: 'Ainda não tens conta?', en: "Don't have an account yet?" },
+  'login.criarContaConsumidor': { pt: 'Criar conta de consumidor/negócio', en: 'Create consumer/business account' },
+  'login.ou': { pt: 'ou', en: 'or' },
+  'login.registarProdutor': { pt: 'registar como produtor', en: 'register as a producer' },
+
+  // Registo (consumidor)
+  'reg.criarConta': { pt: 'Criar conta', en: 'Create account' },
+  'reg.subtitulo': {
+    pt: 'Regista-te como visitante/consumidor para poderes participar no fórum. Se és produtor, usa o',
+    en: 'Sign up as a visitor/consumer to be able to take part in the forum. If you are a producer, use the',
+  },
+  'reg.registoProdutor': { pt: 'registo de produtor', en: 'producer registration' },
+  'reg.emVezDeste': { pt: 'em vez deste.', en: 'instead.' },
+  'reg.nomeMostrar': { pt: 'Nome a mostrar no fórum', en: 'Name to show in the forum' },
+  'reg.tipoConta': { pt: 'Tipo de conta', en: 'Account type' },
+  'reg.consumidorTipo': { pt: 'Consumidor (compras pessoais)', en: 'Consumer (personal purchases)' },
+  'reg.negocioTipo': { pt: 'Negócio (compras para revenda/restauração)', en: 'Business (purchases for resale/catering)' },
+  'reg.email': { pt: 'Email', en: 'Email' },
+  'reg.zonaInteresse': { pt: 'Zona de interesse (opcional)', en: 'Area of interest (optional)' },
+  'reg.palavraPasse': { pt: 'Palavra-passe', en: 'Password' },
+  'reg.fotoPerfil': { pt: 'Foto de perfil (opcional)', en: 'Profile photo (optional)' },
+  'reg.aCriarConta': { pt: 'A criar conta...', en: 'Creating account...' },
+
+  // Registo de Produtor
+  'regp.titulo': { pt: 'Registar como produtor', en: 'Register as a producer' },
+  'regp.subtitulo': {
+    pt: 'Cria a tua conta para publicares os teus produtos. Após o registo, a tua conta passa por uma breve validação antes de ficar visível ao público.',
+    en: 'Create your account to publish your products. After signing up, your account goes through a brief review before becoming publicly visible.',
+  },
+  'regp.nome': { pt: 'Nome', en: 'Name' },
+  'regp.nomeNegocio': { pt: 'Nome do negócio (opcional)', en: 'Business name (optional)' },
+  'regp.localidade': { pt: 'Localidade', en: 'Location' },
+  'regp.regiaoAtuacao': { pt: 'Região de atuação (opcional)', en: 'Service area (optional)' },
+  'regp.telefone': { pt: 'Telefone', en: 'Phone' },
+  'regp.email': { pt: 'Email', en: 'Email' },
+  'regp.palavraPasse': { pt: 'Palavra-passe', en: 'Password' },
+  'regp.fotoPerfil': { pt: 'Foto de perfil (opcional)', en: 'Profile photo (optional)' },
+  'regp.aCriarConta': { pt: 'A criar conta...', en: 'Creating account...' },
+  'regp.criarContaProdutor': { pt: 'Criar conta de produtor', en: 'Create producer account' },
 }
 
 type LocaleContextType = {

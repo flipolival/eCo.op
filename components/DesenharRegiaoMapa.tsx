@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PontoMapa } from '@/lib/supabase'
 import { geocodificarLocalidade } from '@/lib/geografia'
+import { useLocale } from '@/lib/i18n'
 
 // Carrega o Leaflet (mapa) via CDN, só no browser — mesmo padrão usado
 // no mapa de produtores, para não termos de adicionar a dependência ao projeto.
@@ -44,6 +45,7 @@ type Props = {
 }
 
 export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade, onLocalidadeChange }: Props) {
+  const { t } = useLocale()
   const mapaRef = useRef<HTMLDivElement>(null)
   const mapaInstancia = useRef<any>(null)
   const poligonoLayer = useRef<any>(null)
@@ -173,7 +175,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
       setAProcurar(false)
 
       if (!resultado) {
-        setErroBusca('Não foi possível encontrar essa localidade.')
+        setErroBusca(t('drm.erroLocalidade'))
         setCandidato(null)
         return
       }
@@ -258,8 +260,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
   return (
     <div className="mapa-regiao">
       <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-        Escreve a localidade — aparece automaticamente no mapa para confirmares — e/ou clica
-        no mapa para desenhares os limites da tua região (pelo menos 3 pontos).
+        {t('drm.instrucoes')}
       </p>
 
       <div className="form-row" style={{ marginBottom: '0.5rem' }}>
@@ -267,11 +268,11 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
           type="text"
           value={termoBusca}
           onChange={(e) => setTermoBusca(e.target.value)}
-          placeholder="Localidade (ex: Braga)"
+          placeholder={t('drm.placeholderLocalidade')}
           style={{ flex: 1 }}
         />
         <button type="button" className="btn btn-secondary" onClick={procurarLocalidade} disabled={aProcurar}>
-          {aProcurar ? 'A procurar...' : 'Mostrar no mapa'}
+          {aProcurar ? t('drm.aProcurar') : t('drm.mostrarNoMapa')}
         </button>
       </div>
       {erroBusca && <p className="form-mensagem form-mensagem--erro">{erroBusca}</p>}
@@ -281,13 +282,13 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
           className="form-mensagem"
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}
         >
-          <span>Encontrámos esta localização no mapa (marcador a tracejado) — confirmas?</span>
+          <span>{t('drm.encontramos')}</span>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button type="button" className="btn btn-primary" onClick={confirmarCandidato}>
-              Confirmar localização
+              {t('drm.confirmarLocalizacao')}
             </button>
             <button type="button" className="btn btn-secondary" onClick={ignorarCandidato}>
-              Ignorar
+              {t('drm.ignorar')}
             </button>
           </div>
         </div>
@@ -297,19 +298,19 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
 
       <div className="form-row" style={{ marginTop: '0.5rem' }}>
         <button type="button" className="btn btn-secondary" onClick={apagarUltimoPonto} disabled={pontos.length === 0}>
-          Apagar último ponto
+          {t('drm.apagarUltimoPonto')}
         </button>
         <button type="button" className="btn btn-secondary" onClick={limparTudo} disabled={pontos.length === 0}>
-          Limpar região
+          {t('drm.limparRegiao')}
         </button>
       </div>
 
       <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>
-        {pontos.length === 0 && 'Ainda não desenhaste nenhum ponto.'}
-        {pontos.length > 0 && pontos.length < 3 && `${pontos.length} ponto(s) — precisas de pelo menos 3 para fechar a região.`}
-        {pontos.length >= 3 && `Região definida com ${pontos.length} pontos.`}
+        {pontos.length === 0 && t('drm.aindaNaoDesenhaste')}
+        {pontos.length > 0 && pontos.length < 3 && `${pontos.length} ${t('drm.pontosPrecisas')}`}
+        {pontos.length >= 3 && `${t('drm.regiaoDefinida')} ${pontos.length} ${t('drm.pontos')}`}
       </p>
-      {!pronto && <p className="form-mensagem">A carregar mapa...</p>}
+      {!pronto && <p className="form-mensagem">{t('drm.aCarregarMapa')}</p>}
     </div>
   )
 }

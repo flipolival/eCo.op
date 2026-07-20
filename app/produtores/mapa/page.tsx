@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Produtor } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 // Carrega o Leaflet (mapa) via CDN, só no browser — evita ter de
 // adicionar a dependência ao projeto e mantém o bundle mais leve.
@@ -46,6 +47,7 @@ async function geocodificar(termo: string): Promise<{ lat: number; lon: number }
 }
 
 export default function MapaProdutoresPage() {
+  const { t } = useLocale()
   const mapaRef = useRef<HTMLDivElement>(null)
   const mapaInstancia = useRef<any>(null)
 
@@ -66,7 +68,7 @@ export default function MapaProdutoresPage() {
 
       if (error) {
         console.error(error)
-        setErro('Não foi possível carregar os produtores.')
+        setErro(t('mapa.erroCarregar'))
         setLoading(false)
         return
       }
@@ -124,7 +126,7 @@ export default function MapaProdutoresPage() {
         const nome = produtor.nome_negocio || produtor.nome
         const marcador = L.marker([coordenadas.lat, coordenadas.lon]).addTo(mapaInstancia.current)
         marcador.bindPopup(
-          `<strong><a href="/produtores/${produtor.id}">${nome}</a></strong><br/>${produtor.localidade || ''}${produtor.concelho ? ', ' + produtor.concelho : ''}<br/><a href="/produtores/${produtor.id}">Ver perfil</a>`
+          `<strong><a href="/produtores/${produtor.id}">${nome}</a></strong><br/>${produtor.localidade || ''}${produtor.concelho ? ', ' + produtor.concelho : ''}<br/><a href="/produtores/${produtor.id}">${t('mapa.verPerfil')}</a>`
         )
         marcadores.push(marcador)
       }
@@ -151,29 +153,28 @@ export default function MapaProdutoresPage() {
   return (
     <section className="produtos-page">
       <div className="forum-header">
-        <h1>Mapa de produtores</h1>
-        <a href="/produtos" className="btn btn-secondary">Voltar aos produtos</a>
+        <h1>{t('mapa.titulo')}</h1>
+        <a href="/produtos" className="btn btn-secondary">{t('mapa.voltar')}</a>
       </div>
 
       <p style={{ marginTop: 0 }}>
-        Explora todos os produtores registados e aprovados, espalhados pelo país. Clica num
-        marcador para veres o nome e o link para o perfil do produtor.
+        {t('mapa.subtitulo')}
       </p>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
       {loading ? (
-        <p>A carregar produtores...</p>
+        <p>{t('mapa.aCarregarProdutores')}</p>
       ) : produtores.length === 0 ? (
-        <p className="empty-state">Ainda não há produtores aprovados para mostrar no mapa.</p>
+        <p className="empty-state">{t('mapa.aindaNaoHa')}</p>
       ) : (
         <>
-          {aLocalizar && <p className="form-mensagem">A localizar produtores no mapa...</p>}
+          {aLocalizar && <p className="form-mensagem">{t('mapa.aLocalizar')}</p>}
           <div ref={mapaRef} style={{ width: '100%', height: '520px', borderRadius: '12px', overflow: 'hidden' }} />
 
           {!aLocalizar && semLocalizacao.length > 0 && (
             <p className="empty-state" style={{ marginTop: '1rem' }}>
-              Não foi possível localizar no mapa: {semLocalizacao.map((p) => p.nome_negocio || p.nome).join(', ')}.
+              {t('mapa.naoFoiPossivel')}: {semLocalizacao.map((p) => p.nome_negocio || p.nome).join(', ')}.
             </p>
           )}
         </>

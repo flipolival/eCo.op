@@ -788,6 +788,73 @@ const TRADUCOES: Traducoes = {
   'notl.marcarTodasLidas': { pt: 'Marcar todas como lidas', en: 'Mark all as read' },
   'notl.aindaNaoTens': { pt: 'Ainda não tens notificações.', en: "You don't have any notifications yet." },
   'notl.eliminar': { pt: 'Eliminar', en: 'Delete' },
+
+  // Mapa de produtores
+  'mapa.titulo': { pt: 'Mapa de produtores', en: 'Producer map' },
+  'mapa.voltar': { pt: 'Voltar aos produtos', en: 'Back to products' },
+  'mapa.subtitulo': {
+    pt: 'Explora todos os produtores registados e aprovados, espalhados pelo país. Clica num marcador para veres o nome e o link para o perfil do produtor.',
+    en: 'Explore all registered and approved producers, spread across the country. Click a marker to see the name and link to the producer\'s profile.',
+  },
+  'mapa.verPerfil': { pt: 'Ver perfil', en: 'View profile' },
+  'mapa.aCarregarProdutores': { pt: 'A carregar produtores...', en: 'Loading producers...' },
+  'mapa.aindaNaoHa': { pt: 'Ainda não há produtores aprovados para mostrar no mapa.', en: 'There are no approved producers to show on the map yet.' },
+  'mapa.aLocalizar': { pt: 'A localizar produtores no mapa...', en: 'Locating producers on the map...' },
+  'mapa.naoFoiPossivel': { pt: 'Não foi possível localizar no mapa', en: 'Could not locate on the map' },
+  'mapa.erroCarregar': { pt: 'Não foi possível carregar os produtores.', en: 'Could not load the producers.' },
+
+  // Produtos pedidos
+  'pp.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'pp.tituloNotif': { pt: 'Um produto que procuraste já está disponível!', en: 'A product you searched for is now available!' },
+  'pp.mensagemNotif': { pt: 'já foi publicado por um produtor. Vai ver ao Mercado.', en: 'has just been published by a producer. Check it out in the Marketplace.' },
+  'pp.titulo': { pt: 'Produtos pedidos', en: 'Requested products' },
+  'pp.subtitulo': {
+    pt: 'Produtos que a comunidade procurou mas ainda não encontrou no Mercado. Se és produtor e tens algum destes, publica-o e depois marca-o aqui como disponível.',
+    en: "Products the community searched for but hasn't found in the Marketplace yet. If you're a producer and have any of these, publish it and then mark it here as available.",
+  },
+  'pp.voltarMercado': { pt: 'Voltar ao Mercado', en: 'Back to Marketplace' },
+  'pp.aindaPorEncontrar': { pt: 'Ainda por encontrar', en: 'Still to be found' },
+  'pp.naoHaPendentes': { pt: 'Não há pedidos pendentes de momento.', en: 'There are no pending requests at the moment.' },
+  'pp.pedidoVez': { pt: 'Pedido', en: 'Requested' },
+  'pp.vez': { pt: 'vez', en: 'time' },
+  'pp.vezes': { pt: 'vezes', en: 'times' },
+  'pp.aMarcar': { pt: 'A marcar...', en: 'Marking...' },
+  'pp.marcarDisponivel': { pt: 'Marcar como disponível', en: 'Mark as available' },
+  'pp.recentementeDisponiveis': { pt: 'Recentemente disponíveis', en: 'Recently available' },
+  'pp.disponivel': { pt: 'Disponível', en: 'Available' },
+
+  // Preferências de negócio
+  'negp.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'negp.titulo': { pt: 'Preferências de encomenda', en: 'Order preferences' },
+  'negp.naoAutorizado': { pt: 'Esta secção está disponível apenas para contas do tipo negócio.', en: 'This section is only available for business-type accounts.' },
+  'negp.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
+  'negp.subtitulo': {
+    pt: 'Define aqui as tuas preferências habituais. Os produtores podem ver estas informações no teu perfil, o que facilita o contacto e a combinação de encomendas.',
+    en: 'Set your usual preferences here. Producers can see this information on your profile, which makes it easier to get in touch and arrange orders.',
+  },
+  'negp.frequenciaEsperada': { pt: 'Frequência esperada de encomenda', en: 'Expected order frequency' },
+  'negp.naoEspecificada': { pt: 'Não especificada', en: 'Not specified' },
+  'negp.pontual': { pt: 'Pontual (uma única vez)', en: 'One-off (single time)' },
+  'negp.semanal': { pt: 'Semanal', en: 'Weekly' },
+  'negp.quinzenal': { pt: 'Quinzenal', en: 'Biweekly' },
+  'negp.mensal': { pt: 'Mensal', en: 'Monthly' },
+  'negp.sazonal': { pt: 'Sazonal', en: 'Seasonal' },
+  'negp.volumeTipico': { pt: 'Volume de encomenda típico', en: 'Typical order volume' },
+  'negp.tipoMedida': { pt: 'Tipo de medida', en: 'Unit of measure' },
+  'negp.quilos': { pt: 'Quilos (kg)', en: 'Kilos (kg)' },
+  'negp.litros': { pt: 'Litros', en: 'Liters' },
+  'negp.unidades': { pt: 'Unidades', en: 'Units' },
+  'negp.categoriasPreferidas': { pt: 'Categorias de produtos preferidas', en: 'Preferred product categories' },
+  'negp.semCategorias': { pt: 'Sem categorias disponíveis.', en: 'No categories available.' },
+  'negp.produtosPreferidos': { pt: 'Produtos preferidos / outras notas (opcional)', en: 'Preferred products / other notes (optional)' },
+  'negp.placeholderNotas': {
+    pt: 'Ex: interessado sobretudo em produtos hortícolas e ovos, entrega preferencialmente à quarta-feira...',
+    en: 'E.g.: mainly interested in vegetables and eggs, delivery preferably on Wednesdays...',
+  },
+  'negp.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
+  'negp.guardarPreferencias': { pt: 'Guardar preferências', en: 'Save preferences' },
+  'negp.guardadoSucesso': { pt: 'Preferências guardadas com sucesso.', en: 'Preferences saved successfully.' },
+  'negp.erroCategorias': { pt: 'Preferências guardadas, mas houve um erro ao guardar as categorias: ', en: 'Preferences saved, but there was an error saving the categories: ' },
 }
 
 type LocaleContextType = {

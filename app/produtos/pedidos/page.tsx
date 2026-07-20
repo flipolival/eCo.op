@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import type { AvisoProduto } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 type GrupoTermo = {
   termo: string
@@ -14,6 +15,7 @@ type GrupoTermo = {
 const TRINTA_DIAS_MS = 30 * 24 * 60 * 60 * 1000
 
 export default function ProdutosPedidosPage() {
+  const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [produtorId, setProdutorId] = useState<string | null>(null)
   const [avisos, setAvisos] = useState<AvisoProduto[]>([])
@@ -72,8 +74,8 @@ export default function ProdutosPedidosPage() {
         await enviarNotificacao({
           userId: aviso.user_id,
           tipo: 'produto_disponivel',
-          titulo: 'Um produto que procuraste já está disponível!',
-          mensagem: `"${termo}" já foi publicado por um produtor. Vai ver ao Mercado.`,
+          titulo: t('pp.tituloNotif'),
+          mensagem: `"${termo}" ${t('pp.mensagemNotif')}`,
           link: '/produtos',
         })
       }
@@ -82,7 +84,7 @@ export default function ProdutosPedidosPage() {
     setAMarcar(null)
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('pp.aCarregar')}</p>
 
   // Agrupa por termo: um grupo "pendente" (ainda ninguém marcou disponível)
   // ou um grupo "disponível" (marcado nos últimos 30 dias)
@@ -108,17 +110,16 @@ export default function ProdutosPedidosPage() {
     <section className="produtos-page">
       <div className="forum-header">
         <div>
-          <h1>Produtos pedidos</h1>
+          <h1>{t('pp.titulo')}</h1>
           <p>
-            Produtos que a comunidade procurou mas ainda não encontrou no Mercado. Se és produtor
-            e tens algum destes, publica-o e depois marca-o aqui como disponível.
+            {t('pp.subtitulo')}
           </p>
         </div>
-        <a href="/produtos" className="btn btn-secondary">Voltar ao Mercado</a>
+        <a href="/produtos" className="btn btn-secondary">{t('pp.voltarMercado')}</a>
       </div>
 
-      <h2>Ainda por encontrar</h2>
-      {pendentes.length === 0 && <p className="empty-state">Não há pedidos pendentes de momento.</p>}
+      <h2>{t('pp.aindaPorEncontrar')}</h2>
+      {pendentes.length === 0 && <p className="empty-state">{t('pp.naoHaPendentes')}</p>}
       <ul className="forum-lista-respostas">
         {pendentes.map((grupo) => (
           <li key={grupo.termo} className="forum-resposta">
@@ -126,7 +127,7 @@ export default function ProdutosPedidosPage() {
               <div>
                 <strong style={{ textTransform: 'capitalize' }}>{grupo.termo}</strong>
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                  Pedido {grupo.pendentes.length} {grupo.pendentes.length === 1 ? 'vez' : 'vezes'}
+                  {t('pp.pedidoVez')} {grupo.pendentes.length} {grupo.pendentes.length === 1 ? t('pp.vez') : t('pp.vezes')}
                 </p>
               </div>
               {produtorId && (
@@ -135,7 +136,7 @@ export default function ProdutosPedidosPage() {
                   onClick={() => marcarDisponivel(grupo.termo)}
                   disabled={aMarcar === grupo.termo}
                 >
-                  {aMarcar === grupo.termo ? 'A marcar...' : 'Marcar como disponível'}
+                  {aMarcar === grupo.termo ? t('pp.aMarcar') : t('pp.marcarDisponivel')}
                 </button>
               )}
             </div>
@@ -145,12 +146,12 @@ export default function ProdutosPedidosPage() {
 
       {disponiveis.length > 0 && (
         <>
-          <h2 style={{ marginTop: '2rem' }}>Recentemente disponíveis</h2>
+          <h2 style={{ marginTop: '2rem' }}>{t('pp.recentementeDisponiveis')}</h2>
           <ul className="forum-lista-respostas">
             {disponiveis.map((grupo) => (
               <li key={grupo.termo} className="forum-resposta">
                 <strong style={{ textTransform: 'capitalize' }}>{grupo.termo}</strong>
-                <span className="forum-categoria-badge" style={{ marginLeft: '0.5rem' }}>Disponível</span>
+                <span className="forum-categoria-badge" style={{ marginLeft: '0.5rem' }}>{t('pp.disponivel')}</span>
               </li>
             ))}
           </ul>

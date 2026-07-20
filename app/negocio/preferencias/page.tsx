@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import type { Categoria } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 export default function PreferenciasNegocioPage() {
+  const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [naoAutorizado, setNaoAutorizado] = useState(false)
@@ -110,51 +112,50 @@ export default function PreferenciasNegocioPage() {
       const linhas = categoriasSelecionadas.map((categoriaId) => ({ user_id: userId, categoria_id: categoriaId }))
       const { error: erroCategorias } = await supabase.from('preferencias_negocio_categorias').insert(linhas)
       if (erroCategorias) {
-        setErro('Preferências guardadas, mas houve um erro ao guardar as categorias: ' + erroCategorias.message)
+        setErro(t('negp.erroCategorias') + erroCategorias.message)
         setAGuardar(false)
         return
       }
     }
 
-    setMensagem('Preferências guardadas com sucesso.')
+    setMensagem(t('negp.guardadoSucesso'))
     setAGuardar(false)
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('negp.aCarregar')}</p>
 
   if (naoAutorizado) {
     return (
       <section className="form-page">
-        <h1>Preferências de encomenda</h1>
-        <p>Esta secção está disponível apenas para contas do tipo negócio.</p>
-        <a href="/perfil" className="btn btn-secondary">Voltar ao perfil</a>
+        <h1>{t('negp.titulo')}</h1>
+        <p>{t('negp.naoAutorizado')}</p>
+        <a href="/perfil" className="btn btn-secondary">{t('negp.voltarPerfil')}</a>
       </section>
     )
   }
 
   return (
     <section className="form-page">
-      <h1>Preferências de encomenda</h1>
+      <h1>{t('negp.titulo')}</h1>
       <p>
-        Define aqui as tuas preferências habituais. Os produtores podem ver estas
-        informações no teu perfil, o que facilita o contacto e a combinação de encomendas.
+        {t('negp.subtitulo')}
       </p>
 
       <form onSubmit={handleSubmit} className="form">
         <label>
-          Frequência esperada de encomenda
+          {t('negp.frequenciaEsperada')}
           <select value={frequenciaPreferida} onChange={(e) => setFrequenciaPreferida(e.target.value)}>
-            <option value="">Não especificada</option>
-            <option value="pontual">Pontual (uma única vez)</option>
-            <option value="semanal">Semanal</option>
-            <option value="quinzenal">Quinzenal</option>
-            <option value="mensal">Mensal</option>
-            <option value="sazonal">Sazonal</option>
+            <option value="">{t('negp.naoEspecificada')}</option>
+            <option value="pontual">{t('negp.pontual')}</option>
+            <option value="semanal">{t('negp.semanal')}</option>
+            <option value="quinzenal">{t('negp.quinzenal')}</option>
+            <option value="mensal">{t('negp.mensal')}</option>
+            <option value="sazonal">{t('negp.sazonal')}</option>
           </select>
         </label>
 
         <label>
-          Volume de encomenda típico
+          {t('negp.volumeTipico')}
           <input
             type="number"
             step="0.1"
@@ -166,16 +167,16 @@ export default function PreferenciasNegocioPage() {
         </label>
 
         <label>
-          Tipo de medida
+          {t('negp.tipoMedida')}
           <select value={tamanhoTipicoUnidade} onChange={(e) => setTamanhoTipicoUnidade(e.target.value)}>
-            <option value="kg">Quilos (kg)</option>
-            <option value="litro">Litros</option>
-            <option value="unidade">Unidades</option>
+            <option value="kg">{t('negp.quilos')}</option>
+            <option value="litro">{t('negp.litros')}</option>
+            <option value="unidade">{t('negp.unidades')}</option>
           </select>
         </label>
 
         <label>
-          Categorias de produtos preferidas
+          {t('negp.categoriasPreferidas')}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
             {categorias.map((cat) => (
               <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
@@ -188,24 +189,24 @@ export default function PreferenciasNegocioPage() {
               </label>
             ))}
           </div>
-          {categorias.length === 0 && <p className="form-mensagem">Sem categorias disponíveis.</p>}
+          {categorias.length === 0 && <p className="form-mensagem">{t('negp.semCategorias')}</p>}
         </label>
 
         <label>
-          Produtos preferidos / outras notas (opcional)
+          {t('negp.produtosPreferidos')}
           <textarea
             rows={3}
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value)}
-            placeholder="Ex: interessado sobretudo em produtos hortícolas e ovos, entrega preferencialmente à quarta-feira..."
+            placeholder={t('negp.placeholderNotas')}
           />
         </label>
 
         <div className="form-row">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
-            {aGuardar ? 'A guardar...' : 'Guardar preferências'}
+            {aGuardar ? t('negp.aGuardar') : t('negp.guardarPreferencias')}
           </button>
-          <a href="/perfil" className="btn btn-secondary">Voltar ao perfil</a>
+          <a href="/perfil" className="btn btn-secondary">{t('negp.voltarPerfil')}</a>
         </div>
         {mensagem && <p className="form-mensagem">{mensagem}</p>}
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

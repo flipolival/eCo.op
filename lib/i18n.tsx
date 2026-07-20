@@ -775,6 +775,19 @@ const TRADUCOES: Traducoes = {
   'pubp.semProdutos': { pt: 'Sem produtos publicados de momento.', en: 'No products published at the moment.' },
   'pubp.precoCombinar': { pt: 'Preço a combinar', en: 'Price to be arranged' },
   'pubp.comentarios': { pt: 'Comentários', en: 'Reviews' },
+
+  // Perfil público de utilizador
+  'pubu.naoEncontrado': { pt: 'Utilizador não encontrado.', en: 'User not found.' },
+  'pubu.negocio': { pt: 'Negócio', en: 'Business' },
+  'pubu.consumidor': { pt: 'Consumidor', en: 'Consumer' },
+  'pubu.enviarMensagem': { pt: 'Enviar mensagem', en: 'Send message' },
+
+  // Lista de notificações
+  'notl.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'notl.titulo': { pt: 'Notificações', en: 'Notifications' },
+  'notl.marcarTodasLidas': { pt: 'Marcar todas como lidas', en: 'Mark all as read' },
+  'notl.aindaNaoTens': { pt: 'Ainda não tens notificações.', en: "You don't have any notifications yet." },
+  'notl.eliminar': { pt: 'Eliminar', en: 'Delete' },
 }
 
 type LocaleContextType = {

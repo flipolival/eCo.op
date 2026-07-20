@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 function gerarSlug(texto: string): string {
   return texto
@@ -14,6 +15,7 @@ function gerarSlug(texto: string): string {
 }
 
 export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria: { id: string; nome: string; slug: string; descricao: string | null }) => void } = {}) {
+  const { t } = useLocale()
   const [aberto, setAberto] = useState(false)
   const [nome, setNome] = useState('')
   const [descricao, setDescricao] = useState('')
@@ -26,20 +28,20 @@ export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria
     setErro('')
 
     if (!nome.trim()) {
-      setErro('Dá um nome à categoria.')
+      setErro(t('ncg.daNome'))
       return
     }
 
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      setErro('Precisas de iniciar sessão para criar uma categoria.')
+      setErro(t('ncg.precisaSessao'))
       return
     }
 
     const slug = gerarSlug(nome)
     if (!slug) {
-      setErro('O nome da categoria tem de conter pelo menos uma letra ou número.')
+      setErro(t('ncg.nomeInvalido'))
       return
     }
 
@@ -56,7 +58,7 @@ export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria
     setAEnviar(false)
 
     if (error) {
-      setErro('Não foi possível criar a categoria: ' + error.message)
+      setErro(t('ncg.naoFoiPossivel') + error.message)
       return
     }
 
@@ -78,7 +80,7 @@ export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria
         onClick={() => setAberto(true)}
         style={{ padding: '0.3rem 0.7rem', fontSize: '0.8rem' }}
       >
-        + Nova categoria
+        {t('ncg.novaCategoria')}
       </button>
     )
   }
@@ -90,29 +92,29 @@ export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria
       style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}
     >
       <label style={{ flex: '1 1 200px' }}>
-        Nome da categoria
+        {t('ncg.nomeCategoria')}
         <input
           type="text"
           value={nome}
           onChange={(e) => setNome(e.target.value)}
-          placeholder="Ex: Sementes e viveiros"
+          placeholder={t('ncf.placeholderNome')}
           required
         />
       </label>
       <label style={{ flex: '2 1 260px' }}>
-        Descrição (opcional)
+        {t('ncf.descricaoOpcional')}
         <input
           type="text"
           value={descricao}
           onChange={(e) => setDescricao(e.target.value)}
-          placeholder="Uma frase curta sobre o que se discute aqui"
+          placeholder={t('ncf.placeholderDescricao')}
         />
       </label>
       <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-        {aEnviar ? 'A criar...' : 'Criar categoria'}
+        {aEnviar ? t('ncg.aCriar') : t('ncg.criarCategoria')}
       </button>
       <button type="button" className="btn btn-secondary" onClick={() => setAberto(false)}>
-        Cancelar
+        {t('ncg.cancelar')}
       </button>
       {erro && (
         <p className="form-mensagem form-mensagem--erro" style={{ flexBasis: '100%' }}>{erro}</p>

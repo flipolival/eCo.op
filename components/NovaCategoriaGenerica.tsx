@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 function gerarValor(texto: string): string {
   return texto
@@ -21,6 +22,7 @@ type Props = {
 }
 
 export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = false }: Props) {
+  const { t } = useLocale()
   const [aberto, setAberto] = useState(false)
   const [nome, setNome] = useState('')
   const [aEnviar, setAEnviar] = useState(false)
@@ -31,20 +33,20 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
     setErro('')
 
     if (!nome.trim()) {
-      setErro('Dá um nome à categoria.')
+      setErro(t('ncg.daNome'))
       return
     }
 
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      setErro('Precisas de iniciar sessão para criar uma categoria.')
+      setErro(t('ncg.precisaSessao'))
       return
     }
 
     const valor = gerarValor(nome)
     if (!valor) {
-      setErro('O nome da categoria tem de conter pelo menos uma letra ou número.')
+      setErro(t('ncg.nomeInvalido'))
       return
     }
 
@@ -53,7 +55,7 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
     setAEnviar(false)
 
     if (error) {
-      setErro('Não foi possível criar a categoria: ' + error.message)
+      setErro(t('ncg.naoFoiPossivel') + error.message)
       return
     }
 
@@ -70,7 +72,7 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
         onClick={() => setAberto(true)}
         style={pequeno ? { padding: '0.3rem 0.7rem', fontSize: '0.8rem' } : undefined}
       >
-        + Nova categoria
+        {t('ncg.novaCategoria')}
       </button>
     )
   }
@@ -82,20 +84,20 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
       style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}
     >
       <label style={{ flex: '1 1 200px' }}>
-        Nome da categoria
+        {t('ncg.nomeCategoria')}
         <input
           type="text"
           value={nome}
           onChange={(e) => setNome(e.target.value)}
-          placeholder="Ex: Costura"
+          placeholder={t('ncg.placeholder')}
           required
         />
       </label>
       <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-        {aEnviar ? 'A criar...' : 'Criar categoria'}
+        {aEnviar ? t('ncg.aCriar') : t('ncg.criarCategoria')}
       </button>
       <button type="button" className="btn btn-secondary" onClick={() => setAberto(false)}>
-        Cancelar
+        {t('ncg.cancelar')}
       </button>
       {erro && (
         <p className="form-mensagem form-mensagem--erro" style={{ flexBasis: '100%' }}>{erro}</p>

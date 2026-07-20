@@ -7,6 +7,7 @@ import SeletorDisponibilidadeSemanal, {
   slotsSemanaVazios,
   type SlotsSemana,
 } from '@/components/SeletorDisponibilidadeSemanal'
+import { useLocale } from '@/lib/i18n'
 
 const CATEGORIAS = [
   { valor: 'criancas', nome: 'Cuidar de crianças' },
@@ -19,6 +20,7 @@ const CATEGORIAS = [
 ]
 
 export default function EditarServicoPage() {
+  const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const router = useRouter()
 
@@ -132,27 +134,27 @@ export default function EditarServicoPage() {
   }
 
   async function eliminarServico() {
-    if (!window.confirm('Eliminar este serviço? Esta ação não pode ser desfeita.')) return
+    if (!window.confirm(t('bse.confirmarEliminar'))) return
 
     const supabase = createClient()
     await supabase.from('boletos_servicos').delete().eq('id', params.id)
     router.push('/banco-servicos')
   }
 
-  if (loading) return <p>A carregar...</p>
-  if (naoAutorizado) return <p>Não tens permissão para editar este serviço.</p>
+  if (loading) return <p>{t('bse.aCarregar')}</p>
+  if (naoAutorizado) return <p>{t('bse.naoAutorizado')}</p>
 
   return (
     <section className="form-page">
-      <h1>Editar serviço</h1>
+      <h1>{t('bse.titulo')}</h1>
 
       <form onSubmit={guardar} className="form">
         <label>
-          Título do serviço
+          {t('bse.tituloServico')}
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
         </label>
         <label>
-          Categoria
+          {t('bse.categoria')}
           <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
             {CATEGORIAS.map((c) => (
               <option key={c.valor} value={c.valor}>{c.nome}</option>
@@ -161,16 +163,16 @@ export default function EditarServicoPage() {
         </label>
         <div className="form-row">
           <label>
-            Disponível por semana (horas)
+            {t('bse.disponivelHoras')}
             <input type="number" min="0" value={horasSemana} onChange={(e) => setHorasSemana(e.target.value)} />
           </label>
           <label>
-            Disponível por semana (minutos)
+            {t('bse.disponivelMinutos')}
             <input type="number" min="0" max="59" value={minutosSemana} onChange={(e) => setMinutosSemana(e.target.value)} />
           </label>
         </div>
         <label>
-          Descrição
+          {t('bse.descricao')}
           <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
         </label>
 
@@ -178,15 +180,15 @@ export default function EditarServicoPage() {
 
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
           <input type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />
-          Serviço ativo (visível para outros utilizadores)
+          {t('bse.servicoAtivo')}
         </label>
 
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
-            {aGuardar ? 'A guardar...' : 'Guardar alterações'}
+            {aGuardar ? t('bse.aGuardar') : t('bse.guardarAlteracoes')}
           </button>
           <button type="button" className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={eliminarServico}>
-            Eliminar serviço
+            {t('bse.eliminarServico')}
           </button>
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

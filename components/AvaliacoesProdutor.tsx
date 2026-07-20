@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import type { ComentarioProdutor } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 export default function ComentariosProdutor({ produtorId }: { produtorId: string }) {
+  const { t } = useLocale()
   const [comentarios, setComentarios] = useState<ComentarioProdutor[]>([])
   const [userId, setUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -69,7 +71,7 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
   async function guardarComentario(e: React.FormEvent) {
     e.preventDefault()
     if (!userId) {
-      setErro('Precisas de ter sessão iniciada para comentar um produtor.')
+      setErro(t('avp.precisaSessao'))
       return
     }
 
@@ -113,8 +115,8 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
         await enviarNotificacao({
           userId: produtorDados.user_id,
           tipo: 'comentario_produtor',
-          titulo: 'Novo comentário no teu perfil',
-          mensagem: `${perfilAutor?.nome_exibicao || 'Alguém'} deixou um comentário no teu perfil de produtor`,
+          titulo: t('avp.novoComentarioTitulo'),
+          mensagem: `${perfilAutor?.nome_exibicao || t('avp.alguem')} ${t('avp.novoComentarioMensagem')}`,
           link: `/produtos`,
         })
       }
@@ -126,7 +128,7 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
   }
 
   async function eliminarComentario() {
-    const confirmar = window.confirm('Tens a certeza que queres eliminar o teu comentário?')
+    const confirmar = window.confirm(t('avp.confirmarEliminar'))
     if (!confirmar) return
 
     const supabase = createClient()
@@ -144,14 +146,14 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
     await carregar()
   }
 
-  if (loading) return <p>A carregar comentários...</p>
+  if (loading) return <p>{t('avp.aCarregar')}</p>
 
   return (
     <div className="comentarios-produtor">
       <p style={{ marginBottom: '1rem' }}>
         {comentarios.length > 0
-          ? `${comentarios.length} comentário${comentarios.length === 1 ? '' : 's'}`
-          : 'Ainda sem comentários'}
+          ? `${comentarios.length} ${comentarios.length === 1 ? t('avp.comentario') : t('avp.comentarios')}`
+          : t('avp.aindaSem')}
       </p>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
@@ -162,42 +164,42 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
           {aEditar ? (
             <form onSubmit={guardarComentario} className="form">
               <label>
-                O teu comentário
+                {t('avp.teuComentario')}
                 <textarea
                   rows={3}
                   value={texto}
                   onChange={(e) => setTexto(e.target.value)}
-                  placeholder="Conta a tua experiência com este produtor..."
+                  placeholder={t('avp.placeholderComentario')}
                   required
                 />
               </label>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button type="submit" className="btn btn-primary" disabled={aGuardar}>
-                  {aGuardar ? 'A guardar...' : 'Guardar comentário'}
+                  {aGuardar ? t('avp.aGuardar') : t('avp.guardarComentario')}
                 </button>
                 <button type="button" className="btn btn-secondary" onClick={() => setAEditar(false)} disabled={aGuardar}>
-                  Cancelar
+                  {t('avp.cancelar')}
                 </button>
               </div>
             </form>
           ) : meuComentario ? (
             <>
-              <p style={{ margin: 0, fontWeight: 700 }}>O teu comentário</p>
+              <p style={{ margin: 0, fontWeight: 700 }}>{t('avp.teuComentario')}</p>
               <p>{meuComentario.comentario}</p>
               <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
-                <button className="btn btn-secondary" onClick={iniciarEdicao}>Editar</button>
+                <button className="btn btn-secondary" onClick={iniciarEdicao}>{t('avp.editar')}</button>
                 <button
                   className="btn btn-secondary"
                   style={{ borderColor: '#b5652a', color: '#b5652a' }}
                   onClick={eliminarComentario}
                 >
-                  Eliminar
+                  {t('avp.eliminar')}
                 </button>
               </div>
             </>
           ) : (
             <button className="btn btn-primary" onClick={iniciarEdicao}>
-              Comentar este produtor
+              {t('avp.comentarEsteProdutor')}
             </button>
           )}
         </div>
@@ -205,7 +207,7 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
 
       {!userId && (
         <p className="form-mensagem">
-          <a href="/login">Inicia sessão</a> para deixares um comentário a este produtor.
+          <a href="/login">{t('avp.iniciaSessao')}</a> {t('avp.paraDeixares')}
         </p>
       )}
 
@@ -214,13 +216,13 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
         {outrosComentarios.map((c) => (
           <li key={c.id} className="forum-resposta">
             <p className="forum-resposta-autor">
-              {c.perfis?.nome_exibicao || 'utilizador'} · {new Date(c.criado_em).toLocaleDateString('pt-PT')}
+              {c.perfis?.nome_exibicao || t('avp.utilizador')} · {new Date(c.criado_em).toLocaleDateString('pt-PT')}
             </p>
             <p>{c.comentario}</p>
           </li>
         ))}
         {outrosComentarios.length === 0 && !meuComentario && (
-          <p className="empty-state">Ainda sem comentários. Sê o primeiro a comentar este produtor.</p>
+          <p className="empty-state">{t('avp.aindaSemSeprimeiro')}</p>
         )}
       </ul>
     </div>

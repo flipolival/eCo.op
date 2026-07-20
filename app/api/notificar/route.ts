@@ -70,7 +70,13 @@ export async function POST(request: NextRequest) {
 
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
 
-    if (preferencias?.email_ativado) {
+    // O interruptor geral tem de estar ligado, E (se existir uma
+    // preferência específica desta categoria+canal) essa também não
+    // pode estar desligada — por omissão, sem registo, assume-se "sim".
+    const emailPermitidoNestaCategoria = !categoria || preferencias?.[`${categoria}_email`] !== false
+    const pushPermitidoNestaCategoria = !categoria || preferencias?.[`${categoria}_push`] !== false
+
+    if (preferencias?.email_ativado && emailPermitidoNestaCategoria) {
       fetch(`${baseUrl}/api/enviar-email-notificacao`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -78,7 +84,7 @@ export async function POST(request: NextRequest) {
       }).catch(() => {})
     }
 
-    if (preferencias?.push_ativado) {
+    if (preferencias?.push_ativado && pushPermitidoNestaCategoria) {
       fetch(`${baseUrl}/api/enviar-push-notificacao`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

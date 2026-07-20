@@ -248,7 +248,7 @@ export default function BancoServicosPage() {
         onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
         tipoNotificacao="resposta_pedido_servico"
         linkNotificacao="/banco-servicos"
-        placeholderTitulo="Ex: Preciso de alguém para tomar conta do meu cão no sábado"
+        placeholderTitulo={t('qp.placeholderPedidoServico')}
         tabelaCategorias="categorias_servicos"
         onCategoriaCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
       />
@@ -393,8 +393,8 @@ export default function BancoServicosPage() {
         onFecharForm={() => setMostrarPedido(false)}
         tipoNotificacao="resposta_pedido_servico"
         linkNotificacao="/banco-servicos"
-        placeholderTitulo="Ex: Preciso de alguém para tomar conta do meu cão no sábado"
-        textoBotaoResponder="Posso ajudar"
+        placeholderTitulo={t('qp.placeholderPedidoServico')}
+        textoBotaoResponder={t('qp.possoAjudar')}
         formularioOferta="servico"
         pesquisa={pesquisa}
         regiaoAtiva={regiaoAtiva}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { RespostaComentario, Perfil } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 type Tabela = 'utilizador' | 'produtor'
 
@@ -25,6 +26,7 @@ export default function RespostasComentario({
   clienteUserId: string
   produtorUserId?: string | null
 }) {
+  const { t } = useLocale()
   const nomeTabela = tabela === 'utilizador' ? 'respostas_comentario_utilizador' : 'respostas_comentario_produtor'
 
   const [respostas, setRespostas] = useState<RespostaComentario[]>([])
@@ -98,7 +100,7 @@ export default function RespostasComentario({
   }
 
   async function eliminar(id: string) {
-    if (!window.confirm('Eliminar esta resposta?')) return
+    if (!window.confirm(t('resc.confirmarEliminar'))) return
     const supabase = createClient()
     await supabase.from(nomeTabela).delete().eq('id', id)
     setRespostas((prev) => prev.filter((r) => r.id !== id))
@@ -116,7 +118,7 @@ export default function RespostasComentario({
       {respostas.map((r) => {
         const perfil = perfis.get(r.autor_id)
         const href = linkAutor(r.autor_id)
-        const nome = perfil?.nome_exibicao || (r.autor_id === produtorUserId ? 'Produtor' : 'Utilizador')
+        const nome = perfil?.nome_exibicao || (r.autor_id === produtorUserId ? t('resc.produtor') : t('resc.utilizador'))
         return (
           <div key={r.id} style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
             <p className="forum-resposta-autor" style={{ margin: 0 }}>
@@ -130,7 +132,7 @@ export default function RespostasComentario({
                 style={{ fontSize: '0.7rem', padding: '0.25rem 0.5rem' }}
                 onClick={() => eliminar(r.id)}
               >
-                Eliminar
+                {t('resc.eliminar')}
               </button>
             )}
           </div>
@@ -144,15 +146,15 @@ export default function RespostasComentario({
               rows={2}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              placeholder="Escreve a tua resposta..."
+              placeholder={t('resc.placeholder')}
               required
             />
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <button type="submit" className="btn btn-primary" disabled={aGuardar}>
-                {aGuardar ? 'A enviar...' : 'Responder'}
+                {aGuardar ? t('resc.aEnviar') : t('resc.responder')}
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => setAResponder(false)} disabled={aGuardar}>
-                Cancelar
+                {t('resc.cancelar')}
               </button>
             </div>
             {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
@@ -163,7 +165,7 @@ export default function RespostasComentario({
             style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', marginTop: '0.5rem' }}
             onClick={() => setAResponder(true)}
           >
-            Responder
+            {t('resc.responder')}
           </button>
         )
       )}

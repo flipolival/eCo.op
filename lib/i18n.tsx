@@ -739,6 +739,42 @@ const TRADUCOES: Traducoes = {
   'notif.aEnviarTeste': { pt: 'A enviar teste...', en: 'Sending test...' },
   'notif.enviarEmailTeste': { pt: 'Enviar email de teste', en: 'Send test email' },
   'notif.notificacoesPush': { pt: 'Notificações push', en: 'Push notifications' },
+
+  // Comentários
+  'com.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'com.titulo': { pt: 'Comentários', en: 'Reviews' },
+  'com.confirmarEliminar': { pt: 'Eliminar este comentário?', en: 'Delete this review?' },
+  'com.recebidos': { pt: 'Comentários recebidos', en: 'Received reviews' },
+  'com.aindaNaoRecebesteClientes': { pt: 'Ainda não recebeste comentários de clientes.', en: "You haven't received any customer reviews yet." },
+  'com.aindaNaoTensProdutores': { pt: 'Ainda não tens comentários de produtores.', en: "You don't have any producer reviews yet." },
+  'com.cliente': { pt: 'Cliente', en: 'Customer' },
+  'com.produtor': { pt: 'Produtor', en: 'Producer' },
+  'com.feitos': { pt: 'Comentários que fizeste', en: 'Reviews you made' },
+  'com.aindaNaoComentasteCliente': {
+    pt: 'Ainda não comentaste nenhum cliente. Podes fazê-lo em "Encomendas recebidas", depois de uma encomenda ser marcada como entregue.',
+    en: 'You haven\'t reviewed any customer yet. You can do so in "Received orders", after an order is marked as delivered.',
+  },
+  'com.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
+  'com.guardar': { pt: 'Guardar', en: 'Save' },
+  'com.cancelar': { pt: 'Cancelar', en: 'Cancel' },
+  'com.editar': { pt: 'Editar', en: 'Edit' },
+  'com.eliminar': { pt: 'Eliminar', en: 'Delete' },
+  'com.aindaNaoComentasteProdutor': {
+    pt: 'Ainda não comentaste nenhum produtor. Podes fazê-lo na página de um produtor, na secção de comentários.',
+    en: "You haven't reviewed any producer yet. You can do so on a producer's page, in the reviews section.",
+  },
+  'com.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
+
+  // Perfil público de produtor
+  'pubp.naoEncontrado': { pt: 'Produtor não encontrado.', en: 'Producer not found.' },
+  'pubp.semFoto': { pt: 'Sem foto', en: 'No photo' },
+  'pubp.ligar': { pt: 'Ligar', en: 'Call' },
+  'pubp.enviarEmail': { pt: 'Enviar email', en: 'Send email' },
+  'pubp.enviarMensagem': { pt: 'Enviar mensagem', en: 'Send message' },
+  'pubp.produtos': { pt: 'Produtos', en: 'Products' },
+  'pubp.semProdutos': { pt: 'Sem produtos publicados de momento.', en: 'No products published at the moment.' },
+  'pubp.precoCombinar': { pt: 'Preço a combinar', en: 'Price to be arranged' },
+  'pubp.comentarios': { pt: 'Comentários', en: 'Reviews' },
 }
 
 type LocaleContextType = {

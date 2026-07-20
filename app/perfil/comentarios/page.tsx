@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { ComentarioProdutor, ComentarioUtilizador, Perfil } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 export default function ComentariosPage() {
+  const { t } = useLocale()
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
   const [tipo, setTipo] = useState('consumidor')
@@ -127,7 +129,7 @@ export default function ComentariosPage() {
   }
 
   async function eliminarClientes(id: string) {
-    if (!window.confirm('Eliminar este comentário?')) return
+    if (!window.confirm(t('com.confirmarEliminar'))) return
     const supabase = createClient()
     await supabase.from('comentarios_utilizador').delete().eq('id', id)
     setFeitosSobreClientes((prev) => prev.filter((c) => c.id !== id))
@@ -154,25 +156,25 @@ export default function ComentariosPage() {
     setFeitosSobreProdutores((prev) => prev.filter((c) => c.id !== id))
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('com.aCarregar')}</p>
 
   return (
     <section className="form-page" style={{ maxWidth: '650px' }}>
-      <h1>Comentários</h1>
+      <h1>{t('com.titulo')}</h1>
 
       {/* --- RECEBIDOS --- */}
       <div className="produtor-box">
-        <h2>Comentários recebidos</h2>
+        <h2>{t('com.recebidos')}</h2>
 
         {tipo === 'produtor' ? (
           recebidosProdutor.length === 0 ? (
-            <p className="empty-state">Ainda não recebeste comentários de clientes.</p>
+            <p className="empty-state">{t('com.aindaNaoRecebesteClientes')}</p>
           ) : (
             <ul className="forum-lista-respostas">
               {recebidosProdutor.map((c) => (
                 <li key={c.id} className="forum-resposta">
                   <p className="forum-resposta-autor">
-                    <a href={`/utilizadores/${c.user_id}`}>{c.perfis?.nome_exibicao || 'Cliente'}</a> ·{' '}
+                    <a href={`/utilizadores/${c.user_id}`}>{c.perfis?.nome_exibicao || t('com.cliente')}</a> ·{' '}
                     {new Date(c.criado_em).toLocaleDateString('pt-PT')}
                   </p>
                   <p>{c.comentario}</p>
@@ -181,14 +183,14 @@ export default function ComentariosPage() {
             </ul>
           )
         ) : recebidosUtilizador.length === 0 ? (
-          <p className="empty-state">Ainda não tens comentários de produtores.</p>
+          <p className="empty-state">{t('com.aindaNaoTensProdutores')}</p>
         ) : (
           <ul className="forum-lista-respostas">
             {recebidosUtilizador.map((c) => (
               <li key={c.id} className="forum-resposta">
                 <p className="forum-resposta-autor">
                   <a href={`/produtores/${c.autor_produtor_id}`}>
-                    {c.produtores?.nome_negocio || c.produtores?.nome || 'Produtor'}
+                    {c.produtores?.nome_negocio || c.produtores?.nome || t('com.produtor')}
                   </a>{' '}
                   · {new Date(c.criado_em).toLocaleDateString('pt-PT')}
                 </p>
@@ -201,19 +203,19 @@ export default function ComentariosPage() {
 
       {/* --- FEITOS POR MIM --- */}
       <div className="produtor-box">
-        <h2>Comentários que fizeste</h2>
+        <h2>{t('com.feitos')}</h2>
 
         {tipo === 'produtor' ? (
           feitosSobreClientes.length === 0 ? (
             <p className="empty-state">
-              Ainda não comentaste nenhum cliente. Podes fazê-lo em "Encomendas recebidas", depois de uma encomenda ser marcada como entregue.
+              {t('com.aindaNaoComentasteCliente')}
             </p>
           ) : (
             <ul className="forum-lista-respostas">
               {feitosSobreClientes.map((c) => (
                 <li key={c.id} className="forum-resposta">
                   <p className="forum-resposta-autor">
-                    <a href={`/utilizadores/${c.utilizador_id}`}>{c.perfilCliente?.nome_exibicao || 'Cliente'}</a> ·{' '}
+                    <a href={`/utilizadores/${c.utilizador_id}`}>{c.perfilCliente?.nome_exibicao || t('com.cliente')}</a> ·{' '}
                     {new Date(c.criado_em).toLocaleDateString('pt-PT')}
                   </p>
                   {aEditarId === c.id ? (
@@ -221,10 +223,10 @@ export default function ComentariosPage() {
                       <textarea rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} />
                       <div style={{ display: 'flex', gap: '0.5rem' }}>
                         <button className="btn btn-primary" onClick={() => guardarClientes(c.id)} disabled={aGuardar}>
-                          {aGuardar ? 'A guardar...' : 'Guardar'}
+                          {aGuardar ? t('com.aGuardar') : t('com.guardar')}
                         </button>
                         <button className="btn btn-secondary" onClick={() => setAEditarId(null)} disabled={aGuardar}>
-                          Cancelar
+                          {t('com.cancelar')}
                         </button>
                       </div>
                     </div>
@@ -233,10 +235,10 @@ export default function ComentariosPage() {
                       <p>{c.comentario}</p>
                       <div style={{ display: 'flex', gap: '0.5rem' }}>
                         <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={() => iniciarEdicao(c.id, c.comentario)}>
-                          Editar
+                          {t('com.editar')}
                         </button>
                         <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#b5652a', borderColor: '#b5652a' }} onClick={() => eliminarClientes(c.id)}>
-                          Eliminar
+                          {t('com.eliminar')}
                         </button>
                       </div>
                     </>
@@ -247,7 +249,7 @@ export default function ComentariosPage() {
           )
         ) : feitosSobreProdutores.length === 0 ? (
           <p className="empty-state">
-            Ainda não comentaste nenhum produtor. Podes fazê-lo na página de um produtor, na secção de comentários.
+            {t('com.aindaNaoComentasteProdutor')}
           </p>
         ) : (
           <ul className="forum-lista-respostas">
@@ -255,7 +257,7 @@ export default function ComentariosPage() {
               <li key={c.id} className="forum-resposta">
                 <p className="forum-resposta-autor">
                   <a href={`/produtores/${c.produtor_id}`}>
-                    {c.produtores?.nome_negocio || c.produtores?.nome || 'Produtor'}
+                    {c.produtores?.nome_negocio || c.produtores?.nome || t('com.produtor')}
                   </a>{' '}
                   · {new Date(c.criado_em).toLocaleDateString('pt-PT')}
                 </p>
@@ -264,10 +266,10 @@ export default function ComentariosPage() {
                     <textarea rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} />
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <button className="btn btn-primary" onClick={() => guardarProdutores(c.id)} disabled={aGuardar}>
-                        {aGuardar ? 'A guardar...' : 'Guardar'}
+                        {aGuardar ? t('com.aGuardar') : t('com.guardar')}
                       </button>
                       <button className="btn btn-secondary" onClick={() => setAEditarId(null)} disabled={aGuardar}>
-                        Cancelar
+                        {t('com.cancelar')}
                       </button>
                     </div>
                   </div>
@@ -276,10 +278,10 @@ export default function ComentariosPage() {
                     <p>{c.comentario}</p>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={() => iniciarEdicao(c.id, c.comentario)}>
-                        Editar
+                        {t('com.editar')}
                       </button>
                       <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#b5652a', borderColor: '#b5652a' }} onClick={() => eliminarProdutores(c.id)}>
-                        Eliminar
+                        {t('com.eliminar')}
                       </button>
                     </div>
                   </>
@@ -290,7 +292,7 @@ export default function ComentariosPage() {
         )}
       </div>
 
-      <a href="/perfil" className="btn btn-secondary">Voltar ao perfil</a>
+      <a href="/perfil" className="btn btn-secondary">{t('com.voltarPerfil')}</a>
     </section>
   )
 }

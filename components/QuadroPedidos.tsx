@@ -6,6 +6,7 @@ import { enviarNotificacao, enviarNotificacaoNovidade } from '@/lib/notificacoes
 import NovaCategoriaGenerica from './NovaCategoriaGenerica'
 import { pontoDentroDoPoligono } from '@/lib/geografia'
 import type { PontoMapa } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 type Categoria = { valor: string; nome: string }
 
@@ -73,6 +74,7 @@ export default function QuadroPedidos({
   tabelaCategorias,
   onCategoriaCriada,
 }: Props) {
+  const { t } = useLocale()
   const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -140,11 +142,11 @@ export default function QuadroPedidos({
     setErro('')
 
     if (!userId) {
-      setErro('Precisas de iniciar sessão para pedir algo.')
+      setErro(t('qp.precisaSessaoPedir'))
       return
     }
     if (!titulo.trim()) {
-      setErro('Descreve em poucas palavras o que precisas.')
+      setErro(t('qp.descreveOQuePrecisas'))
       return
     }
 
@@ -167,7 +169,7 @@ export default function QuadroPedidos({
       categoria: tabela === 'pedidos_servicos' ? 'novos_servicos' : 'novos_itens_biblioteca',
       excluirUserId: userId,
       tipo: tabela === 'pedidos_servicos' ? 'pedido_servico_comunidade' : 'pedido_biblioteca_comunidade',
-      titulo: tabela === 'pedidos_servicos' ? 'Novo pedido de ajuda' : 'Novo pedido na Biblioteca de Coisas',
+      titulo: tabela === 'pedidos_servicos' ? t('qp.novoPedidoAjuda') : t('qp.novoPedidoBiblioteca'),
       mensagem: `"${titulo.trim()}"`,
       link: tabela === 'pedidos_servicos' ? '/banco-servicos' : '/biblioteca',
     })
@@ -201,11 +203,11 @@ export default function QuadroPedidos({
 
   async function handleOferecerServico(pedido: Pedido) {
     if (!userId) {
-      setErro('Precisas de iniciar sessão para responder.')
+      setErro(t('qp.precisaSessaoResponder'))
       return
     }
     if (!ofertaData || !ofertaHora) {
-      setErro('Escolhe o dia e a hora em que podes ajudar.')
+      setErro(t('qp.escolheDiaHora'))
       return
     }
     const horasNum = parseFloat(ofertaHoras)
@@ -263,7 +265,7 @@ export default function QuadroPedidos({
     await enviarNotificacao({
       userId: pedido.user_id,
       tipo: tipoNotificacao,
-      titulo: `${perfilRespondente?.nome_exibicao || 'Alguém'} pode ajudar-te com "${pedido.titulo}"`,
+      titulo: `${perfilRespondente?.nome_exibicao || t('qp.alguem')} ${t('qp.podeAjudarCom')} "${pedido.titulo}"`,
       mensagem: `Propôs ajudar-te em ${dataHoraTexto}, por ${horasNum}h. Vê e responde em "As minhas trocas".`,
       link: '/banco-servicos/trocas',
     })
@@ -279,7 +281,7 @@ export default function QuadroPedidos({
       return
     }
     if (!ofertaTitulo.trim()) {
-      setErro('Dá um título ao item que estás a oferecer.')
+      setErro(t('qp.daTitulo'))
       return
     }
 
@@ -311,7 +313,7 @@ export default function QuadroPedidos({
     await enviarNotificacao({
       userId: pedido.user_id,
       tipo: tipoNotificacao,
-      titulo: `${perfilRespondente?.nome_exibicao || 'Alguém'} tem "${ofertaTitulo.trim()}" para te emprestar`,
+      titulo: `${perfilRespondente?.nome_exibicao || t('qp.alguem')} ${t('qp.temParaEmprestar')} "${ofertaTitulo.trim()}" ${t('qp.paraTeEmprestar')}`,
       mensagem: `Publicou o item na Biblioteca de Coisas, em resposta ao teu pedido "${pedido.titulo}".`,
       link: '/biblioteca',
     })
@@ -339,7 +341,7 @@ export default function QuadroPedidos({
     await enviarNotificacao({
       userId: pedido.user_id,
       tipo: tipoNotificacao,
-      titulo: `${perfilRespondente?.nome_exibicao || 'Alguém'} respondeu ao teu pedido "${pedido.titulo}"`,
+      titulo: `${perfilRespondente?.nome_exibicao || t('qp.alguem')} ${t('qp.respondeuPedido')} "${pedido.titulo}"`,
       mensagem: mensagemResposta.trim() || 'Tenho interesse em ajudar — contacta-me!',
       link: linkNotificacao,
     })
@@ -365,7 +367,7 @@ export default function QuadroPedidos({
           </label>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
             <label style={{ flex: '1 1 200px' }}>
-              Categoria
+              {t('qp.categoria')}
               <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                 {categorias.map((c) => (
                   <option key={c.valor} value={c.valor}>{c.nome}</option>
@@ -377,7 +379,7 @@ export default function QuadroPedidos({
             )}
           </div>
           <label>
-            Mais detalhes (opcional)
+            {t('qp.maisDetalhes')}
             <textarea
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
@@ -385,7 +387,7 @@ export default function QuadroPedidos({
             />
           </label>
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
-            {aPublicar ? 'A publicar...' : 'Publicar pedido'}
+            {aPublicar ? t('qp.aPublicar') : t('qp.publicarPedido')}
           </button>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         </form>
@@ -409,7 +411,7 @@ export default function QuadroPedidos({
         return (
       !loading && pedidosFiltrados.length > 0 && (
         <div style={{ margin: '1.5rem 0' }}>
-          <h2>Pedidos da comunidade</h2>
+          <h2>{t('qp.pedidosComunidade')}</h2>
           <div className="produtos-grid">
             {pedidosFiltrados.map((pedido) => (
               <div key={pedido.id} className="produto-card">
@@ -422,7 +424,7 @@ export default function QuadroPedidos({
                   <p style={{ margin: '0.3rem 0', fontSize: '0.9rem' }}>{pedido.descricao}</p>
                 )}
                 <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--texto-suave)' }}>
-                  Pedido por: <a href={`/utilizadores/${pedido.user_id}`}>{pedido.perfis?.nome_exibicao || 'Utilizador'}</a>
+                  {t('qp.pedidoPor')}: <a href={`/utilizadores/${pedido.user_id}`}>{pedido.perfis?.nome_exibicao || t('qp.utilizador')}</a>
                 </p>
 
                 {userId === pedido.user_id ? (
@@ -431,7 +433,7 @@ export default function QuadroPedidos({
                     style={{ marginTop: '0.5rem' }}
                     onClick={() => handleMarcarResolvido(pedido.id)}
                   >
-                    Marcar como resolvido
+                    {t('qp.marcarResolvido')}
                   </button>
                 ) : respondidoA === pedido.id ? (
                   <p className="form-mensagem" style={{ marginTop: '0.5rem' }}>Resposta enviada!</p>
@@ -441,7 +443,7 @@ export default function QuadroPedidos({
                       {formularioOferta === 'servico' ? (
                         <>
                           <label>
-                            Título do serviço
+                            {t('qp.tituloServico')}
                             <input value={pedido.titulo} disabled />
                           </label>
                           <label>
@@ -455,11 +457,11 @@ export default function QuadroPedidos({
                       ) : (
                         <>
                           <label>
-                            Título do item
+                            {t('qp.tituloItem')}
                             <input value={ofertaTitulo} onChange={(e) => setOfertaTitulo(e.target.value)} required />
                           </label>
                           <label>
-                            Categoria
+                            {t('qp.categoria')}
                             <select value={ofertaCategoria} onChange={(e) => setOfertaCategoria(e.target.value)}>
                               {categorias.map((c) => (
                                 <option key={c.valor} value={c.valor}>{c.nome}</option>
@@ -469,7 +471,7 @@ export default function QuadroPedidos({
                         </>
                       )}
                       <label>
-                        Descrição (opcional)
+                        {t('qp.descricaoOpcional')}
                         <textarea
                           value={ofertaDescricao}
                           onChange={(e) => setOfertaDescricao(e.target.value)}
@@ -479,20 +481,20 @@ export default function QuadroPedidos({
                       {formularioOferta === 'servico' ? (
                         <>
                           <label>
-                            Valor
+                            {t('qp.valor')}
                             <input value="10β / hora (fixo)" disabled />
                           </label>
                           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                             <label style={{ flex: '1 1 140px' }}>
-                              Dia
+                              {t('qp.dia')}
                               <input type="date" value={ofertaData} onChange={(e) => setOfertaData(e.target.value)} required />
                             </label>
                             <label style={{ flex: '1 1 120px' }}>
-                              Hora
+                              {t('qp.hora')}
                               <input type="time" value={ofertaHora} onChange={(e) => setOfertaHora(e.target.value)} required />
                             </label>
                             <label style={{ flex: '1 1 120px' }}>
-                              Duração (horas)
+                              {t('qp.duracaoHoras')}
                               <input
                                 type="number"
                                 min="0.5"
@@ -510,7 +512,7 @@ export default function QuadroPedidos({
                       ) : (
                         <>
                           <label>
-                            Taxa de desgaste (boletos)
+                            {t('qp.taxaDesgaste')}
                             <input
                               type="number"
                               min="0"
@@ -520,12 +522,12 @@ export default function QuadroPedidos({
                             />
                           </label>
                           <label>
-                            Tipo de taxa
+                            {t('qp.tipoTaxa')}
                             <select value={ofertaTipoTaxa} onChange={(e) => setOfertaTipoTaxa(e.target.value)}>
                               <option value="total">Total (por empréstimo)</option>
-                              <option value="dia">Por dia</option>
-                              <option value="semana">Por semana</option>
-                              <option value="mes">Por mês</option>
+                              <option value="dia">{t('qp.porDia')}</option>
+                              <option value="semana">{t('qp.porSemana')}</option>
+                              <option value="mes">{t('qp.porMes')}</option>
                             </select>
                           </label>
                         </>
@@ -539,13 +541,13 @@ export default function QuadroPedidos({
                           disabled={aResponder}
                         >
                           {aResponder
-                            ? 'A publicar...'
+                            ? t('qp.aPublicar')
                             : formularioOferta === 'servico'
-                              ? 'Publicar serviço e responder'
-                              : 'Publicar item e responder'}
+                              ? t('qp.publicarServicoResponder')
+                              : t('qp.publicarItemResponder')}
                         </button>
                         <button className="btn btn-secondary" onClick={() => setPedidoAResponder(null)}>
-                          Cancelar
+                          {t('qp.cancelar')}
                         </button>
                       </div>
                       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
@@ -555,7 +557,7 @@ export default function QuadroPedidos({
                       <textarea
                         value={mensagemResposta}
                         onChange={(e) => setMensagemResposta(e.target.value)}
-                        placeholder="Escreve uma mensagem para quem pediu (ex: como te contactar)"
+                        placeholder={t('qp.placeholderResposta')}
                         rows={2}
                         style={{ width: '100%' }}
                       />
@@ -565,7 +567,7 @@ export default function QuadroPedidos({
                           onClick={() => handleResponder(pedido)}
                           disabled={aResponder}
                         >
-                          {aResponder ? 'A enviar...' : 'Enviar resposta'}
+                          {aResponder ? t('qp.aEnviar') : t('qp.enviarResposta')}
                         </button>
                         <button className="btn btn-secondary" onClick={() => setPedidoAResponder(null)}>
                           Cancelar

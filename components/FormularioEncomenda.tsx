@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
+import { useLocale } from '@/lib/i18n'
 
 export default function FormularioEncomenda({
   produtoId,
@@ -25,6 +26,7 @@ export default function FormularioEncomenda({
   ehDoacao?: boolean
   preco?: number | null
 }) {
+  const { t } = useLocale()
   const metodoOmissao = ehDoacao ? 'doacao' : aceitaDinheiro ? 'dinheiro' : 'boletos'
   const [quantidade, setQuantidade] = useState('')
   const [mensagem, setMensagem] = useState('')
@@ -69,7 +71,7 @@ export default function FormularioEncomenda({
     }
 
     if (donoUserId && userData.user.id === donoUserId) {
-      setErro('Não podes fazer uma encomenda a ti próprio.')
+      setErro(t('fenc.naoPodesTiProprio'))
       setEstado('erro')
       setAEnviar(false)
       return
@@ -102,8 +104,8 @@ export default function FormularioEncomenda({
       await enviarNotificacao({
         userId: produtorDados.user_id,
         tipo: 'nova_encomenda',
-        titulo: 'Nova encomenda recebida',
-        mensagem: `Recebeste um pedido de ${quantidade} ${unidade}.`,
+        titulo: t('fenc.notifTitulo'),
+        mensagem: `${t('fenc.notifMensagem')} ${quantidade} ${unidade}.`,
         link: '/produtor/encomendas',
       })
     }
@@ -115,8 +117,8 @@ export default function FormularioEncomenda({
   if (souODono) {
     return (
       <div className="produtor-box">
-        <h2>Fazer encomenda</h2>
-        <p className="empty-state">Este é um dos teus próprios produtos — não podes encomendá-lo a ti próprio.</p>
+        <h2>{t('fenc.fazerEncomenda')}</h2>
+        <p className="empty-state">{t('fenc.proprioProduto')}</p>
       </div>
     )
   }
@@ -124,8 +126,8 @@ export default function FormularioEncomenda({
   if (quantidadeDisponivel <= 0) {
     return (
       <div className="produtor-box">
-        <h2>Fazer encomenda</h2>
-        <p className="empty-state">Este produto está esgotado de momento.</p>
+        <h2>{t('fenc.fazerEncomenda')}</h2>
+        <p className="empty-state">{t('fenc.esgotado')}</p>
       </div>
     )
   }
@@ -133,17 +135,17 @@ export default function FormularioEncomenda({
   if (estado === 'enviado') {
     return (
       <p className="form-mensagem">
-        Encomenda enviada! O produtor foi notificado e vai entrar em contacto para combinar entrega e pagamento.
+        {t('fenc.enviada')}
       </p>
     )
   }
 
   return (
     <div className="produtor-box">
-      <h2>Fazer encomenda</h2>
+      <h2>{t('fenc.fazerEncomenda')}</h2>
       <form onSubmit={handleSubmit} className="form">
         <label>
-          Quantidade ({unidade}) — {quantidadeDisponivel} disponíveis
+          {t('fenc.quantidade')} ({unidade}) — {quantidadeDisponivel} {t('fenc.disponiveis')}
           <input
             type="number"
             step="0.01"
@@ -155,20 +157,20 @@ export default function FormularioEncomenda({
           />
         </label>
         <label>
-          Mensagem para o produtor (opcional)
+          {t('fenc.mensagemProdutor')}
           <textarea
             value={mensagem}
             onChange={(e) => setMensagem(e.target.value)}
-            placeholder="Ex: preferência de dia para recolha, alguma questão..."
+            placeholder={t('fenc.placeholderMensagem')}
           />
         </label>
         {ehDoacao ? (
           <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-            Este produto é uma doação — não é necessário pagamento.
+            {t('fenc.doacaoSemPagamento')}
           </p>
         ) : aceitaDinheiro && aceitaBoletos ? (
           <label>
-            Forma de pagamento
+            {t('fenc.formaPagamento')}
             <div style={{ display: 'flex', gap: '1rem', marginTop: '0.4rem' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                 <input
@@ -177,7 +179,7 @@ export default function FormularioEncomenda({
                   checked={metodoPagamento === 'dinheiro'}
                   onChange={() => setMetodoPagamento('dinheiro')}
                 />
-                Dinheiro (€){preco != null && ` — ${preco}€`}
+                {t('fenc.dinheiro')}{preco != null && ` — ${preco}€`}
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                 <input
@@ -186,21 +188,21 @@ export default function FormularioEncomenda({
                   checked={metodoPagamento === 'boletos'}
                   onChange={() => setMetodoPagamento('boletos')}
                 />
-                Boletos{preco != null && ` — ${preco} boletos`}
+                {t('fenc.boletos')}{preco != null && ` — ${preco} ${t('fenc.boletos').toLowerCase()}`}
               </label>
             </div>
           </label>
         ) : (
           <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-            Pagamento em {aceitaBoletos ? 'boletos' : 'dinheiro'}{preco != null && ` — ${preco}${aceitaBoletos ? ' boletos' : '€'}`}.
+            {t('fenc.pagamentoEm')} {aceitaBoletos ? t('fenc.boletos').toLowerCase() : t('fenc.dinheiro').toLowerCase()}{preco != null && ` — ${preco}${aceitaBoletos ? ' ' + t('fenc.boletos').toLowerCase() : '€'}`}.
           </p>
         )}
         <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-          {aEnviar ? 'A enviar...' : 'Pedir encomenda'}
+          {aEnviar ? t('fenc.aEnviar') : t('fenc.pedirEncomenda')}
         </button>
         {estado === 'sem_sessao' && (
           <p className="form-mensagem">
-            Precisas de <a href="/login">iniciar sessão</a> para fazer uma encomenda.
+            {t('fenc.precisas')} <a href="/login">{t('fenc.iniciarSessao')}</a> {t('fenc.paraFazerEncomenda')}
           </p>
         )}
         {estado === 'erro' && (

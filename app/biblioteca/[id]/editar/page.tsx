@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 const CATEGORIAS = [
   { valor: 'ferramentas', nome: 'Ferramentas' },
@@ -14,6 +15,7 @@ const CATEGORIAS = [
 ]
 
 export default function EditarItemPage() {
+  const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const router = useRouter()
 
@@ -93,28 +95,28 @@ export default function EditarItemPage() {
   }
 
   async function eliminarItem() {
-    if (!window.confirm('Eliminar este item? Esta ação não pode ser desfeita.')) return
+    if (!window.confirm(t('bibe2.confirmarEliminar'))) return
 
     const supabase = createClient()
     await supabase.from('biblioteca_itens').delete().eq('id', params.id)
     router.push('/biblioteca')
   }
 
-  if (loading) return <p>A carregar...</p>
-  if (naoAutorizado) return <p>Não tens permissão para editar este item.</p>
+  if (loading) return <p>{t('bibe2.aCarregar')}</p>
+  if (naoAutorizado) return <p>{t('bibe2.naoAutorizado')}</p>
 
   return (
     <section className="form-page">
-      <h1>Editar item</h1>
+      <h1>{t('bibe2.titulo')}</h1>
 
       <form onSubmit={guardar} className="form">
         <label>
-          Título do item
+          {t('bibe2.tituloItem')}
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
         </label>
         <div className="form-row">
           <label>
-            Categoria
+            {t('bibe2.categoria')}
             <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
               {CATEGORIAS.map((c) => (
                 <option key={c.valor} value={c.valor}>{c.nome}</option>
@@ -122,34 +124,34 @@ export default function EditarItemPage() {
             </select>
           </label>
           <label>
-            Taxa de desgaste (boletos)
+            {t('bibe2.taxaDesgaste')}
             <input type="number" step="0.5" min="0" value={taxaDesgaste} onChange={(e) => setTaxaDesgaste(e.target.value)} />
           </label>
           <label>
-            Tipo de taxa
+            {t('bibe2.tipoTaxa')}
             <select value={tipoTaxa} onChange={(e) => setTipoTaxa(e.target.value)}>
-              <option value="total">Valor total (fixo)</option>
-              <option value="dia">Por dia</option>
-              <option value="semana">Por semana</option>
-              <option value="mes">Por mês</option>
+              <option value="total">{t('bibe2.valorTotalFixo')}</option>
+              <option value="dia">{t('bibe2.porDia')}</option>
+              <option value="semana">{t('bibe2.porSemana')}</option>
+              <option value="mes">{t('bibe2.porMes')}</option>
             </select>
           </label>
         </div>
         <label>
-          Descrição
+          {t('bibe2.descricao')}
           <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
           <input type="checkbox" checked={disponivel} onChange={(e) => setDisponivel(e.target.checked)} />
-          Disponível para empréstimo agora
+          {t('bibe2.disponivelAgora')}
         </label>
 
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
-            {aGuardar ? 'A guardar...' : 'Guardar alterações'}
+            {aGuardar ? t('bibe2.aGuardar') : t('bibe2.guardarAlteracoes')}
           </button>
           <button type="button" className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={eliminarItem}>
-            Eliminar item
+            {t('bibe2.eliminarItem')}
           </button>
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

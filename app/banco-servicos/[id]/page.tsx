@@ -6,10 +6,13 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import type { ServicoBoleto, DisponibilidadeServico } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
 export default function ServicoDetalhePage() {
+  const { t } = useLocale()
+  const DIAS_T = [t('bsd.domingo'), t('bsd.segunda'), t('bsd.terca'), t('bsd.quarta'), t('bsd.quinta'), t('bsd.sexta'), t('bsd.sabado')]
   const params = useParams<{ id: string }>()
   const [servico, setServico] = useState<ServicoBoleto | null>(null)
   const [disponibilidade, setDisponibilidade] = useState<DisponibilidadeServico[]>([])
@@ -106,8 +109,8 @@ export default function ServicoDetalhePage() {
     setAEnviar(false)
   }
 
-  if (loading) return <p>A carregar...</p>
-  if (!servico) return <p>Serviço não encontrado.</p>
+  if (loading) return <p>{t('bsd.aCarregar')}</p>
+  if (!servico) return <p>{t('bsd.naoEncontrado')}</p>
 
   const custoTotal = (parseFloat(horas) || 0) * servico.boletos_por_hora
 
@@ -122,21 +125,21 @@ export default function ServicoDetalhePage() {
         />
       )}
       <p className="produto-local">
-        Por: <a href={`/utilizadores/${servico.user_id}`}>{servico.perfis?.nome_exibicao || 'Utilizador'}</a>
+        {t('bsd.por')}: <a href={`/utilizadores/${servico.user_id}`}>{servico.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
       </p>
-      <p className="produto-preco">{servico.boletos_por_hora}β / hora</p>
+      <p className="produto-preco">{servico.boletos_por_hora}β {t('bsd.porHora')}</p>
       <p className="produto-quantidade">
-        Disponibilidade total: {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min / semana
+        {t('bsd.disponibilidadeTotal')}: {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min {t('bsd.semanaAbrev')}
       </p>
       {servico.descricao && <p>{servico.descricao}</p>}
 
       {disponibilidade.length > 0 && (
         <div className="produtor-box">
-          <h2>Horário disponível</h2>
+          <h2>{t('bsd.horarioDisponivel')}</h2>
           <ul style={{ listStyle: 'none', padding: 0 }}>
             {disponibilidade.map((slot) => (
               <li key={slot.id} style={{ padding: '0.3rem 0' }}>
-                <strong>{DIAS[slot.dia_semana]}</strong>: {slot.hora_inicio.slice(0, 5)} - {slot.hora_fim.slice(0, 5)}
+                <strong>{DIAS_T[slot.dia_semana]}</strong>: {slot.hora_inicio.slice(0, 5)} - {slot.hora_fim.slice(0, 5)}
               </li>
             ))}
           </ul>
@@ -144,25 +147,25 @@ export default function ServicoDetalhePage() {
       )}
 
       {userId === servico.user_id ? (
-        <p className="form-mensagem">Este é o teu próprio serviço.</p>
+        <p className="form-mensagem">{t('bsd.proprioServico')}</p>
       ) : enviado ? (
         <p className="form-mensagem">
-          Pedido enviado! Vais ser notificado quando o prestador responder.
+          {t('bsd.pedidoEnviado')}
         </p>
       ) : (
         <form onSubmit={pedirTroca} className="form produtor-box">
-          <h2>Pedir este serviço</h2>
+          <h2>{t('bsd.pedirServico')}</h2>
           <label>
-            Quantas horas precisas?
+            {t('bsd.quantasHoras')}
             <input type="number" step="0.5" min="0.5" value={horas} onChange={(e) => setHoras(e.target.value)} required />
           </label>
-          <p>Custo total: <strong>{custoTotal.toFixed(2)}β</strong></p>
+          <p>{t('bsd.custoTotal')}: <strong>{custoTotal.toFixed(2)}β</strong></p>
           <label>
-            Mensagem (opcional)
-            <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder="Ex: disponibilidade, detalhes do pedido..." />
+            {t('bsd.mensagemOpcional')}
+            <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder={t('bsd.placeholderMensagem')} />
           </label>
           <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-            {aEnviar ? 'A enviar...' : 'Pedir troca'}
+            {aEnviar ? t('bsd.aEnviar') : t('bsd.pedirTroca')}
           </button>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         </form>

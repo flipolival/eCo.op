@@ -1,5 +1,3 @@
-import { createClient } from '@/lib/supabase'
-
 /**
  * Cada tipo de notificação que a app pode gerar pertence a uma das 4
  * categorias que o utilizador pode ligar/desligar em /perfil/notificacoes.
@@ -40,6 +38,10 @@ type CategoriaNovidade = 'novos_produtos' | 'novos_servicos' | 'novos_itens_bibl
  * contrário de enviarNotificacao, esta função é para um evento com muitos
  * destinatários em vez de um só. Estas categorias vêm desligadas por
  * omissão, por isso só notifica quem tiver explicitamente ativado.
+ *
+ * Delega tudo em /api/notificar-novidade: só o servidor, com a service
+ * role key, tem permissão para ler as preferências de outros
+ * utilizadores (quem despoleta o evento não tem).
  */
 export async function enviarNotificacaoNovidade({
   categoria,
@@ -56,94 +58,34 @@ export async function enviarNotificacaoNovidade({
   mensagem?: string
   link?: string
 }) {
-  const supabase = createClient()
-
-  const { data: subscritores } = await supabase
-    .from('preferencias_notificacoes')
-    .select('user_id, email_ativado, push_ativado')
-    .eq(categoria, true)
-    .neq('user_id', excluirUserId)
-
-  if (!subscritores || subscritores.length === 0) return
-
-  await supabase.from('notificacoes').insert(
-    subscritores.map((s) => ({
-      user_id: s.user_id,
-      tipo,
-      titulo,
-      mensagem: mensagem || null,
-      link: link || null,
-    }))
-  )
-
-  for (const s of subscritores) {
-    if (s.email_ativado) {
-      fetch('/api/enviar-email-notificacao', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: s.user_id, titulo, mensagem, link }),
-      }).catch(() => {})
-    }
-    if (s.push_ativado) {
-      fetch('/api/enviar-push-notificacao', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: s.user_id, titulo, mensagem, link }),
-      }).catch(() => {})
-    }
+  try {
+    await fetch('/api/notificar-novidade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categoria, excluirUserId, tipo, titulo, mensagem, link }),
+    })
+  } catch {
+    // Falha silenciosa: não deve bloquear a publicação por causa disto.
   }
 }
 
 /**
- * Cria uma notificação para o utilizador, mas só se ele não tiver
- * desligado a categoria correspondente nas suas preferências. Se o
- * utilizador tiver ativado o envio por email, tenta também enviar
- * (ver nota em app/api/enviar-email-notificacao/route.ts sobre a
- * necessidade de configurar um serviço de email real).
+ * Cria uma notificação para o utilizador, delegando no servidor
+ * (/api/notificar) a decisão de enviar por email/push. Isto é
+ * necessário porque quem despoleta a notificação (ex: quem envia uma
+ * mensagem, ou responde a um tópico) não tem permissão para ler as
+ * preferências privadas do destinatário — só o servidor, com a
+ * service role key, consegue.
  */
 export async function enviarNotificacao({ userId, tipo, titulo, mensagem, link }: ParametrosNotificacao) {
-  const supabase = createClient()
-  const categoria = CATEGORIA_POR_TIPO[tipo]
-
-  if (categoria) {
-    const { data: preferencias } = await supabase
-      .from('preferencias_notificacoes')
-      .select('*')
-      .eq('user_id', userId)
-      .maybeSingle()
-
-    // Sem registo de preferências ainda = valores por omissão (tudo ativado).
-    if (preferencias && preferencias[categoria] === false) {
-      return
-    }
-
-    if (preferencias?.email_ativado) {
-      fetch('/api/enviar-email-notificacao', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, titulo, mensagem, link }),
-      }).catch(() => {
-        // Falha silenciosa: a notificação dentro da app já foi criada,
-        // o email é um extra e não deve bloquear o resto do fluxo.
-      })
-    }
-
-    if (preferencias?.push_ativado) {
-      fetch('/api/enviar-push-notificacao', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, titulo, mensagem, link }),
-      }).catch(() => {
-        // Falha silenciosa, pela mesma razão do email acima.
-      })
-    }
+  try {
+    await fetch('/api/notificar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, tipo, titulo, mensagem, link }),
+    })
+  } catch {
+    // Falha silenciosa: não deve bloquear a ação principal (enviar a
+    // mensagem, publicar a resposta, etc.) por causa da notificação.
   }
-
-  await supabase.from('notificacoes').insert({
-    user_id: userId,
-    tipo,
-    titulo,
-    mensagem: mensagem || null,
-    link: link || null,
-  })
 }

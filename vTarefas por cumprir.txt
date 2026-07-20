@@ -1,10 +1,4 @@
-- Domínio para email: autenticação
-
 - Fase de testes: Registo apenas por convite
-
-- Traduzir para inglês
-
-- App para apple
 
 - Criar propaganda
 
@@ -24,6 +18,4 @@
 
 - Criar um chat / email de apoio
 
-No Vercel (Settings → Environment Variables), adiciona estas duas: NEXT_PUBLIC_VAPID_PUBLIC_KEY=BMGoZ5MtORJRr3DD1IO_zLjfweTWobV6l21Pm39LQyxDACncacxjBhp7qdWrtC41nv7muLq4wTf8JSjjYQHx9rI
-VAPID_PRIVATE_KEY=RWqWJyqotcySZ-ik54otQR7TtgevxK_igOUPqSawPAo (Já gerei este par de chaves por ti — são válidas e prontas a usar. Guarda a privada em sitio seguro, tal como fazes com as outras chaves secretas.)
 

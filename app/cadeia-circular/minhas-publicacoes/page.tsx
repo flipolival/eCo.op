@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import type { MaterialCircular, PontoMapa } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 const NOMES_ETAPA: Record<string, string> = {
   materia_prima: 'Matéria-prima',
@@ -18,6 +19,7 @@ const CATEGORIAS = [
 ]
 
 export default function MinhasPublicacoesCadeiaCircularPage() {
+  const { t } = useLocale()
   const [materiais, setMateriais] = useState<MaterialCircular[]>([])
   const [todosMateriais, setTodosMateriais] = useState<MaterialCircular[]>([])
   const [loading, setLoading] = useState(true)
@@ -161,13 +163,13 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
   return (
     <section className="dashboard">
       <div className="forum-header">
-        <h1>As minhas publicações</h1>
-        <a href="/cadeia-circular" className="btn btn-secondary">Voltar ao Roteiro de Materiais</a>
+        <h1>{t('rmp.titulo')}</h1>
+        <a href="/cadeia-circular" className="btn btn-secondary">{t('rmp.voltar')}</a>
       </div>
 
       {erro && !idEmEdicao && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
-      {materiais.length === 0 && <p className="empty-state">Ainda não publicaste nada no Roteiro de Materiais.</p>}
+      {materiais.length === 0 && <p className="empty-state">{t('rmp.aindaNao')}</p>}
 
       <ul className="dashboard-produtos-lista">
         {materiais.map((material) => {
@@ -178,13 +180,13 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
               {aEditar ? (
                 <div className="form" style={{ width: '100%' }}>
                   <label>
-                    Título
+                    {t('rmp.tituloItem')}
                     <input value={edTitulo} onChange={(e) => setEdTitulo(e.target.value)} required />
                   </label>
 
                   <div className="form-row">
                     <label>
-                      Etapa da cadeia
+                      {t('rmp.etapaCadeia')}
                       <select value={edEtapa} onChange={(e) => setEdEtapa(e.target.value)}>
                         {ETAPAS.map((e) => (
                           <option key={e.valor} value={e.valor}>{e.nome}</option>
@@ -192,7 +194,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                       </select>
                     </label>
                     <label>
-                      Categoria
+                      {t('rmp.categoria')}
                       <select value={edCategoria} onChange={(e) => setEdCategoria(e.target.value)}>
                         {CATEGORIAS.map((c) => (
                           <option key={c} value={c}>{c}</option>
@@ -202,7 +204,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                   </div>
 
                   <label>
-                    Formas de pagamento aceites
+                    {t('rmp.formasPagamento')}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                         <input
@@ -211,7 +213,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                           disabled={edEhDoacao}
                           onChange={(e) => setEdAceitaDinheiro(e.target.checked)}
                         />
-                        Dinheiro (€)
+                        {t('rmp.dinheiro')}
                       </label>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                         <input
@@ -220,7 +222,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                           disabled={edEhDoacao}
                           onChange={(e) => setEdAceitaBoletos(e.target.checked)}
                         />
-                        Boletos (1€ = 1β)
+                        {t('rmp.boletosTaxa')}
                       </label>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                         <input
@@ -236,39 +238,39 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                             }
                           }}
                         />
-                        É uma doação (grátis)
+                        {t('rmp.ehDoacao')}
                       </label>
                     </div>
                   </label>
 
                   {!edEhDoacao && (
                     <label>
-                      Preço (€ — igual em boletos, se aceites)
+                      {t('rmp.preco')}
                       <input type="number" step="0.01" min="0" value={edPreco} onChange={(e) => setEdPreco(e.target.value)} />
                     </label>
                   )}
 
                   <div className="form-row">
                     <label>
-                      Quantidade
+                      {t('rmp.quantidade')}
                       <input type="number" step="0.01" min="0" value={edQuantidade} onChange={(e) => setEdQuantidade(e.target.value)} />
                     </label>
                     <label>
-                      Unidade
+                      {t('rmp.unidade')}
                       <select value={edUnidade} onChange={(e) => setEdUnidade(e.target.value)}>
-                        <option value="kg">kg</option>
-                        <option value="unidade">unidade</option>
-                        <option value="litro">litro</option>
-                        <option value="m3">m³</option>
-                        <option value="caixa">caixa</option>
+                        <option value="kg">{t('rmp.unidadeKg')}</option>
+                        <option value="unidade">{t('rmp.unidadeUnidade')}</option>
+                        <option value="litro">{t('rmp.unidadeLitro')}</option>
+                        <option value="m3">{t('rmp.unidadeM3')}</option>
+                        <option value="caixa">{t('rmp.unidadeCaixa')}</option>
                       </select>
                     </label>
                   </div>
 
                   <label>
-                    Este material vem de... (opcional)
+                    {t('rmp.vemDe')}
                     <select value={edOrigemId} onChange={(e) => setEdOrigemId(e.target.value)}>
-                      <option value="">Não continua nenhuma publicação existente</option>
+                      <option value="">{t('rmp.naoContinua')}</option>
                       {ETAPAS.filter((e) => ETAPAS.findIndex((x) => x.valor === e.valor) < ETAPAS.findIndex((x) => x.valor === edEtapa) || (edEtapa === 'transformacao' && e.valor === 'transformacao')).map((etapaPrecedente) => {
                         const opcoes = todosMateriais.filter((m) => m.etapa === etapaPrecedente.valor && m.id !== material.id)
                         if (opcoes.length === 0) return null
@@ -282,13 +284,12 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                       })}
                     </select>
                     <small style={{ color: 'var(--texto-suave)' }}>
-                      Escolhe se este material é a continuação de outra publicação de uma etapa anterior — isso
-                      permite mostrar a rota completa no mapa.
+                      {t('rmp.escolheOrigem')}
                     </small>
                   </label>
 
                   <label>
-                    Localização (obrigatório)
+                    {t('rmp.localizacaoObrigatoria')}
                     <DesenharRegiaoMapa
                       valorInicial={edRegiao}
                       onChange={setEdRegiao}
@@ -298,15 +299,15 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                   </label>
 
                   <label>
-                    Descrição
+                    {t('rmp.descricao')}
                     <textarea rows={3} value={edDescricao} onChange={(e) => setEdDescricao(e.target.value)} />
                   </label>
 
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button className="btn btn-primary" onClick={() => guardarEdicao(material.id)} disabled={aGuardar}>
-                      {aGuardar ? 'A guardar...' : 'Guardar alterações'}
+                      {aGuardar ? t('rmp.aGuardar') : t('rmp.guardarAlteracoes')}
                     </button>
-                    <button className="btn btn-secondary" onClick={() => setIdEmEdicao(null)}>Cancelar</button>
+                    <button className="btn btn-secondary" onClick={() => setIdEmEdicao(null)}>{t('rmp.cancelar')}</button>
                   </div>
                   {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
                 </div>
@@ -327,7 +328,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                     </span>
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button className="btn btn-secondary" onClick={() => iniciarEdicao(material)}>Editar</button>
+                    <button className="btn btn-secondary" onClick={() => iniciarEdicao(material)}>{t('rmp.editar')}</button>
                     <button className="btn btn-secondary" onClick={() => alternarAtivo(material)}>
                       {material.ativo ? 'Desativar publicação' : 'Reativar publicação'}
                     </button>
@@ -336,7 +337,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                       style={{ color: '#b5652a', borderColor: '#b5652a' }}
                       onClick={() => eliminar(material)}
                     >
-                      Eliminar publicação
+                      {t('rmp.eliminarPublicacao')}
                     </button>
                   </div>
                 </>

@@ -6,33 +6,16 @@ import { createClient } from '@/lib/supabase'
 import BotaoNotificacoesPush from '@/components/BotaoNotificacoesPush'
 import { useLocale } from '@/lib/i18n'
 
-type Preferencias = {
-  encomendas_mercado: boolean
-  pedidos_servicos: boolean
-  pedidos_biblioteca: boolean
-  pedidos_circular: boolean
-  forum: boolean
-  comentarios: boolean
-  mensagens: boolean
-  novos_produtos: boolean
-  novos_servicos: boolean
-  novos_itens_biblioteca: boolean
-  novos_materiais_circulares: boolean
-  email_ativado: boolean
-}
+type Preferencias = Record<string, boolean>
+
+const CHAVES_PRINCIPAIS = ['encomendas_mercado', 'pedidos_servicos', 'pedidos_biblioteca', 'pedidos_circular', 'forum', 'comentarios', 'mensagens'] as const
+const CHAVES_NOVIDADES = ['novos_produtos', 'novos_servicos', 'novos_itens_biblioteca', 'novos_materiais_circulares'] as const
 
 const PREFERENCIAS_OMISSAO: Preferencias = {
-  encomendas_mercado: true,
-  pedidos_servicos: true,
-  pedidos_biblioteca: true,
-  pedidos_circular: true,
-  forum: true,
-  comentarios: true,
-  mensagens: true,
-  novos_produtos: false,
-  novos_servicos: false,
-  novos_itens_biblioteca: false,
-  novos_materiais_circulares: false,
+  ...Object.fromEntries(CHAVES_PRINCIPAIS.map((c) => [c, true])),
+  ...Object.fromEntries(CHAVES_PRINCIPAIS.flatMap((c) => [[`${c}_email`, true], [`${c}_push`, true]])),
+  ...Object.fromEntries(CHAVES_NOVIDADES.map((c) => [c, false])),
+  ...Object.fromEntries(CHAVES_NOVIDADES.flatMap((c) => [[`${c}_email`, true], [`${c}_push`, true]])),
   email_ativado: false,
 }
 
@@ -82,20 +65,13 @@ export default function PreferenciasNotificacoesPage() {
         .maybeSingle()
 
       if (data) {
-        setPreferencias({
-          encomendas_mercado: data.encomendas_mercado ?? true,
-          pedidos_servicos: data.pedidos_servicos ?? true,
-          pedidos_biblioteca: data.pedidos_biblioteca ?? true,
-          pedidos_circular: data.pedidos_circular ?? true,
-          forum: data.forum ?? true,
-          comentarios: data.comentarios ?? true,
-          mensagens: data.mensagens ?? true,
-          novos_produtos: data.novos_produtos ?? false,
-          novos_servicos: data.novos_servicos ?? false,
-          novos_itens_biblioteca: data.novos_itens_biblioteca ?? false,
-          novos_materiais_circulares: data.novos_materiais_circulares ?? false,
-          email_ativado: data.email_ativado ?? false,
-        })
+        const carregadas: Preferencias = { ...PREFERENCIAS_OMISSAO }
+        for (const chave of Object.keys(PREFERENCIAS_OMISSAO)) {
+          if (data[chave] !== undefined && data[chave] !== null) {
+            carregadas[chave] = data[chave]
+          }
+        }
+        setPreferencias(carregadas)
       }
       setLoading(false)
     }
@@ -182,19 +158,41 @@ export default function PreferenciasNotificacoesPage() {
 
       <form onSubmit={handleGuardar} className="form">
         {CATEGORIAS.map((cat) => (
-          <label key={cat.chave} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
-            <input
-              type="checkbox"
-              checked={preferencias[cat.chave]}
-              onChange={(e) => setPreferencias({ ...preferencias, [cat.chave]: e.target.checked })}
-              style={{ marginTop: '0.3rem' }}
-            />
-            <span>
-              <strong>{cat.titulo}</strong>
-              <br />
-              <small style={{ color: 'var(--texto-suave)' }}>{cat.descricao}</small>
-            </span>
-          </label>
+          <div key={cat.chave} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flex: '1 1 220px' }}>
+              <input
+                type="checkbox"
+                checked={preferencias[cat.chave]}
+                onChange={(e) => setPreferencias({ ...preferencias, [cat.chave]: e.target.checked })}
+                style={{ marginTop: '0.3rem' }}
+              />
+              <span>
+                <strong>{cat.titulo}</strong>
+                <br />
+                <small style={{ color: 'var(--texto-suave)' }}>{cat.descricao}</small>
+              </span>
+            </label>
+            {preferencias[cat.chave] && (
+              <div style={{ display: 'flex', gap: '0.75rem', flexShrink: 0, paddingTop: '0.3rem' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={preferencias[`${cat.chave}_email`]}
+                    onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_email`]: e.target.checked })}
+                  />
+                  {t('notif.canalEmail')}
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={preferencias[`${cat.chave}_push`]}
+                    onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_push`]: e.target.checked })}
+                  />
+                  {t('notif.canalPush')}
+                </label>
+              </div>
+            )}
+          </div>
         ))}
 
         <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '0.5rem 0' }} />
@@ -202,23 +200,45 @@ export default function PreferenciasNotificacoesPage() {
         <p style={{ margin: '0 0 0.2rem', fontWeight: 600 }}>{t('notif.novidadesComunidade')}</p>
         <p style={{ margin: '0 0 0.4rem' }}>
           <small style={{ color: 'var(--texto-suave)' }}>
-            Estas vêm desligadas por omissão — só as ativa quem quiser ser avisado de tudo o que é publicado.
+            {t('notif.novidadesDesc')}
           </small>
         </p>
         {CATEGORIAS_NOVIDADES.map((cat) => (
-          <label key={cat.chave} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
-            <input
-              type="checkbox"
-              checked={preferencias[cat.chave]}
-              onChange={(e) => setPreferencias({ ...preferencias, [cat.chave]: e.target.checked })}
-              style={{ marginTop: '0.3rem' }}
-            />
-            <span>
-              <strong>{cat.titulo}</strong>
-              <br />
-              <small style={{ color: 'var(--texto-suave)' }}>{cat.descricao}</small>
-            </span>
-          </label>
+          <div key={cat.chave} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flex: '1 1 220px' }}>
+              <input
+                type="checkbox"
+                checked={preferencias[cat.chave]}
+                onChange={(e) => setPreferencias({ ...preferencias, [cat.chave]: e.target.checked })}
+                style={{ marginTop: '0.3rem' }}
+              />
+              <span>
+                <strong>{cat.titulo}</strong>
+                <br />
+                <small style={{ color: 'var(--texto-suave)' }}>{cat.descricao}</small>
+              </span>
+            </label>
+            {preferencias[cat.chave] && (
+              <div style={{ display: 'flex', gap: '0.75rem', flexShrink: 0, paddingTop: '0.3rem' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={preferencias[`${cat.chave}_email`]}
+                    onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_email`]: e.target.checked })}
+                  />
+                  {t('notif.canalEmail')}
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={preferencias[`${cat.chave}_push`]}
+                    onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_push`]: e.target.checked })}
+                  />
+                  {t('notif.canalPush')}
+                </label>
+              </div>
+            )}
+          </div>
         ))}
 
         <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '0.5rem 0' }} />
@@ -234,7 +254,7 @@ export default function PreferenciasNotificacoesPage() {
             <strong>{t('notif.receberEmail')}</strong>
             <br />
             <small style={{ color: 'var(--texto-suave)' }}>
-              Além de apareceram na app, envia estas notificações para o teu email.
+              {t('notif.receberEmailDesc')}
             </small>
           </span>
         </label>

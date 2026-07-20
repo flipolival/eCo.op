@@ -225,7 +225,7 @@ export default function BibliotecaPage() {
         onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
         tipoNotificacao="resposta_pedido_biblioteca"
         linkNotificacao="/biblioteca"
-        placeholderTitulo="Ex: Preciso de um berbequim emprestado este fim de semana"
+        placeholderTitulo={t('qp.placeholderPedidoBiblioteca')}
         tabelaCategorias="categorias_biblioteca"
         onCategoriaCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
       />
@@ -367,8 +367,8 @@ export default function BibliotecaPage() {
         onFecharForm={() => setMostrarPedido(false)}
         tipoNotificacao="resposta_pedido_biblioteca"
         linkNotificacao="/biblioteca"
-        placeholderTitulo="Ex: Preciso de um berbequim emprestado este fim de semana"
-        textoBotaoResponder="Tenho isto"
+        placeholderTitulo={t('qp.placeholderPedidoBiblioteca')}
+        textoBotaoResponder={t('qp.tenhoIsto')}
         formularioOferta="item_biblioteca"
         pesquisa={pesquisa}
         regiaoAtiva={regiaoAtiva}

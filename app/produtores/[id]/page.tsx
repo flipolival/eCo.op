@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase'
 import type { Produtor, Produto } from '@/lib/supabase'
 import AvaliacoesProdutor from '@/components/AvaliacoesProdutor'
+import T from '@/components/T'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,7 +37,7 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
   const produtor = await getProdutor(id)
 
   if (!produtor) {
-    return <p>Produtor não encontrado.</p>
+    return <p><T k="pubp.naoEncontrado" /></p>
   }
 
   const produtos = await getProdutosDoProdutor(produtor.id)
@@ -47,7 +48,7 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
         {produtor.foto_url ? (
           <img src={produtor.foto_url} alt={produtor.nome_negocio || produtor.nome} />
         ) : (
-          <div className="produto-imagem-placeholder">Sem foto</div>
+          <div className="produto-imagem-placeholder"><T k="pubp.semFoto" /></div>
         )}
       </div>
 
@@ -59,21 +60,21 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
         <div style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
           {produtor.telefone && (
             <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
-              Ligar: {produtor.telefone}
+              <T k="pubp.ligar" />: {produtor.telefone}
             </a>
           )}
           {produtor.email && (
             <a className="btn btn-secondary" href={`mailto:${produtor.email}`}>
-              Enviar email
+              <T k="pubp.enviarEmail" />
             </a>
           )}
           <a className="btn btn-secondary" href={`/mensagens/${produtor.user_id}`}>
-            Enviar mensagem
+            <T k="pubp.enviarMensagem" />
           </a>
         </div>
 
-        <h2>Produtos</h2>
-        {produtos.length === 0 && <p className="empty-state">Sem produtos publicados de momento.</p>}
+        <h2><T k="pubp.produtos" /></h2>
+        {produtos.length === 0 && <p className="empty-state"><T k="pubp.semProdutos" /></p>}
         <div className="produtos-grid">
           {produtos.map((produto) => (
             <a key={produto.id} href={`/produtos/${produto.id}`} className="produto-card">
@@ -81,20 +82,20 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
                 {produto.fotos?.[0] ? (
                   <img src={produto.fotos[0]} alt={produto.titulo} />
                 ) : (
-                  <div className="produto-imagem-placeholder">Sem foto</div>
+                  <div className="produto-imagem-placeholder"><T k="pubp.semFoto" /></div>
                 )}
               </div>
               <div className="produto-info">
                 <h3>{produto.titulo}</h3>
                 <p className="produto-preco">
-                  {produto.preco ? `${produto.preco.toFixed(2)} € / ${produto.unidade}` : 'Preço a combinar'}
+                  {produto.preco ? `${produto.preco.toFixed(2)} € / ${produto.unidade}` : <T k="pubp.precoCombinar" />}
                 </p>
               </div>
             </a>
           ))}
         </div>
 
-        <h2>Comentários</h2>
+        <h2><T k="pubp.comentarios" /></h2>
         <AvaliacoesProdutor produtorId={produtor.id} />
       </div>
     </section>

@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import type { Notificacao } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 export default function NotificacoesPage() {
+  const { t } = useLocale()
   const [notificacoes, setNotificacoes] = useState<Notificacao[]>([])
   const [loading, setLoading] = useState(true)
   const router = useRouter()
@@ -66,23 +68,23 @@ export default function NotificacoesPage() {
     setNotificacoes((prev) => prev.filter((n) => n.id !== id))
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('notl.aCarregar')}</p>
 
   const naoLidas = notificacoes.filter((n) => !n.lida).length
 
   return (
     <section className="form-page" style={{ maxWidth: '650px' }}>
       <div className="forum-header">
-        <h1>Notificações</h1>
+        <h1>{t('notl.titulo')}</h1>
         {naoLidas > 0 && (
           <button className="btn btn-secondary" onClick={marcarTodasComoLidas}>
-            Marcar todas como lidas
+            {t('notl.marcarTodasLidas')}
           </button>
         )}
       </div>
 
       {notificacoes.length === 0 && (
-        <p className="empty-state">Ainda não tens notificações.</p>
+        <p className="empty-state">{t('notl.aindaNaoTens')}</p>
       )}
 
       <ul className="forum-lista-topicos">
@@ -114,7 +116,7 @@ export default function NotificacoesPage() {
                 style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
                 onClick={() => eliminarNotificacao(n.id)}
               >
-                Eliminar
+                {t('notl.eliminar')}
               </button>
             </div>
           </li>

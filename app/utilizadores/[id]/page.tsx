@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase'
 import type { Perfil } from '@/lib/supabase'
+import T from '@/components/T'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,7 +23,7 @@ export default async function PerfilPublicoPage({ params }: { params: Promise<{ 
   const { id } = await params
   const perfil = await getPerfil(id)
 
-  if (!perfil) return <p>Utilizador não encontrado.</p>
+  if (!perfil) return <p><T k="pubu.naoEncontrado" /></p>
 
   return (
     <section className="form-page">
@@ -52,12 +53,12 @@ export default async function PerfilPublicoPage({ params }: { params: Promise<{ 
         <div>
           <h1 style={{ margin: 0 }}>{perfil.nome_exibicao}</h1>
           <p style={{ margin: 0, opacity: 0.7 }}>
-            {perfil.tipo === 'negocio' ? 'Negócio' : 'Consumidor'}
+            {perfil.tipo === 'negocio' ? <T k="pubu.negocio" /> : <T k="pubu.consumidor" />}
           </p>
         </div>
       </div>
 
-      <a href={`/mensagens/${id}`} className="btn btn-secondary">Enviar mensagem</a>
+      <a href={`/mensagens/${id}`} className="btn btn-secondary"><T k="pubu.enviarMensagem" /></a>
     </section>
   )
 }

@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { transferirBoletos } from '@/lib/boletos'
 import type { TrocaBoleto } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -15,6 +16,8 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function TrocasBoletosPage() {
+  const { t } = useLocale()
+  const NOMES_ESTADO_T: Record<string, string> = { pendente: t('bst.pendente'), aceite: t('bst.aceite'), aguarda_confirmacao: t('bst.aguardaConfirmacao'), concluida: t('bst.concluida'), cancelada: t('bst.cancelada') }
   const [userId, setUserId] = useState<string | null>(null)
   const [recebidas, setRecebidas] = useState<TrocaBoleto[]>([])
   const [enviadas, setEnviadas] = useState<TrocaBoleto[]>([])
@@ -99,26 +102,26 @@ export default function TrocasBoletosPage() {
       userId: outroUserId,
       tipo: 'estado_troca_boletos',
       titulo: 'Atualização de uma troca no Banco de Serviços',
-      mensagem: `A troca de "${troca.boletos_servicos?.titulo || 'serviço'}" está agora: ${NOMES_ESTADO[novoEstado] || novoEstado}.`,
+      mensagem: `A troca de "${troca.boletos_servicos?.titulo || 'serviço'}" está agora: ${NOMES_ESTADO_T[novoEstado] || novoEstado}.`,
       link: '/banco-servicos/trocas',
     })
 
     await carregar()
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('bst.aCarregar')}</p>
 
   return (
     <section className="dashboard">
       <div className="forum-header">
-        <h1>As minhas trocas</h1>
-        <a href="/banco-servicos" className="btn btn-secondary">Voltar ao Banco de Serviços</a>
+        <h1>{t('bst.titulo')}</h1>
+        <a href="/banco-servicos" className="btn btn-secondary">{t('bst.voltar')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
-      <h2>Pedidos recebidos (és o prestador)</h2>
-      {recebidas.length === 0 && <p className="empty-state">Ainda não recebeste nenhum pedido.</p>}
+      <h2>{t('bst.pedidosRecebidos')}</h2>
+      {recebidas.length === 0 && <p className="empty-state">{t('bst.aindaNaoRecebeste')}</p>}
       <ul className="dashboard-produtos-lista">
         {recebidas.map((troca) => (
           <li key={troca.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
@@ -126,32 +129,32 @@ export default function TrocasBoletosPage() {
               <div>
                 <strong>{troca.boletos_servicos?.titulo}</strong> — {troca.horas}h
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || 'Utilizador'}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  {t('bst.de')}: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || t('bst.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
                 </p>
                 {troca.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{troca.mensagem}"</p>}
               </div>
-              <span className="forum-categoria-badge">{NOMES_ESTADO[troca.estado] || troca.estado}</span>
+              <span className="forum-categoria-badge">{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>
             </div>
             {troca.estado === 'pendente' && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>Aceitar</button>
-                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(troca, 'cancelada')}>Recusar</button>
+                <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>{t('bst.aceitar')}</button>
+                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('bst.recusar')}</button>
               </div>
             )}
             {troca.estado === 'aceite' && (
-              <button className="btn btn-primary" onClick={() => atualizarEstado(troca, 'aguarda_confirmacao')}>Marcar como concluída</button>
+              <button className="btn btn-primary" onClick={() => atualizarEstado(troca, 'aguarda_confirmacao')}>{t('bst.marcarConcluida')}</button>
             )}
             {troca.estado === 'aguarda_confirmacao' && (
               <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                A aguardar confirmação de receção por parte de quem pediu.
+                {t('bst.aguardaRececao')}
               </p>
             )}
           </li>
         ))}
       </ul>
 
-      <h2 style={{ marginTop: '2rem' }}>Pedidos que fizeste</h2>
-      {enviadas.length === 0 && <p className="empty-state">Ainda não pediste nenhuma troca.</p>}
+      <h2 style={{ marginTop: '2rem' }}>{t('bst.pedidosFeitos')}</h2>
+      {enviadas.length === 0 && <p className="empty-state">{t('bst.aindaNaoPediste')}</p>}
       <ul className="dashboard-produtos-lista">
         {enviadas.map((troca) => (
           <li key={troca.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
@@ -159,20 +162,20 @@ export default function TrocasBoletosPage() {
               <div>
                 <strong>{troca.boletos_servicos?.titulo}</strong> — {troca.horas}h
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: <a href={`/utilizadores/${troca.prestador_id}`}>{troca.perfilPrestador?.nome_exibicao || 'Utilizador'}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  {t('bst.de')}: <a href={`/utilizadores/${troca.prestador_id}`}>{troca.perfilPrestador?.nome_exibicao || t('bst.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
                 </p>
               </div>
-              <span className="forum-categoria-badge">{NOMES_ESTADO[troca.estado] || troca.estado}</span>
+              <span className="forum-categoria-badge">{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>
             </div>
             {(troca.estado === 'pendente' || troca.estado === 'aceite' || troca.estado === 'aguarda_confirmacao') && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 {troca.estado === 'aguarda_confirmacao' && (
                   <button className="btn btn-primary" onClick={() => atualizarEstado(troca, 'concluida')}>
-                    Confirmar que recebi o serviço
+                    {t('bst.confirmarRecebi')}
                   </button>
                 )}
                 <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
-                  Cancelar
+                  {t('bst.cancelar')}
                 </button>
               </div>
             )}

@@ -4,67 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import BotaoNotificacoesPush from '@/components/BotaoNotificacoesPush'
-
-const CATEGORIAS = [
-  {
-    chave: 'encomendas_mercado' as const,
-    titulo: 'Mercado',
-    descricao: 'Novas encomendas, e atualizações de estado das tuas encomendas.',
-  },
-  {
-    chave: 'pedidos_servicos' as const,
-    titulo: 'Banco de Serviços',
-    descricao: 'Novos pedidos de troca, e respostas ou atualizações dos teus pedidos.',
-  },
-  {
-    chave: 'pedidos_biblioteca' as const,
-    titulo: 'Biblioteca de Coisas',
-    descricao: 'Novos pedidos de empréstimo, e respostas ou atualizações dos teus pedidos.',
-  },
-  {
-    chave: 'pedidos_circular' as const,
-    titulo: 'Roteiro de Materiais',
-    descricao: 'Novos pedidos de materiais, e respostas ou atualizações dos teus pedidos.',
-  },
-  {
-    chave: 'forum' as const,
-    titulo: 'Fórum',
-    descricao: 'Respostas aos teus tópicos no fórum.',
-  },
-  {
-    chave: 'comentarios' as const,
-    titulo: 'Comentários',
-    descricao: 'Novos comentários sobre ti, como produtor ou como cliente.',
-  },
-  {
-    chave: 'mensagens' as const,
-    titulo: 'Mensagens diretas',
-    descricao: 'Novas mensagens de outros utilizadores.',
-  },
-]
-
-const CATEGORIAS_NOVIDADES = [
-  {
-    chave: 'novos_produtos' as const,
-    titulo: 'Novos produtos no Mercado',
-    descricao: 'Avisa sempre que um produtor publica um novo produto.',
-  },
-  {
-    chave: 'novos_servicos' as const,
-    titulo: 'Novidades no Banco de Serviços',
-    descricao: 'Avisa sempre que alguém publica um novo serviço, ou faz um novo pedido de ajuda.',
-  },
-  {
-    chave: 'novos_itens_biblioteca' as const,
-    titulo: 'Novidades na Biblioteca de Coisas',
-    descricao: 'Avisa sempre que alguém publica um novo item, ou pede algo emprestado.',
-  },
-  {
-    chave: 'novos_materiais_circulares' as const,
-    titulo: 'Novidades no Roteiro de Materiais',
-    descricao: 'Avisa sempre que alguém publica uma nova matéria-prima, transformação, ou outro elo da cadeia.',
-  },
-]
+import { useLocale } from '@/lib/i18n'
 
 type Preferencias = {
   encomendas_mercado: boolean
@@ -97,6 +37,22 @@ const PREFERENCIAS_OMISSAO: Preferencias = {
 }
 
 export default function PreferenciasNotificacoesPage() {
+  const { t } = useLocale()
+  const CATEGORIAS = [
+    { chave: 'encomendas_mercado' as const, titulo: t('notif.mercadoTitulo'), descricao: t('notif.mercadoDesc') },
+    { chave: 'pedidos_servicos' as const, titulo: t('notif.bancoTitulo'), descricao: t('notif.bancoDesc') },
+    { chave: 'pedidos_biblioteca' as const, titulo: t('notif.bibliotecaTitulo'), descricao: t('notif.bibliotecaDesc') },
+    { chave: 'pedidos_circular' as const, titulo: t('notif.roteiroTitulo'), descricao: t('notif.roteiroDesc') },
+    { chave: 'forum' as const, titulo: t('notif.forumTitulo'), descricao: t('notif.forumDesc') },
+    { chave: 'comentarios' as const, titulo: t('notif.comentariosTitulo'), descricao: t('notif.comentariosDesc') },
+    { chave: 'mensagens' as const, titulo: t('notif.mensagensTitulo'), descricao: t('notif.mensagensDesc') },
+  ]
+  const CATEGORIAS_NOVIDADES = [
+    { chave: 'novos_produtos' as const, titulo: t('notif.novosProdutosTitulo'), descricao: t('notif.novosProdutosDesc') },
+    { chave: 'novos_servicos' as const, titulo: t('notif.novosServicosTitulo'), descricao: t('notif.novosServicosDesc') },
+    { chave: 'novos_itens_biblioteca' as const, titulo: t('notif.novosItensTitulo'), descricao: t('notif.novosItensDesc') },
+    { chave: 'novos_materiais_circulares' as const, titulo: t('notif.novosMateriaisTitulo'), descricao: t('notif.novosMateriaisDesc') },
+  ]
   const [userId, setUserId] = useState<string | null>(null)
   const [preferencias, setPreferencias] = useState<Preferencias>(PREFERENCIAS_OMISSAO)
   const [loading, setLoading] = useState(true)
@@ -221,8 +177,8 @@ export default function PreferenciasNotificacoesPage() {
 
   return (
     <section className="form-page">
-      <h1>Preferências de notificações</h1>
-      <p>Escolhe que tipos de notificação queres receber. Podes sempre voltar aqui e mudar mais tarde.</p>
+      <h1>{t('notif.titulo')}</h1>
+      <p>{t('notif.subtitulo')}</p>
 
       <form onSubmit={handleGuardar} className="form">
         {CATEGORIAS.map((cat) => (
@@ -243,7 +199,7 @@ export default function PreferenciasNotificacoesPage() {
 
         <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '0.5rem 0' }} />
 
-        <p style={{ margin: '0 0 0.2rem', fontWeight: 600 }}>Novidades da comunidade</p>
+        <p style={{ margin: '0 0 0.2rem', fontWeight: 600 }}>{t('notif.novidadesComunidade')}</p>
         <p style={{ margin: '0 0 0.4rem' }}>
           <small style={{ color: 'var(--texto-suave)' }}>
             Estas vêm desligadas por omissão — só as ativa quem quiser ser avisado de tudo o que é publicado.
@@ -275,7 +231,7 @@ export default function PreferenciasNotificacoesPage() {
             style={{ marginTop: '0.3rem' }}
           />
           <span>
-            <strong>Receber também por email</strong>
+            <strong>{t('notif.receberEmail')}</strong>
             <br />
             <small style={{ color: 'var(--texto-suave)' }}>
               Além de apareceram na app, envia estas notificações para o teu email.
@@ -285,17 +241,17 @@ export default function PreferenciasNotificacoesPage() {
 
         <div className="form-row">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
-            {aGuardar ? 'A guardar...' : 'Guardar preferências'}
+            {aGuardar ? t('notif.aGuardar') : t('notif.guardarPreferencias')}
           </button>
-          <a href="/perfil" className="btn btn-secondary">Voltar ao perfil</a>
+          <a href="/perfil" className="btn btn-secondary">{t('notif.voltarPerfil')}</a>
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
-        {guardado && !erro && <p className="form-mensagem">Preferências guardadas.</p>}
+        {guardado && !erro && <p className="form-mensagem">{t('secc.guardado')}</p>}
 
         {preferencias.email_ativado && (
           <div style={{ marginTop: '0.5rem' }}>
             <button type="button" className="btn btn-secondary" onClick={testarEmail} disabled={aTestarEmail}>
-              {aTestarEmail ? 'A enviar teste...' : 'Enviar email de teste'}
+              {aTestarEmail ? t('notif.aEnviarTeste') : t('notif.enviarEmailTeste')}
             </button>
             {resultadoTesteEmail && (
               <p className="form-mensagem" style={{ marginTop: '0.5rem' }}>{resultadoTesteEmail}</p>
@@ -306,7 +262,7 @@ export default function PreferenciasNotificacoesPage() {
 
       <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '2rem 0' }} />
 
-      <h2>Notificações push</h2>
+      <h2>{t('notif.notificacoesPush')}</h2>
       <p style={{ color: 'var(--texto-suave)' }}>
         Recebe notificações diretamente no telemóvel/computador, mesmo com a app fechada. Isto é
         uma permissão por dispositivo — se usares a eCo.op em mais do que um telemóvel ou browser,

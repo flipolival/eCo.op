@@ -2,23 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-
-const SECCOES = [
-  { chave: 'mercado' as const, titulo: 'Mercado', descricao: 'Produtos de produtores locais, encomendas e o mapa de produtores.' },
-  { chave: 'banco_servicos' as const, titulo: 'Banco de Serviços', descricao: 'Trocar horas de serviço por boletos com outros utilizadores.' },
-  { chave: 'biblioteca' as const, titulo: 'Biblioteca de Coisas', descricao: 'Emprestar e pedir emprestados objetos à comunidade.' },
-  { chave: 'cadeia_circular' as const, titulo: 'Roteiro de Materiais', descricao: 'Matérias-primas, transformação, distribuição e reutilização de resíduos.' },
-]
-
-const ICONES_CABECALHO = [
-  { chave: 'mercado' as const, icone: '🛒', titulo: 'Mercado' },
-  { chave: 'banco_servicos' as const, icone: '🕒', titulo: 'Banco de Serviços' },
-  { chave: 'biblioteca' as const, icone: '📦', titulo: 'Biblioteca de Coisas' },
-  { chave: 'cadeia_circular' as const, icone: '♻️', titulo: 'Roteiro de Materiais' },
-  { chave: 'forum' as const, icone: '💬', titulo: 'Fórum' },
-  { chave: 'mensagens' as const, icone: '✉️', titulo: 'Mensagens' },
-  { chave: 'notificacoes' as const, icone: '🔔', titulo: 'Notificações' },
-]
+import { useLocale } from '@/lib/i18n'
 
 type Preferencias = {
   mercado: boolean
@@ -41,6 +25,22 @@ const PREFERENCIAS_OMISSAO: Preferencias = {
 }
 
 export default function PreferenciasSeccoesPage() {
+  const { t } = useLocale()
+  const SECCOES = [
+    { chave: 'mercado' as const, titulo: t('secc.mercadoTitulo'), descricao: t('secc.mercadoDesc') },
+    { chave: 'banco_servicos' as const, titulo: t('secc.bancoTitulo'), descricao: t('secc.bancoDesc') },
+    { chave: 'biblioteca' as const, titulo: t('secc.bibliotecaTitulo'), descricao: t('secc.bibliotecaDesc') },
+    { chave: 'cadeia_circular' as const, titulo: t('secc.roteiroTitulo'), descricao: t('secc.roteiroDesc') },
+  ]
+  const ICONES_CABECALHO = [
+    { chave: 'mercado' as const, icone: '🛒', titulo: t('secc.mercadoTitulo') },
+    { chave: 'banco_servicos' as const, icone: '🕒', titulo: t('secc.bancoTitulo') },
+    { chave: 'biblioteca' as const, icone: '📦', titulo: t('secc.bibliotecaTitulo') },
+    { chave: 'cadeia_circular' as const, icone: '♻️', titulo: t('secc.roteiroTitulo') },
+    { chave: 'forum' as const, icone: '💬', titulo: t('secc.forumTitulo') },
+    { chave: 'mensagens' as const, icone: '✉️', titulo: t('secc.mensagensTitulo') },
+    { chave: 'notificacoes' as const, icone: '🔔', titulo: t('secc.notificacoesTitulo') },
+  ]
   const [userId, setUserId] = useState<string | null>(null)
   const [preferencias, setPreferencias] = useState<Preferencias>(PREFERENCIAS_OMISSAO)
   const [loading, setLoading] = useState(true)
@@ -127,15 +127,13 @@ export default function PreferenciasSeccoesPage() {
     setGuardado(true)
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('secc.aCarregar')}</p>
 
   return (
     <section className="form-page">
-      <h1>Secções visíveis</h1>
+      <h1>{t('secc.titulo')}</h1>
       <p>
-        Desativa aqui as secções da app que não usas — deixam de aparecer no teu menu, mas
-        continuam disponíveis para o resto da comunidade. Desativar uma secção desliga também
-        as notificações relacionadas com ela.
+        {t('secc.subtitulo')}
       </p>
 
       <form onSubmit={handleGuardar} className="form">
@@ -158,10 +156,10 @@ export default function PreferenciasSeccoesPage() {
         <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '0.5rem 0' }} />
 
         <p style={{ margin: 0 }}>
-          <strong>Ícones do cabeçalho (telemóvel)</strong>
+          <strong>{t('secc.iconesCabecalho')}</strong>
           <br />
           <small style={{ color: 'var(--texto-suave)' }}>
-            Escolhe que ícones de acesso rápido aparecem no topo da app quando usada no telemóvel.
+            {t('secc.iconesCabecalhoDesc')}
           </small>
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
@@ -179,12 +177,12 @@ export default function PreferenciasSeccoesPage() {
 
         <div className="form-row">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
-            {aGuardar ? 'A guardar...' : 'Guardar'}
+            {aGuardar ? t('secc.aGuardar') : t('secc.guardar')}
           </button>
-          <a href="/perfil" className="btn btn-secondary">Voltar ao perfil</a>
+          <a href="/perfil" className="btn btn-secondary">{t('secc.voltarPerfil')}</a>
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
-        {guardado && !erro && <p className="form-mensagem">Preferências guardadas.</p>}
+        {guardado && !erro && <p className="form-mensagem">{t('secc.guardado')}</p>}
       </form>
     </section>
   )

@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { transferirBoletos } from '@/lib/boletos'
 import type { TrocaCircular } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -21,6 +22,9 @@ const NOMES_METODO: Record<string, string> = {
 }
 
 export default function TrocasCadeiaCircularPage() {
+  const { t } = useLocale()
+  const NOMES_ESTADO_T: Record<string, string> = { pendente: t('rmt.pendente'), aceite: t('rmt.aceite'), aguarda_confirmacao: t('rmt.aguardaConfirmacao'), concluida: t('rmt.concluida'), cancelada: t('rmt.cancelada') }
+  const NOMES_METODO_T: Record<string, string> = { dinheiro: t('rmt.dinheiro'), boletos: t('rmt.boletos'), doacao: t('rmt.doacao') }
   const [userId, setUserId] = useState<string | null>(null)
   const [recebidas, setRecebidas] = useState<TrocaCircular[]>([])
   const [enviadas, setEnviadas] = useState<TrocaCircular[]>([])
@@ -107,26 +111,26 @@ export default function TrocasCadeiaCircularPage() {
       userId: outroUserId,
       tipo: 'estado_troca_circular',
       titulo: 'Atualização de uma troca no Roteiro de Materiais',
-      mensagem: `O pedido de "${troca.materiais_circulares?.titulo || 'material'}" está agora: ${NOMES_ESTADO[novoEstado] || novoEstado}.`,
+      mensagem: `O pedido de "${troca.materiais_circulares?.titulo || 'material'}" está agora: ${NOMES_ESTADO_T[novoEstado] || novoEstado}.`,
       link: '/cadeia-circular/trocas',
     })
 
     await carregar()
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('rmt.aCarregar')}</p>
 
   return (
     <section className="dashboard">
       <div className="forum-header">
-        <h1>As minhas trocas</h1>
-        <a href="/cadeia-circular" className="btn btn-secondary">Voltar ao Roteiro de Materiais</a>
+        <h1>{t('rmt.titulo')}</h1>
+        <a href="/cadeia-circular" className="btn btn-secondary">{t('rmt.voltar')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
-      <h2>Pedidos recebidos (és quem publicou)</h2>
-      {recebidas.length === 0 && <p className="empty-state">Ainda não recebeste nenhum pedido.</p>}
+      <h2>{t('rmt.pedidosRecebidos')}</h2>
+      {recebidas.length === 0 && <p className="empty-state">{t('rmt.aindaNaoRecebeste')}</p>}
       <ul className="dashboard-produtos-lista">
         {recebidas.map((troca) => (
           <li key={troca.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
@@ -134,34 +138,34 @@ export default function TrocasCadeiaCircularPage() {
               <div>
                 <strong>{troca.materiais_circulares?.titulo}</strong>
                 {troca.quantidade != null && <> — {troca.quantidade} {troca.materiais_circulares?.unidade}</>}
-                {' '}· {NOMES_METODO[troca.metodo_pagamento] || troca.metodo_pagamento}
+                {' '}· {NOMES_METODO_T[troca.metodo_pagamento] || troca.metodo_pagamento}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || 'Utilizador'}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  {t('rmt.de')}: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || t('rmt.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
                 </p>
                 {troca.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{troca.mensagem}"</p>}
               </div>
-              <span className="forum-categoria-badge">{NOMES_ESTADO[troca.estado] || troca.estado}</span>
+              <span className="forum-categoria-badge">{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>
             </div>
             {troca.estado === 'pendente' && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>Aceitar</button>
-                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(troca, 'cancelada')}>Recusar</button>
+                <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>{t('rmt.aceitar')}</button>
+                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('rmt.recusar')}</button>
               </div>
             )}
             {troca.estado === 'aceite' && (
-              <button className="btn btn-primary" onClick={() => atualizarEstado(troca, 'aguarda_confirmacao')}>Marcar como entregue</button>
+              <button className="btn btn-primary" onClick={() => atualizarEstado(troca, 'aguarda_confirmacao')}>{t('rmt.marcarEntregue')}</button>
             )}
             {troca.estado === 'aguarda_confirmacao' && (
               <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                A aguardar confirmação de receção por parte de quem pediu.
+                {t('rmt.aguardaRececao')}
               </p>
             )}
           </li>
         ))}
       </ul>
 
-      <h2 style={{ marginTop: '2rem' }}>Pedidos que fizeste</h2>
-      {enviadas.length === 0 && <p className="empty-state">Ainda não pediste nada no Roteiro de Materiais.</p>}
+      <h2 style={{ marginTop: '2rem' }}>{t('rmt.pedidosFeitos')}</h2>
+      {enviadas.length === 0 && <p className="empty-state">{t('rmt.aindaNaoPediste')}</p>}
       <ul className="dashboard-produtos-lista">
         {enviadas.map((troca) => (
           <li key={troca.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
@@ -169,22 +173,22 @@ export default function TrocasCadeiaCircularPage() {
               <div>
                 <strong>{troca.materiais_circulares?.titulo}</strong>
                 {troca.quantidade != null && <> — {troca.quantidade} {troca.materiais_circulares?.unidade}</>}
-                {' '}· {NOMES_METODO[troca.metodo_pagamento] || troca.metodo_pagamento}
+                {' '}· {NOMES_METODO_T[troca.metodo_pagamento] || troca.metodo_pagamento}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: <a href={`/utilizadores/${troca.publicador_id}`}>{troca.perfilPublicador?.nome_exibicao || 'Utilizador'}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  {t('rmt.de')}: <a href={`/utilizadores/${troca.publicador_id}`}>{troca.perfilPublicador?.nome_exibicao || t('rmt.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
                 </p>
               </div>
-              <span className="forum-categoria-badge">{NOMES_ESTADO[troca.estado] || troca.estado}</span>
+              <span className="forum-categoria-badge">{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>
             </div>
             {(troca.estado === 'pendente' || troca.estado === 'aceite' || troca.estado === 'aguarda_confirmacao') && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 {troca.estado === 'aguarda_confirmacao' && (
                   <button className="btn btn-primary" onClick={() => atualizarEstado(troca, 'concluida')}>
-                    Confirmar que recebi
+                    {t('rmt.confirmarRecebi')}
                   </button>
                 )}
                 <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
-                  Cancelar
+                  {t('rmt.cancelar')}
                 </button>
               </div>
             )}

@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
+import { useLocale } from '@/lib/i18n'
 
 export default function EditarPerfilPage() {
+  const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [nomeExibicao, setNomeExibicao] = useState('')
   const [tipo, setTipo] = useState('consumidor')
@@ -71,7 +73,7 @@ export default function EditarPerfilPage() {
         .upload(nomeFicheiro, novaFoto)
 
       if (erroUploadFoto) {
-        setErro('Erro ao enviar a foto: ' + erroUploadFoto.message)
+        setErro(t('edp.erroEnviarFoto') + erroUploadFoto.message)
         setAGuardar(false)
         return
       }
@@ -105,7 +107,7 @@ export default function EditarPerfilPage() {
 
   async function handleEliminarConta() {
     const confirmar = window.confirm(
-      'Tens a certeza que queres eliminar a tua conta? Esta ação é irreversível e vai apagar o teu perfil, produtos e tópicos/respostas do fórum.'
+      t('edp.confirmarEliminarConta')
     )
     if (!confirmar) return
 
@@ -115,7 +117,7 @@ export default function EditarPerfilPage() {
     const { data: sessionData } = await supabase.auth.getSession()
 
     if (!sessionData.session) {
-      setErro('Sessão expirada. Inicia sessão de novo.')
+      setErro(t('edp.sessaoExpirada'))
       setAEliminar(false)
       return
     }
@@ -127,7 +129,7 @@ export default function EditarPerfilPage() {
     const resultado = await resposta.json()
 
     if (!resposta.ok) {
-      setErro(resultado.error || 'Erro ao eliminar a conta.')
+      setErro(resultado.error || t('edp.erroEliminarConta'))
       setAEliminar(false)
       return
     }
@@ -136,12 +138,12 @@ export default function EditarPerfilPage() {
     router.push('/')
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('edp.aCarregar')}</p>
 
   return (
     <section className="form-page">
-      <h1>Editar perfil</h1>
-      <p>Este é o nome que aparece junto aos teus tópicos e respostas no fórum.</p>
+      <h1>{t('edp.titulo')}</h1>
+      <p>{t('edp.subtitulo')}</p>
 
       <form onSubmit={handleSubmit} className="form">
         {fotoUrl && (
@@ -152,7 +154,7 @@ export default function EditarPerfilPage() {
           />
         )}
         <label>
-          Foto de perfil
+          {t('edp.fotoPerfil')}
           <input
             type="file"
             accept="image/*"
@@ -160,7 +162,7 @@ export default function EditarPerfilPage() {
           />
         </label>
         <label>
-          Nome de utilizador
+          {t('edp.nomeUtilizador')}
           <input
             value={nomeExibicao}
             onChange={(e) => setNomeExibicao(e.target.value)}
@@ -168,28 +170,28 @@ export default function EditarPerfilPage() {
           />
         </label>
         <label>
-          A minha região (opcional)
+          {t('edp.minhaRegiao')}
           <DesenharRegiaoMapa valorInicial={regiaoInicial} onChange={setRegiao} />
         </label>
         <div className="form-row">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
-            {aGuardar ? 'A guardar...' : 'Guardar alterações'}
+            {aGuardar ? t('edp.aGuardar') : t('edp.guardarAlteracoes')}
           </button>
-          <a href="/perfil" className="btn btn-secondary">Cancelar</a>
+          <a href="/perfil" className="btn btn-secondary">{t('edp.cancelar')}</a>
         </div>
         {mensagem && <p className="form-mensagem">{mensagem}</p>}
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
       </form>
 
       <div className="produtor-box" style={{ marginTop: '1.5rem' }}>
-        <p>Eliminar a tua conta remove permanentemente o teu perfil, produtos e participação no fórum.</p>
+        <p>{t('edp.eliminarContaAviso')}</p>
         <button
           className="btn btn-secondary"
           style={{ borderColor: '#b5652a', color: '#b5652a' }}
           onClick={handleEliminarConta}
           disabled={aEliminar}
         >
-          {aEliminar ? 'A eliminar...' : 'Eliminar conta'}
+          {aEliminar ? t('edp.aEliminar') : t('edp.eliminarConta')}
         </button>
       </div>
     </section>

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import type { MaterialCircular } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 const NOMES_ETAPA: Record<string, string> = {
   materia_prima: 'Matéria-prima',
@@ -14,6 +15,8 @@ const NOMES_ETAPA: Record<string, string> = {
 }
 
 export default function MaterialCircularDetalhePage() {
+  const { t } = useLocale()
+  const NOMES_ETAPA_T: Record<string, string> = { materia_prima: t('roteiro.materiaPrima'), transformacao: t('roteiro.transformacao'), reutilizacao: t('roteiro.reutilizacao') }
   const params = useParams<{ id: string }>()
   const [material, setMaterial] = useState<MaterialCircular | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
@@ -125,8 +128,8 @@ export default function MaterialCircularDetalhePage() {
     setAPedir(false)
   }
 
-  if (loading) return <p>A carregar...</p>
-  if (!material) return <p>Publicação não encontrada.</p>
+  if (loading) return <p>{t('rmd.aCarregar')}</p>
+  if (!material) return <p>{t('rmd.naoEncontrado')}</p>
 
   const souAutor = userId && userId === material.user_id
 
@@ -135,11 +138,11 @@ export default function MaterialCircularDetalhePage() {
       <div className="forum-header">
         <div>
           <p className="forum-topico-categoria">
-            {NOMES_ETAPA[material.etapa] || material.etapa} · {material.categoria}
+            {NOMES_ETAPA_T[material.etapa] || material.etapa} · {material.categoria}
           </p>
           <h1>{material.titulo}</h1>
         </div>
-        <a href="/cadeia-circular" className="btn btn-secondary">Voltar ao Roteiro de Materiais</a>
+        <a href="/cadeia-circular" className="btn btn-secondary">{t('rmd.voltar')}</a>
       </div>
 
       {material.foto_url && (
@@ -152,41 +155,41 @@ export default function MaterialCircularDetalhePage() {
 
       <p className="produto-preco">
         {material.eh_doacao
-          ? 'Doação'
+          ? t('rmd.doacao')
           : material.preco != null
           ? material.aceita_dinheiro && material.aceita_boletos
             ? `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}β`
             : material.aceita_boletos
             ? `${material.preco.toFixed(2)}β`
             : `${material.preco.toFixed(2)}€`
-          : 'Valor a combinar'}
+          : t('rmd.valorCombinar')}
       </p>
       {material.quantidade != null && (
-        <p className="produto-quantidade">Quantidade disponível: {material.quantidade} {material.unidade}</p>
+        <p className="produto-quantidade">{t('rmd.quantidadeDisponivel')}: {material.quantidade} {material.unidade}</p>
       )}
-      {material.localidade && <p className="produto-local">Localidade: {material.localidade}</p>}
+      {material.localidade && <p className="produto-local">{t('rmd.localidade')}: {material.localidade}</p>}
       {material.descricao && <p>{material.descricao}</p>}
 
       <p className="produto-local" style={{ marginTop: '1rem' }}>
-        Publicado por: <a href={`/utilizadores/${material.user_id}`}>{material.perfis?.nome_exibicao || 'Utilizador'}</a>
+        {t('rmd.publicadoPor')}: <a href={`/utilizadores/${material.user_id}`}>{material.perfis?.nome_exibicao || t('rmd.utilizador')}</a>
       </p>
 
       {souAutor ? (
         <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
           <button className="btn btn-secondary" style={{ borderColor: '#b5652a', color: '#b5652a' }} onClick={eliminar} disabled={aEliminar}>
-            {aEliminar ? 'A eliminar...' : 'Eliminar publicação'}
+            {aEliminar ? t('rmd.aEliminar') : t('rmd.eliminarPublicacao')}
           </button>
         </div>
       ) : pedidoEnviado ? (
         <p className="form-mensagem" style={{ marginTop: '1.5rem' }}>
-          Pedido enviado! Vais ser notificado quando responderem. Acompanha em "As minhas trocas".
+          {t('rmd.pedidoEnviado')}
         </p>
       ) : (
         <form onSubmit={handlePedir} className="form" style={{ marginTop: '1.5rem', maxWidth: '420px' }}>
-          <h2 style={{ margin: 0 }}>Pedir este material</h2>
+          <h2 style={{ margin: 0 }}>{t('rmd.pedirMaterial')}</h2>
 
           <label>
-            Quantidade desejada (opcional)
+            {t('rmd.quantidadeDesejada')}
             <input
               type="number"
               step="0.01"
@@ -199,7 +202,7 @@ export default function MaterialCircularDetalhePage() {
 
           {!material.eh_doacao && material.aceita_dinheiro && material.aceita_boletos ? (
             <label>
-              Forma de pagamento
+              {t('rmd.formaPagamento')}
               <div style={{ display: 'flex', gap: '1rem', marginTop: '0.4rem' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                   <input
@@ -208,7 +211,7 @@ export default function MaterialCircularDetalhePage() {
                     checked={metodoPagamento === 'dinheiro'}
                     onChange={() => setMetodoPagamento('dinheiro')}
                   />
-                  Dinheiro
+                  {t('rmd.dinheiro')}
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                   <input
@@ -217,28 +220,28 @@ export default function MaterialCircularDetalhePage() {
                     checked={metodoPagamento === 'boletos'}
                     onChange={() => setMetodoPagamento('boletos')}
                   />
-                  Boletos
+                  {t('rmd.boletos')}
                 </label>
               </div>
             </label>
           ) : (
             <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-              Pagamento: {material.eh_doacao ? 'Doação (grátis)' : material.aceita_boletos ? 'Boletos' : 'Dinheiro'}
+              {t('rmd.pagamento')}: {material.eh_doacao ? t('rmd.doacaoGratis') : material.aceita_boletos ? t('rmd.boletos') : t('rmd.dinheiro')}
             </p>
           )}
 
           <label>
-            Mensagem (opcional)
+            {t('rmd.mensagemOpcional')}
             <textarea
               rows={3}
               value={mensagemPedido}
               onChange={(e) => setMensagemPedido(e.target.value)}
-              placeholder="Ex: quando podes entregar, para que precisas..."
+              placeholder={t('rmd.placeholderMensagem')}
             />
           </label>
 
           <button type="submit" className="btn btn-primary" disabled={aPedir}>
-            {aPedir ? 'A enviar...' : 'Enviar pedido'}
+            {aPedir ? t('rmd.aEnviar') : t('rmd.enviarPedido')}
           </button>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         </form>

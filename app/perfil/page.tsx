@@ -127,6 +127,10 @@ export default function PerfilPage() {
         {t('perfil.seccoesVisiveis')}
       </a>
 
+      <a href="/perfil/convites" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
+        {t('conv.titulo')}
+      </a>
+
       <div className="produtor-box" style={{ textAlign: 'center' }}>
         <p style={{ margin: 0, color: 'var(--texto-suave)' }}>{t('perfil.cestoBoletos')}</p>
         <p style={{ margin: 0, fontSize: '2rem', fontWeight: 700, color: 'var(--terra)' }}>

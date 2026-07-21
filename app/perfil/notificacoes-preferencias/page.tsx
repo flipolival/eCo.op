@@ -16,7 +16,6 @@ const PREFERENCIAS_OMISSAO: Preferencias = {
   ...Object.fromEntries(CHAVES_PRINCIPAIS.flatMap((c) => [[`${c}_email`, true], [`${c}_push`, true]])),
   ...Object.fromEntries(CHAVES_NOVIDADES.map((c) => [c, false])),
   ...Object.fromEntries(CHAVES_NOVIDADES.flatMap((c) => [[`${c}_email`, true], [`${c}_push`, true]])),
-  email_ativado: false,
 }
 
 export default function PreferenciasNotificacoesPage() {
@@ -42,8 +41,6 @@ export default function PreferenciasNotificacoesPage() {
   const [aGuardar, setAGuardar] = useState(false)
   const [guardado, setGuardado] = useState(false)
   const [erro, setErro] = useState('')
-  const [aTestarEmail, setATestarEmail] = useState(false)
-  const [resultadoTesteEmail, setResultadoTesteEmail] = useState('')
   const router = useRouter()
 
   useEffect(() => {
@@ -121,35 +118,6 @@ export default function PreferenciasNotificacoesPage() {
   }
 
   if (loading) return <p>A carregar...</p>
-
-  async function testarEmail() {
-    if (!userId) return
-    setATestarEmail(true)
-    setResultadoTesteEmail('')
-
-    try {
-      const resposta = await fetch('/api/enviar-email-notificacao', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          titulo: 'Email de teste',
-          mensagem: 'Se estás a ver isto na tua caixa de correio, o email está a funcionar!',
-          link: '/',
-        }),
-      })
-      const dados = await resposta.json()
-      if (dados.enviado) {
-        setResultadoTesteEmail('O servidor enviou o email com sucesso. Verifica a tua caixa de entrada (e a pasta de spam) em alguns minutos.')
-      } else {
-        setResultadoTesteEmail('O servidor NÃO enviou: ' + (dados.motivo || 'razão desconhecida') + '.')
-      }
-    } catch (e: any) {
-      setResultadoTesteEmail('Erro ao contactar o servidor: ' + (e?.message || 'desconhecido'))
-    } finally {
-      setATestarEmail(false)
-    }
-  }
 
   return (
     <section className="form-page">
@@ -243,22 +211,6 @@ export default function PreferenciasNotificacoesPage() {
 
         <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '0.5rem 0' }} />
 
-        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
-          <input
-            type="checkbox"
-            checked={preferencias.email_ativado}
-            onChange={(e) => setPreferencias({ ...preferencias, email_ativado: e.target.checked })}
-            style={{ marginTop: '0.3rem' }}
-          />
-          <span>
-            <strong>{t('notif.receberEmail')}</strong>
-            <br />
-            <small style={{ color: 'var(--texto-suave)' }}>
-              {t('notif.receberEmailDesc')}
-            </small>
-          </span>
-        </label>
-
         <div className="form-row">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('notif.aGuardar') : t('notif.guardarPreferencias')}
@@ -267,17 +219,6 @@ export default function PreferenciasNotificacoesPage() {
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         {guardado && !erro && <p className="form-mensagem">{t('secc.guardado')}</p>}
-
-        {preferencias.email_ativado && (
-          <div style={{ marginTop: '0.5rem' }}>
-            <button type="button" className="btn btn-secondary" onClick={testarEmail} disabled={aTestarEmail}>
-              {aTestarEmail ? t('notif.aEnviarTeste') : t('notif.enviarEmailTeste')}
-            </button>
-            {resultadoTesteEmail && (
-              <p className="form-mensagem" style={{ marginTop: '0.5rem' }}>{resultadoTesteEmail}</p>
-            )}
-          </div>
-        )}
       </form>
 
       <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '2rem 0' }} />

@@ -12,6 +12,7 @@ export default function RegistoConsumidorPage() {
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [codigoConvite, setCodigoConvite] = useState('')
   const [foto, setFoto] = useState<File | null>(null)
   const [tipo, setTipo] = useState<'consumidor' | 'negocio'>('consumidor')
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
@@ -25,6 +26,21 @@ export default function RegistoConsumidorPage() {
     setLoading(true)
     setMensagem(null)
     setErro(null)
+
+    // 0. Valida o código de convite antes de mais nada — nesta fase de
+    // testes, só é possível criar conta com um código válido e ainda
+    // não usado.
+    const respostaConvite = await fetch('/api/validar-convite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo: codigoConvite }),
+    })
+    const dadosConvite = await respostaConvite.json()
+    if (!dadosConvite.valido) {
+      setErro(dadosConvite.motivo || t('reg.convitInvalido'))
+      setLoading(false)
+      return
+    }
 
     const supabase = createClient()
 
@@ -51,6 +67,14 @@ export default function RegistoConsumidorPage() {
       setLoading(false)
       return
     }
+
+    // 1.5. Marca o código de convite como usado — já sabemos que a conta
+    // foi criada com sucesso.
+    fetch('/api/usar-convite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo: codigoConvite, userId: authData.user.id }),
+    }).catch(() => {})
 
     // 2. Se foi escolhida uma foto, faz o upload para o bucket "avatares".
     // Só é possível já aqui se houver sessão ativa imediatamente (ou seja,
@@ -104,6 +128,17 @@ export default function RegistoConsumidorPage() {
         <label>
           {t('reg.zonaInteresse')}
           <DesenharRegiaoMapa onChange={setRegiao} />
+        </label>
+        <label>
+          {t('reg.codigoConvite')}
+          <input
+            type="text"
+            value={codigoConvite}
+            onChange={(e) => setCodigoConvite(e.target.value)}
+            placeholder={t('reg.placeholderConvite')}
+            required
+            style={{ textTransform: 'uppercase' }}
+          />
         </label>
         <label>
           {t('reg.palavraPasse')}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { geocodificarLocalidade } from '@/lib/geografia'
 import type { MaterialCircular, PontoMapa } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
 
 function carregarLeaflet(): Promise<any> {
   return new Promise((resolve, reject) => {
@@ -48,6 +49,8 @@ function centroide(pontos: PontoMapa[]): [number, number] {
 }
 
 export default function MapaRotasCadeiaCircularPage() {
+  const { t } = useLocale()
+  const NOMES_ETAPA_T: Record<string, string> = { materia_prima: t('roteiro.materiaPrima'), transformacao: t('roteiro.transformacao'), reutilizacao: t('roteiro.reutilizacao') }
   const mapaRef = useRef<HTMLDivElement>(null)
   const mapaInstancia = useRef<any>(null)
 
@@ -156,9 +159,9 @@ export default function MapaRotasCadeiaCircularPage() {
         }).addTo(mapaInstancia.current)
 
         marcador.bindPopup(
-          `<strong>${NOMES_ETAPA[m.etapa] || m.etapa}</strong><br/>${m.titulo}<br/>` +
-            `Por: ${m.perfis?.nome_exibicao || 'utilizador'}<br/>` +
-            `<a href="/cadeia-circular/${m.id}">Ver publicação</a>`
+          `<strong>${NOMES_ETAPA_T[m.etapa] || m.etapa}</strong><br/>${m.titulo}<br/>` +
+            `${t('mrc.por')}: ${m.perfis?.nome_exibicao || t('mrc.utilizador')}<br/>` +
+            `<a href="/cadeia-circular/${m.id}">${t('mrc.verPublicacao')}</a>`
         )
         camadas.push(marcador)
 
@@ -193,14 +196,12 @@ export default function MapaRotasCadeiaCircularPage() {
   return (
     <section className="produtos-page">
       <div className="forum-header">
-        <h1>Mapa de rotas do Roteiro de Materiais</h1>
-        <a href="/cadeia-circular" className="btn btn-secondary">Voltar ao Roteiro de Materiais</a>
+        <h1>{t('mrc.titulo')}</h1>
+        <a href="/cadeia-circular" className="btn btn-secondary">{t('mrc.voltar')}</a>
       </div>
 
       <p style={{ marginTop: 0 }}>
-        Cada ponto é uma publicação (matéria-prima, transformação ou reutilização),
-        incluindo as tuas. As linhas tracejadas ligam publicações que se referenciam entre si — a rota que
-        um material percorreu ao longo da cadeia.
+        {t('mrc.subtitulo')}
       </p>
 
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '0.5rem 0 1rem' }}>
@@ -209,9 +210,9 @@ export default function MapaRotasCadeiaCircularPage() {
           style={!filtroEtapa ? { background: 'var(--verde-oliva)', color: 'white' } : undefined}
           onClick={() => setFiltroEtapa('')}
         >
-          Todas as etapas
+          {t('mrc.todasEtapas')}
         </button>
-        {Object.entries(NOMES_ETAPA).map(([valor, nome]) => (
+        {Object.entries(NOMES_ETAPA_T).map(([valor, nome]) => (
           <button
             key={valor}
             className="btn btn-secondary"
@@ -225,15 +226,14 @@ export default function MapaRotasCadeiaCircularPage() {
       </div>
 
       {loading ? (
-        <p>A carregar...</p>
+        <p>{t('mrc.aCarregar')}</p>
       ) : (
         <>
-          {aLocalizar && <p className="form-mensagem">A localizar publicações no mapa...</p>}
+          {aLocalizar && <p className="form-mensagem">{t('mrc.aLocalizar')}</p>}
           <div ref={mapaRef} style={{ width: '100%', height: '520px', borderRadius: '12px', overflow: 'hidden' }} />
           {!aLocalizar && semLocalizacao > 0 && (
             <p className="empty-state" style={{ marginTop: '1rem' }}>
-              {semLocalizacao} publicaç{semLocalizacao === 1 ? 'ão' : 'ões'} sem localização identificável não
-              aparece{semLocalizacao === 1 ? '' : 'm'} no mapa (nem região desenhada, nem localidade reconhecida).
+              {semLocalizacao} {semLocalizacao === 1 ? t('mrc.semLocalizacao1') : t('mrc.semLocalizacaoN')} {t('mrc.semRegiaoNemLocalidade')}
             </p>
           )}
         </>

@@ -792,6 +792,57 @@ const TRADUCOES: Traducoes = {
   'drm.pontos': { pt: 'pontos.', en: 'points.' },
   'drm.aCarregarMapa': { pt: 'A carregar mapa...', en: 'Loading map...' },
 
+  // Categorias fixas usadas na edição de item da biblioteca
+  'catbib.ferramentas': { pt: 'Ferramentas', en: 'Tools' },
+  'catbib.jardim': { pt: 'Jardim', en: 'Garden' },
+  'catbib.cozinha': { pt: 'Cozinha', en: 'Kitchen' },
+  'catbib.eletronica': { pt: 'Eletrónica', en: 'Electronics' },
+  'catbib.desporto': { pt: 'Desporto', en: 'Sports' },
+  'catbib.outro': { pt: 'Outro', en: 'Other' },
+
+  // Categorias fixas usadas na edição de serviço
+  'catbs.criancas': { pt: 'Cuidar de crianças', en: 'Childcare' },
+  'catbs.idosos': { pt: 'Cuidar de idosos', en: 'Elderly care' },
+  'catbs.animais': { pt: 'Cuidar de animais', en: 'Pet care' },
+  'catbs.aulas': { pt: 'Aulas / explicações', en: 'Lessons / tutoring' },
+  'catbs.jardinagem': { pt: 'Jardinagem', en: 'Gardening' },
+  'catbs.informatica': { pt: 'Informática', en: 'IT support' },
+  'catbs.outro': { pt: 'Outro', en: 'Other' },
+
+  // Meus Serviços
+  'ms.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'ms.titulo': { pt: 'Os meus serviços', en: 'My services' },
+  'ms.voltar': { pt: 'Voltar ao Banco de Serviços', en: 'Back to Service Bank' },
+  'ms.aindaNao': { pt: 'Ainda não publicaste nenhum serviço.', en: "You haven't published any services yet." },
+  'ms.semana': { pt: '/ semana', en: '/ week' },
+  'ms.ativo': { pt: 'Ativo', en: 'Active' },
+  'ms.inativo': { pt: 'Inativo', en: 'Inactive' },
+  'ms.editar': { pt: 'Editar', en: 'Edit' },
+  'ms.cuidarCriancas': { pt: 'Cuidar de crianças', en: 'Childcare' },
+  'ms.cuidarIdosos': { pt: 'Cuidar de idosos', en: 'Elderly care' },
+  'ms.cuidarAnimais': { pt: 'Cuidar de animais', en: 'Pet care' },
+  'ms.aulas': { pt: 'Aulas / explicações', en: 'Classes / tutoring' },
+  'ms.jardinagem': { pt: 'Jardinagem', en: 'Gardening' },
+  'ms.informatica': { pt: 'Informática', en: 'IT support' },
+  'ms.outro': { pt: 'Outro', en: 'Other' },
+
+  // Mapa de rotas (Roteiro de Materiais)
+  'mrc.titulo': { pt: 'Mapa de rotas do Roteiro de Materiais', en: 'Materials Route map' },
+  'mrc.voltar': { pt: 'Voltar ao Roteiro de Materiais', en: 'Back to Materials Route' },
+  'mrc.subtitulo': {
+    pt: 'Cada ponto é uma publicação (matéria-prima, transformação ou reutilização), incluindo as tuas. As linhas tracejadas ligam publicações que se referenciam entre si — a rota que um material percorreu ao longo da cadeia.',
+    en: 'Each point is a post (raw material, transformation, or reuse), including yours. Dashed lines connect posts that reference each other — the route a material took along the chain.',
+  },
+  'mrc.todasEtapas': { pt: 'Todas as etapas', en: 'All stages' },
+  'mrc.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'mrc.aLocalizar': { pt: 'A localizar publicações no mapa...', en: 'Locating posts on the map...' },
+  'mrc.semLocalizacao1': { pt: 'publicação sem localização identificável não aparece no mapa', en: 'post with no identifiable location does not appear on the map' },
+  'mrc.semLocalizacaoN': { pt: 'publicações sem localização identificável não aparecem no mapa', en: 'posts with no identifiable location do not appear on the map' },
+  'mrc.semRegiaoNemLocalidade': { pt: '(nem região desenhada, nem localidade reconhecida).', en: '(no drawn area, and no recognized location).' },
+  'mrc.por': { pt: 'Por', en: 'By' },
+  'mrc.utilizador': { pt: 'utilizador', en: 'user' },
+  'mrc.verPublicacao': { pt: 'Ver publicação', en: 'View post' },
+
   // Componente: nova categoria (genérico)
   'ncg.daNome': { pt: 'Dá um nome à categoria.', en: 'Give the category a name.' },
   'ncg.precisaSessao': { pt: 'Precisas de iniciar sessão para criar uma categoria.', en: 'You need to log in to create a category.' },

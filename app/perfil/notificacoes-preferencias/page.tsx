@@ -140,26 +140,24 @@ export default function PreferenciasNotificacoesPage() {
                 <small style={{ color: 'var(--texto-suave)' }}>{cat.descricao}</small>
               </span>
             </label>
-            {preferencias[cat.chave] && (
-              <div style={{ display: 'flex', gap: '0.75rem', flexShrink: 0, paddingTop: '0.3rem' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
-                  <input
-                    type="checkbox"
-                    checked={preferencias[`${cat.chave}_email`]}
-                    onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_email`]: e.target.checked })}
-                  />
-                  {t('notif.canalEmail')}
-                </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
-                  <input
-                    type="checkbox"
-                    checked={preferencias[`${cat.chave}_push`]}
-                    onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_push`]: e.target.checked })}
-                  />
-                  {t('notif.canalPush')}
-                </label>
-              </div>
-            )}
+            <div style={{ display: 'flex', gap: '0.75rem', flexShrink: 0, paddingTop: '0.3rem' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
+                <input
+                  type="checkbox"
+                  checked={preferencias[`${cat.chave}_email`]}
+                  onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_email`]: e.target.checked })}
+                />
+                {t('notif.canalEmail')}
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
+                <input
+                  type="checkbox"
+                  checked={preferencias[`${cat.chave}_push`]}
+                  onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_push`]: e.target.checked })}
+                />
+                {t('notif.canalPush')}
+              </label>
+            </div>
           </div>
         ))}
 
@@ -186,26 +184,24 @@ export default function PreferenciasNotificacoesPage() {
                 <small style={{ color: 'var(--texto-suave)' }}>{cat.descricao}</small>
               </span>
             </label>
-            {preferencias[cat.chave] && (
-              <div style={{ display: 'flex', gap: '0.75rem', flexShrink: 0, paddingTop: '0.3rem' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
-                  <input
-                    type="checkbox"
-                    checked={preferencias[`${cat.chave}_email`]}
-                    onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_email`]: e.target.checked })}
-                  />
-                  {t('notif.canalEmail')}
-                </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
-                  <input
-                    type="checkbox"
-                    checked={preferencias[`${cat.chave}_push`]}
-                    onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_push`]: e.target.checked })}
-                  />
-                  {t('notif.canalPush')}
-                </label>
-              </div>
-            )}
+            <div style={{ display: 'flex', gap: '0.75rem', flexShrink: 0, paddingTop: '0.3rem' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
+                <input
+                  type="checkbox"
+                  checked={preferencias[`${cat.chave}_email`]}
+                  onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_email`]: e.target.checked })}
+                />
+                {t('notif.canalEmail')}
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontWeight: 'normal', fontSize: '0.85rem' }}>
+                <input
+                  type="checkbox"
+                  checked={preferencias[`${cat.chave}_push`]}
+                  onChange={(e) => setPreferencias({ ...preferencias, [`${cat.chave}_push`]: e.target.checked })}
+                />
+                {t('notif.canalPush')}
+              </label>
+            </div>
           </div>
         ))}
 

@@ -28,13 +28,13 @@
     <!-- Value from default config. -->
     <string name="fallbackType" translatable="false">customtabs</string>
     <!-- Value from default config. -->
-    <string name="fullScopeUrl" translatable="false">https://www.ecoop-app.com/</string>
+    <string name="fullScopeUrl" translatable="false">https://ecoop-app.com/</string>
     <!-- Value from default config. -->
     <string name="generatorApp" translatable="false">bubblewrap-cli</string>
     <!-- Value from default config. -->
-    <string name="hostName" translatable="false">www.ecoop-app.com</string>
+    <string name="hostName" translatable="false">ecoop-app.com</string>
     <!-- Value from default config. -->
-    <string name="launchUrl" translatable="false">https://www.ecoop-app.com/</string>
+    <string name="launchUrl" translatable="false">https://ecoop-app.com/</string>
     <!-- Value from default config. -->
     <string name="launcherName" translatable="false">eCo.op</string>
     <!-- Value from default config. -->
@@ -54,6 +54,6 @@
     <!-- Value from default config. -->
     <string name="shortcut_short_name_2" translatable="false">Mensagens</string>
     <!-- Value from default config. -->
-    <string name="webManifestUrl" translatable="false">https://www.ecoop-app.com/manifest.json</string>
+    <string name="webManifestUrl" translatable="false">https://ecoop-app.com/manifest.json</string>
 
 </resources>

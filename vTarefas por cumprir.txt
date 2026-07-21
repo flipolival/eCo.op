@@ -1,5 +1,3 @@
-- Fase de testes: Registo apenas por convite
-
 - Criar propaganda
 
 - **Responsividade e testes em telemóvel** — a maioria dos utilizadores vai

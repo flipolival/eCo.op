@@ -11,7 +11,7 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 4,
+      "versionCode": 7,
       "versionName": "eCo.op_test",
       "outputFile": "resources-release-optimize.ap_"
     }

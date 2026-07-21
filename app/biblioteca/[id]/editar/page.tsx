@@ -5,17 +5,16 @@ import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 
-const CATEGORIAS = [
-  { valor: 'ferramentas', nome: 'Ferramentas' },
-  { valor: 'jardim', nome: 'Jardim' },
-  { valor: 'cozinha', nome: 'Cozinha' },
-  { valor: 'eletronica', nome: 'Eletrónica' },
-  { valor: 'desporto', nome: 'Desporto' },
-  { valor: 'outro', nome: 'Outro' },
-]
-
 export default function EditarItemPage() {
   const { t } = useLocale()
+  const CATEGORIAS = [
+    { valor: 'ferramentas', nome: t('catbib.ferramentas') },
+    { valor: 'jardim', nome: t('catbib.jardim') },
+    { valor: 'cozinha', nome: t('catbib.cozinha') },
+    { valor: 'eletronica', nome: t('catbib.eletronica') },
+    { valor: 'desporto', nome: t('catbib.desporto') },
+    { valor: 'outro', nome: t('catbib.outro') },
+  ]
   const params = useParams<{ id: string }>()
   const router = useRouter()
 

@@ -9,18 +9,17 @@ import SeletorDisponibilidadeSemanal, {
 } from '@/components/SeletorDisponibilidadeSemanal'
 import { useLocale } from '@/lib/i18n'
 
-const CATEGORIAS = [
-  { valor: 'criancas', nome: 'Cuidar de crianças' },
-  { valor: 'idosos', nome: 'Cuidar de idosos' },
-  { valor: 'animais', nome: 'Cuidar de animais' },
-  { valor: 'aulas', nome: 'Aulas / explicações' },
-  { valor: 'jardinagem', nome: 'Jardinagem' },
-  { valor: 'informatica', nome: 'Informática' },
-  { valor: 'outro', nome: 'Outro' },
-]
-
 export default function EditarServicoPage() {
   const { t } = useLocale()
+  const CATEGORIAS = [
+    { valor: 'criancas', nome: t('catbs.criancas') },
+    { valor: 'idosos', nome: t('catbs.idosos') },
+    { valor: 'animais', nome: t('catbs.animais') },
+    { valor: 'aulas', nome: t('catbs.aulas') },
+    { valor: 'jardinagem', nome: t('catbs.jardinagem') },
+    { valor: 'informatica', nome: t('catbs.informatica') },
+    { valor: 'outro', nome: t('catbs.outro') },
+  ]
   const params = useParams<{ id: string }>()
   const router = useRouter()
 

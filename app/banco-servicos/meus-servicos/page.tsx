@@ -3,18 +3,14 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { ServicoBoleto } from '@/lib/supabase'
-
-const CATEGORIAS: Record<string, string> = {
-  criancas: 'Cuidar de crianças',
-  idosos: 'Cuidar de idosos',
-  animais: 'Cuidar de animais',
-  aulas: 'Aulas / explicações',
-  jardinagem: 'Jardinagem',
-  informatica: 'Informática',
-  outro: 'Outro',
-}
+import { useLocale } from '@/lib/i18n'
 
 export default function MeusServicosPage() {
+  const { t } = useLocale()
+  const CATEGORIAS_T: Record<string, string> = {
+    criancas: t('ms.cuidarCriancas'), idosos: t('ms.cuidarIdosos'), animais: t('ms.cuidarAnimais'),
+    aulas: t('ms.aulas'), jardinagem: t('ms.jardinagem'), informatica: t('ms.informatica'), outro: t('ms.outro'),
+  }
   const [servicos, setServicos] = useState<ServicoBoleto[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -40,31 +36,31 @@ export default function MeusServicosPage() {
     carregar()
   }, [])
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('ms.aCarregar')}</p>
 
   return (
     <section className="dashboard">
       <div className="forum-header">
-        <h1>Os meus serviços</h1>
-        <a href="/banco-servicos" className="btn btn-secondary">Voltar ao Banco de Serviços</a>
+        <h1>{t('ms.titulo')}</h1>
+        <a href="/banco-servicos" className="btn btn-secondary">{t('ms.voltar')}</a>
       </div>
 
       {servicos.length === 0 && (
-        <p className="empty-state">Ainda não publicaste nenhum serviço.</p>
+        <p className="empty-state">{t('ms.aindaNao')}</p>
       )}
 
       <ul className="dashboard-produtos-lista">
         {servicos.map((servico) => (
           <li key={servico.id}>
             <div>
-              <strong>{servico.titulo}</strong> · {CATEGORIAS[servico.categoria] || servico.categoria}
+              <strong>{servico.titulo}</strong> · {CATEGORIAS_T[servico.categoria] || servico.categoria}
               <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min / semana ·{' '}
-                {servico.ativo ? 'Ativo' : 'Inativo'}
+                {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min {t('ms.semana')} ·{' '}
+                {servico.ativo ? t('ms.ativo') : t('ms.inativo')}
               </p>
             </div>
             <a href={`/banco-servicos/${servico.id}/editar`} className="btn btn-secondary">
-              Editar
+              {t('ms.editar')}
             </a>
           </li>
         ))}

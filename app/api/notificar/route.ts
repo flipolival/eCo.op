@@ -70,13 +70,12 @@ export async function POST(request: NextRequest) {
 
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
 
-    // O interruptor geral tem de estar ligado, E (se existir uma
-    // preferência específica desta categoria+canal) essa também não
-    // pode estar desligada — por omissão, sem registo, assume-se "sim".
+    // O envio de email/push depende só da preferência específica desta
+    // categoria+canal — por omissão (sem registo ainda) assume-se "sim".
     const emailPermitidoNestaCategoria = !categoria || preferencias?.[`${categoria}_email`] !== false
     const pushPermitidoNestaCategoria = !categoria || preferencias?.[`${categoria}_push`] !== false
 
-    if (preferencias?.email_ativado && emailPermitidoNestaCategoria) {
+    if (emailPermitidoNestaCategoria) {
       fetch(`${baseUrl}/api/enviar-email-notificacao`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

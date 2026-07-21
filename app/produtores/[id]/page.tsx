@@ -63,11 +63,6 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
               <T k="pubp.ligar" />: {produtor.telefone}
             </a>
           )}
-          {produtor.email && (
-            <a className="btn btn-secondary" href={`mailto:${produtor.email}`}>
-              <T k="pubp.enviarEmail" />
-            </a>
-          )}
           <a className="btn btn-secondary" href={`/mensagens/${produtor.user_id}`}>
             <T k="pubp.enviarMensagem" />
           </a>

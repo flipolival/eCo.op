@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
   const { data: subscritores } = await supabase
     .from('preferencias_notificacoes')
-    .select(`user_id, email_ativado, push_ativado, ${categoria}_email, ${categoria}_push`)
+    .select(`user_id, push_ativado, ${categoria}_email, ${categoria}_push`)
     .eq(categoria, true)
     .neq('user_id', excluirUserId)
 
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
 
   for (const s of subscritores as any[]) {
-    if (s.email_ativado && s[`${categoria}_email`] !== false) {
+    if (s[`${categoria}_email`] !== false) {
       fetch(`${baseUrl}/api/enviar-email-notificacao`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

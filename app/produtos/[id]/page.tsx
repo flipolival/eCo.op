@@ -142,9 +142,6 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
               WhatsApp
             </a>
           )}
-          {produtor?.email && (
-            <a className="btn btn-secondary" href={`mailto:${produtor.email}`}><T k="produtos.enviarEmail" /></a>
-          )}
         </div>
 
         <p className="aviso-legal">

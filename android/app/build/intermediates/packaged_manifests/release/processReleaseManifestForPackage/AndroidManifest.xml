@@ -23,8 +23,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.vercel.ecooppwabubblewrap.twa"
-    android:versionCode="9"
-    android:versionName="eCo.op_21.07" >
+    android:versionCode="10"
+    android:versionName="eCo.op_teste" >
 
     <uses-sdk
         android:minSdkVersion="21"

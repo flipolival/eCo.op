@@ -1,6 +1,6 @@
 {
   "packageId": "app.vercel.ecooppwabubblewrap.twa",
-  "host": "www.ecoop-app.com",
+  "host": "ecoop-app.com",
   "name": "eCo.op - Economia Cooperativa",
   "launcherName": "eCo.op",
   "display": "standalone",
@@ -13,37 +13,37 @@
   "backgroundColor": "#FAF6EE",
   "enableNotifications": true,
   "startUrl": "/",
-  "iconUrl": "https://www.ecoop-app.com/icons/icon-512.png",
-  "maskableIconUrl": "https://www.ecoop-app.com/icons/icon-maskable-512.png",
+  "iconUrl": "https://ecoop-app.com/icons/icon-512.png",
+  "maskableIconUrl": "https://ecoop-app.com/icons/icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
-    "path": "C:\\Users\\filip\\Desktop\\APP eCo.op\\eCo.op\\android.keystore",
+    "path": "C:\\Users\\filip\\Documents\\GitHub\\eCo.op\\android\\android.keystore",
     "alias": "android"
   },
-  "appVersionName": "3",
-  "appVersionCode": 3,
+  "appVersionName": "eCo.op_test",
+  "appVersionCode": 4,
   "shortcuts": [
     {
       "name": "Mercado",
       "shortName": "Mercado",
-      "url": "https://www.ecoop-app.com/produtos",
-      "chosenIconUrl": "https://www.ecoop-app.com/icons/icon-192.png"
+      "url": "https://ecoop-app.com/produtos",
+      "chosenIconUrl": "https://ecoop-app.com/icons/icon-192.png"
     },
     {
       "name": "Banco de Serviços",
       "shortName": "Banco de Ser",
-      "url": "https://www.ecoop-app.com/banco-servicos",
-      "chosenIconUrl": "https://www.ecoop-app.com/icons/icon-192.png"
+      "url": "https://ecoop-app.com/banco-servicos",
+      "chosenIconUrl": "https://ecoop-app.com/icons/icon-192.png"
     },
     {
       "name": "Mensagens",
       "shortName": "Mensagens",
-      "url": "https://www.ecoop-app.com/mensagens",
-      "chosenIconUrl": "https://www.ecoop-app.com/icons/icon-192.png"
+      "url": "https://ecoop-app.com/mensagens",
+      "chosenIconUrl": "https://ecoop-app.com/icons/icon-192.png"
     }
   ],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://www.ecoop-app.com/manifest.json",
+  "webManifestUrl": "https://ecoop-app.com/manifest.json",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -52,7 +52,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://www.ecoop-app.com/",
+  "fullScopeUrl": "https://ecoop-app.com/",
   "minSdkVersion": 21,
   "orientation": "portrait-primary",
   "fingerprints": [],
@@ -62,5 +62,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "3"
+  "appVersion": "eCo.op_test"
 }

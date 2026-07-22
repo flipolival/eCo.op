@@ -15,7 +15,7 @@ const PREFERENCIAS_OMISSAO: Preferencias = {
   ...Object.fromEntries(CHAVES_PRINCIPAIS.map((c) => [c, true])),
   ...Object.fromEntries(CHAVES_PRINCIPAIS.flatMap((c) => [[`${c}_email`, true], [`${c}_push`, true]])),
   ...Object.fromEntries(CHAVES_NOVIDADES.map((c) => [c, false])),
-  ...Object.fromEntries(CHAVES_NOVIDADES.flatMap((c) => [[`${c}_email`, true], [`${c}_push`, true]])),
+  ...Object.fromEntries(CHAVES_NOVIDADES.flatMap((c) => [[`${c}_email`, false], [`${c}_push`, false]])),
 }
 
 export default function PreferenciasNotificacoesPage() {

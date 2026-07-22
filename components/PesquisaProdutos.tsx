@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 
 type TermoPopular = { termo: string; contagem: number }
 
 export default function PesquisaProdutos({ valorInicial }: { valorInicial: string }) {
+  const { t } = useLocale()
   const [valor, setValor] = useState(valorInicial)
   const [sugestoes, setSugestoes] = useState<string[]>([])
   const [populares, setPopulares] = useState<TermoPopular[]>([])
@@ -89,7 +91,7 @@ export default function PesquisaProdutos({ valorInicial }: { valorInicial: strin
 
   return (
     <div ref={containerRef} style={{ position: 'relative', flex: '2 1 260px' }}>
-      <label htmlFor="campo-pesquisa">Pesquisar</label>
+      <label htmlFor="campo-pesquisa">{t('produtos.pesquisar')}</label>
       <div style={{ display: 'flex', gap: '0.4rem' }}>
         <input
           id="campo-pesquisa"
@@ -97,7 +99,7 @@ export default function PesquisaProdutos({ valorInicial }: { valorInicial: strin
           name="pesquisa"
           autoComplete="off"
           value={valor}
-          placeholder="Ex: mel, tomate, queijo..."
+          placeholder={t('produtos.pesquisarPlaceholder')}
           style={{ flex: 1 }}
           onChange={(e) => {
             setValor(e.target.value)
@@ -142,7 +144,7 @@ export default function PesquisaProdutos({ valorInicial }: { valorInicial: strin
         >
           {aMostrarPopulares && (
             <div style={{ padding: '0.5rem 0.75rem', fontSize: '0.8rem', opacity: 0.65 }}>
-              Produtos mais procurados
+              {t('produtos.maisProcurados')}
             </div>
           )}
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>

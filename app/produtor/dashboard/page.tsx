@@ -93,7 +93,14 @@ export default function DashboardProdutorPage() {
         .from('categorias')
         .select('*')
         .order('nome')
-      setCategorias((listaCategorias as Categoria[]) || [])
+      const categoriasOrdenadas = [...((listaCategorias as Categoria[]) || [])].sort((a, b) => {
+        const aEhOutros = a.nome.toLowerCase().startsWith('outro')
+        const bEhOutros = b.nome.toLowerCase().startsWith('outro')
+        if (aEhOutros && !bEhOutros) return 1
+        if (!aEhOutros && bEhOutros) return -1
+        return 0
+      })
+      setCategorias(categoriasOrdenadas)
 
       setLoading(false)
     }

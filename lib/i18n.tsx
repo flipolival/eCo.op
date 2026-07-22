@@ -143,6 +143,7 @@ const TRADUCOES: Traducoes = {
   'produtos.pedidos': { pt: 'Produtos pedidos', en: 'Requested products' },
   'produtos.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'produtos.pesquisarPlaceholder': { pt: 'Ex: mel, tomate, queijo...', en: 'E.g.: honey, tomato, cheese...' },
+  'produtos.maisProcurados': { pt: 'Produtos mais procurados', en: 'Most searched products' },
   'produtos.categoria': { pt: 'Categoria', en: 'Category' },
   'produtos.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
   'produtos.localidade': { pt: 'Localidade', en: 'Location' },

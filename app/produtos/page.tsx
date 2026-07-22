@@ -4,6 +4,7 @@ import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
 import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
 import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import T from '@/components/T'
+import PesquisaProdutos from '@/components/PesquisaProdutos'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -113,15 +114,7 @@ export default async function ProdutosPage({
       </div>
 
       <form className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
-        <label style={{ flex: '2 1 260px' }}>
-          <T k="produtos.pesquisar" />
-          <input
-            type="text"
-            name="pesquisa"
-            defaultValue={pesquisa}
-            placeholder="Ex: mel, tomate, queijo..."
-          />
-        </label>
+        <PesquisaProdutos valorInicial={pesquisa} />
         <label style={{ flex: '1 1 200px' }}>
           <T k="produtos.categoria" />
           <select name="categoria" defaultValue={categoriaId}>

@@ -13,6 +13,8 @@ export default function RegistoProdutorPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [codigoConvite, setCodigoConvite] = useState('')
+  const [souCooperativa, setSouCooperativa] = useState(false)
+  const [cooperativaNome, setCooperativaNome] = useState('')
   const [nomeNegocio, setNomeNegocio] = useState('')
   const [localidade, setLocalidade] = useState('')
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
@@ -58,6 +60,7 @@ export default function RegistoProdutorPage() {
           nome_exibicao: nomeNegocio || nome,
           localidade,
           regiao: regiao.length >= 3 ? regiao : null,
+          cooperativa_nome: souCooperativa ? cooperativaNome : null,
           telefone,
         },
       },
@@ -125,6 +128,22 @@ export default function RegistoProdutorPage() {
           {t('regp.regiaoAtuacao')}
           <DesenharRegiaoMapa onChange={setRegiao} />
         </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>
+          <input type="checkbox" checked={souCooperativa} onChange={(e) => setSouCooperativa(e.target.checked)} style={{ width: 'auto' }} />
+          {t('coop.souMembro')}
+        </label>
+        {souCooperativa && (
+          <label>
+            {t('coop.nomeCooperativa')}
+            <input
+              type="text"
+              value={cooperativaNome}
+              onChange={(e) => setCooperativaNome(e.target.value)}
+              placeholder={t('coop.placeholderNome')}
+              required
+            />
+          </label>
+        )}
         <label>
           {t('regp.telefone')}
           <input value={telefone} onChange={(e) => setTelefone(e.target.value)} required />

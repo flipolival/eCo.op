@@ -131,6 +131,10 @@ export default function PerfilPage() {
         {t('conv.titulo')}
       </a>
 
+      <a href="/perfil/cooperativa" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
+        {t('coop.titulo')}
+      </a>
+
       <div className="produtor-box" style={{ textAlign: 'center' }}>
         <p style={{ margin: 0, color: 'var(--texto-suave)' }}>{t('perfil.cestoBoletos')}</p>
         <p style={{ margin: 0, fontSize: '2rem', fontWeight: 700, color: 'var(--terra)' }}>

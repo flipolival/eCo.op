@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
@@ -8,7 +8,22 @@ import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { useLocale } from '@/lib/i18n'
 import { redimensionarParaQuadrado } from '@/lib/imagem'
 
+async function processarEscolhaFoto(ficheiro: File | null, setFoto: (f: File | null) => void, setPrevia: (s: string | null) => void) {
+  setFoto(ficheiro)
+  if (ficheiro) {
+    const redimensionada = await redimensionarParaQuadrado(ficheiro)
+    setPrevia(URL.createObjectURL(redimensionada))
+  } else {
+    setPrevia(null)
+  }
+}
+
 export default function RegistoConsumidorPage() {
+  const [cooperativasSugeridas, setCooperativasSugeridas] = useState<string[]>([])
+
+  useEffect(() => {
+    fetch('/api/cooperativas').then((r) => r.json()).then((d) => setCooperativasSugeridas(d.nomes || [])).catch(() => {})
+  }, [])
   const { t } = useLocale()
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
@@ -17,6 +32,7 @@ export default function RegistoConsumidorPage() {
   const [souCooperativa, setSouCooperativa] = useState(false)
   const [cooperativaNome, setCooperativaNome] = useState('')
   const [foto, setFoto] = useState<File | null>(null)
+  const [previaFoto, setPreviaFoto] = useState<string | null>(null)
   const [tipo, setTipo] = useState<'consumidor' | 'negocio'>('consumidor')
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
   const [mensagem, setMensagem] = useState<string | null>(null)
@@ -79,6 +95,14 @@ export default function RegistoConsumidorPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ codigo: codigoConvite, userId: authData.user.id }),
     }).catch(() => {})
+
+    if (souCooperativa && cooperativaNome.trim()) {
+      fetch('/api/notificar-admin-cooperativa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nomePessoa: nome, cooperativaNome: cooperativaNome.trim() }),
+      }).catch(() => {})
+    }
 
     // 2. Se foi escolhida uma foto, faz o upload para o bucket "avatares".
     // Só é possível já aqui se houver sessão ativa imediatamente (ou seja,
@@ -146,7 +170,13 @@ export default function RegistoConsumidorPage() {
               onChange={(e) => setCooperativaNome(e.target.value)}
               placeholder={t('coop.placeholderNome')}
               required
+              list="lista-cooperativas"
             />
+            <datalist id="lista-cooperativas">
+              {cooperativasSugeridas.map((nome) => (
+                <option key={nome} value={nome} />
+              ))}
+            </datalist>
           </label>
         )}
         <label>
@@ -175,9 +205,15 @@ export default function RegistoConsumidorPage() {
           <input
             type="file"
             accept="image/*"
-            onChange={(e) => setFoto(e.target.files?.[0] || null)}
+            onChange={(e) => processarEscolhaFoto(e.target.files?.[0] || null, setFoto, setPreviaFoto)}
           />
         </label>
+        {previaFoto && (
+          <div>
+            <img src={previaFoto} alt="" style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%' }} />
+            <p style={{ fontSize: '0.8rem', color: 'var(--texto-suave)', margin: '0.3rem 0 0' }}>{t('edp.previaTexto')}</p>
+          </div>
+        )}
         <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? t('reg.aCriarConta') : t('reg.criarConta')}
         </button>

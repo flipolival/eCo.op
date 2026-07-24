@@ -726,6 +726,7 @@ const TRADUCOES: Traducoes = {
   'edp.sessaoExpirada': { pt: 'Sessão expirada. Inicia sessão de novo.', en: 'Session expired. Please log in again.' },
   'edp.erroEliminarConta': { pt: 'Erro ao eliminar a conta.', en: 'Error deleting the account.' },
   'edp.erroEnviarFoto': { pt: 'Erro ao enviar a foto: ', en: 'Error uploading the photo: ' },
+  'edp.previaTexto': { pt: 'Pré-visualização — é assim que a foto vai ficar (recortada em quadrado).', en: "Preview — this is how the photo will look (cropped to a square)." },
 
   // Secções visíveis
   'secc.aCarregar': { pt: 'A carregar...', en: 'Loading...' },

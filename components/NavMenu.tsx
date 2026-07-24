@@ -230,12 +230,18 @@ export default function NavMenu() {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
         {autenticado && !ehMobile && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            {!ehProdutor && (
+              <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
+            )}
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 {t('nav.meuPerfil')}</a>
             <SinoNotificacoes />
           </div>
         )}
         {autenticado && ehMobile && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            {!ehProdutor && (
+              <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
+            )}
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 {t('nav.meuPerfil')}</a>
           </div>
         )}

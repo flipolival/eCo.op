@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase'
 import type { Produto } from '@/lib/supabase'
 import FormularioEncomenda from '@/components/FormularioEncomenda'
+import GaleriaFotosProduto from '@/components/GaleriaFotosProduto'
 import T from '@/components/T'
 
 export const dynamic = 'force-dynamic'
@@ -43,13 +44,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
   return (
     <section className="produto-detalhe">
       <div className="produto-detalhe-imagem">
-        <div className="produto-detalhe-imagem-foto">
-          {produto.fotos?.[0] ? (
-            <img src={produto.fotos[0]} alt={produto.titulo} />
-          ) : (
-            <div className="produto-imagem-placeholder">Sem foto</div>
-          )}
-        </div>
+        <GaleriaFotosProduto fotos={produto.fotos || []} titulo={produto.titulo} />
 
         <FormularioEncomenda
           produtoId={produto.id}
@@ -113,6 +108,13 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
 
         <div className="produtor-box">
           <h2><T k="produtos.produtor" /></h2>
+          {produtor?.foto_url && (
+            <img
+              src={produtor.foto_url}
+              alt={produtor?.nome_negocio || produtor?.nome || ''}
+              style={{ width: '4.5rem', height: '4.5rem', borderRadius: '50%', objectFit: 'cover', marginBottom: '0.5rem' }}
+            />
+          )}
           <p>
             <strong>
               {produtor?.id ? (

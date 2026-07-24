@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { useLocale } from '@/lib/i18n'
+import { redimensionarParaQuadrado } from '@/lib/imagem'
 
 export default function EditarPerfilPage() {
   const { t } = useLocale()
@@ -65,12 +66,12 @@ export default function EditarPerfilPage() {
     // Se foi escolhida uma foto nova, faz o upload e substitui o URL guardado
     let novoFotoUrl = fotoUrl
     if (novaFoto) {
-      const extensao = novaFoto.name.split('.').pop()
-      const nomeFicheiro = `${userId}/${Date.now()}.${extensao}`
+      const fotoRedimensionada = await redimensionarParaQuadrado(novaFoto)
+      const nomeFicheiro = `${userId}/${Date.now()}.jpg`
 
       const { error: erroUploadFoto } = await supabase.storage
         .from('avatares')
-        .upload(nomeFicheiro, novaFoto)
+        .upload(nomeFicheiro, fotoRedimensionada)
 
       if (erroUploadFoto) {
         setErro(t('edp.erroEnviarFoto') + erroUploadFoto.message)

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { useLocale } from '@/lib/i18n'
+import { redimensionarParaQuadrado } from '@/lib/imagem'
 
 export default function RegistoConsumidorPage() {
   const { t } = useLocale()
@@ -81,12 +82,12 @@ export default function RegistoConsumidorPage() {
     // se a confirmação de email estiver desativada) — caso contrário, a
     // pessoa pode adicionar uma foto mais tarde a partir do seu perfil.
     if (foto && authData.session) {
-      const extensao = foto.name.split('.').pop()
-      const nomeFicheiro = `${authData.user.id}/${Date.now()}.${extensao}`
+      const fotoRedimensionada = await redimensionarParaQuadrado(foto)
+      const nomeFicheiro = `${authData.user.id}/${Date.now()}.jpg`
 
       const { error: erroUploadFoto } = await supabase.storage
         .from('avatares')
-        .upload(nomeFicheiro, foto)
+        .upload(nomeFicheiro, fotoRedimensionada)
 
       if (!erroUploadFoto) {
         const { data: urlPublica } = supabase.storage.from('avatares').getPublicUrl(nomeFicheiro)

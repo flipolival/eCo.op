@@ -17,6 +17,9 @@ export default function EditarPerfilPage() {
   const [novaFoto, setNovaFoto] = useState<File | null>(null)
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
   const [regiaoInicial, setRegiaoInicial] = useState<PontoMapa[] | null>(null)
+  const [souCooperativa, setSouCooperativa] = useState(false)
+  const [cooperativaNome, setCooperativaNome] = useState('')
+  const [cooperativaNomeInicial, setCooperativaNomeInicial] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [aGuardar, setAGuardar] = useState(false)
   const [aEliminar, setAEliminar] = useState(false)
@@ -47,6 +50,11 @@ export default function EditarPerfilPage() {
         setTipo(perfil.tipo)
         setFotoUrl(perfil.foto_url || null)
         setRegiaoInicial((perfil.regiao as PontoMapa[]) || null)
+        if (perfil.cooperativa_nome) {
+          setSouCooperativa(true)
+          setCooperativaNome(perfil.cooperativa_nome)
+          setCooperativaNomeInicial(perfil.cooperativa_nome)
+        }
       }
       setLoading(false)
     }
@@ -92,6 +100,17 @@ export default function EditarPerfilPage() {
       setErro(error.message)
       setAGuardar(false)
       return
+    }
+
+    // Se a cooperativa mudou (indicada, removida, ou o nome foi alterado),
+    // atualiza-a através da rota dedicada, que trata da confirmação.
+    const novoNomeCooperativa = souCooperativa ? cooperativaNome.trim() : null
+    if ((novoNomeCooperativa || '') !== (cooperativaNomeInicial || '')) {
+      await fetch('/api/definir-cooperativa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, cooperativaNome: novoNomeCooperativa }),
+      }).catch(() => {})
     }
 
     // Se for produtor, mantém também o nome do negócio sincronizado
@@ -174,6 +193,22 @@ export default function EditarPerfilPage() {
           {t('edp.minhaRegiao')}
           <DesenharRegiaoMapa valorInicial={regiaoInicial} onChange={setRegiao} />
         </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>
+          <input type="checkbox" checked={souCooperativa} onChange={(e) => setSouCooperativa(e.target.checked)} style={{ width: 'auto' }} />
+          {t('coop.souMembro')}
+        </label>
+        {souCooperativa && (
+          <label>
+            {t('coop.nomeCooperativa')}
+            <input
+              type="text"
+              value={cooperativaNome}
+              onChange={(e) => setCooperativaNome(e.target.value)}
+              placeholder={t('coop.placeholderNome')}
+              required
+            />
+          </label>
+        )}
         <div className="form-row">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('edp.aGuardar') : t('edp.guardarAlteracoes')}

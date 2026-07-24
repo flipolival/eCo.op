@@ -9,12 +9,18 @@ import { useLocale } from '@/lib/i18n'
 import { redimensionarParaQuadrado } from '@/lib/imagem'
 
 export default function EditarPerfilPage() {
+  const [cooperativasSugeridas, setCooperativasSugeridas] = useState<string[]>([])
+
+  useEffect(() => {
+    fetch('/api/cooperativas').then((r) => r.json()).then((d) => setCooperativasSugeridas(d.nomes || [])).catch(() => {})
+  }, [])
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [nomeExibicao, setNomeExibicao] = useState('')
   const [tipo, setTipo] = useState('consumidor')
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
   const [novaFoto, setNovaFoto] = useState<File | null>(null)
+  const [previaFoto, setPreviaFoto] = useState<string | null>(null)
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
   const [regiaoInicial, setRegiaoInicial] = useState<PontoMapa[] | null>(null)
   const [souCooperativa, setSouCooperativa] = useState(false)
@@ -111,13 +117,22 @@ export default function EditarPerfilPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId, cooperativaNome: novoNomeCooperativa }),
       }).catch(() => {})
+
+      if (novoNomeCooperativa) {
+        fetch('/api/notificar-admin-cooperativa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nomePessoa: nomeExibicao, cooperativaNome: novoNomeCooperativa }),
+        }).catch(() => {})
+      }
     }
 
-    // Se for produtor, mantém também o nome do negócio sincronizado
+    // Se for produtor, mantém também o nome do negócio e a foto sincronizados
+    // com a tabela de produtores (é o que aparece nas páginas dos produtos).
     if (tipo === 'produtor') {
       await supabase
         .from('produtores')
-        .update({ nome_negocio: nomeExibicao })
+        .update({ nome_negocio: nomeExibicao, foto_url: novoFotoUrl })
         .eq('user_id', userId)
     }
 
@@ -158,6 +173,16 @@ export default function EditarPerfilPage() {
     router.push('/')
   }
 
+  async function aoEscolherFoto(ficheiro: File | null) {
+    setNovaFoto(ficheiro)
+    if (ficheiro) {
+      const redimensionada = await redimensionarParaQuadrado(ficheiro)
+      setPreviaFoto(URL.createObjectURL(redimensionada))
+    } else {
+      setPreviaFoto(null)
+    }
+  }
+
   if (loading) return <p>{t('edp.aCarregar')}</p>
 
   return (
@@ -166,19 +191,26 @@ export default function EditarPerfilPage() {
       <p>{t('edp.subtitulo')}</p>
 
       <form onSubmit={handleSubmit} className="form">
-        {fotoUrl && (
-          <img
-            src={fotoUrl}
-            alt="Foto de perfil"
-            style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%' }}
-          />
+        {(previaFoto || fotoUrl) && (
+          <div>
+            <img
+              src={previaFoto || fotoUrl || ''}
+              alt="Foto de perfil"
+              style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%' }}
+            />
+            {previaFoto && (
+              <p style={{ fontSize: '0.8rem', color: 'var(--texto-suave)', margin: '0.3rem 0 0' }}>
+                {t('edp.previaTexto')}
+              </p>
+            )}
+          </div>
         )}
         <label>
           {t('edp.fotoPerfil')}
           <input
             type="file"
             accept="image/*"
-            onChange={(e) => setNovaFoto(e.target.files?.[0] || null)}
+            onChange={(e) => aoEscolherFoto(e.target.files?.[0] || null)}
           />
         </label>
         <label>
@@ -206,7 +238,13 @@ export default function EditarPerfilPage() {
               onChange={(e) => setCooperativaNome(e.target.value)}
               placeholder={t('coop.placeholderNome')}
               required
+              list="lista-cooperativas"
             />
+            <datalist id="lista-cooperativas">
+              {cooperativasSugeridas.map((nome) => (
+                <option key={nome} value={nome} />
+              ))}
+            </datalist>
           </label>
         )}
         <div className="form-row">

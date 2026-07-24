@@ -108,22 +108,24 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
 
         <div className="produtor-box">
           <h2><T k="produtos.produtor" /></h2>
-          {produtor?.foto_url && (
-            <img
-              src={produtor.foto_url}
-              alt={produtor?.nome_negocio || produtor?.nome || ''}
-              style={{ width: '4.5rem', height: '4.5rem', borderRadius: '50%', objectFit: 'cover', marginBottom: '0.5rem' }}
-            />
-          )}
-          <p>
-            <strong>
-              {produtor?.id ? (
-                <a href={`/produtores/${produtor.id}`}>{produtor?.nome_negocio || produtor?.nome}</a>
-              ) : (
-                produtor?.nome_negocio || produtor?.nome
-              )}
-            </strong>
-          </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            {produtor?.foto_url && (
+              <img
+                src={produtor.foto_url}
+                alt={produtor?.nome_negocio || produtor?.nome || ''}
+                style={{ width: '3.5rem', height: '3.5rem', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+              />
+            )}
+            <p style={{ margin: 0 }}>
+              <strong>
+                {produtor?.id ? (
+                  <a href={`/produtores/${produtor.id}`}>{produtor?.nome_negocio || produtor?.nome}</a>
+                ) : (
+                  produtor?.nome_negocio || produtor?.nome
+                )}
+              </strong>
+            </p>
+          </div>
           <p>{produtor?.localidade}</p>
           {produtor?.id && (
             <a className="btn btn-secondary" href={`/produtores/${produtor.id}`}>

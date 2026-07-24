@@ -14,6 +14,8 @@ export default function RegistoConsumidorPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [codigoConvite, setCodigoConvite] = useState('')
+  const [souCooperativa, setSouCooperativa] = useState(false)
+  const [cooperativaNome, setCooperativaNome] = useState('')
   const [foto, setFoto] = useState<File | null>(null)
   const [tipo, setTipo] = useState<'consumidor' | 'negocio'>('consumidor')
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
@@ -59,6 +61,7 @@ export default function RegistoConsumidorPage() {
           nome_exibicao: nome,
           tipo,
           regiao: regiao.length >= 3 ? regiao : null,
+          cooperativa_nome: souCooperativa ? cooperativaNome : null,
         },
       },
     })
@@ -130,6 +133,22 @@ export default function RegistoConsumidorPage() {
           {t('reg.zonaInteresse')}
           <DesenharRegiaoMapa onChange={setRegiao} />
         </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>
+          <input type="checkbox" checked={souCooperativa} onChange={(e) => setSouCooperativa(e.target.checked)} style={{ width: 'auto' }} />
+          {t('coop.souMembro')}
+        </label>
+        {souCooperativa && (
+          <label>
+            {t('coop.nomeCooperativa')}
+            <input
+              type="text"
+              value={cooperativaNome}
+              onChange={(e) => setCooperativaNome(e.target.value)}
+              placeholder={t('coop.placeholderNome')}
+              required
+            />
+          </label>
+        )}
         <label>
           {t('reg.codigoConvite')}
           <input

@@ -32,6 +32,18 @@ async function getProdutosDoProdutor(id: string): Promise<Produto[]> {
   return (data as unknown as Produto[]) || []
 }
 
+async function getCooperativaDoProdutor(userId: string | undefined): Promise<{ nome: string; confirmada: boolean } | null> {
+  if (!userId) return null
+  const supabase = createClient()
+  const { data } = await supabase
+    .from('perfis')
+    .select('cooperativa_nome, cooperativa_confirmada')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (!data?.cooperativa_nome) return null
+  return { nome: data.cooperativa_nome, confirmada: !!data.cooperativa_confirmada }
+}
+
 export default async function PerfilProdutorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const produtor = await getProdutor(id)
@@ -41,6 +53,7 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
   }
 
   const produtos = await getProdutosDoProdutor(produtor.id)
+  const cooperativa = await getCooperativaDoProdutor(produtor.user_id)
 
   return (
     <section className="produto-detalhe">
@@ -55,6 +68,11 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
       <div className="produto-detalhe-info">
         <h1>{produtor.nome_negocio || produtor.nome}</h1>
         <p className="produto-local">{produtor.localidade}{produtor.concelho ? `, ${produtor.concelho}` : ''}</p>
+        {cooperativa?.confirmada && (
+          <p style={{ margin: '0.3rem 0 0', fontSize: '0.85rem', color: 'var(--verde-oliva)', fontWeight: 600 }}>
+            🤝 <T k="coop.badgeMembro" /> {cooperativa.nome}
+          </p>
+        )}
         {produtor.descricao && <p>{produtor.descricao}</p>}
 
         <div style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>

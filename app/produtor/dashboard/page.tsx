@@ -504,6 +504,7 @@ export default function DashboardProdutorPage() {
               {t('prod.unidade')}
               <select value={unidade} onChange={(e) => setUnidade(e.target.value)}>
                 <option value="kg">{t('prod.unidadeKg')}</option>
+                <option value="g">{t('prod.unidadeG')}</option>
                 <option value="unidade">{t('prod.unidadeUnidade')}</option>
                 <option value="litro">{t('prod.unidadeLitro')}</option>
                 <option value="duzia">{t('prod.unidadeDuzia')}</option>
@@ -684,6 +685,7 @@ export default function DashboardProdutorPage() {
                       {t('prod.unidade')}
                       <select value={edUnidade} onChange={(e) => setEdUnidade(e.target.value)}>
                         <option value="kg">{t('prod.unidadeKg')}</option>
+                        <option value="g">{t('prod.unidadeG')}</option>
                         <option value="unidade">{t('prod.unidadeUnidade')}</option>
                         <option value="litro">{t('prod.unidadeLitro')}</option>
                         <option value="duzia">{t('prod.unidadeDuzia')}</option>

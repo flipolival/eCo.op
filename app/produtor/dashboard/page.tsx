@@ -424,22 +424,6 @@ export default function DashboardProdutorPage() {
       </div>
 
       <div className="dashboard-novo-produto">
-        <h2>{t('prod.notificacoes')}</h2>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
-          <input
-            type="checkbox"
-            checked={notificarProcura}
-            disabled={aGuardarNotificacao}
-            onChange={(e) => handleAlternarNotificarProcura(e.target.checked)}
-          />
-          Avisar-me se alguém procurar um produto que não está disponível
-        </label>
-        <a href="/produtos/pedidos" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
-          Ver lista de produtos pedidos pela comunidade →
-        </a>
-      </div>
-
-      <div className="dashboard-novo-produto">
         <h2>{t('prod.adicionarProduto')}</h2>
         {!mostrarFormAdicionar ? (
           <button type="button" className="btn btn-primary" onClick={() => setMostrarFormAdicionar(true)}>
@@ -849,9 +833,24 @@ export default function DashboardProdutorPage() {
         </ul>
       </div>
 
-      <p style={{ marginTop: '1rem' }}>
-        {t('prod.editarRegiaoFotoAviso')} <a href="/perfil/editar">{t('prod.editarPerfilLink')}</a>.
-      </p>
+      <div className="dashboard-novo-produto">
+        <h2>{t('prod.notificacoes')}</h2>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
+          <input
+            type="checkbox"
+            checked={notificarProcura}
+            disabled={aGuardarNotificacao}
+            onChange={(e) => handleAlternarNotificarProcura(e.target.checked)}
+          />
+          Avisar-me se alguém procurar um produto que não está disponível
+        </label>
+        <a href="/produtos/pedidos" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
+          Ver lista de produtos pedidos pela comunidade →
+        </a>
+        <p style={{ marginTop: '0.75rem' }}>
+          {t('prod.editarRegiaoFotoAviso')} <a href="/perfil/editar">{t('prod.editarPerfilLink')}</a>.
+        </p>
+      </div>
     </section>
   )
 }

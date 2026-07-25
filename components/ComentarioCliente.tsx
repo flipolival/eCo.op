@@ -139,7 +139,7 @@ export default function ComentarioCliente({
           </button>
           <button
             className="btn btn-secondary"
-            style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#b5652a', borderColor: '#b5652a' }}
+            style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#c1633b', borderColor: '#c1633b' }}
             onClick={eliminar}
           >
             {t('comc.eliminar')}

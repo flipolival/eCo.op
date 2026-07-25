@@ -1,12 +1,12 @@
 :root {
-  --verde-oliva: #4a5d3a;
-  --verde-escuro: #2f3d24;
-  --terra: #b5652a;
-  --creme: #f8f0cf;
-  --creme-escuro: #efdfa8;
-  --texto: #2b2620;
-  --texto-suave: #5a5346;
-  --borda: #ddc785;
+  --verde-oliva: #6b7a3d;
+  --verde-escuro: #333a1f;
+  --terra: #c1633b;
+  --creme: #faf9f5;
+  --creme-escuro: #efece2;
+  --texto: #1c1b17;
+  --texto-suave: #6b6a5d;
+  --borda: #ddd9c9;
   --sucesso: #3d6b3d;
   --sucesso-bg: #e9f2e6;
   --erro: #a4472a;
@@ -168,7 +168,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 .btn-primary { background: var(--terra); color: white; }
-.btn-primary:hover { background: #9c5321; }
+.btn-primary:hover { background: #a34f2c; }
 .btn-secondary { background: transparent; border-color: var(--verde-oliva); color: var(--verde-oliva); }
 .btn-secondary:hover { background: var(--creme-escuro); }
 .btn:disabled {

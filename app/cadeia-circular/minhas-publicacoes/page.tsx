@@ -334,7 +334,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                     </button>
                     <button
                       className="btn btn-secondary"
-                      style={{ color: '#b5652a', borderColor: '#b5652a' }}
+                      style={{ color: '#c1633b', borderColor: '#c1633b' }}
                       onClick={() => eliminar(material)}
                     >
                       {t('rmp.eliminarPublicacao')}

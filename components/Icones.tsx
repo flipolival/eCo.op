@@ -48,12 +48,12 @@ export function IconeCaixa({ style }: Props) {
 export function IconeReciclagem({ style }: Props) {
   return (
     <svg {...svgProps} style={{ ...base, ...style }}>
-      <path d="M7.5 4.5 5 9h5" />
-      <path d="M9.7 4.7A7.8 7.8 0 0 1 19.5 12" />
-      <path d="M20 15.3 17.2 19.5l-2.7-4.5" />
-      <path d="M17.4 19.7A7.8 7.8 0 0 1 4.5 15.5" />
-      <path d="M4.2 19 7 14.5l2.7 4.5" />
-      <path d="M6.6 8.6A7.8 7.8 0 0 1 12 4.2" />
+      <path d="M 6.28 8.70 A 6.6 6.6 0 0 1 16.24 6.94" />
+      <path d="M 15.21 8.17 L 18.23 8.62 L 17.27 5.72" />
+      <path d="M 17.72 8.70 A 6.6 6.6 0 0 1 14.26 18.20" />
+      <path d="M 13.71 16.70 L 11.81 19.09 L 14.80 19.71" />
+      <path d="M 12.00 18.60 A 6.6 6.6 0 0 1 5.50 10.85" />
+      <path d="M 7.08 11.13 L 5.95 8.29 L 3.92 10.58" />
     </svg>
   )
 }

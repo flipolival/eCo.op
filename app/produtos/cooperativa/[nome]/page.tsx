@@ -44,6 +44,7 @@ async function getProdutosDaCooperativa(nomeCooperativa: string): Promise<Produt
   return (data || []).map((produto: any) => ({
     ...produto,
     categorias: (produto.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
+    produtores: produto.produtores ? { ...produto.produtores, cooperativa_nome: nomeCooperativa } : produto.produtores,
   })) as Produto[]
 }
 

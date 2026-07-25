@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Produto } from '@/lib/supabase'
 import NotificarProcuraSemResultado from './NotificarProcuraSemResultado'
+import { useLocale } from '@/lib/i18n'
 
 export default function ProdutosGrid({
   produtos,
@@ -14,6 +15,7 @@ export default function ProdutosGrid({
   temFiltros: boolean
   termoPesquisa?: string
 }) {
+  const { t } = useLocale()
   const [tipo, setTipo] = useState<'consumidor' | 'negocio'>('consumidor')
 
   useEffect(() => {
@@ -80,6 +82,11 @@ export default function ProdutosGrid({
                   {produto.produtores.nome_negocio || produto.produtores.nome}
                 </span>
               </div>
+            )}
+            {(produto.produtores as any)?.cooperativa_nome && (
+              <p style={{ margin: '0 0 0.2rem', fontSize: '0.8rem', color: 'var(--verde-oliva)' }}>
+                {t('coop.rotulo')}: {(produto.produtores as any).cooperativa_nome}
+              </p>
             )}
             {produto.categorias && produto.categorias.length > 0 && (
               <div className="forum-categorias" style={{ margin: '0.25rem 0' }}>

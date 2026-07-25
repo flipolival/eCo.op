@@ -40,8 +40,8 @@ create policy "Produtos ativos são públicos"
     ativo = true
     and (
       visivel_apenas_cooperativa = false
-      or user_id = auth.uid()
-      or public.mesma_cooperativa_confirmada(user_id)
+      or produtor_id in (select id from produtores where user_id = auth.uid())
+      or public.mesma_cooperativa_confirmada((select user_id from produtores where id = produtos.produtor_id))
     )
   );
 

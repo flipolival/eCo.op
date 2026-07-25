@@ -35,6 +35,9 @@ export default function DashboardProdutorPage() {
   const [encomendaMax, setEncomendaMax] = useState('')
   const [visivelConsumidor, setVisivelConsumidor] = useState(true)
   const [visivelNegocio, setVisivelNegocio] = useState(true)
+  const [apenasCooperativa, setApenasCooperativa] = useState(false)
+  const [edApenasCooperativa, setEdApenasCooperativa] = useState(false)
+  const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
   const [frequenciaEncomenda, setFrequenciaEncomenda] = useState('')
   const [descricao, setDescricao] = useState('')
   const [fotos, setFotos] = useState<File[]>([])
@@ -72,6 +75,15 @@ export default function DashboardProdutorPage() {
       if (!userData.user) {
         window.location.href = '/produtor/login'
         return
+      }
+
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('cooperativa_nome, cooperativa_confirmada')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+      if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
+        setMinhaCooperativa(perfil.cooperativa_nome)
       }
 
       const { data: produtor } = await supabase
@@ -189,6 +201,7 @@ export default function DashboardProdutorPage() {
         encomenda_unidade: unidade,
         visivel_consumidor: visivelConsumidor,
         visivel_negocio: visivelNegocio,
+        visivel_apenas_cooperativa: apenasCooperativa,
         frequencia_encomenda: frequenciaEncomenda || null,
         descricao,
         fotos: urlsFotos,
@@ -595,6 +608,23 @@ export default function DashboardProdutorPage() {
               </label>
             </div>
           </label>
+          {minhaCooperativa && (
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
+              <input
+                type="checkbox"
+                checked={apenasCooperativa}
+                onChange={(e) => setApenasCooperativa(e.target.checked)}
+                style={{ width: 'auto', marginTop: '0.2rem' }}
+              />
+              <span>
+                {t('coop.apenasCooperativa')}
+                <br />
+                <small style={{ color: 'var(--texto-suave)' }}>
+                  {t('coop.apenasCooperativaDesc')} {minhaCooperativa} {t('coop.apenasCooperativaDesc2')}
+                </small>
+              </span>
+            </label>
+          )}
           <label>
             {t('prod.frequenciaEsperada')}
             <select value={frequenciaEncomenda} onChange={(e) => setFrequenciaEncomenda(e.target.value)}>

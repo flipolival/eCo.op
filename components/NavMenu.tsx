@@ -6,6 +6,17 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import SeletorIdioma from './SeletorIdioma'
 import SinoNotificacoes from './SinoNotificacoes'
+import {
+  IconeCarrinho,
+  IconeRelogio,
+  IconeCaixa,
+  IconeReciclagem,
+  IconeConversa,
+  IconeEnvelope,
+  IconeSino,
+  IconePessoa,
+  IconeFerramentas,
+} from './Icones'
 
 export default function NavMenu() {
   const { t } = useLocale()
@@ -160,16 +171,16 @@ export default function NavMenu() {
   return (
     <>
     <div className="nav-icones-mobile">
-      {seccoes.mercado && <a href="/produtos" aria-label={t('nav.mercado')} title={t('nav.mercado')}>🛒</a>}
-      {seccoes.banco_servicos && <a href="/banco-servicos" aria-label={t('nav.bancoServicos')} title={t('nav.bancoServicos')}>🕒</a>}
-      {seccoes.biblioteca && <a href="/biblioteca" aria-label={t('nav.biblioteca')} title={t('nav.biblioteca')}>📦</a>}
-      {seccoes.cadeia_circular && <a href="/cadeia-circular" aria-label={t('nav.roteiro')} title={t('nav.roteiro')}>♻️</a>}
-      {seccoes.forum && <a href="/forum" aria-label={t('nav.forum')} title={t('nav.forum')}>💬</a>}
-      {seccoes.mensagens && autenticado && <a href="/mensagens" aria-label={t('nav.mensagens')} title={t('nav.mensagens')}>✉️</a>}
+      {seccoes.mercado && <a href="/produtos" aria-label={t('nav.mercado')} title={t('nav.mercado')}><IconeCarrinho /></a>}
+      {seccoes.banco_servicos && <a href="/banco-servicos" aria-label={t('nav.bancoServicos')} title={t('nav.bancoServicos')}><IconeRelogio /></a>}
+      {seccoes.biblioteca && <a href="/biblioteca" aria-label={t('nav.biblioteca')} title={t('nav.biblioteca')}><IconeCaixa /></a>}
+      {seccoes.cadeia_circular && <a href="/cadeia-circular" aria-label={t('nav.roteiro')} title={t('nav.roteiro')}><IconeReciclagem /></a>}
+      {seccoes.forum && <a href="/forum" aria-label={t('nav.forum')} title={t('nav.forum')}><IconeConversa /></a>}
+      {seccoes.mensagens && autenticado && <a href="/mensagens" aria-label={t('nav.mensagens')} title={t('nav.mensagens')}><IconeEnvelope /></a>}
       {seccoes.notificacoes && (autenticado ? (
         <SinoNotificacoes />
       ) : (
-        <a href="/login" aria-label={t('nav.entrar')} title={t('nav.entrar')}>🔔</a>
+        <a href="/login" aria-label={t('nav.entrar')} title={t('nav.entrar')}><IconeSino /></a>
       ))}
     </div>
     <button
@@ -196,7 +207,7 @@ export default function NavMenu() {
           aria-haspopup="true"
           style={estiloBotaoNav(COR_MERCADO)}
         >
-          🛒 {t('nav.mercado')} ▾
+          <IconeCarrinho /> {t('nav.mercado')} ▾
         </button>
 
         {mercadoAberto && (
@@ -230,13 +241,13 @@ export default function NavMenu() {
       )}
 
       {seccoes.banco_servicos && (
-        <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>🕒 {t('nav.bancoServicos')}</a>
+        <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}><IconeRelogio /> {t('nav.bancoServicos')}</a>
       )}
       {seccoes.biblioteca && (
-        <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>📦 {t('nav.biblioteca')}</a>
+        <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}><IconeCaixa /> {t('nav.biblioteca')}</a>
       )}
       {seccoes.cadeia_circular && (
-        <a href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}>♻️ {t('nav.roteiro')}</a>
+        <a href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}><IconeReciclagem /> {t('nav.roteiro')}</a>
       )}
       </div>
 
@@ -246,9 +257,9 @@ export default function NavMenu() {
             {!ehProdutor && (
               <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
             )}
-            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 {t('nav.meuPerfil')}</a>
+            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconePessoa /> {t('nav.meuPerfil')}</a>
             {ehAdmin && (
-              <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>🛠️ {t('nav.admin')}</a>
+              <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconeFerramentas /> {t('nav.admin')}</a>
             )}
             <SinoNotificacoes />
           </div>
@@ -258,17 +269,17 @@ export default function NavMenu() {
             {!ehProdutor && (
               <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
             )}
-            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 {t('nav.meuPerfil')}</a>
+            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconePessoa /> {t('nav.meuPerfil')}</a>
             {ehAdmin && (
-              <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>🛠️ {t('nav.admin')}</a>
+              <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconeFerramentas /> {t('nav.admin')}</a>
             )}
           </div>
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}>💬 {t('nav.forum')}</a>
+          <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}><IconeConversa /> {t('nav.forum')}</a>
           {autenticado && (
-            <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}>✉️ {t('nav.mensagens')}</a>
+            <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}><IconeEnvelope /> {t('nav.mensagens')}</a>
           )}
           {!autenticado && (
             <>
@@ -293,11 +304,11 @@ export default function NavMenu() {
     </nav>
 
     <div className="bottom-nav">
-      <a href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><span>🛒</span>{t('bottomnav.mercado')}</a>
-      <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined}><span>🕒</span>{t('bottomnav.servicos')}</a>
-      <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined}><span>📦</span>{t('bottomnav.coisas')}</a>
-      <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><span>💬</span>{t('bottomnav.forum')}</a>
-      <a href={autenticado ? '/perfil' : '/login'} aria-current={ativo('/perfil') ? 'page' : undefined}><span>👤</span>{t('bottomnav.perfil')}</a>
+      <a href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><span><IconeCarrinho /></span>{t('bottomnav.mercado')}</a>
+      <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined}><span><IconeRelogio /></span>{t('bottomnav.servicos')}</a>
+      <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined}><span><IconeCaixa /></span>{t('bottomnav.coisas')}</a>
+      <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><span><IconeConversa /></span>{t('bottomnav.forum')}</a>
+      <a href={autenticado ? '/perfil' : '/login'} aria-current={ativo('/perfil') ? 'page' : undefined}><span><IconePessoa /></span>{t('bottomnav.perfil')}</a>
     </div>
     </>
   )

@@ -31,6 +31,7 @@ const TRADUCOES: Traducoes = {
   'nav.criarConta': { pt: 'Criar conta', en: 'Sign up' },
   'nav.entrar': { pt: 'Entrar', en: 'Log in' },
   'nav.meuPerfil': { pt: 'O meu perfil', en: 'My profile' },
+  'nav.admin': { pt: 'Admin', en: 'Admin' },
   'nav.abrirMenu': { pt: 'Abrir menu', en: 'Open menu' },
   'nav.idioma': { pt: 'Idioma', en: 'Language' },
 

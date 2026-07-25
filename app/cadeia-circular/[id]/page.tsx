@@ -179,7 +179,7 @@ export default function MaterialCircularDetalhePage() {
 
       {souAutor ? (
         <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
-          <button className="btn btn-secondary" style={{ borderColor: '#b5652a', color: '#b5652a' }} onClick={eliminar} disabled={aEliminar}>
+          <button className="btn btn-secondary" style={{ borderColor: '#c1633b', color: '#c1633b' }} onClick={eliminar} disabled={aEliminar}>
             {aEliminar ? t('rmd.aEliminar') : t('rmd.eliminarPublicacao')}
           </button>
         </div>

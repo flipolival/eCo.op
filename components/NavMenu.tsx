@@ -254,9 +254,6 @@ export default function NavMenu() {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
         {autenticado && !ehMobile && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            {!ehProdutor && (
-              <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
-            )}
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconePessoa /> {t('nav.meuPerfil')}</a>
             {ehAdmin && (
               <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconeFerramentas /> {t('nav.admin')}</a>
@@ -266,9 +263,6 @@ export default function NavMenu() {
         )}
         {autenticado && ehMobile && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            {!ehProdutor && (
-              <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
-            )}
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconePessoa /> {t('nav.meuPerfil')}</a>
             {ehAdmin && (
               <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconeFerramentas /> {t('nav.admin')}</a>

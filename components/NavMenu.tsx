@@ -162,7 +162,7 @@ export default function NavMenu() {
     marginLeft: 0,
   })
 
-  const COR_MERCADO = 'rgba(181, 101, 42, 0.16)'
+  const COR_MERCADO = 'rgba(184, 134, 11, 0.2)'
   const COR_GRUPO_TROCAS = 'rgba(74, 93, 58, 0.14)'
   const COR_FORUM = 'rgba(47, 107, 122, 0.15)'
   const COR_MENSAGENS = 'rgba(250, 250, 248, 0.92)'

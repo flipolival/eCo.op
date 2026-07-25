@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Fraunces, Inter } from 'next/font/google'
 
 import './globals.css'
 import NavMenu from '@/components/NavMenu'
@@ -8,6 +9,20 @@ import BotaoVoltar from '@/components/BotaoVoltar'
 import RodapeApp from '@/components/RodapeApp'
 import ChatbotAjuda from '@/components/ChatbotAjuda'
 import { LocaleProvider } from '@/lib/i18n'
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-titulos',
+  weight: ['500', '600'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+})
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-corpo',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'eCo.op — produtos locais, pela mão de quem produz',
@@ -32,7 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt" suppressHydrationWarning >
+    <html lang="pt" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable}`}>
       <body>
         <LocaleProvider>
           <RegistoServiceWorker />

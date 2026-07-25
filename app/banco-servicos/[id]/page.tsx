@@ -127,6 +127,9 @@ export default function ServicoDetalhePage() {
       <p className="produto-local">
         {t('bsd.por')}: <a href={`/utilizadores/${servico.user_id}`}>{servico.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
       </p>
+      {(servico.perfis as any)?.cooperativa_nome && (servico.perfis as any)?.cooperativa_confirmada && (
+        <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {(servico.perfis as any).cooperativa_nome}</p>
+      )}
       <p className="produto-preco">{servico.boletos_por_hora}β {t('bsd.porHora')}</p>
       <p className="produto-quantidade">
         {t('bsd.disponibilidadeTotal')}: {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min {t('bsd.semanaAbrev')}

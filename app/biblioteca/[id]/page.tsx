@@ -117,6 +117,9 @@ export default function ItemDetalhePage() {
       <p className="produto-local">
         {t('bibd.por')}: <a href={`/utilizadores/${item.user_id}`}>{item.perfis?.nome_exibicao || t('bibd.utilizador')}</a>
       </p>
+      {(item.perfis as any)?.cooperativa_nome && (item.perfis as any)?.cooperativa_confirmada && (
+        <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {(item.perfis as any).cooperativa_nome}</p>
+      )}
       <p className="produto-preco">
         {item.taxa_desgaste > 0
           ? `${item.taxa_desgaste}β ${item.tipo_taxa === 'total' ? t('bibd.porEmprestimo') : item.tipo_taxa === 'dia' ? t('bibd.porDia') : item.tipo_taxa === 'semana' ? t('bibd.porSemana') : t('bibd.porMes')} ${t('bibd.taxaDesgaste')}`

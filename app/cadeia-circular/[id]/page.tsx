@@ -173,6 +173,9 @@ export default function MaterialCircularDetalhePage() {
       <p className="produto-local" style={{ marginTop: '1rem' }}>
         {t('rmd.publicadoPor')}: <a href={`/utilizadores/${material.user_id}`}>{material.perfis?.nome_exibicao || t('rmd.utilizador')}</a>
       </p>
+      {(material.perfis as any)?.cooperativa_nome && (material.perfis as any)?.cooperativa_confirmada && (
+        <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {(material.perfis as any).cooperativa_nome}</p>
+      )}
 
       {souAutor ? (
         <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>

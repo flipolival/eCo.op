@@ -78,6 +78,27 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
     )
   }
 
+  // Anexa o nome da cooperativa confirmada de cada produtor (se tiver),
+  // para mostrar nos cartões junto ao nome do produtor.
+  const idsUtilizadores = [...new Set(produtos.map((p) => p.produtores?.user_id).filter(Boolean))]
+  if (idsUtilizadores.length > 0) {
+    const { data: perfis } = await supabase
+      .from('perfis')
+      .select('user_id, cooperativa_nome, cooperativa_confirmada')
+      .in('user_id', idsUtilizadores)
+    const mapaCooperativas = new Map(
+      (perfis || [])
+        .filter((p: any) => p.cooperativa_nome && p.cooperativa_confirmada)
+        .map((p: any) => [p.user_id, p.cooperativa_nome])
+    )
+    produtos = produtos.map((p) => ({
+      ...p,
+      produtores: p.produtores
+        ? { ...p.produtores, cooperativa_nome: mapaCooperativas.get(p.produtores.user_id) || null }
+        : p.produtores,
+    }))
+  }
+
   return produtos
 }
 

@@ -622,16 +622,18 @@ export default function DashboardProdutorPage() {
                   {cat.nome}
                 </label>
               ))}
-              <NovaCategoriaGenerica
-                tabela="categorias"
-                colunaValor="slug"
-                pequeno
-                onCriada={async () => {
-                  const supabase = createClient()
-                  const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-                  setCategorias((listaCategorias as Categoria[]) || [])
-                }}
-              />
+              <div style={{ marginTop: '-0.5rem' }}>
+                <NovaCategoriaGenerica
+                  tabela="categorias"
+                  colunaValor="slug"
+                  pequeno
+                  onCriada={async () => {
+                    const supabase = createClient()
+                    const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
+                    setCategorias((listaCategorias as Categoria[]) || [])
+                  }}
+                />
+              </div>
             </div>
             {categorias.length === 0 && <p className="form-mensagem">{t('prod.semCategorias')}</p>}
           </label>

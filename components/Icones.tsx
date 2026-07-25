@@ -84,6 +84,16 @@ export function IconeSino({ style }: Props) {
   )
 }
 
+export function IconeInfo({ style }: Props) {
+  return (
+    <svg {...svgProps} style={{ ...base, ...style }}>
+      <circle cx="12" cy="12" r="8.3" />
+      <path d="M12 11v5.2" />
+      <circle cx="12" cy="8.2" r="0.15" fill="currentColor" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
 export function IconePessoa({ style }: Props) {
   return (
     <svg {...svgProps} style={{ ...base, ...style }}>

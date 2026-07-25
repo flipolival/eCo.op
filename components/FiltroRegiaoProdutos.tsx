@@ -146,9 +146,9 @@ export default function FiltroRegiaoProdutos({ produtos, temFiltros, termoPesqui
         )}
         {!aCarregarPerfil && !minhaRegiao && (
           <a
-            href={ehProdutor ? '/produtor/dashboard' : '/perfil/editar'}
-            className="btn btn-secondary"
-            style={{ fontSize: '0.95rem' }}
+            href={ehProdutor ? '/perfil' : '/perfil/editar'}
+            className="btn btn-primary"
+            style={{ fontSize: '0.95rem', textAlign: 'center', color: 'white', fontWeight: 700 }}
             title="Define a tua região para poderes usar este atalho"
           >
             {ehProdutor ? 'Definir a minha região no painel' : 'Definir a minha região no perfil'}

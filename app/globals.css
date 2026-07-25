@@ -2,8 +2,8 @@
   --verde-oliva: #6b7a3d;
   --verde-escuro: #333a1f;
   --terra: #c1633b;
-  --creme: #faf9f5;
-  --creme-escuro: #efece2;
+  --creme: rgba(107, 122, 61, 0.1);
+  --creme-escuro: rgba(107, 122, 61, 0.18);
   --texto: #1c1b17;
   --texto-suave: #6b6a5d;
   --borda: #ddd9c9;
@@ -23,6 +23,10 @@ html { scroll-behavior: smooth; }
 :focus-visible {
   outline: 2px solid var(--verde-oliva);
   outline-offset: 2px;
+}
+
+html {
+  background-color: #fdfdfa;
 }
 
 body {

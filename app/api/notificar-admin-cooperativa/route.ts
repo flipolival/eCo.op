@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const EMAIL_ADMIN = 'filipeolival@disroot.org'
+const EMAIL_ADMIN = 'apoio@ecoop-app.com'
 
 /**
  * Envia um email direto ao administrador (endereço fixo, não depende

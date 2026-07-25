@@ -3,6 +3,7 @@ import type { Produto } from '@/lib/supabase'
 import FormularioEncomenda from '@/components/FormularioEncomenda'
 import GaleriaFotosProduto from '@/components/GaleriaFotosProduto'
 import T from '@/components/T'
+import { getCooperativaConfirmada } from '@/lib/cooperativa'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,6 +41,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
   }
 
   const produtor = produto.produtores
+  const cooperativa = await getCooperativaConfirmada(produtor?.user_id)
 
   return (
     <section className="produto-detalhe">
@@ -127,6 +129,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
             </p>
           </div>
           <p>{produtor?.localidade}</p>
+          {cooperativa && <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}><T k="coop.rotulo" />: {cooperativa}</p>}
           {produtor?.id && (
             <a className="btn btn-secondary" href={`/produtores/${produtor.id}`}>
               <T k="produtos.verPerfil" />

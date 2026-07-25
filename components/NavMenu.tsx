@@ -151,22 +151,22 @@ export default function NavMenu() {
     gap: '0.4rem',
     padding: '0.45rem 0.9rem',
     borderRadius: '999px',
-    background: 'rgba(253, 253, 250, 0.94)',
-    borderLeft: `3px solid ${cor}`,
+    background: cor,
     color: 'var(--texto)',
     textDecoration: 'none',
     fontSize: '0.92rem',
     fontWeight: 500,
+    border: 'none',
     cursor: 'pointer',
     font: 'inherit',
     marginLeft: 0,
   })
 
-  const COR_MERCADO = 'rgba(181, 101, 42, 0.85)'
-  const COR_GRUPO_TROCAS = 'rgba(74, 93, 58, 0.85)'
-  const COR_FORUM = 'rgba(47, 107, 122, 0.85)'
-  const COR_MENSAGENS = 'rgba(107, 58, 93, 0.85)'
-  const COR_PERFIL = 'rgba(47, 61, 36, 0.85)'
+  const COR_MERCADO = 'rgba(181, 101, 42, 0.16)'
+  const COR_GRUPO_TROCAS = 'rgba(74, 93, 58, 0.14)'
+  const COR_FORUM = 'rgba(47, 107, 122, 0.15)'
+  const COR_MENSAGENS = 'rgba(107, 58, 93, 0.14)'
+  const COR_PERFIL = 'rgba(47, 61, 36, 0.12)'
 
   return (
     <>
@@ -205,7 +205,7 @@ export default function NavMenu() {
           onClick={() => setMercadoAberto(!mercadoAberto)}
           aria-expanded={mercadoAberto}
           aria-haspopup="true"
-          style={estiloBotaoNav(COR_MERCADO)}
+          style={{ ...estiloBotaoNav(COR_MERCADO), color: '#462028' }}
         >
           <IconeCarrinho /> {t('nav.mercado')} ▾
         </button>

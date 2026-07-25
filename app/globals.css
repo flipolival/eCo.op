@@ -3,7 +3,7 @@
   --verde-escuro: #2b3018;
   --terra: #c1633b;
   --terra-suave: rgba(193, 99, 59, 0.16);
-  --vermelho-terra: rgba(70, 32, 40, 0.85);
+  --vermelho-terra: rgba(70, 32, 40, 0.65);
   --creme: rgba(107, 122, 61, 0.1);
   --creme-escuro: rgba(107, 122, 61, 0.2);
   --texto: #1c1b17;
@@ -58,7 +58,7 @@ h1, h2, h3 {
 .logo {
   font-family: var(--font-titulos), Georgia, serif;
   font-weight: 700;
-  color: #fdfdfa;
+  color: var(--verde-escuro);
   text-decoration: none;
 }
 
@@ -115,14 +115,14 @@ h1, h2, h3 {
 
 .site-header nav a {
   margin-left: 1.5rem;
-  color: #fdfdfa;
+  color: var(--texto);
   text-decoration: none;
   font-size: 0.95rem;
 }
 
-.site-header nav a:hover { color: #f0c9b8; }
+.site-header nav a:hover { color: var(--terra); }
 .site-header nav a[aria-current="page"] {
-  color: #f0c9b8;
+  color: var(--terra);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;

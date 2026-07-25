@@ -61,6 +61,18 @@ export default function EditarPerfilPage() {
           setCooperativaNome(perfil.cooperativa_nome)
           setCooperativaNomeInicial(perfil.cooperativa_nome)
         }
+
+        if (perfil.tipo === 'produtor') {
+          const { data: produtor } = await supabase
+            .from('produtores')
+            .select('regiao, foto_url')
+            .eq('user_id', userData.user.id)
+            .maybeSingle()
+          if (produtor) {
+            setRegiaoInicial((produtor.regiao as PontoMapa[]) || null)
+            if (produtor.foto_url) setFotoUrl(produtor.foto_url)
+          }
+        }
       }
       setLoading(false)
     }
@@ -127,12 +139,17 @@ export default function EditarPerfilPage() {
       }
     }
 
-    // Se for produtor, mantém também o nome do negócio e a foto sincronizados
-    // com a tabela de produtores (é o que aparece nas páginas dos produtos).
+    // Se for produtor, mantém também o nome do negócio, a foto, e a região
+    // de atuação sincronizados com a tabela de produtores (é o que aparece
+    // nas páginas dos produtos).
     if (tipo === 'produtor') {
       await supabase
         .from('produtores')
-        .update({ nome_negocio: nomeExibicao, foto_url: novoFotoUrl })
+        .update({
+          nome_negocio: nomeExibicao,
+          foto_url: novoFotoUrl,
+          regiao: regiao.length >= 3 ? regiao : regiaoInicial,
+        })
         .eq('user_id', userId)
     }
 
@@ -222,7 +239,7 @@ export default function EditarPerfilPage() {
           />
         </label>
         <label>
-          {t('edp.minhaRegiao')}
+          {tipo === 'produtor' ? t('prod.regiaoAtuacao') : t('edp.minhaRegiao')}
           <DesenharRegiaoMapa valorInicial={regiaoInicial} onChange={setRegiao} />
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>

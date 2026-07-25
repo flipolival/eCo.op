@@ -137,15 +137,6 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
               <T k="produtos.ligar" />: {produtor.telefone}
             </a>
           )}
-          {produtor?.telefone && (
-            <a
-              className="btn btn-secondary"
-              href={`https://wa.me/351${produtor.telefone.replace(/\D/g, '')}`}
-              target="_blank"
-            >
-              WhatsApp
-            </a>
-          )}
         </div>
 
         <p className="aviso-legal">

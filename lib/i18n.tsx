@@ -742,6 +742,9 @@ const TRADUCOES: Traducoes = {
   'edp.erroEliminarConta': { pt: 'Erro ao eliminar a conta.', en: 'Error deleting the account.' },
   'edp.erroEnviarFoto': { pt: 'Erro ao enviar a foto: ', en: 'Error uploading the photo: ' },
   'edp.previaTexto': { pt: 'Pré-visualização — é assim que a foto vai ficar (recortada em quadrado).', en: "Preview — this is how the photo will look (cropped to a square)." },
+  'crop.instrucoes': { pt: 'Arrasta para posicionar, usa o zoom para ajustar.', en: 'Drag to reposition, use zoom to adjust.' },
+  'crop.usarFoto': { pt: 'Usar esta foto', en: 'Use this photo' },
+  'crop.cancelar': { pt: 'Cancelar', en: 'Cancel' },
 
   // Secções visíveis
   'secc.aCarregar': { pt: 'A carregar...', en: 'Loading...' },

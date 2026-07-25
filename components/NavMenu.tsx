@@ -11,6 +11,7 @@ export default function NavMenu() {
   const { t } = useLocale()
   const [autenticado, setAutenticado] = useState<boolean | null>(null)
   const [ehProdutor, setEhProdutor] = useState(false)
+  const [ehAdmin, setEhAdmin] = useState(false)
   const [mercadoAberto, setMercadoAberto] = useState(false)
   const [menuMobileAberto, setMenuMobileAberto] = useState(false)
   const [ehMobile, setEhMobile] = useState(false)
@@ -47,6 +48,15 @@ export default function NavMenu() {
       setEhProdutor(!!produtor)
     }
 
+    async function verificarAdmin(userId: string) {
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('eh_admin')
+        .eq('user_id', userId)
+        .maybeSingle()
+      setEhAdmin(!!perfil?.eh_admin)
+    }
+
     async function carregarSeccoes(userId: string) {
       const { data } = await supabase
         .from('preferencias_secoes')
@@ -73,6 +83,7 @@ export default function NavMenu() {
       setAutenticado(!!data.user)
       if (data.user) {
         verificarProdutor(data.user.id)
+        verificarAdmin(data.user.id)
         carregarSeccoes(data.user.id)
       }
     })
@@ -81,9 +92,11 @@ export default function NavMenu() {
       setAutenticado(!!session?.user)
       if (session?.user) {
         verificarProdutor(session.user.id)
+        verificarAdmin(session.user.id)
         carregarSeccoes(session.user.id)
       } else {
         setEhProdutor(false)
+        setEhAdmin(false)
       }
     })
 
@@ -234,6 +247,9 @@ export default function NavMenu() {
               <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
             )}
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 {t('nav.meuPerfil')}</a>
+            {ehAdmin && (
+              <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>🛠️ {t('nav.admin')}</a>
+            )}
             <SinoNotificacoes />
           </div>
         )}
@@ -243,6 +259,9 @@ export default function NavMenu() {
               <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
             )}
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>👤 {t('nav.meuPerfil')}</a>
+            {ehAdmin && (
+              <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}>🛠️ {t('nav.admin')}</a>
+            )}
           </div>
         )}
 

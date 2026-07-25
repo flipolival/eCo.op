@@ -188,6 +188,19 @@ const TRADUCOES: Traducoes = {
   'admincoop.rejeitar': { pt: 'Rejeitar', en: 'Reject' },
   'admincoop.aProcessar': { pt: 'A processar...', en: 'Processing...' },
   'admincoop.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
+
+  // Chatbot de ajuda
+  'chat.titulo': { pt: 'Ajuda eCo.op', en: 'eCo.op Help' },
+  'chat.abrir': { pt: 'Abrir ajuda', en: 'Open help' },
+  'chat.boasVindas': {
+    pt: 'Olá! Posso ajudar-te a navegar na eCo.op. Pergunta-me, por exemplo: "como vendo produtos?", "o que são boletos?", ou "como funciona a cooperativa?"',
+    en: 'Hi! I can help you navigate eCo.op. Ask me things like: "how do I sell products?", "what are boletos?", or "how does the cooperative work?"',
+  },
+  'chat.naoEntendi': {
+    pt: 'Não tenho a certeza sobre isso. Podes tentar perguntar de outra forma, ou explorar o menu principal — Mercado, Banco de Serviços, Biblioteca de Coisas, Roteiro de Materiais, Fórum e Perfil.',
+    en: "I'm not sure about that. Try asking differently, or explore the main menu — Marketplace, Service Bank, Library of Things, Materials Route, Forum, and Profile.",
+  },
+  'chat.placeholder': { pt: 'Escreve a tua pergunta...', en: 'Type your question...' },
   'produtos.categoria': { pt: 'Categoria', en: 'Category' },
   'produtos.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
   'produtos.localidade': { pt: 'Localidade', en: 'Location' },

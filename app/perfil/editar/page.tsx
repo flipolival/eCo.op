@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { useLocale } from '@/lib/i18n'
-import { redimensionarParaQuadrado } from '@/lib/imagem'
+import RecortarFoto from '@/components/RecortarFoto'
 
 export default function EditarPerfilPage() {
   const [cooperativasSugeridas, setCooperativasSugeridas] = useState<string[]>([])
@@ -21,6 +21,7 @@ export default function EditarPerfilPage() {
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
   const [novaFoto, setNovaFoto] = useState<File | null>(null)
   const [previaFoto, setPreviaFoto] = useState<string | null>(null)
+  const [ficheiroParaRecortar, setFicheiroParaRecortar] = useState<File | null>(null)
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
   const [regiaoInicial, setRegiaoInicial] = useState<PontoMapa[] | null>(null)
   const [souCooperativa, setSouCooperativa] = useState(false)
@@ -90,14 +91,14 @@ export default function EditarPerfilPage() {
     const supabase = createClient()
 
     // Se foi escolhida uma foto nova, faz o upload e substitui o URL guardado
+    // (novaFoto já vem recortada pelo RecortarFoto).
     let novoFotoUrl = fotoUrl
     if (novaFoto) {
-      const fotoRedimensionada = await redimensionarParaQuadrado(novaFoto)
       const nomeFicheiro = `${userId}/${Date.now()}.jpg`
 
       const { error: erroUploadFoto } = await supabase.storage
         .from('avatares')
-        .upload(nomeFicheiro, fotoRedimensionada)
+        .upload(nomeFicheiro, novaFoto)
 
       if (erroUploadFoto) {
         setErro(t('edp.erroEnviarFoto') + erroUploadFoto.message)
@@ -190,14 +191,14 @@ export default function EditarPerfilPage() {
     router.push('/')
   }
 
-  async function aoEscolherFoto(ficheiro: File | null) {
-    setNovaFoto(ficheiro)
-    if (ficheiro) {
-      const redimensionada = await redimensionarParaQuadrado(ficheiro)
-      setPreviaFoto(URL.createObjectURL(redimensionada))
-    } else {
-      setPreviaFoto(null)
-    }
+  function aoEscolherFoto(ficheiro: File | null) {
+    if (ficheiro) setFicheiroParaRecortar(ficheiro)
+  }
+
+  function aoConfirmarRecorte(ficheiroFinal: File) {
+    setNovaFoto(ficheiroFinal)
+    setPreviaFoto(URL.createObjectURL(ficheiroFinal))
+    setFicheiroParaRecortar(null)
   }
 
   if (loading) return <p>{t('edp.aCarregar')}</p>
@@ -208,18 +209,20 @@ export default function EditarPerfilPage() {
       <p>{t('edp.subtitulo')}</p>
 
       <form onSubmit={handleSubmit} className="form">
-        {(previaFoto || fotoUrl) && (
+        {ficheiroParaRecortar && (
+          <RecortarFoto
+            ficheiro={ficheiroParaRecortar}
+            onConfirmar={aoConfirmarRecorte}
+            onCancelar={() => setFicheiroParaRecortar(null)}
+          />
+        )}
+        {!ficheiroParaRecortar && (previaFoto || fotoUrl) && (
           <div>
             <img
               src={previaFoto || fotoUrl || ''}
               alt="Foto de perfil"
               style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%' }}
             />
-            {previaFoto && (
-              <p style={{ fontSize: '0.8rem', color: 'var(--texto-suave)', margin: '0.3rem 0 0' }}>
-                {t('edp.previaTexto')}
-              </p>
-            )}
           </div>
         )}
         <label>

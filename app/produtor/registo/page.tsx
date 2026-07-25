@@ -5,17 +5,8 @@ import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { useLocale } from '@/lib/i18n'
-import { redimensionarParaQuadrado } from '@/lib/imagem'
+import RecortarFoto from '@/components/RecortarFoto'
 
-async function processarEscolhaFoto(ficheiro: File | null, setFoto: (f: File | null) => void, setPrevia: (s: string | null) => void) {
-  setFoto(ficheiro)
-  if (ficheiro) {
-    const redimensionada = await redimensionarParaQuadrado(ficheiro)
-    setPrevia(URL.createObjectURL(redimensionada))
-  } else {
-    setPrevia(null)
-  }
-}
 
 export default function RegistoProdutorPage() {
   const [cooperativasSugeridas, setCooperativasSugeridas] = useState<string[]>([])
@@ -36,6 +27,7 @@ export default function RegistoProdutorPage() {
   const [telefone, setTelefone] = useState('')
   const [foto, setFoto] = useState<File | null>(null)
   const [previaFoto, setPreviaFoto] = useState<string | null>(null)
+  const [ficheiroParaRecortar, setFicheiroParaRecortar] = useState<File | null>(null)
   const [mensagem, setMensagem] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -108,12 +100,11 @@ export default function RegistoProdutorPage() {
     // contrário, a pessoa pode adicionar uma foto mais tarde a partir do
     // painel de produtor, depois de confirmar o email.
     if (foto && authData.session) {
-      const fotoRedimensionada = await redimensionarParaQuadrado(foto)
       const nomeFicheiro = `${authData.user.id}/${Date.now()}.jpg`
 
       const { error: erroUploadFoto } = await supabase.storage
         .from('avatares')
-        .upload(nomeFicheiro, fotoRedimensionada)
+        .upload(nomeFicheiro, foto)
 
       if (!erroUploadFoto) {
         const { data: urlPublica } = supabase.storage.from('avatares').getPublicUrl(nomeFicheiro)
@@ -208,14 +199,18 @@ export default function RegistoProdutorPage() {
           <input
             type="file"
             accept="image/*"
-            onChange={(e) => processarEscolhaFoto(e.target.files?.[0] || null, setFoto, setPreviaFoto)}
+            onChange={(e) => e.target.files?.[0] && setFicheiroParaRecortar(e.target.files[0])}
           />
         </label>
-        {previaFoto && (
-          <div>
-            <img src={previaFoto} alt="" style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%' }} />
-            <p style={{ fontSize: '0.8rem', color: 'var(--texto-suave)', margin: '0.3rem 0 0' }}>{t('edp.previaTexto')}</p>
-          </div>
+        {ficheiroParaRecortar && (
+          <RecortarFoto
+            ficheiro={ficheiroParaRecortar}
+            onConfirmar={(f) => { setFoto(f); setPreviaFoto(URL.createObjectURL(f)); setFicheiroParaRecortar(null) }}
+            onCancelar={() => setFicheiroParaRecortar(null)}
+          />
+        )}
+        {!ficheiroParaRecortar && previaFoto && (
+          <img src={previaFoto} alt="" style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%' }} />
         )}
 
         <button type="submit" className="btn btn-primary" disabled={loading}>

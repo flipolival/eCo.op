@@ -367,6 +367,11 @@ export default function BancoServicosPage() {
                   <p className="produto-local" style={{ padding: '0 1rem 1rem' }}>
                     Por: <a href={`/utilizadores/${servico.user_id}`}>{servico.perfis?.nome_exibicao || 'Utilizador'}</a>
                   </p>
+                  {(servico.perfis as any)?.cooperativa_nome && (servico.perfis as any)?.cooperativa_confirmada && (
+                    <p style={{ padding: '0 1rem 1rem', margin: 0, fontSize: '0.8rem', color: 'var(--verde-oliva)' }}>
+                      {t('coop.rotulo')}: {(servico.perfis as any).cooperativa_nome}
+                    </p>
+                  )}
                   {userId === servico.user_id && (
                     <a
                       href={`/banco-servicos/${servico.id}/editar`}

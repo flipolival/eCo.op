@@ -427,6 +427,11 @@ export default function CadeiaCircularPage() {
                   <p className="produto-local" style={{ padding: '0 1rem 1rem' }}>
                     Por: <a href={`/utilizadores/${material.user_id}`}>{material.perfis?.nome_exibicao || 'Utilizador'}</a>
                   </p>
+                  {(material.perfis as any)?.cooperativa_nome && (material.perfis as any)?.cooperativa_confirmada && (
+                    <p style={{ padding: '0 1rem 1rem', margin: 0, fontSize: '0.8rem', color: 'var(--verde-oliva)' }}>
+                      {t('coop.rotulo')}: {(material.perfis as any).cooperativa_nome}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

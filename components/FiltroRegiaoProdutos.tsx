@@ -181,7 +181,7 @@ export default function FiltroRegiaoProdutos({ produtos, temFiltros, termoPesqui
           A mostrar apenas produtos de produtores dentro da região desenhada ({listaAMostrar.length} produto(s)).
           {semLocalizacao > 0 && ` Não foi possível localizar ${semLocalizacao} produtor(es) no mapa, por isso não entram neste filtro.`}
           {' '}
-          <a href={ehProdutor ? '/produtor/dashboard' : '/perfil/editar'}>Editar a minha região</a>
+          <a href="/perfil/editar">Editar a minha região</a>
         </p>
       )}
 

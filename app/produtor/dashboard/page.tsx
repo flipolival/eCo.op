@@ -6,6 +6,7 @@ import type { Produto, Categoria, PontoMapa } from '@/lib/supabase'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { useLocale } from '@/lib/i18n'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
+import { IconeInfo } from '@/components/Icones'
 
 export default function DashboardProdutorPage() {
   const { t } = useLocale()
@@ -915,7 +916,7 @@ export default function DashboardProdutorPage() {
         </a>
       </div>
       <p style={{ marginTop: '0.75rem', fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-        ℹ️ {t('prod.editarRegiaoFotoAviso')} <a href="/perfil/editar">{t('prod.editarPerfilLink')}</a>.
+        <IconeInfo /> {t('prod.editarRegiaoFotoAviso')} <a href="/perfil/editar">{t('prod.editarPerfilLink')}</a>.
       </p>
     </section>
   )

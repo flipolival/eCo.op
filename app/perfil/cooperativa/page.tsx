@@ -8,6 +8,7 @@ export default function CooperativaPage() {
   const { t } = useLocale()
   const [cooperativaNome, setCooperativaNome] = useState<string | null>(null)
   const [confirmada, setConfirmada] = useState(false)
+  const [membros, setMembros] = useState<{ user_id: string; nome_exibicao: string }[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -27,6 +28,16 @@ export default function CooperativaPage() {
 
       setCooperativaNome(perfil?.cooperativa_nome || null)
       setConfirmada(!!perfil?.cooperativa_confirmada)
+
+      if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
+        const { data: lista } = await supabase
+          .from('perfis')
+          .select('user_id, nome_exibicao')
+          .ilike('cooperativa_nome', perfil.cooperativa_nome)
+          .eq('cooperativa_confirmada', true)
+        setMembros(lista || [])
+      }
+
       setLoading(false)
     }
     carregar()
@@ -56,6 +67,31 @@ export default function CooperativaPage() {
             <p className="form-mensagem">{t('coop.aguardaAdmin')}</p>
           )}
         </div>
+      )}
+
+      {confirmada && (
+        <>
+          <a
+            href={`/produtos/cooperativa/${encodeURIComponent(cooperativaNome!)}`}
+            className="btn btn-primary"
+            style={{ marginTop: '1rem', display: 'inline-block' }}
+          >
+            {t('coop.verProdutos')}
+          </a>
+
+          <h2 style={{ marginTop: '2rem' }}>{t('coop.membrosTitulo')}</h2>
+          {membros.length === 0 ? (
+            <p className="empty-state">{t('coop.semMembros')}</p>
+          ) : (
+            <ul className="forum-lista-respostas">
+              {membros.map((m) => (
+                <li key={m.user_id} className="forum-resposta">
+                  <a href={`/utilizadores/${m.user_id}`}>{m.nome_exibicao}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
 
       <a href="/perfil" className="btn btn-secondary" style={{ marginTop: '1rem' }}>{t('coop.voltarPerfil')}</a>

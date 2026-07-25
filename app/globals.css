@@ -1,12 +1,13 @@
 :root {
   --verde-oliva: #6b7a3d;
-  --verde-escuro: #333a1f;
+  --verde-escuro: #2b3018;
   --terra: #c1633b;
+  --terra-suave: rgba(193, 99, 59, 0.16);
   --creme: rgba(107, 122, 61, 0.1);
-  --creme-escuro: rgba(107, 122, 61, 0.18);
+  --creme-escuro: rgba(107, 122, 61, 0.2);
   --texto: #1c1b17;
-  --texto-suave: #6b6a5d;
-  --borda: #ddd9c9;
+  --texto-suave: #56554a;
+  --borda: #d3cdb4;
   --sucesso: #3d6b3d;
   --sucesso-bg: #e9f2e6;
   --erro: #a4472a;
@@ -49,7 +50,7 @@ h1, h2, h3 {
   align-items: center;
   padding: 1rem 2rem;
   border-bottom: 1px solid var(--borda);
-  background: var(--creme);
+  background: var(--terra-suave);
   position: relative;
 }
 
@@ -566,7 +567,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
     right: 0;
     max-height: calc(100vh - 3.5rem);
     overflow-y: auto;
-    background: var(--creme);
+    background: var(--terra-suave);
     border-bottom: 1px solid var(--borda);
     padding: 1rem;
     z-index: 9999;
@@ -617,7 +618,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   bottom: 0;
   left: 0;
   right: 0;
-  background: var(--creme);
+  background: var(--terra-suave);
   border-top: 1px solid var(--borda);
   box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
   z-index: 90;

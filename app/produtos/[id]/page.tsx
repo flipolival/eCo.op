@@ -129,7 +129,13 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
             </p>
           </div>
           <p>{produtor?.localidade}</p>
-          {cooperativa && <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}><T k="coop.rotulo" />: {cooperativa}</p>}
+          {cooperativa && (
+            <p style={{ fontSize: '0.85rem' }}>
+              <a href={`/produtos/cooperativa/${encodeURIComponent(cooperativa)}`} style={{ color: 'var(--verde-oliva)' }}>
+                <T k="coop.rotulo" />: {cooperativa}
+              </a>
+            </p>
+          )}
           {produtor?.id && (
             <a className="btn btn-secondary" href={`/produtores/${produtor.id}`}>
               <T k="produtos.verPerfil" />

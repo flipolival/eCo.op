@@ -175,6 +175,7 @@ const TRADUCOES: Traducoes = {
   'coop.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
   'coop.badgeMembro': { pt: 'Membro confirmado de', en: 'Confirmed member of' },
   'coop.rotulo': { pt: 'Cooperativa', en: 'Cooperative' },
+  'coopprod.semProdutos': { pt: 'Esta cooperativa ainda não tem produtos publicados.', en: "This cooperative doesn't have any published products yet." },
   'coop.aguardaAdmin': { pt: 'A aguardar confirmação de um administrador.', en: 'Awaiting confirmation from an administrator.' },
 
   // Administração — cooperativas

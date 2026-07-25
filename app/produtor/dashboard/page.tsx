@@ -18,6 +18,7 @@ export default function DashboardProdutorPage() {
   const [aGuardarRegiao, setAGuardarRegiao] = useState(false)
   const [regiaoGuardada, setRegiaoGuardada] = useState(false)
   const [mostrarFormAdicionar, setMostrarFormAdicionar] = useState(false)
+  const [encomendasPendentes, setEncomendasPendentes] = useState<any[]>([])
 
   // Formulário de novo produto
   const [titulo, setTitulo] = useState('')
@@ -87,6 +88,27 @@ export default function DashboardProdutorPage() {
           .eq('produtor_id', produtor.id)
           .order('criado_em', { ascending: false })
         setProdutos((listaProdutos as Produto[]) || [])
+
+        const { data: listaEncomendas } = await supabase
+          .from('encomendas')
+          .select('*, produtos(titulo)')
+          .eq('produtor_id', produtor.id)
+          .eq('estado', 'pendente')
+          .order('criado_em', { ascending: false })
+
+        const listaComPerfis = listaEncomendas || []
+        const idsCompradores = [...new Set(listaComPerfis.map((e: any) => e.comprador_id))]
+        if (idsCompradores.length > 0) {
+          const { data: perfisCompradores } = await supabase
+            .from('perfis')
+            .select('user_id, nome_exibicao')
+            .in('user_id', idsCompradores)
+          const mapaPerfis = new Map((perfisCompradores || []).map((p: any) => [p.user_id, p]))
+          for (const enc of listaComPerfis) {
+            enc.perfilComprador = mapaPerfis.get(enc.comprador_id)
+          }
+        }
+        setEncomendasPendentes(listaComPerfis)
       }
 
       const { data: listaCategorias } = await supabase
@@ -418,19 +440,44 @@ export default function DashboardProdutorPage() {
     <section className="dashboard">
       <h1>{t('prod.painel')}</h1>
 
-      <div className="forum-header" style={{ marginTop: '-1rem' }}>
-        <p></p>
-        <a href="/produtor/encomendas" className="btn btn-primary">Ver encomendas recebidas</a>
+      <div className="dashboard-novo-produto">
+        <h2>{t('prod.encomendasPorTratar')}</h2>
+        {encomendasPendentes.length === 0 && <p className="empty-state">{t('prod.semEncomendasPendentes')}</p>}
+        {encomendasPendentes.length > 0 && (
+          <ul className="forum-lista-respostas">
+            {encomendasPendentes.map((enc) => (
+              <li key={enc.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <span>
+                  <strong>{enc.produtos?.titulo || t('prod.disponiveis')}</strong>
+                  {' · '}
+                  {t('prod.de')} {enc.perfilComprador?.nome_exibicao || t('prod.utilizador')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <a href="/produtor/encomendas" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
+          {t('prod.verTodasEncomendas')}
+        </a>
       </div>
 
-      <div className="dashboard-novo-produto">
-        <h2>{t('prod.adicionarProduto')}</h2>
-        {!mostrarFormAdicionar ? (
-          <button type="button" className="btn btn-primary" onClick={() => setMostrarFormAdicionar(true)}>
-            + {t('prod.adicionarProduto')}
-          </button>
-        ) : (
-        <form onSubmit={adicionarProduto} className="form">
+
+
+      <div className="dashboard-lista">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <h2 style={{ margin: 0 }}>{t('prod.meusProdutos')}</h2>
+          {!mostrarFormAdicionar ? (
+            <button type="button" className="btn btn-primary" onClick={() => setMostrarFormAdicionar(true)}>
+              + {t('prod.adicionarProduto')}
+            </button>
+          ) : (
+            <button type="button" className="btn btn-secondary" onClick={() => setMostrarFormAdicionar(false)}>
+              {t('prod.cancelar')}
+            </button>
+          )}
+        </div>
+        {mostrarFormAdicionar && (
+<form onSubmit={adicionarProduto} className="form">
           <label>
             {t('prod.tituloProduto')}
             <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
@@ -603,10 +650,6 @@ export default function DashboardProdutorPage() {
           </button>
         </form>
         )}
-      </div>
-
-      <div className="dashboard-lista">
-        <h2>{t('prod.meusProdutos')}</h2>
         {produtos.length === 0 && <p>{t('prod.aindaNaoTens')}</p>}
         <ul className="dashboard-produtos-lista">
           {produtos.map((produto: any) => (

@@ -136,12 +136,8 @@ export default function RegistoProdutorPage() {
           <input value={nomeNegocio} onChange={(e) => setNomeNegocio(e.target.value)} />
         </label>
         <label>
-          {t('regp.localidade')}
-          <input value={localidade} onChange={(e) => setLocalidade(e.target.value)} required />
-        </label>
-        <label>
           {t('regp.regiaoAtuacao')}
-          <DesenharRegiaoMapa onChange={setRegiao} />
+          <DesenharRegiaoMapa onChange={setRegiao} localidade={localidade} onLocalidadeChange={setLocalidade} />
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>
           <input type="checkbox" checked={souCooperativa} onChange={(e) => setSouCooperativa(e.target.checked)} style={{ width: 'auto' }} />

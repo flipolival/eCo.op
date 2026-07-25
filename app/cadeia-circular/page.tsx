@@ -46,11 +46,24 @@ export default function CadeiaCircularPage() {
   const [origemId, setOrigemId] = useState('')
   const [aPublicar, setAPublicar] = useState(false)
   const [erro, setErro] = useState('')
+  const [apenasCooperativa, setApenasCooperativa] = useState(false)
+  const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
 
   async function carregar() {
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     setUserId(userData.user?.id || null)
+
+    if (userData.user) {
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('cooperativa_nome, cooperativa_confirmada')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+      if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
+        setMinhaCooperativa(perfil.cooperativa_nome)
+      }
+    }
 
     const { data } = await supabase
       .from('materiais_circulares')
@@ -123,6 +136,7 @@ export default function CadeiaCircularPage() {
         localidade: localidade.trim() || null,
         regiao: regiao.length >= 3 ? regiao : null,
         origem_id: origemId || null,
+        visivel_apenas_cooperativa: apenasCooperativa,
       })
       .select('*')
       .single()
@@ -342,6 +356,24 @@ export default function CadeiaCircularPage() {
             {t('roteiro.fotoOpcional')}
             <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
           </label>
+
+          {minhaCooperativa && (
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
+              <input
+                type="checkbox"
+                checked={apenasCooperativa}
+                onChange={(e) => setApenasCooperativa(e.target.checked)}
+                style={{ width: 'auto', marginTop: '0.2rem' }}
+              />
+              <span>
+                {t('coop.apenasCooperativa')}
+                <br />
+                <small style={{ color: 'var(--texto-suave)' }}>
+                  {t('coop.apenasCooperativaDesc')} {minhaCooperativa} {t('coop.apenasCooperativaDesc2')}
+                </small>
+              </span>
+            </label>
+          )}
 
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
             {aPublicar ? t('roteiro.aPublicar') : t('roteiro.publicar')}

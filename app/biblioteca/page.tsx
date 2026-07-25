@@ -29,6 +29,8 @@ export default function BibliotecaPage() {
   const [itens, setItens] = useState<ItemBiblioteca[]>([])
   const [categorias, setCategorias] = useState(CATEGORIAS_BASE)
   const [loading, setLoading] = useState(true)
+  const [apenasCooperativa, setApenasCooperativa] = useState(false)
+  const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
   const [filtroCategoria, setFiltroCategoria] = useState('')
   const [pesquisa, setPesquisa] = useState('')
   const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
@@ -56,6 +58,15 @@ export default function BibliotecaPage() {
 
       const d = await obterDiasSemUso(userData.user.id)
       setDiasSemUso(d)
+
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('cooperativa_nome, cooperativa_confirmada')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+      if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
+        setMinhaCooperativa(perfil.cooperativa_nome)
+      }
     }
 
     const { data } = await supabase
@@ -120,6 +131,7 @@ export default function BibliotecaPage() {
         foto_url: fotoUrl,
         taxa_desgaste: parseFloat(taxaDesgaste) || 0,
         tipo_taxa: tipoTaxa,
+        visivel_apenas_cooperativa: apenasCooperativa,
       })
       .select('*')
       .single()
@@ -274,6 +286,23 @@ export default function BibliotecaPage() {
             {t('bib.fotoOpcional')}
             <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
           </label>
+          {minhaCooperativa && (
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
+              <input
+                type="checkbox"
+                checked={apenasCooperativa}
+                onChange={(e) => setApenasCooperativa(e.target.checked)}
+                style={{ width: 'auto', marginTop: '0.2rem' }}
+              />
+              <span>
+                {t('coop.apenasCooperativa')}
+                <br />
+                <small style={{ color: 'var(--texto-suave)' }}>
+                  {t('coop.apenasCooperativaDesc')} {minhaCooperativa} {t('coop.apenasCooperativaDesc2')}
+                </small>
+              </span>
+            </label>
+          )}
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
             {aPublicar ? t('bib.aPublicar') : t('bib.publicarItem')}
           </button>

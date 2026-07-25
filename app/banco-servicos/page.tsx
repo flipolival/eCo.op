@@ -36,6 +36,8 @@ export default function BancoServicosPage() {
   const [servicos, setServicos] = useState<ServicoBoleto[]>([])
   const [categorias, setCategorias] = useState(CATEGORIAS_BASE)
   const [loading, setLoading] = useState(true)
+  const [apenasCooperativa, setApenasCooperativa] = useState(false)
+  const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
   const [filtroCategoria, setFiltroCategoria] = useState('')
   const [pesquisa, setPesquisa] = useState('')
   const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
@@ -64,6 +66,15 @@ export default function BancoServicosPage() {
 
       const d = await obterDiasSemUso(userData.user.id)
       setDiasSemUso(d)
+
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('cooperativa_nome, cooperativa_confirmada')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+      if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
+        setMinhaCooperativa(perfil.cooperativa_nome)
+      }
     }
 
     const { data } = await supabase
@@ -129,6 +140,7 @@ export default function BancoServicosPage() {
         boletos_por_hora: VALOR_FIXO_HORA,
         disponibilidade_horas: parseInt(horasSemana) || 0,
         disponibilidade_minutos: parseInt(minutosSemana) || 0,
+        visivel_apenas_cooperativa: apenasCooperativa,
       })
       .select('*')
       .single()
@@ -300,6 +312,24 @@ export default function BancoServicosPage() {
           </label>
 
           <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />
+
+          {minhaCooperativa && (
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
+              <input
+                type="checkbox"
+                checked={apenasCooperativa}
+                onChange={(e) => setApenasCooperativa(e.target.checked)}
+                style={{ width: 'auto', marginTop: '0.2rem' }}
+              />
+              <span>
+                {t('coop.apenasCooperativa')}
+                <br />
+                <small style={{ color: 'var(--texto-suave)' }}>
+                  {t('coop.apenasCooperativaDesc')} {minhaCooperativa} {t('coop.apenasCooperativaDesc2')}
+                </small>
+              </span>
+            </label>
+          )}
 
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
             {aPublicar ? t('banco.aPublicar') : t('banco.publicarServico')}

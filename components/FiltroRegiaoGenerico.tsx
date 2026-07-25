@@ -145,7 +145,7 @@ export default function FiltroRegiaoGenerico<T>({
           </button>
         )}
         {!aCarregarPerfil && !minhaRegiao && (
-          <a href="/perfil/editar" className="btn btn-secondary" title="Define a tua região para poderes usar este atalho">
+          <a href="/perfil/editar" className="btn btn-secondary" style={{ fontSize: '0.95rem' }} title="Define a tua região para poderes usar este atalho">
             Definir a minha região no perfil
           </a>
         )}

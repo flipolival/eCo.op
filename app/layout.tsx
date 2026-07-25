@@ -6,6 +6,7 @@ import RegistoServiceWorker from '@/components/RegistoServiceWorker'
 import AvisoAtivarPush from '@/components/AvisoAtivarPush'
 import BotaoVoltar from '@/components/BotaoVoltar'
 import RodapeApp from '@/components/RodapeApp'
+import ChatbotAjuda from '@/components/ChatbotAjuda'
 import { LocaleProvider } from '@/lib/i18n'
 
 export const metadata: Metadata = {
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <RodapeApp />
+          <ChatbotAjuda />
         </LocaleProvider>
       </body>
     </html>

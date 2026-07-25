@@ -65,6 +65,22 @@ export default function ProdutosGrid({
           </div>
           <div className="produto-info">
             <h3>{produto.titulo}</h3>
+            {produto.produtores && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', margin: '0.2rem 0' }}>
+                {produto.produtores.foto_url ? (
+                  <img
+                    src={produto.produtores.foto_url}
+                    alt=""
+                    style={{ width: '1.6rem', height: '1.6rem', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                  />
+                ) : (
+                  <span style={{ width: '1.6rem', height: '1.6rem', borderRadius: '50%', background: 'var(--borda)', flexShrink: 0, display: 'inline-block' }} />
+                )}
+                <span style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                  {produto.produtores.nome_negocio || produto.produtores.nome}
+                </span>
+              </div>
+            )}
             {produto.categorias && produto.categorias.length > 0 && (
               <div className="forum-categorias" style={{ margin: '0.25rem 0' }}>
                 {produto.categorias.map((cat) => (

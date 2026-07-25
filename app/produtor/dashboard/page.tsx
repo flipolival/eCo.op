@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import type { Produto, Categoria, PontoMapa } from '@/lib/supabase'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { useLocale } from '@/lib/i18n'
+import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 
 export default function DashboardProdutorPage() {
   const { t } = useLocale()
@@ -624,6 +625,16 @@ export default function DashboardProdutorPage() {
             </div>
             {categorias.length === 0 && <p className="form-mensagem">{t('prod.semCategorias')}</p>}
           </label>
+          <NovaCategoriaGenerica
+            tabela="categorias"
+            colunaValor="slug"
+            pequeno
+            onCriada={async () => {
+              const supabase = createClient()
+              const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
+              setCategorias((listaCategorias as Categoria[]) || [])
+            }}
+          />
           <label>
             {t('prod.infoEntrega')}
             <input
@@ -801,6 +812,16 @@ export default function DashboardProdutorPage() {
                       ))}
                     </div>
                   </label>
+                  <NovaCategoriaGenerica
+                    tabela="categorias"
+                    colunaValor="slug"
+                    pequeno
+                    onCriada={async () => {
+                      const supabase = createClient()
+                      const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
+                      setCategorias((listaCategorias as Categoria[]) || [])
+                    }}
+                  />
                   <label>
                     {t('prod.infoEntrega')}
                     <input

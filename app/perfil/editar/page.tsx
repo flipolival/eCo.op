@@ -281,7 +281,7 @@ export default function EditarPerfilPage() {
         <p>{t('edp.eliminarContaAviso')}</p>
         <button
           className="btn btn-secondary"
-          style={{ borderColor: '#b5652a', color: '#b5652a' }}
+          style={{ borderColor: '#c1633b', color: '#c1633b' }}
           onClick={handleEliminarConta}
           disabled={aEliminar}
         >

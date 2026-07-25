@@ -186,7 +186,7 @@ export default function EditarServicoPage() {
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('bse.aGuardar') : t('bse.guardarAlteracoes')}
           </button>
-          <button type="button" className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={eliminarServico}>
+          <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: '#c1633b' }} onClick={eliminarServico}>
             {t('bse.eliminarServico')}
           </button>
         </div>

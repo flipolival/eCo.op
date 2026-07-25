@@ -149,7 +149,7 @@ export default function TrocasCadeiaCircularPage() {
             {troca.estado === 'pendente' && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>{t('rmt.aceitar')}</button>
-                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('rmt.recusar')}</button>
+                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: '#c1633b' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('rmt.recusar')}</button>
               </div>
             )}
             {troca.estado === 'aceite' && (
@@ -187,7 +187,7 @@ export default function TrocasCadeiaCircularPage() {
                     {t('rmt.confirmarRecebi')}
                   </button>
                 )}
-                <button className="btn btn-secondary" style={{ color: '#b5652a', borderColor: '#b5652a' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
+                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: '#c1633b' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
                   {t('rmt.cancelar')}
                 </button>
               </div>

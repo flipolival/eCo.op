@@ -611,7 +611,7 @@ export default function DashboardProdutorPage() {
           </label>
           <label>
             {t('prod.categorias')}
-            <div className="checkbox-grupo" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
+            <div className="checkbox-grupo" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', marginTop: '0.4rem' }}>
               {categorias.map((cat) => (
                 <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                   <input
@@ -622,19 +622,19 @@ export default function DashboardProdutorPage() {
                   {cat.nome}
                 </label>
               ))}
+              <NovaCategoriaGenerica
+                tabela="categorias"
+                colunaValor="slug"
+                pequeno
+                onCriada={async () => {
+                  const supabase = createClient()
+                  const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
+                  setCategorias((listaCategorias as Categoria[]) || [])
+                }}
+              />
             </div>
             {categorias.length === 0 && <p className="form-mensagem">{t('prod.semCategorias')}</p>}
           </label>
-          <NovaCategoriaGenerica
-            tabela="categorias"
-            colunaValor="slug"
-            pequeno
-            onCriada={async () => {
-              const supabase = createClient()
-              const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-              setCategorias((listaCategorias as Categoria[]) || [])
-            }}
-          />
           <label>
             {t('prod.infoEntrega')}
             <input
@@ -911,10 +911,10 @@ export default function DashboardProdutorPage() {
         <a href="/produtos/pedidos" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
           Ver lista de produtos pedidos pela comunidade →
         </a>
-        <p style={{ marginTop: '0.75rem' }}>
-          {t('prod.editarRegiaoFotoAviso')} <a href="/perfil/editar">{t('prod.editarPerfilLink')}</a>.
-        </p>
       </div>
+      <p style={{ marginTop: '0.75rem', fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
+        ℹ️ {t('prod.editarRegiaoFotoAviso')} <a href="/perfil/editar">{t('prod.editarPerfilLink')}</a>.
+      </p>
     </section>
   )
 }

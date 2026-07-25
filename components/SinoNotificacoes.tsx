@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
+import { IconeSino } from './Icones'
 import { createClient } from '@/lib/supabase'
 import type { Notificacao } from '@/lib/supabase'
 
@@ -112,7 +113,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
           }}
           aria-label="Notificações"
         >
-          🔔 Notificações
+          <IconeSino /> Notificações
           {naoLidas > 0 && (
             <span
               style={{
@@ -141,7 +142,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
           }}
           aria-label="Notificações"
         >
-          🔔
+          <IconeSino />
           {naoLidas > 0 && (
             <span
               style={{

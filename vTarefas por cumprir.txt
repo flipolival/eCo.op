@@ -1,16 +1,7 @@
-_possibilidade de alguma gestão de tamanho de foto de logo;
-_o utilizador, mesmo não registado pode ver produtos, mas quando clica no produtor não vê a foto de perfil do produtor
-_não existir opção de ovos
-_no detalhe parece que não gosta da duzia, fica a aparecer como unspecified
-_possibilidade de quando se pica no produto poder aparecer mais q uma foto
+- No meu painel de produtor deve constar: as encomendas recebidas, os meus produtos (com um botão para o formulário "adiconar novo produto"). A região de atuação deve ser mudada em "editar perfil"
+- Continua a não aparecer a foto do produtor, nem tenho a possibilidade de gerir o tamanho de foto de perfil. Resolver
+- A foto de perfil, no cartão, deve ter metade do tamanho
 
-- Recuperar botão "sou produtor"
-
-- Mercado: adicionar gramas (medida)
-
-- Texto inicial "construir" por "contribuir"; despesas comuns">"...partilhadas"
-
-- Criar comunidades por cooperativa, assim podia falar com a malta da regenerativa para se inscrever e criar o seu perfil, assim dava para ter um cantinho nosso. Mas ao mesmo tempo dar para ver os produtos das outras pessoas das outras coops. Ou uma tag com o nome da coop.
 
 - Criar propaganda
 

@@ -434,6 +434,8 @@ const TRADUCOES: Traducoes = {
   'prod.editar': { pt: 'Editar', en: 'Edit' },
   'prod.cancelar': { pt: 'Cancelar', en: 'Cancel' },
   'prod.regiaoAtuacao': { pt: 'Região de atuação', en: 'Service area' },
+  'prod.editarRegiaoFotoAviso': { pt: 'Para mudar a tua região de atuação ou a tua foto de perfil, vai a', en: 'To change your service area or your profile photo, go to' },
+  'prod.editarPerfilLink': { pt: 'Editar perfil', en: 'Edit profile' },
   'prod.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
   'prod.guardarAlteracoes': { pt: 'Guardar alterações', en: 'Save changes' },
   'prod.ativo': { pt: 'Ativo', en: 'Active' },

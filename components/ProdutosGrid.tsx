@@ -71,10 +71,10 @@ export default function ProdutosGrid({
                   <img
                     src={produto.produtores.foto_url}
                     alt=""
-                    style={{ width: '1.6rem', height: '1.6rem', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                    style={{ width: '0.8rem', height: '0.8rem', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
                   />
                 ) : (
-                  <span style={{ width: '1.6rem', height: '1.6rem', borderRadius: '50%', background: 'var(--borda)', flexShrink: 0, display: 'inline-block' }} />
+                  <span style={{ width: '0.8rem', height: '0.8rem', borderRadius: '50%', background: 'var(--borda)', flexShrink: 0, display: 'inline-block' }} />
                 )}
                 <span style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
                   {produto.produtores.nome_negocio || produto.produtores.nome}

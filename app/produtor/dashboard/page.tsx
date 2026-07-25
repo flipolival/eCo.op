@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Produto, Categoria, PontoMapa } from '@/lib/supabase'
-import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { useLocale } from '@/lib/i18n'
 
@@ -18,6 +17,7 @@ export default function DashboardProdutorPage() {
   const [regiaoInicial, setRegiaoInicial] = useState<PontoMapa[] | null>(null)
   const [aGuardarRegiao, setAGuardarRegiao] = useState(false)
   const [regiaoGuardada, setRegiaoGuardada] = useState(false)
+  const [mostrarFormAdicionar, setMostrarFormAdicionar] = useState(false)
 
   // Formulário de novo produto
   const [titulo, setTitulo] = useState('')
@@ -441,6 +441,11 @@ export default function DashboardProdutorPage() {
 
       <div className="dashboard-novo-produto">
         <h2>{t('prod.adicionarProduto')}</h2>
+        {!mostrarFormAdicionar ? (
+          <button type="button" className="btn btn-primary" onClick={() => setMostrarFormAdicionar(true)}>
+            + {t('prod.adicionarProduto')}
+          </button>
+        ) : (
         <form onSubmit={adicionarProduto} className="form">
           <label>
             {t('prod.tituloProduto')}
@@ -613,6 +618,7 @@ export default function DashboardProdutorPage() {
             {aEnviar ? t('prod.aPublicar') : t('prod.publicarProduto')}
           </button>
         </form>
+        )}
       </div>
 
       <div className="dashboard-lista">
@@ -843,16 +849,9 @@ export default function DashboardProdutorPage() {
         </ul>
       </div>
 
-      <div className="dashboard-novo-produto">
-        <h2>{t('prod.regiaoAtuacao')}</h2>
-        <form onSubmit={handleGuardarRegiao} className="form">
-          <DesenharRegiaoMapa valorInicial={regiaoInicial} onChange={setRegiao} />
-          <button type="submit" className="btn btn-primary" disabled={aGuardarRegiao}>
-            {aGuardarRegiao ? 'A guardar...' : 'Guardar região'}
-          </button>
-          {regiaoGuardada && <p className="form-mensagem">Região atualizada.</p>}
-        </form>
-      </div>
+      <p style={{ marginTop: '1rem' }}>
+        {t('prod.editarRegiaoFotoAviso')} <a href="/perfil/editar">{t('prod.editarPerfilLink')}</a>.
+      </p>
     </section>
   )
 }

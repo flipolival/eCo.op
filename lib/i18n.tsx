@@ -176,6 +176,7 @@ const TRADUCOES: Traducoes = {
   'coop.verProdutos': { pt: 'Ver produtos desta cooperativa', en: "See this cooperative's products" },
   'coop.membrosTitulo': { pt: 'Membros', en: 'Members' },
   'coop.semMembros': { pt: 'Ainda não há mais membros confirmados.', en: 'No other confirmed members yet.' },
+  'coop.visivelApenasCooperativa': { pt: 'Visível apenas para a minha cooperativa', en: 'Visible only to my cooperative' },
   'coop.apenasCooperativa': { pt: 'Visível apenas para a minha cooperativa', en: 'Visible only to my cooperative' },
   'coop.apenasCooperativaDesc': { pt: 'Só membros confirmados de', en: 'Only confirmed members of' },
   'coop.apenasCooperativaDesc2': { pt: 'vão conseguir ver esta publicação.', en: 'will be able to see this post.' },

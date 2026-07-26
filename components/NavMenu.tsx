@@ -254,6 +254,9 @@ export default function NavMenu() {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
         {autenticado && !ehMobile && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            {!ehProdutor && (
+              <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
+            )}
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconePessoa /> {t('nav.meuPerfil')}</a>
             {ehAdmin && (
               <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconeFerramentas /> {t('nav.admin')}</a>
@@ -263,6 +266,9 @@ export default function NavMenu() {
         )}
         {autenticado && ehMobile && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            {!ehProdutor && (
+              <a href="/produtor/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.souProdutor')}</a>
+            )}
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconePessoa /> {t('nav.meuPerfil')}</a>
             {ehAdmin && (
               <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined} style={estiloBotaoNav(COR_PERFIL)}><IconeFerramentas /> {t('nav.admin')}</a>
@@ -270,18 +276,20 @@ export default function NavMenu() {
           </div>
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}><IconeConversa /> {t('nav.forum')}</a>
-          {autenticado && (
+        {autenticado ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}><IconeConversa /> {t('nav.forum')}</a>
             <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined} style={estiloBotaoNav(COR_MENSAGENS)}><IconeEnvelope /> {t('nav.mensagens')}</a>
-          )}
-          {!autenticado && (
-            <>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+            <a href="/login" style={estiloBotaoNav(COR_PERFIL)}>{t('nav.entrar')}</a>
+            <div style={{ display: 'flex', gap: '0.6rem' }}>
+              <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined} style={estiloBotaoNav(COR_FORUM)}><IconeConversa /> {t('nav.forum')}</a>
               <a href="/registo" style={estiloBotaoNav(COR_MERCADO)}>{t('nav.criarConta')}</a>
-              <a href="/login" style={estiloBotaoNav(COR_PERFIL)}>{t('nav.entrar')}</a>
-            </>
-          )}
-        </div>
+            </div>
+          </div>
+        )}
 
         {autenticado && ehMobile && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', width: '100%' }}>

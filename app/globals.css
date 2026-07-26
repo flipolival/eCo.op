@@ -569,7 +569,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
     right: 0;
     max-height: calc(100vh - 3.5rem);
     overflow-y: auto;
-    background: var(--terra-suave);
+    background: #fdfdfa;
     border-bottom: 1px solid var(--borda);
     padding: 1rem;
     z-index: 9999;

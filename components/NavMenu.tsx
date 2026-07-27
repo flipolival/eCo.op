@@ -148,18 +148,19 @@ export default function NavMenu() {
   const estiloBotaoNav = (cor: string): React.CSSProperties => ({
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '0.4rem',
-    padding: '0.45rem 0.9rem',
+    gap: '0.3rem',
+    padding: '0.45rem 0.65rem',
     borderRadius: '999px',
     background: cor,
     color: 'var(--texto)',
     textDecoration: 'none',
-    fontSize: '0.92rem',
+    font: 'inherit',
+    fontSize: '0.85rem',
     fontWeight: 500,
     border: 'none',
     cursor: 'pointer',
-    font: 'inherit',
     marginLeft: 0,
+    whiteSpace: 'nowrap',
   })
 
   const COR_MERCADO = 'rgba(184, 134, 11, 0.2)'
@@ -198,7 +199,7 @@ export default function NavMenu() {
       className={menuMobileAberto ? 'aberto' : ''}
       style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', height: '100%', width: '100%' }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center', flex: 1 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', justifyContent: 'center', flex: 1 }}>
       {seccoes.mercado && (
       <div ref={menuRef} style={{ position: 'relative', display: 'inline-block' }}>
         <button

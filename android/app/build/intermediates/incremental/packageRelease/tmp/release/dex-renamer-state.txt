@@ -1,4 +1,4 @@
-#Tue Jul 21 22:32:04 WEST 2026
+#Sun Jul 26 16:29:16 WEST 2026
 base.0=C\:\\Users\\filip\\Documents\\GitHub\\eCo.op\\android\\app\\build\\intermediates\\dex\\release\\minifyReleaseWithR8\\classes.dex
 renamed.0=classes.dex
 path.0=classes.dex

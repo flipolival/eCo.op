@@ -7,6 +7,7 @@ import { useLocale } from '@/lib/i18n'
 export default function CooperativaPage() {
   const { t } = useLocale()
   const [cooperativaNome, setCooperativaNome] = useState<string | null>(null)
+  const [cooperativaId, setCooperativaId] = useState<string | null>(null)
   const [confirmada, setConfirmada] = useState(false)
   const [membros, setMembros] = useState<{ user_id: string; nome_exibicao: string }[]>([])
   const [loading, setLoading] = useState(true)
@@ -22,11 +23,12 @@ export default function CooperativaPage() {
 
       const { data: perfil } = await supabase
         .from('perfis')
-        .select('cooperativa_nome, cooperativa_confirmada')
+        .select('cooperativa_nome, cooperativa_confirmada, cooperativa_id')
         .eq('user_id', userData.user.id)
         .maybeSingle()
 
       setCooperativaNome(perfil?.cooperativa_nome || null)
+      setCooperativaId(perfil?.cooperativa_id || null)
       setConfirmada(!!perfil?.cooperativa_confirmada)
 
       if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
@@ -77,6 +79,24 @@ export default function CooperativaPage() {
             style={{ marginTop: '1rem', display: 'inline-block' }}
           >
             {t('coop.verProdutos')}
+          </a>
+
+          {cooperativaId && (
+            <a
+              href={`/cooperativas/${cooperativaId}`}
+              className="btn btn-secondary"
+              style={{ marginTop: '1rem', marginLeft: '0.5rem', display: 'inline-block' }}
+            >
+              {t('coop.verPerfil')}
+            </a>
+          )}
+
+          <a
+            href="/perfil/cooperativa/mensagens"
+            className="btn btn-secondary"
+            style={{ marginTop: '1rem', marginLeft: '0.5rem', display: 'inline-block' }}
+          >
+            {t('coopmsg.falarComCooperativa')}
           </a>
 
           <h2 style={{ marginTop: '2rem' }}>{t('coop.membrosTitulo')}</h2>

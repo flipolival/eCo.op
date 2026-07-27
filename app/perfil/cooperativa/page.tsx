@@ -99,6 +99,14 @@ export default function CooperativaPage() {
             {t('coopmsg.falarComCooperativa')}
           </a>
 
+          <a
+            href="/perfil/cooperativa/produtores"
+            className="btn btn-secondary"
+            style={{ marginTop: '1rem', marginLeft: '0.5rem', display: 'inline-block' }}
+          >
+            {t('coopprod.titulo')}
+          </a>
+
           <h2 style={{ marginTop: '2rem' }}>{t('coop.membrosTitulo')}</h2>
           {membros.length === 0 ? (
             <p className="empty-state">{t('coop.semMembros')}</p>

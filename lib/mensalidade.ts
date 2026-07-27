@@ -14,10 +14,11 @@ export function blocosDeProdutores(numProdutores: number) {
 }
 
 /**
- * Conta os produtores confirmados numa cooperativa e ajusta a
- * subscrição Stripe da cooperativa (quantity = nº de blocos de 5).
- * Chamada sempre que a lista de produtores confirmados dessa
- * cooperativa muda (confirmação de admin, saída de um produtor, etc).
+ * Conta os produtores cobertos pelo plano da cooperativa (não todos os
+ * confirmados — só os explicitamente marcados como cobertos) e ajusta
+ * a subscrição Stripe da cooperativa (quantity = nº de blocos de 5).
+ * Chamada sempre que essa lista muda (confirmação/saída de um membro,
+ * ou alguém é adicionado/removido da cobertura).
  */
 export async function recalcularSubscricaoCooperativa(cooperativaId: string) {
   const supabase = obterClienteAdmin()
@@ -27,6 +28,7 @@ export async function recalcularSubscricaoCooperativa(cooperativaId: string) {
     .select('user_id', { count: 'exact', head: true })
     .eq('cooperativa_id', cooperativaId)
     .eq('cooperativa_confirmada', true)
+    .eq('cooperativa_coberto', true)
     .eq('tipo', 'produtor')
 
   const numProdutores = count || 0

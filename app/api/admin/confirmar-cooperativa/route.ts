@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
   if (acao === 'rejeitar') {
     const { error } = await supabase
       .from('perfis')
-      .update({ cooperativa_nome: null, cooperativa_confirmada: false, cooperativa_id: null })
+      .update({ cooperativa_nome: null, cooperativa_confirmada: false, cooperativa_id: null, cooperativa_coberto: false })
       .eq('user_id', targetUserId)
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })

@@ -8,13 +8,26 @@ import { createClient } from '@/lib/supabase-server'
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const proximo = searchParams.get('next') ?? '/perfil'
+  const proximoExplicito = searchParams.get('next')
 
   if (code) {
     const supabase = await createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (!error) {
+      let proximo = proximoExplicito ?? '/forum'
+
+      // Sem destino explícito: produtor vai para o dashboard, todos os
+      // outros (consumidor, negócio) vão para o fórum.
+      if (!proximoExplicito && data.user) {
+        const { data: produtor } = await supabase
+          .from('produtores')
+          .select('id')
+          .eq('user_id', data.user.id)
+          .maybeSingle()
+        if (produtor) proximo = '/produtor/dashboard'
+      }
+
       return NextResponse.redirect(`${origin}${proximo}?confirmado=1`)
     }
   }

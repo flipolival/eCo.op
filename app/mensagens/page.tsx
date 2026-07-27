@@ -16,6 +16,7 @@ type Conversa = {
 export default function MensagensPage() {
   const { t } = useLocale()
   const [conversas, setConversas] = useState<Conversa[]>([])
+  const [membroCooperativa, setMembroCooperativa] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -28,6 +29,13 @@ export default function MensagensPage() {
         return
       }
       const userId = userData.user.id
+
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('cooperativa_confirmada, cooperativa_id')
+        .eq('user_id', userId)
+        .maybeSingle()
+      setMembroCooperativa(!!(perfil?.cooperativa_confirmada && perfil?.cooperativa_id))
 
       const { data } = await supabase
         .from('mensagens')
@@ -81,6 +89,12 @@ export default function MensagensPage() {
     <section className="forum-topico-detalhe">
       <h1>{t('msg.titulo')}</h1>
       <p>{t('msg.subtitulo')}</p>
+
+      {membroCooperativa && (
+        <a href="/perfil/cooperativa/mensagens" className="btn btn-secondary" style={{ marginBottom: '1rem', display: 'inline-block' }}>
+          {t('coopmsg.falarComCooperativa')}
+        </a>
+      )}
 
       {conversas.length === 0 && (
         <p className="empty-state">

@@ -63,13 +63,15 @@ export default function PerfilPage() {
       }
 
       if (perfil?.tipo === 'produtor' || perfil?.tipo === 'negocio') {
-        if (perfil.cooperativa_confirmada && perfil.cooperativa_id && perfil.tipo === 'produtor') {
+        if (perfil.cooperativa_confirmada && perfil.cooperativa_id && perfil.cooperativa_coberto && perfil.tipo === 'produtor') {
           const { data: cooperativa } = await supabase
             .from('cooperativas')
-            .select('nome')
+            .select('nome, stripe_subscription_id')
             .eq('id', perfil.cooperativa_id)
             .maybeSingle()
-          if (cooperativa) setCooperativaNome(cooperativa.nome)
+          // Só mostra o aviso quando a cooperativa já ativou a mensalidade
+          // (tem uma subscrição Stripe); antes disso não há nada a dizer.
+          if (cooperativa?.stripe_subscription_id) setCooperativaNome(cooperativa.nome)
         } else {
           const { data: mens } = await supabase
             .from('mensalidades')
@@ -176,7 +178,7 @@ export default function PerfilPage() {
         <div className="produtor-box" style={{ textAlign: 'center' }}>
           <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>
           {cooperativaNome ? (
-            <p style={{ margin: 0 }}>{t('mens.viaCoperativa').replace('{nome}', cooperativaNome)}</p>
+            <p style={{ margin: 0 }}>{t('mens.teste')}</p>
           ) : (
             <>
               {mensalidade?.estado === 'teste' && (

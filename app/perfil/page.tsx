@@ -180,16 +180,14 @@ export default function PerfilPage() {
           ) : (
             <>
               {mensalidade?.estado === 'teste' && (
-                <p style={{ margin: 0 }}>
-                  {t('mens.teste').replace('{data}', new Date(mensalidade.data_fim_teste).toLocaleDateString())}
-                </p>
+                <p style={{ margin: 0 }}>{t('mens.teste')}</p>
               )}
               {mensalidade?.estado === 'ativa' && <p style={{ margin: 0 }}>{t('mens.ativa')}</p>}
               {mensalidade?.estado === 'atrasada' && (
                 <p style={{ margin: 0, color: 'var(--terra)' }}>{t('mens.atrasada')}</p>
               )}
               {mensalidade?.estado === 'cancelada' && <p style={{ margin: 0 }}>{t('mens.cancelada')}</p>}
-              {mensalidade?.estado !== 'ativa' && (
+              {mensalidade?.estado !== 'ativa' && mensalidade?.estado !== 'teste' && (
                 <button className="btn btn-primary" onClick={handleSubscrever} disabled={aAbrirCheckout} style={{ marginTop: '0.5rem' }}>
                   {aAbrirCheckout ? t('mens.aRedirecionar') : t('mens.subscrever')}
                 </button>

@@ -1,0 +1,93 @@
+'use client'
+
+/**
+ * Gere as fotos de uma publicação (serviço, item da Biblioteca de
+ * Coisas, ou material do Roteiro): mostra as já guardadas (com botão
+ * para remover) e permite escolher novas fotos para adicionar. É
+ * controlado pelo componente pai — este só emite as alterações.
+ */
+export default function GestorFotosPublicacao({
+  fotosExistentes,
+  onRemoverExistente,
+  ficheirosNovos,
+  onChangeFicheirosNovos,
+}: {
+  fotosExistentes: string[]
+  onRemoverExistente: (url: string) => void
+  ficheirosNovos: File[]
+  onChangeFicheirosNovos: (ficheiros: File[]) => void
+}) {
+  function handleSelecionar(e: React.ChangeEvent<HTMLInputElement>) {
+    const novos = Array.from(e.target.files || [])
+    onChangeFicheirosNovos([...ficheirosNovos, ...novos])
+    e.target.value = ''
+  }
+
+  function removerNovo(indice: number) {
+    onChangeFicheirosNovos(ficheirosNovos.filter((_, i) => i !== indice))
+  }
+
+  return (
+    <div>
+      {(fotosExistentes.length > 0 || ficheirosNovos.length > 0) && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.6rem' }}>
+          {fotosExistentes.map((url) => (
+            <div key={url} style={{ position: 'relative', width: 80, height: 80 }}>
+              <img src={url} alt="" style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
+              <button
+                type="button"
+                onClick={() => onRemoverExistente(url)}
+                aria-label="Remover foto"
+                style={{
+                  position: 'absolute',
+                  top: -6,
+                  right: -6,
+                  width: 22,
+                  height: 22,
+                  borderRadius: '50%',
+                  border: 'none',
+                  background: 'var(--terra)',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  lineHeight: 1,
+                }}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          {ficheirosNovos.map((ficheiro, i) => (
+            <div key={i} style={{ position: 'relative', width: 80, height: 80 }}>
+              <img
+                src={URL.createObjectURL(ficheiro)}
+                alt=""
+                style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 'var(--radius-sm)', opacity: 0.85 }}
+              />
+              <button
+                type="button"
+                onClick={() => removerNovo(i)}
+                aria-label="Remover foto"
+                style={{
+                  position: 'absolute',
+                  top: -6,
+                  right: -6,
+                  width: 22,
+                  height: 22,
+                  borderRadius: '50%',
+                  border: 'none',
+                  background: 'var(--terra)',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  lineHeight: 1,
+                }}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <input type="file" accept="image/*" multiple onChange={handleSelecionar} />
+    </div>
+  )
+}

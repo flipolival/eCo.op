@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
+import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
+import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import type { MaterialCircular, PontoMapa } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 
@@ -22,6 +24,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
   const { t } = useLocale()
   const [materiais, setMateriais] = useState<MaterialCircular[]>([])
   const [todosMateriais, setTodosMateriais] = useState<MaterialCircular[]>([])
+  const [userId, setUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
 
@@ -39,6 +42,8 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
   const [edLocalidade, setEdLocalidade] = useState('')
   const [edRegiao, setEdRegiao] = useState<PontoMapa[]>([])
   const [edOrigemId, setEdOrigemId] = useState('')
+  const [edFotosExistentes, setEdFotosExistentes] = useState<string[]>([])
+  const [edFotosNovas, setEdFotosNovas] = useState<File[]>([])
   const [aGuardar, setAGuardar] = useState(false)
 
   async function carregar() {
@@ -49,6 +54,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
       window.location.href = '/login'
       return
     }
+    setUserId(userData.user.id)
 
     const { data } = await supabase
       .from('materiais_circulares')
@@ -114,6 +120,8 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
     setEdLocalidade(material.localidade || '')
     setEdRegiao((material.regiao as PontoMapa[]) || [])
     setEdOrigemId(material.origem_id || '')
+    setEdFotosExistentes(material.fotos_urls?.length ? material.fotos_urls : (material.foto_url ? [material.foto_url] : []))
+    setEdFotosNovas([])
   }
 
   async function guardarEdicao(materialId: string) {
@@ -126,6 +134,17 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
 
     setAGuardar(true)
     const supabase = createClient()
+
+    let fotosFinais = edFotosExistentes
+    if (edFotosNovas.length > 0 && userId) {
+      const resultado = await enviarFotosPublicacao(edFotosNovas, userId)
+      if ('erro' in resultado) {
+        setErro(resultado.erro)
+        setAGuardar(false)
+        return
+      }
+      fotosFinais = [...edFotosExistentes, ...resultado.urls]
+    }
 
     const { error } = await supabase
       .from('materiais_circulares')
@@ -144,6 +163,8 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
         localidade: edLocalidade.trim() || null,
         regiao: edRegiao.length >= 3 ? edRegiao : null,
         origem_id: edOrigemId || null,
+        foto_url: fotosFinais[0] || null,
+        fotos_urls: fotosFinais,
       })
       .eq('id', materialId)
 
@@ -303,6 +324,16 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                     <textarea rows={3} value={edDescricao} onChange={(e) => setEdDescricao(e.target.value)} />
                   </label>
 
+                  <label>
+                    {t('roteiro.fotoOpcional')}
+                    <GestorFotosPublicacao
+                      fotosExistentes={edFotosExistentes}
+                      onRemoverExistente={(url) => setEdFotosExistentes((fs) => fs.filter((f) => f !== url))}
+                      ficheirosNovos={edFotosNovas}
+                      onChangeFicheirosNovos={setEdFotosNovas}
+                    />
+                  </label>
+
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button className="btn btn-primary" onClick={() => guardarEdicao(material.id)} disabled={aGuardar}>
                       {aGuardar ? t('rmp.aGuardar') : t('rmp.guardarAlteracoes')}
@@ -314,14 +345,23 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
               ) : (
                 <>
                   <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-                    <div>
-                      <a href={`/cadeia-circular/${material.id}`}>
-                        <strong>{material.titulo}</strong>
-                      </a>
-                      <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                        {NOMES_ETAPA[material.etapa] || material.etapa} · {material.categoria} ·{' '}
-                        {new Date(material.criado_em).toLocaleDateString('pt-PT')}
-                      </p>
+                    <div style={{ display: 'flex', gap: '0.75rem' }}>
+                      {material.foto_url && (
+                        <img
+                          src={material.foto_url}
+                          alt=""
+                          style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 'var(--radius-sm)', flexShrink: 0 }}
+                        />
+                      )}
+                      <div>
+                        <a href={`/cadeia-circular/${material.id}`}>
+                          <strong>{material.titulo}</strong>
+                        </a>
+                        <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
+                          {NOMES_ETAPA[material.etapa] || material.etapa} · {material.categoria} ·{' '}
+                          {new Date(material.criado_em).toLocaleDateString('pt-PT')}
+                        </p>
+                      </div>
                     </div>
                     <span className="forum-categoria-badge" style={{ background: material.ativo ? undefined : '#999' }}>
                       {material.ativo ? 'Ativa' : 'Desativada'}

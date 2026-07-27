@@ -399,7 +399,7 @@ const TRADUCOES: Traducoes = {
   'coopmsg.voltar': { pt: 'Voltar à cooperativa', en: 'Back to the cooperative' },
   'coop.verPerfil': { pt: 'Ver perfil público', en: 'View public profile' },
   'mens.titulo': { pt: 'Mensalidade', en: 'Membership fee' },
-  'mens.teste': { pt: 'Em período de teste — grátis até {data}', en: 'Trial period — free until {data}' },
+  'mens.teste': { pt: 'A aplicação ainda está em período de teste. Portanto, o seu uso é completamente gratuito.', en: 'The app is still in its trial period. Therefore, using it is completely free.' },
   'mens.ativa': { pt: 'Mensalidade em dia', en: 'Membership fee up to date' },
   'mens.atrasada': { pt: 'Pagamento em atraso — algumas funcionalidades ficam bloqueadas até regularizares', en: 'Payment overdue — some features are blocked until you settle it' },
   'mens.cancelada': { pt: 'Mensalidade cancelada', en: 'Membership fee cancelled' },

@@ -23,3 +23,21 @@ export async function enviarFotoPublicacao(
 
   return { url: urlPublica.publicUrl }
 }
+
+/**
+ * Igual a enviarFotoPublicacao, mas para várias fotos de uma vez —
+ * usado ao publicar/editar um serviço, item da Biblioteca de Coisas,
+ * ou material do Roteiro, que agora podem ter mais que uma foto.
+ */
+export async function enviarFotosPublicacao(
+  ficheiros: File[],
+  autorId: string
+): Promise<{ urls: string[] } | { erro: string }> {
+  const urls: string[] = []
+  for (const ficheiro of ficheiros) {
+    const resultado = await enviarFotoPublicacao(ficheiro, autorId)
+    if ('erro' in resultado) return { erro: resultado.erro }
+    urls.push(resultado.url)
+  }
+  return { urls }
+}

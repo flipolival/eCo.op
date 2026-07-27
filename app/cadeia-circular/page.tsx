@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
-import { enviarFotoPublicacao } from '@/lib/fotoPublicacao'
+import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
+import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { useLocale } from '@/lib/i18n'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
@@ -40,7 +41,7 @@ export default function CadeiaCircularPage() {
   const [quantidade, setQuantidade] = useState('')
   const [unidade, setUnidade] = useState('kg')
   const [descricao, setDescricao] = useState('')
-  const [foto, setFoto] = useState<File | null>(null)
+  const [fotos, setFotos] = useState<File[]>([])
   const [localidade, setLocalidade] = useState('')
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
   const [origemId, setOrigemId] = useState('')
@@ -106,15 +107,15 @@ export default function CadeiaCircularPage() {
 
     const supabase = createClient()
 
-    let fotoUrl: string | null = null
-    if (foto) {
-      const resultado = await enviarFotoPublicacao(foto, userId)
+    let fotosUrls: string[] = []
+    if (fotos.length > 0) {
+      const resultado = await enviarFotosPublicacao(fotos, userId)
       if ('erro' in resultado) {
         setErro(resultado.erro)
         setAPublicar(false)
         return
       }
-      fotoUrl = resultado.url
+      fotosUrls = resultado.urls
     }
 
     const { data: novoMaterial, error } = await supabase
@@ -131,7 +132,8 @@ export default function CadeiaCircularPage() {
         eh_doacao: ehDoacao,
         quantidade: quantidade ? parseFloat(quantidade) : null,
         unidade,
-        foto_url: fotoUrl,
+        foto_url: fotosUrls[0] || null,
+        fotos_urls: fotosUrls,
         descricao: descricao.trim() || null,
         localidade: localidade.trim() || null,
         regiao: regiao.length >= 3 ? regiao : null,
@@ -160,7 +162,7 @@ export default function CadeiaCircularPage() {
     setPreco('')
     setQuantidade('')
     setDescricao('')
-    setFoto(null)
+    setFotos([])
     setLocalidade('')
     setRegiao([])
     setOrigemId('')
@@ -354,7 +356,12 @@ export default function CadeiaCircularPage() {
           </label>
           <label>
             {t('roteiro.fotoOpcional')}
-            <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
+            <GestorFotosPublicacao
+              fotosExistentes={[]}
+              onRemoverExistente={() => {}}
+              ficheirosNovos={fotos}
+              onChangeFicheirosNovos={setFotos}
+            />
           </label>
 
           {minhaCooperativa && (

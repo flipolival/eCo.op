@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
+import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import { useLocale } from '@/lib/i18n'
 
 export default function EditarItemPage() {
@@ -20,8 +22,11 @@ export default function EditarItemPage() {
 
   const [loading, setLoading] = useState(true)
   const [naoAutorizado, setNaoAutorizado] = useState(false)
+  const [userId, setUserId] = useState<string | null>(null)
 
   const [titulo, setTitulo] = useState('')
+  const [fotosExistentes, setFotosExistentes] = useState<string[]>([])
+  const [fotosNovas, setFotosNovas] = useState<File[]>([])
   const [categoria, setCategoria] = useState('ferramentas')
   const [descricao, setDescricao] = useState('')
   const [taxaDesgaste, setTaxaDesgaste] = useState('0')
@@ -52,6 +57,8 @@ export default function EditarItemPage() {
         return
       }
 
+      setUserId(userData.user.id)
+      setFotosExistentes(item.fotos_urls?.length ? item.fotos_urls : (item.foto_url ? [item.foto_url] : []))
       setTitulo(item.titulo)
       setCategoria(item.categoria)
       setDescricao(item.descricao || '')
@@ -70,6 +77,18 @@ export default function EditarItemPage() {
     setErro('')
 
     const supabase = createClient()
+
+    let fotosFinais = fotosExistentes
+    if (fotosNovas.length > 0 && userId) {
+      const resultado = await enviarFotosPublicacao(fotosNovas, userId)
+      if ('erro' in resultado) {
+        setErro(resultado.erro)
+        setAGuardar(false)
+        return
+      }
+      fotosFinais = [...fotosExistentes, ...resultado.urls]
+    }
+
     const { error } = await supabase
       .from('biblioteca_itens')
       .update({
@@ -79,6 +98,8 @@ export default function EditarItemPage() {
         taxa_desgaste: parseFloat(taxaDesgaste) || 0,
         tipo_taxa: tipoTaxa,
         disponivel,
+        foto_url: fotosFinais[0] || null,
+        fotos_urls: fotosFinais,
         atualizado_em: new Date().toISOString(),
       })
       .eq('id', params.id)
@@ -139,6 +160,15 @@ export default function EditarItemPage() {
         <label>
           {t('bibe2.descricao')}
           <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+        </label>
+        <label>
+          {t('bib.fotoOpcional')}
+          <GestorFotosPublicacao
+            fotosExistentes={fotosExistentes}
+            onRemoverExistente={(url) => setFotosExistentes((fs) => fs.filter((f) => f !== url))}
+            ficheirosNovos={fotosNovas}
+            onChangeFicheirosNovos={setFotosNovas}
+          />
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
           <input type="checkbox" checked={disponivel} onChange={(e) => setDisponivel(e.target.checked)} />

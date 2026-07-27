@@ -29,6 +29,16 @@ export default function SeletorDisponibilidadeSemanal({
     onChange({ ...slots, [dia]: { ...slots[dia], ...alteracoes } })
   }
 
+  function replicarParaTodos(dia: number) {
+    const origem = slots[dia]
+    if (!origem) return
+    const novosSlots: SlotsSemana = { ...slots }
+    for (let i = 0; i < 7; i++) {
+      novosSlots[i] = { ativo: true, horaInicio: origem.horaInicio, horaFim: origem.horaFim }
+    }
+    onChange(novosSlots)
+  }
+
   return (
     <div>
       <label style={{ display: 'block', marginBottom: '0.5rem' }}>Disponibilidade semanal</label>
@@ -58,6 +68,15 @@ export default function SeletorDisponibilidadeSemanal({
                   onChange={(e) => atualizarDia(dia, { horaFim: e.target.value })}
                   style={{ width: '110px' }}
                 />
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
+                  onClick={() => replicarParaTodos(dia)}
+                  title="Aplica este horário a todos os dias da semana"
+                >
+                  Aplicar a todos os dias
+                </button>
               </div>
             )}
           </div>

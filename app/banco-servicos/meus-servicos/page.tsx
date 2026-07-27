@@ -52,12 +52,21 @@ export default function MeusServicosPage() {
       <ul className="dashboard-produtos-lista">
         {servicos.map((servico) => (
           <li key={servico.id}>
-            <div>
-              <strong>{servico.titulo}</strong> · {CATEGORIAS_T[servico.categoria] || servico.categoria}
-              <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min {t('ms.semana')} ·{' '}
-                {servico.ativo ? t('ms.ativo') : t('ms.inativo')}
-              </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              {servico.foto_url && (
+                <img
+                  src={servico.foto_url}
+                  alt=""
+                  style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 'var(--radius-sm)', flexShrink: 0 }}
+                />
+              )}
+              <div>
+                <strong>{servico.titulo}</strong> · {CATEGORIAS_T[servico.categoria] || servico.categoria}
+                <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
+                  {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min {t('ms.semana')} ·{' '}
+                  {servico.ativo ? t('ms.ativo') : t('ms.inativo')}
+                </p>
+              </div>
             </div>
             <a href={`/banco-servicos/${servico.id}/editar`} className="btn btn-secondary">
               {t('ms.editar')}

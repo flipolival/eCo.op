@@ -8,7 +8,8 @@ import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import QuadroPedidos from '@/components/QuadroPedidos'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
-import { enviarFotoPublicacao } from '@/lib/fotoPublicacao'
+import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
+import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { useLocale } from '@/lib/i18n'
 import type { ServicoBoleto, PontoMapa } from '@/lib/supabase'
 import SeletorDisponibilidadeSemanal, {
@@ -45,7 +46,7 @@ export default function BancoServicosPage() {
   const [titulo, setTitulo] = useState('')
   const [categoria, setCategoria] = useState('criancas')
   const [descricao, setDescricao] = useState('')
-  const [foto, setFoto] = useState<File | null>(null)
+  const [fotos, setFotos] = useState<File[]>([])
   const [erroForm, setErroForm] = useState('')
   const [horasSemana, setHorasSemana] = useState('0')
   const [minutosSemana, setMinutosSemana] = useState('0')
@@ -118,15 +119,15 @@ export default function BancoServicosPage() {
     setErroForm('')
     const supabase = createClient()
 
-    let fotoUrl: string | null = null
-    if (foto) {
-      const resultado = await enviarFotoPublicacao(foto, userId)
+    let fotosUrls: string[] = []
+    if (fotos.length > 0) {
+      const resultado = await enviarFotosPublicacao(fotos, userId)
       if ('erro' in resultado) {
         setErroForm(resultado.erro)
         setAPublicar(false)
         return
       }
-      fotoUrl = resultado.url
+      fotosUrls = resultado.urls
     }
 
     const { data: servicoCriado, error } = await supabase
@@ -136,7 +137,8 @@ export default function BancoServicosPage() {
         titulo,
         categoria,
         descricao,
-        foto_url: fotoUrl,
+        foto_url: fotosUrls[0] || null,
+        fotos_urls: fotosUrls,
         boletos_por_hora: VALOR_FIXO_HORA,
         disponibilidade_horas: parseInt(horasSemana) || 0,
         disponibilidade_minutos: parseInt(minutosSemana) || 0,
@@ -176,7 +178,7 @@ export default function BancoServicosPage() {
 
       setTitulo('')
       setDescricao('')
-      setFoto(null)
+      setFotos([])
       setHorasSemana('0')
       setMinutosSemana('0')
       setSlots(slotsSemanaVazios())
@@ -308,7 +310,12 @@ export default function BancoServicosPage() {
           </label>
           <label>
             {t('banco.fotoOpcional')}
-            <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
+            <GestorFotosPublicacao
+              fotosExistentes={[]}
+              onRemoverExistente={() => {}}
+              ficheirosNovos={fotos}
+              onChangeFicheirosNovos={setFotos}
+            />
           </label>
 
           <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />

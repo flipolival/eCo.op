@@ -7,6 +7,8 @@ import SeletorDisponibilidadeSemanal, {
   slotsSemanaVazios,
   type SlotsSemana,
 } from '@/components/SeletorDisponibilidadeSemanal'
+import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
+import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import { useLocale } from '@/lib/i18n'
 
 export default function EditarServicoPage() {
@@ -25,8 +27,11 @@ export default function EditarServicoPage() {
 
   const [loading, setLoading] = useState(true)
   const [naoAutorizado, setNaoAutorizado] = useState(false)
+  const [userId, setUserId] = useState<string | null>(null)
 
   const [titulo, setTitulo] = useState('')
+  const [fotosExistentes, setFotosExistentes] = useState<string[]>([])
+  const [fotosNovas, setFotosNovas] = useState<File[]>([])
   const [categoria, setCategoria] = useState('criancas')
   const [descricao, setDescricao] = useState('')
   const [horasSemana, setHorasSemana] = useState('0')
@@ -58,6 +63,8 @@ export default function EditarServicoPage() {
         return
       }
 
+      setUserId(userData.user.id)
+      setFotosExistentes(servico.fotos_urls?.length ? servico.fotos_urls : (servico.foto_url ? [servico.foto_url] : []))
       setTitulo(servico.titulo)
       setCategoria(servico.categoria)
       setDescricao(servico.descricao || '')
@@ -93,6 +100,17 @@ export default function EditarServicoPage() {
 
     const supabase = createClient()
 
+    let fotosFinais = fotosExistentes
+    if (fotosNovas.length > 0 && userId) {
+      const resultado = await enviarFotosPublicacao(fotosNovas, userId)
+      if ('erro' in resultado) {
+        setErro(resultado.erro)
+        setAGuardar(false)
+        return
+      }
+      fotosFinais = [...fotosExistentes, ...resultado.urls]
+    }
+
     const { error } = await supabase
       .from('boletos_servicos')
       .update({
@@ -102,6 +120,8 @@ export default function EditarServicoPage() {
         disponibilidade_horas: parseInt(horasSemana) || 0,
         disponibilidade_minutos: parseInt(minutosSemana) || 0,
         ativo,
+        foto_url: fotosFinais[0] || null,
+        fotos_urls: fotosFinais,
         atualizado_em: new Date().toISOString(),
       })
       .eq('id', params.id)
@@ -173,6 +193,15 @@ export default function EditarServicoPage() {
         <label>
           {t('bse.descricao')}
           <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+        </label>
+        <label>
+          {t('banco.fotoOpcional')}
+          <GestorFotosPublicacao
+            fotosExistentes={fotosExistentes}
+            onRemoverExistente={(url) => setFotosExistentes((fs) => fs.filter((f) => f !== url))}
+            ficheirosNovos={fotosNovas}
+            onChangeFicheirosNovos={setFotosNovas}
+          />
         </label>
 
         <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />

@@ -57,12 +57,21 @@ export default function MeusItensPage() {
       <ul className="dashboard-produtos-lista">
         {itens.map((item) => (
           <li key={item.id}>
-            <div>
-              <strong>{item.titulo}</strong> · {CATEGORIAS[item.categoria] || item.categoria}
-              <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                {item.taxa_desgaste > 0 ? `${item.taxa_desgaste}β/${t('bibmi.emprestimo')}` : t('bibmi.gratis')} ·{' '}
-                {item.disponivel ? t('bibmi.disponivel') : t('bibmi.indisponivel')}
-              </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              {item.foto_url && (
+                <img
+                  src={item.foto_url}
+                  alt=""
+                  style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 'var(--radius-sm)', flexShrink: 0 }}
+                />
+              )}
+              <div>
+                <strong>{item.titulo}</strong> · {CATEGORIAS[item.categoria] || item.categoria}
+                <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
+                  {item.taxa_desgaste > 0 ? `${item.taxa_desgaste}β/${t('bibmi.emprestimo')}` : t('bibmi.gratis')} ·{' '}
+                  {item.disponivel ? t('bibmi.disponivel') : t('bibmi.indisponivel')}
+                </p>
+              </div>
             </div>
             <a href={`/biblioteca/${item.id}/editar`} className="btn btn-secondary">
               {t('bibmi.editar')}

@@ -172,6 +172,7 @@ export type MaterialCircular = {
   unidade: string
   descricao: string | null
   foto_url?: string | null
+  fotos_urls?: string[] | null
   localidade: string | null
   regiao?: PontoMapa[] | null
   origem_id?: string | null
@@ -238,6 +239,7 @@ export type ServicoBoleto = {
   categoria: string
   descricao: string | null
   foto_url?: string | null
+  fotos_urls?: string[] | null
   boletos_por_hora: number
   disponibilidade_horas: number
   disponibilidade_minutos: number
@@ -283,6 +285,7 @@ export type ItemBiblioteca = {
   categoria: string
   descricao: string | null
   foto_url?: string | null
+  fotos_urls?: string[] | null
   taxa_desgaste: number
   tipo_taxa: string
   disponivel: boolean

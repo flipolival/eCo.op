@@ -8,7 +8,8 @@ import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import QuadroPedidos from '@/components/QuadroPedidos'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
-import { enviarFotoPublicacao } from '@/lib/fotoPublicacao'
+import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
+import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { useLocale } from '@/lib/i18n'
 import type { ItemBiblioteca, PontoMapa } from '@/lib/supabase'
 
@@ -38,7 +39,7 @@ export default function BibliotecaPage() {
   const [titulo, setTitulo] = useState('')
   const [categoria, setCategoria] = useState('ferramentas')
   const [descricao, setDescricao] = useState('')
-  const [foto, setFoto] = useState<File | null>(null)
+  const [fotos, setFotos] = useState<File[]>([])
   const [erroForm, setErroForm] = useState('')
   const [taxaDesgaste, setTaxaDesgaste] = useState('0')
   const [tipoTaxa, setTipoTaxa] = useState('total')
@@ -110,15 +111,15 @@ export default function BibliotecaPage() {
     setErroForm('')
     const supabase = createClient()
 
-    let fotoUrl: string | null = null
-    if (foto) {
-      const resultado = await enviarFotoPublicacao(foto, userId)
+    let fotosUrls: string[] = []
+    if (fotos.length > 0) {
+      const resultado = await enviarFotosPublicacao(fotos, userId)
       if ('erro' in resultado) {
         setErroForm(resultado.erro)
         setAPublicar(false)
         return
       }
-      fotoUrl = resultado.url
+      fotosUrls = resultado.urls
     }
 
     const { data: itemCriado, error } = await supabase
@@ -128,7 +129,8 @@ export default function BibliotecaPage() {
         titulo,
         categoria,
         descricao,
-        foto_url: fotoUrl,
+        foto_url: fotosUrls[0] || null,
+        fotos_urls: fotosUrls,
         taxa_desgaste: parseFloat(taxaDesgaste) || 0,
         tipo_taxa: tipoTaxa,
         visivel_apenas_cooperativa: apenasCooperativa,
@@ -154,7 +156,7 @@ export default function BibliotecaPage() {
 
       setTitulo('')
       setDescricao('')
-      setFoto(null)
+      setFotos([])
       setTaxaDesgaste('0')
       setTipoTaxa('total')
       setMostrarForm(false)
@@ -284,7 +286,12 @@ export default function BibliotecaPage() {
           </label>
           <label>
             {t('bib.fotoOpcional')}
-            <input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
+            <GestorFotosPublicacao
+              fotosExistentes={[]}
+              onRemoverExistente={() => {}}
+              ficheirosNovos={fotos}
+              onChangeFicheirosNovos={setFotos}
+            />
           </label>
           {minhaCooperativa && (
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>

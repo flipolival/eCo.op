@@ -18,6 +18,9 @@ export default function PerfilPage() {
   const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
+  const [mensalidade, setMensalidade] = useState<{ estado: string; data_fim_teste: string } | null>(null)
+  const [cooperativaNome, setCooperativaNome] = useState<string | null>(null)
+  const [aAbrirCheckout, setAAbrirCheckout] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -59,10 +62,44 @@ export default function PerfilPage() {
         if (produtor) setProdutorId(produtor.id)
       }
 
+      if (perfil?.tipo === 'produtor' || perfil?.tipo === 'negocio') {
+        if (perfil.cooperativa_confirmada && perfil.cooperativa_id && perfil.tipo === 'produtor') {
+          const { data: cooperativa } = await supabase
+            .from('cooperativas')
+            .select('nome')
+            .eq('id', perfil.cooperativa_id)
+            .maybeSingle()
+          if (cooperativa) setCooperativaNome(cooperativa.nome)
+        } else {
+          const { data: mens } = await supabase
+            .from('mensalidades')
+            .select('estado, data_fim_teste')
+            .eq('user_id', userData.user.id)
+            .maybeSingle()
+          if (mens) setMensalidade(mens)
+        }
+      }
+
       setLoading(false)
     }
     carregar()
   }, [])
+
+  async function handleSubscrever() {
+    setAAbrirCheckout(true)
+    try {
+      const resposta = await fetch('/api/mensalidade/checkout', { method: 'POST' })
+      const dados = await resposta.json()
+      if (dados.url) {
+        window.location.href = dados.url
+      } else {
+        setErro(dados.error || null)
+        setAAbrirCheckout(false)
+      }
+    } catch {
+      setAAbrirCheckout(false)
+    }
+  }
 
   async function handleLogout() {
     const supabase = createClient()
@@ -134,6 +171,33 @@ export default function PerfilPage() {
       <a href="/perfil/cooperativa" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
         {t('coop.titulo')}
       </a>
+
+      {(mensalidade || cooperativaNome) && (
+        <div className="produtor-box" style={{ textAlign: 'center' }}>
+          <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>
+          {cooperativaNome ? (
+            <p style={{ margin: 0 }}>{t('mens.viaCoperativa').replace('{nome}', cooperativaNome)}</p>
+          ) : (
+            <>
+              {mensalidade?.estado === 'teste' && (
+                <p style={{ margin: 0 }}>
+                  {t('mens.teste').replace('{data}', new Date(mensalidade.data_fim_teste).toLocaleDateString())}
+                </p>
+              )}
+              {mensalidade?.estado === 'ativa' && <p style={{ margin: 0 }}>{t('mens.ativa')}</p>}
+              {mensalidade?.estado === 'atrasada' && (
+                <p style={{ margin: 0, color: 'var(--terra)' }}>{t('mens.atrasada')}</p>
+              )}
+              {mensalidade?.estado === 'cancelada' && <p style={{ margin: 0 }}>{t('mens.cancelada')}</p>}
+              {mensalidade?.estado !== 'ativa' && (
+                <button className="btn btn-primary" onClick={handleSubscrever} disabled={aAbrirCheckout} style={{ marginTop: '0.5rem' }}>
+                  {aAbrirCheckout ? t('mens.aRedirecionar') : t('mens.subscrever')}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       <div className="produtor-box" style={{ textAlign: 'center' }}>
         <p style={{ margin: 0, color: 'var(--texto-suave)' }}>{t('perfil.cestoBoletos')}</p>

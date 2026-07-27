@@ -1,15 +1,42 @@
 import { createClient } from '@/lib/supabase'
+import { createClient as createClientServer } from '@/lib/supabase-server'
 import T from '@/components/T'
 
 export const dynamic = 'force-dynamic'
 
-type Cooperativa = { id: string; nome: string }
+type Cooperativa = {
+  id: string
+  nome: string
+  descricao: string | null
+  localidade: string | null
+  email_publico: string | null
+  site: string | null
+  telefone: string | null
+}
 type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null; tipo: string }
 
 async function getCooperativa(id: string): Promise<Cooperativa | null> {
   const supabase = createClient()
-  const { data } = await supabase.from('cooperativas').select('id, nome').eq('id', id).maybeSingle()
+  const { data } = await supabase
+    .from('cooperativas')
+    .select('id, nome, descricao, localidade, email_publico, site, telefone')
+    .eq('id', id)
+    .maybeSingle()
   return data as Cooperativa | null
+}
+
+async function souMembroConfirmado(cooperativaId: string): Promise<boolean> {
+  const supabase = await createClientServer()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return false
+
+  const { data: perfil } = await supabase
+    .from('perfis')
+    .select('cooperativa_id, cooperativa_confirmada')
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  return !!(perfil?.cooperativa_confirmada && perfil.cooperativa_id === cooperativaId)
 }
 
 async function getMembros(id: string): Promise<Membro[]> {
@@ -29,11 +56,20 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
   if (!cooperativa) return <p><T k="pubcoop.naoEncontrada" /></p>
 
-  const membros = await getMembros(id)
+  const [membros, podeEditar] = await Promise.all([getMembros(id), souMembroConfirmado(id)])
 
   return (
     <section className="form-page">
       <h1>{cooperativa.nome}</h1>
+
+      {cooperativa.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{cooperativa.descricao}</p>}
+
+      <ul style={{ listStyle: 'none', padding: 0, margin: '1rem 0', color: 'var(--texto-suave)' }}>
+        {cooperativa.localidade && <li>📍 {cooperativa.localidade}</li>}
+        {cooperativa.email_publico && <li>✉️ <a href={`mailto:${cooperativa.email_publico}`}>{cooperativa.email_publico}</a></li>}
+        {cooperativa.telefone && <li>📞 {cooperativa.telefone}</li>}
+        {cooperativa.site && <li>🔗 <a href={cooperativa.site} target="_blank" rel="noopener noreferrer">{cooperativa.site}</a></li>}
+      </ul>
 
       <a
         href={`/produtos/cooperativa/${encodeURIComponent(cooperativa.nome)}`}
@@ -42,6 +78,16 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
       >
         <T k="coop.verProdutos" />
       </a>
+
+      {podeEditar && (
+        <a
+          href={`/cooperativas/${id}/editar`}
+          className="btn btn-secondary"
+          style={{ marginTop: '0.5rem', marginLeft: '0.5rem', display: 'inline-block' }}
+        >
+          <T k="editcoop.editar" />
+        </a>
+      )}
 
       <h2 style={{ marginTop: '2rem' }}><T k="coop.membrosTitulo" /></h2>
       {membros.length === 0 ? (

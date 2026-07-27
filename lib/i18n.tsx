@@ -198,6 +198,15 @@ const TRADUCOES: Traducoes = {
   'admincoop.rejeitar': { pt: 'Rejeitar', en: 'Reject' },
   'admincoop.aProcessar': { pt: 'A processar...', en: 'Processing...' },
   'admincoop.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
+  'admincoop.mensalidadesTitulo': { pt: 'Mensalidades de cooperativas', en: 'Cooperative membership fees' },
+  'admincoop.mensalidadesSubtitulo': { pt: '10€ por cada bloco de 5 produtores confirmados.', en: '€10 for each block of 5 confirmed producers.' },
+  'admincoop.semStripe': { pt: 'Sem cobrança iniciada', en: 'Billing not started' },
+  'admincoop.emailFaturacao': { pt: 'Email de faturação', en: 'Billing email' },
+  'admincoop.iniciarCobranca': { pt: 'Iniciar cobrança', en: 'Start billing' },
+  'admincoop.estadoTeste': { pt: 'Em teste', en: 'On trial' },
+  'admincoop.estadoAtiva': { pt: 'Ativa', en: 'Active' },
+  'admincoop.estadoAtrasada': { pt: 'Atrasada', en: 'Overdue' },
+  'admincoop.estadoCancelada': { pt: 'Cancelada', en: 'Cancelled' },
 
   // Chatbot de ajuda
   'chat.titulo': { pt: 'Ajuda eCo.op', en: 'eCo.op Help' },

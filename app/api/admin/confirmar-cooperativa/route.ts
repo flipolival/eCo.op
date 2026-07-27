@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
 
 function obterClienteAdmin() {
   return createClient(
@@ -32,14 +33,54 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Sem permissões de administrador.' }, { status: 403 })
   }
 
-  const novosValores =
-    acao === 'confirmar'
-      ? { cooperativa_confirmada: true }
-      : { cooperativa_nome: null, cooperativa_confirmada: false }
+  const { data: perfilAlvo } = await supabase
+    .from('perfis')
+    .select('cooperativa_nome, cooperativa_id')
+    .eq('user_id', targetUserId)
+    .maybeSingle()
 
-  const { error } = await supabase.from('perfis').update(novosValores).eq('user_id', targetUserId)
+  if (acao === 'rejeitar') {
+    const { error } = await supabase
+      .from('perfis')
+      .update({ cooperativa_nome: null, cooperativa_confirmada: false, cooperativa_id: null })
+      .eq('user_id', targetUserId)
+
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+    if (perfilAlvo?.cooperativa_id) await recalcularSubscricaoCooperativa(perfilAlvo.cooperativa_id)
+    return NextResponse.json({ ok: true })
+  }
+
+  if (!perfilAlvo?.cooperativa_nome) {
+    return NextResponse.json({ error: 'Este pedido não tem nome de cooperativa.' }, { status: 400 })
+  }
+
+  // Garante que existe uma cooperativa com este nome (case-insensitive).
+  const { data: existente } = await supabase
+    .from('cooperativas')
+    .select('id')
+    .ilike('nome', perfilAlvo.cooperativa_nome)
+    .maybeSingle()
+
+  let cooperativaId = existente?.id
+  if (!cooperativaId) {
+    const { data: nova, error: erroNova } = await supabase
+      .from('cooperativas')
+      .insert({ nome: perfilAlvo.cooperativa_nome })
+      .select('id')
+      .single()
+    if (erroNova) return NextResponse.json({ error: erroNova.message }, { status: 500 })
+    cooperativaId = nova.id
+  }
+
+  const { error } = await supabase
+    .from('perfis')
+    .update({ cooperativa_confirmada: true, cooperativa_id: cooperativaId })
+    .eq('user_id', targetUserId)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  await recalcularSubscricaoCooperativa(cooperativaId)
 
   return NextResponse.json({ ok: true })
 }

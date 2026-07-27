@@ -44,14 +44,28 @@ async function processar(adminUserId: string, cooperativaId: string, emailFatura
     return NextResponse.json({ error: 'Esta cooperativa já tem subscrição.' }, { status: 400 })
   }
 
-  const { count } = await admin
+  // Ao ativar a mensalidade, a cooperativa passa a cobrir por omissão
+  // todos os produtores já confirmados nesse momento — a gestão de
+  // exceções (produtores que ficam de fora e passam a pagar a
+  // mensalidade individual) é feita depois em /perfil/cooperativa/produtores.
+  const { data: produtoresConfirmados } = await admin
     .from('perfis')
-    .select('user_id', { count: 'exact', head: true })
+    .select('user_id')
     .eq('cooperativa_id', cooperativaId)
     .eq('cooperativa_confirmada', true)
     .eq('tipo', 'produtor')
 
-  const blocos = Math.max(1, blocosDeProdutores(count || 0))
+  const numProdutores = produtoresConfirmados?.length || 0
+  const blocos = Math.max(1, blocosDeProdutores(numProdutores))
+
+  if (numProdutores > 0) {
+    await admin
+      .from('perfis')
+      .update({ cooperativa_coberto: true })
+      .eq('cooperativa_id', cooperativaId)
+      .eq('cooperativa_confirmada', true)
+      .eq('tipo', 'produtor')
+  }
 
   let stripeCustomerId = cooperativa.stripe_customer_id
   if (!stripeCustomerId) {

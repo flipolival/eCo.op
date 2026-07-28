@@ -257,6 +257,7 @@ export type Comunidade = {
   id: string
   nome: string
   descricao: string | null
+  foto_url?: string | null
   criado_por: string
   codigo_convite: string
   criado_em: string

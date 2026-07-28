@@ -36,6 +36,7 @@ export default function EditarServicoPage() {
   const [descricao, setDescricao] = useState('')
   const [horasSemana, setHorasSemana] = useState('0')
   const [minutosSemana, setMinutosSemana] = useState('0')
+  const [disponibilidadeFlexivel, setDisponibilidadeFlexivel] = useState(false)
   const [ativo, setAtivo] = useState(true)
   const [slots, setSlots] = useState<SlotsSemana>(slotsSemanaVazios())
   const [aGuardar, setAGuardar] = useState(false)
@@ -70,6 +71,7 @@ export default function EditarServicoPage() {
       setDescricao(servico.descricao || '')
       setHorasSemana(String(servico.disponibilidade_horas || 0))
       setMinutosSemana(String(servico.disponibilidade_minutos || 0))
+      setDisponibilidadeFlexivel(!!servico.disponibilidade_flexivel)
       setAtivo(servico.ativo)
 
       const { data: slotsExistentes } = await supabase
@@ -117,8 +119,9 @@ export default function EditarServicoPage() {
         titulo,
         categoria,
         descricao,
-        disponibilidade_horas: parseInt(horasSemana) || 0,
-        disponibilidade_minutos: parseInt(minutosSemana) || 0,
+        disponibilidade_horas: disponibilidadeFlexivel ? 0 : parseInt(horasSemana) || 0,
+        disponibilidade_minutos: disponibilidadeFlexivel ? 0 : parseInt(minutosSemana) || 0,
+        disponibilidade_flexivel: disponibilidadeFlexivel,
         ativo,
         foto_url: fotosFinais[0] || null,
         fotos_urls: fotosFinais,
@@ -135,14 +138,16 @@ export default function EditarServicoPage() {
     // Substitui todo o horário: apaga o antigo e insere o novo
     await supabase.from('boletos_disponibilidade').delete().eq('servico_id', params.id)
 
-    const slotsAtivos = Object.entries(slots)
-      .filter(([, s]) => s.ativo)
-      .map(([dia, s]) => ({
-        servico_id: params.id,
-        dia_semana: parseInt(dia),
-        hora_inicio: s.horaInicio,
-        hora_fim: s.horaFim,
-      }))
+    const slotsAtivos = disponibilidadeFlexivel
+      ? []
+      : Object.entries(slots)
+          .filter(([, s]) => s.ativo)
+          .map(([dia, s]) => ({
+            servico_id: params.id,
+            dia_semana: parseInt(dia),
+            hora_inicio: s.horaInicio,
+            hora_fim: s.horaFim,
+          }))
 
     if (slotsAtivos.length > 0) {
       await supabase.from('boletos_disponibilidade').insert(slotsAtivos)
@@ -180,16 +185,31 @@ export default function EditarServicoPage() {
             ))}
           </select>
         </label>
-        <div className="form-row">
-          <label>
-            {t('bse.disponivelHoras')}
-            <input type="number" min="0" value={horasSemana} onChange={(e) => setHorasSemana(e.target.value)} />
-          </label>
-          <label>
-            {t('bse.disponivelMinutos')}
-            <input type="number" min="0" max="59" value={minutosSemana} onChange={(e) => setMinutosSemana(e.target.value)} />
-          </label>
-        </div>
+        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
+          <input
+            type="checkbox"
+            checked={disponibilidadeFlexivel}
+            onChange={(e) => setDisponibilidadeFlexivel(e.target.checked)}
+            style={{ width: 'auto', marginTop: '0.2rem' }}
+          />
+          <span>
+            {t('flex.disponibilidadeFlexivel')}
+            <br />
+            <small style={{ color: 'var(--texto-suave)' }}>{t('flex.disponibilidadeFlexivelDesc')}</small>
+          </span>
+        </label>
+        {!disponibilidadeFlexivel && (
+          <div className="form-row">
+            <label>
+              {t('bse.disponivelHoras')}
+              <input type="number" min="0" value={horasSemana} onChange={(e) => setHorasSemana(e.target.value)} />
+            </label>
+            <label>
+              {t('bse.disponivelMinutos')}
+              <input type="number" min="0" max="59" value={minutosSemana} onChange={(e) => setMinutosSemana(e.target.value)} />
+            </label>
+          </div>
+        )}
         <label>
           {t('bse.descricao')}
           <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
@@ -204,7 +224,7 @@ export default function EditarServicoPage() {
           />
         </label>
 
-        <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />
+        {!disponibilidadeFlexivel && <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />}
 
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
           <input type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />

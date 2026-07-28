@@ -11,7 +11,9 @@ import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { useLocale } from '@/lib/i18n'
-import type { ItemBiblioteca, PontoMapa } from '@/lib/supabase'
+import type { ItemBiblioteca, PontoMapa, Comunidade } from '@/lib/supabase'
+import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
+import { listarMinhasComunidades } from '@/lib/comunidades'
 
 const CATEGORIAS_BASE = [
   { valor: 'ferramentas', nome: 'Ferramentas' },
@@ -32,6 +34,7 @@ export default function BibliotecaPage() {
   const [loading, setLoading] = useState(true)
   const [apenasCooperativa, setApenasCooperativa] = useState(false)
   const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
+  const [comunidades, setComunidades] = useState<Comunidade[]>([])
   const [filtroCategoria, setFiltroCategoria] = useState('')
   const [pesquisa, setPesquisa] = useState('')
   const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
@@ -43,6 +46,8 @@ export default function BibliotecaPage() {
   const [erroForm, setErroForm] = useState('')
   const [taxaDesgaste, setTaxaDesgaste] = useState('0')
   const [tipoTaxa, setTipoTaxa] = useState('total')
+  const [partilhaMundo, setPartilhaMundo] = useState(true)
+  const [partilhaComunidades, setPartilhaComunidades] = useState<string[]>([])
   const [aPublicar, setAPublicar] = useState(false)
   const [mostrarForm, setMostrarForm] = useState(false)
   const [mostrarPedido, setMostrarPedido] = useState(false)
@@ -68,6 +73,8 @@ export default function BibliotecaPage() {
       if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
         setMinhaCooperativa(perfil.cooperativa_nome)
       }
+
+      setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
     }
 
     const { data } = await supabase
@@ -107,6 +114,11 @@ export default function BibliotecaPage() {
       window.location.href = '/login'
       return
     }
+    if (!partilhaMundo && partilhaComunidades.length === 0) {
+      setErroForm('Escolhe pelo menos uma opção de partilha.')
+      return
+    }
+
     setAPublicar(true)
     setErroForm('')
     const supabase = createClient()
@@ -134,6 +146,8 @@ export default function BibliotecaPage() {
         taxa_desgaste: parseFloat(taxaDesgaste) || 0,
         tipo_taxa: tipoTaxa,
         visivel_apenas_cooperativa: apenasCooperativa,
+        partilha_mundo: partilhaMundo,
+        partilha_comunidades: partilhaComunidades,
       })
       .select('*')
       .single()
@@ -159,6 +173,8 @@ export default function BibliotecaPage() {
       setFotos([])
       setTaxaDesgaste('0')
       setTipoTaxa('total')
+      setPartilhaMundo(true)
+      setPartilhaComunidades([])
       setMostrarForm(false)
       await carregar()
     }
@@ -293,6 +309,15 @@ export default function BibliotecaPage() {
               onChangeFicheirosNovos={setFotos}
             />
           </label>
+
+          <SeletorPartilhaComunidade
+            comunidades={comunidades}
+            partilhaMundo={partilhaMundo}
+            onChangePartilhaMundo={setPartilhaMundo}
+            partilhaComunidades={partilhaComunidades}
+            onChangePartilhaComunidades={setPartilhaComunidades}
+          />
+
           {minhaCooperativa && (
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
               <input

@@ -8,7 +8,9 @@ import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { useLocale } from '@/lib/i18n'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
-import type { MaterialCircular, PontoMapa } from '@/lib/supabase'
+import type { MaterialCircular, PontoMapa, Comunidade } from '@/lib/supabase'
+import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
+import { listarMinhasComunidades } from '@/lib/comunidades'
 
 const ETAPAS = [
   { valor: 'materia_prima', nome: 'Matéria-prima', descricao: 'Materiais em bruto, sobras ou excedentes — doados ou vendidos a valores baixos.' },
@@ -49,6 +51,9 @@ export default function CadeiaCircularPage() {
   const [erro, setErro] = useState('')
   const [apenasCooperativa, setApenasCooperativa] = useState(false)
   const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
+  const [comunidades, setComunidades] = useState<Comunidade[]>([])
+  const [partilhaMundo, setPartilhaMundo] = useState(true)
+  const [partilhaComunidades, setPartilhaComunidades] = useState<string[]>([])
 
   async function carregar() {
     const supabase = createClient()
@@ -64,6 +69,8 @@ export default function CadeiaCircularPage() {
       if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
         setMinhaCooperativa(perfil.cooperativa_nome)
       }
+
+      setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
     }
 
     const { data } = await supabase
@@ -105,6 +112,12 @@ export default function CadeiaCircularPage() {
       return
     }
 
+    if (!partilhaMundo && partilhaComunidades.length === 0) {
+      setErro('Escolhe pelo menos uma opção de partilha.')
+      setAPublicar(false)
+      return
+    }
+
     const supabase = createClient()
 
     let fotosUrls: string[] = []
@@ -139,6 +152,8 @@ export default function CadeiaCircularPage() {
         regiao: regiao.length >= 3 ? regiao : null,
         origem_id: origemId || null,
         visivel_apenas_cooperativa: apenasCooperativa,
+        partilha_mundo: partilhaMundo,
+        partilha_comunidades: partilhaComunidades,
       })
       .select('*')
       .single()
@@ -169,6 +184,8 @@ export default function CadeiaCircularPage() {
     setAceitaDinheiro(true)
     setAceitaBoletos(false)
     setEhDoacao(false)
+    setPartilhaMundo(true)
+    setPartilhaComunidades([])
     setMostrarForm(false)
     setAPublicar(false)
     await carregar()
@@ -363,6 +380,14 @@ export default function CadeiaCircularPage() {
               onChangeFicheirosNovos={setFotos}
             />
           </label>
+
+          <SeletorPartilhaComunidade
+            comunidades={comunidades}
+            partilhaMundo={partilhaMundo}
+            onChangePartilhaMundo={setPartilhaMundo}
+            partilhaComunidades={partilhaComunidades}
+            onChangePartilhaComunidades={setPartilhaComunidades}
+          />
 
           {minhaCooperativa && (
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>

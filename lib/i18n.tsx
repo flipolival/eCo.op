@@ -185,6 +185,50 @@ const TRADUCOES: Traducoes = {
   'coopprod.semProdutos': { pt: 'Esta cooperativa ainda não tem produtos publicados.', en: "This cooperative doesn't have any published products yet." },
   'coop.aguardaAdmin': { pt: 'A aguardar confirmação de um administrador.', en: 'Awaiting confirmation from an administrator.' },
 
+  // Comunidades (grupos criados por utilizadores, com convite por código)
+  'comu.titulo': { pt: 'As minhas comunidades', en: 'My communities' },
+  'comu.subtitulo': {
+    pt: 'Cria uma comunidade e convida outras pessoas com um código. Depois, ao publicares um serviço, uma coisa ou um material, podes escolher partilhar só com a tua comunidade, com o mundo, ou com ambos.',
+    en: 'Create a community and invite other people with a code. Then, when you publish a service, a thing, or a material, you can choose to share it only with your community, with the world, or with both.',
+  },
+  'comu.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'comu.criarNova': { pt: 'Criar uma nova comunidade', en: 'Create a new community' },
+  'comu.nomeComunidade': { pt: 'Nome da comunidade', en: 'Community name' },
+  'comu.placeholderNome': { pt: 'Ex: Bairro da Encosta', en: 'E.g.: Hillside Neighbourhood' },
+  'comu.descricaoOpcional': { pt: 'Descrição (opcional)', en: 'Description (optional)' },
+  'comu.criar': { pt: 'Criar comunidade', en: 'Create community' },
+  'comu.aCriar': { pt: 'A criar...', en: 'Creating...' },
+  'comu.entrarComCodigo': { pt: 'Entrar numa comunidade com um código', en: 'Join a community with a code' },
+  'comu.codigoConvite': { pt: 'Código de convite', en: 'Invite code' },
+  'comu.placeholderCodigo': { pt: 'Ex: AB3D9F2K', en: 'E.g.: AB3D9F2K' },
+  'comu.entrar': { pt: 'Entrar', en: 'Join' },
+  'comu.aEntrar': { pt: 'A entrar...', en: 'Joining...' },
+  'comu.asMinhas': { pt: 'As minhas comunidades', en: 'My communities' },
+  'comu.aindaNenhuma': {
+    pt: 'Ainda não fazes parte de nenhuma comunidade. Cria uma, ou entra com um código de convite.',
+    en: "You're not part of any community yet. Create one, or join with an invite code.",
+  },
+  'comu.copiarCodigo': { pt: 'Copiar código', en: 'Copy code' },
+  'comu.copiado': { pt: 'Copiado ✓', en: 'Copied ✓' },
+  'comu.novoCodigo': { pt: 'Gerar novo código', en: 'Generate new code' },
+  'comu.sair': { pt: 'Sair', en: 'Leave' },
+  'comu.confirmarSair': { pt: 'Tens a certeza que queres sair desta comunidade?', en: 'Are you sure you want to leave this community?' },
+  'comu.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
+  'comu.semComunidadesForm': { pt: 'Ainda não fazes parte de nenhuma comunidade.', en: "You're not part of any community yet." },
+  'comu.criarOuEntrar': { pt: 'Criar ou entrar numa comunidade', en: 'Create or join a community' },
+  'comu.queroPartilhar': { pt: 'Quero partilhar:', en: 'I want to share:' },
+  'comu.comOMundo': { pt: 'Com o mundo (visível para todos)', en: 'With the world (visible to everyone)' },
+  'comu.comANossaComunidade': { pt: 'Com a comunidade', en: 'With the community' },
+  'comu.escolheUmaOpcao': { pt: 'Escolhe pelo menos uma opção de partilha.', en: 'Choose at least one sharing option.' },
+
+  // Disponibilidade flexível (Banco de Serviços)
+  'flex.disponibilidadeFlexivel': { pt: 'Disponibilidade flexível (a combinar)', en: 'Flexible availability (to arrange)' },
+  'flex.disponibilidadeFlexivelDesc': {
+    pt: 'Em vez de indicares um número fixo de horas e um horário semanal, fica indicado que a disponibilidade é flexível, a combinar diretamente com quem pedir.',
+    en: 'Instead of indicating a fixed number of hours and a weekly schedule, it will show that availability is flexible, to be arranged directly with whoever asks.',
+  },
+  'flex.label': { pt: 'Flexível', en: 'Flexible' },
+
   // Administração — cooperativas
   'admincoop.titulo': { pt: 'Pedidos de cooperativa', en: 'Cooperative requests' },
   'admincoop.subtitulo': { pt: 'Confirma ou rejeita os pedidos de quem se identificou como membro de uma cooperativa.', en: 'Confirm or reject requests from people who identified as cooperative members.' },

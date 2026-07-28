@@ -220,6 +220,39 @@ const TRADUCOES: Traducoes = {
   'comu.comOMundo': { pt: 'Com o mundo (visível para todos)', en: 'With the world (visible to everyone)' },
   'comu.comANossaComunidade': { pt: 'Com a comunidade', en: 'With the community' },
   'comu.escolheUmaOpcao': { pt: 'Escolhe pelo menos uma opção de partilha.', en: 'Choose at least one sharing option.' },
+  'comu.verPerfil': { pt: 'Ver perfil', en: 'View profile' },
+  'comu.conversar': { pt: 'Conversar', en: 'Chat' },
+  'comu.membrosTitulo': { pt: 'Membros', en: 'Members' },
+  'comu.semMembros': { pt: 'Ainda não há mais membros.', en: 'No other members yet.' },
+  'comu.naoEncontrada': {
+    pt: 'Comunidade não encontrada, ou não tens acesso a ela.',
+    en: "Community not found, or you don't have access to it.",
+  },
+  'comu.voltarComunidades': { pt: 'Voltar às comunidades', en: 'Back to communities' },
+  'comu.semFoto': { pt: 'Sem foto', en: 'No photo' },
+
+  // Editar perfil de uma comunidade
+  'editcomu.editar': { pt: 'Editar perfil da comunidade', en: 'Edit community profile' },
+  'editcomu.titulo': { pt: 'Editar perfil da comunidade', en: 'Edit community profile' },
+  'editcomu.semAcesso': { pt: 'Só quem criou esta comunidade pode editar o perfil.', en: 'Only the creator of this community can edit the profile.' },
+  'editcomu.nome': { pt: 'Nome', en: 'Name' },
+  'editcomu.descricao': { pt: 'Descrição', en: 'Description' },
+  'editcomu.foto': { pt: 'Foto da comunidade', en: 'Community photo' },
+  'editcomu.guardar': { pt: 'Guardar', en: 'Save' },
+  'editcomu.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
+  'editcomu.guardado': { pt: 'Perfil da comunidade atualizado.', en: 'Community profile updated.' },
+  'editcomu.verPerfil': { pt: 'Ver perfil', en: 'View profile' },
+  'editcomu.erroEnviarFoto': { pt: 'Erro ao enviar a foto: ', en: 'Error uploading photo: ' },
+
+  // Mensagens de grupo de uma comunidade
+  'comumsg.titulo': { pt: 'Mensagem à comunidade', en: 'Message to the community' },
+  'comumsg.falarComComunidade': { pt: 'Falar com a comunidade', en: 'Talk to the community' },
+  'comumsg.aindaNaoHa': { pt: 'Ainda não há mensagens. Sê o primeiro a escrever.', en: 'No messages yet. Be the first to write.' },
+  'comumsg.placeholder': { pt: 'Escreve uma mensagem para todos os membros...', en: 'Write a message to all members...' },
+  'comumsg.enviar': { pt: 'Enviar a todos', en: 'Send to everyone' },
+  'comumsg.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
+  'comumsg.voltar': { pt: 'Voltar à comunidade', en: 'Back to the community' },
+  'comumsg.semAcesso': { pt: 'Só membros desta comunidade têm acesso a este chat.', en: 'Only members of this community have access to this chat.' },
 
   // Disponibilidade flexível (Banco de Serviços)
   'flex.disponibilidadeFlexivel': { pt: 'Disponibilidade flexível (a combinar)', en: 'Flexible availability (to arrange)' },

@@ -11,11 +11,13 @@ import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { useLocale } from '@/lib/i18n'
-import type { ServicoBoleto, PontoMapa } from '@/lib/supabase'
+import type { ServicoBoleto, PontoMapa, Comunidade } from '@/lib/supabase'
 import SeletorDisponibilidadeSemanal, {
   slotsSemanaVazios,
   type SlotsSemana,
 } from '@/components/SeletorDisponibilidadeSemanal'
+import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
+import { listarMinhasComunidades } from '@/lib/comunidades'
 
 const CATEGORIAS_BASE = [
   { valor: 'criancas', nome: 'Cuidar de crianças' },
@@ -39,6 +41,7 @@ export default function BancoServicosPage() {
   const [loading, setLoading] = useState(true)
   const [apenasCooperativa, setApenasCooperativa] = useState(false)
   const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
+  const [comunidades, setComunidades] = useState<Comunidade[]>([])
   const [filtroCategoria, setFiltroCategoria] = useState('')
   const [pesquisa, setPesquisa] = useState('')
   const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
@@ -50,7 +53,10 @@ export default function BancoServicosPage() {
   const [erroForm, setErroForm] = useState('')
   const [horasSemana, setHorasSemana] = useState('0')
   const [minutosSemana, setMinutosSemana] = useState('0')
+  const [disponibilidadeFlexivel, setDisponibilidadeFlexivel] = useState(false)
   const [slots, setSlots] = useState<SlotsSemana>(slotsSemanaVazios())
+  const [partilhaMundo, setPartilhaMundo] = useState(true)
+  const [partilhaComunidades, setPartilhaComunidades] = useState<string[]>([])
   const [aPublicar, setAPublicar] = useState(false)
   const [mostrarForm, setMostrarForm] = useState(false)
   const [mostrarPedido, setMostrarPedido] = useState(false)
@@ -76,6 +82,8 @@ export default function BancoServicosPage() {
       if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
         setMinhaCooperativa(perfil.cooperativa_nome)
       }
+
+      setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
     }
 
     const { data } = await supabase
@@ -115,6 +123,11 @@ export default function BancoServicosPage() {
       window.location.href = '/login'
       return
     }
+    if (!partilhaMundo && partilhaComunidades.length === 0) {
+      setErroForm('Escolhe pelo menos uma opção de partilha.')
+      return
+    }
+
     setAPublicar(true)
     setErroForm('')
     const supabase = createClient()
@@ -140,9 +153,12 @@ export default function BancoServicosPage() {
         foto_url: fotosUrls[0] || null,
         fotos_urls: fotosUrls,
         boletos_por_hora: VALOR_FIXO_HORA,
-        disponibilidade_horas: parseInt(horasSemana) || 0,
-        disponibilidade_minutos: parseInt(minutosSemana) || 0,
+        disponibilidade_horas: disponibilidadeFlexivel ? 0 : parseInt(horasSemana) || 0,
+        disponibilidade_minutos: disponibilidadeFlexivel ? 0 : parseInt(minutosSemana) || 0,
+        disponibilidade_flexivel: disponibilidadeFlexivel,
         visivel_apenas_cooperativa: apenasCooperativa,
+        partilha_mundo: partilhaMundo,
+        partilha_comunidades: partilhaComunidades,
       })
       .select('*')
       .single()
@@ -163,14 +179,16 @@ export default function BancoServicosPage() {
         link: `/banco-servicos/${servicoCriado.id}`,
       })
 
-      const slotsAtivos = Object.entries(slots)
-        .filter(([, s]) => s.ativo)
-        .map(([dia, s]) => ({
-          servico_id: servicoCriado.id,
-          dia_semana: parseInt(dia),
-          hora_inicio: s.horaInicio,
-          hora_fim: s.horaFim,
-        }))
+      const slotsAtivos = disponibilidadeFlexivel
+        ? []
+        : Object.entries(slots)
+            .filter(([, s]) => s.ativo)
+            .map(([dia, s]) => ({
+              servico_id: servicoCriado.id,
+              dia_semana: parseInt(dia),
+              hora_inicio: s.horaInicio,
+              hora_fim: s.horaFim,
+            }))
 
       if (slotsAtivos.length > 0) {
         await supabase.from('boletos_disponibilidade').insert(slotsAtivos)
@@ -181,7 +199,10 @@ export default function BancoServicosPage() {
       setFotos([])
       setHorasSemana('0')
       setMinutosSemana('0')
+      setDisponibilidadeFlexivel(false)
       setSlots(slotsSemanaVazios())
+      setPartilhaMundo(true)
+      setPartilhaComunidades([])
       setMostrarForm(false)
       await carregar()
     }
@@ -294,16 +315,31 @@ export default function BancoServicosPage() {
               <input value={`${VALOR_FIXO_HORA}` + t('banco.porHoraFixo')} disabled />
             </label>
           </div>
-          <div className="form-row">
-            <label>
-              Disponível por semana (horas)
-              <input type="number" min="0" value={horasSemana} onChange={(e) => setHorasSemana(e.target.value)} />
-            </label>
-            <label>
-              Disponível por semana (minutos)
-              <input type="number" min="0" max="59" value={minutosSemana} onChange={(e) => setMinutosSemana(e.target.value)} />
-            </label>
-          </div>
+          <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
+            <input
+              type="checkbox"
+              checked={disponibilidadeFlexivel}
+              onChange={(e) => setDisponibilidadeFlexivel(e.target.checked)}
+              style={{ width: 'auto', marginTop: '0.2rem' }}
+            />
+            <span>
+              {t('flex.disponibilidadeFlexivel')}
+              <br />
+              <small style={{ color: 'var(--texto-suave)' }}>{t('flex.disponibilidadeFlexivelDesc')}</small>
+            </span>
+          </label>
+          {!disponibilidadeFlexivel && (
+            <div className="form-row">
+              <label>
+                Disponível por semana (horas)
+                <input type="number" min="0" value={horasSemana} onChange={(e) => setHorasSemana(e.target.value)} />
+              </label>
+              <label>
+                Disponível por semana (minutos)
+                <input type="number" min="0" max="59" value={minutosSemana} onChange={(e) => setMinutosSemana(e.target.value)} />
+              </label>
+            </div>
+          )}
           <label>
             {t('banco.descricao')}
             <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Explica o que ofereces, experiência, etc." />
@@ -318,7 +354,15 @@ export default function BancoServicosPage() {
             />
           </label>
 
-          <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />
+          {!disponibilidadeFlexivel && <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />}
+
+          <SeletorPartilhaComunidade
+            comunidades={comunidades}
+            partilhaMundo={partilhaMundo}
+            onChangePartilhaMundo={setPartilhaMundo}
+            partilhaComunidades={partilhaComunidades}
+            onChangePartilhaComunidades={setPartilhaComunidades}
+          />
 
           {minhaCooperativa && (
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
@@ -397,7 +441,9 @@ export default function BancoServicosPage() {
                       <h3>{servico.titulo}</h3>
                       <p className="produto-preco">{servico.boletos_por_hora}β {t('bsd.porHora')}</p>
                       <p className="produto-quantidade">
-                        Disponibilidade: {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min / semana
+                        Disponibilidade: {servico.disponibilidade_flexivel
+                          ? t('flex.label')
+                          : `${servico.disponibilidade_horas}h ${servico.disponibilidade_minutos}min / semana`}
                       </p>
                     </div>
                   </a>

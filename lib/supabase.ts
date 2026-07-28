@@ -178,6 +178,8 @@ export type MaterialCircular = {
   origem_id?: string | null
   ativo: boolean
   criado_em: string
+  partilha_mundo?: boolean
+  partilha_comunidades?: string[]
   perfis?: Perfil
 }
 
@@ -243,9 +245,21 @@ export type ServicoBoleto = {
   boletos_por_hora: number
   disponibilidade_horas: number
   disponibilidade_minutos: number
+  disponibilidade_flexivel?: boolean
   ativo: boolean
   criado_em: string
+  partilha_mundo?: boolean
+  partilha_comunidades?: string[]
   perfis?: Perfil
+}
+
+export type Comunidade = {
+  id: string
+  nome: string
+  descricao: string | null
+  criado_por: string
+  codigo_convite: string
+  criado_em: string
 }
 
 export type DisponibilidadeServico = {
@@ -290,6 +304,8 @@ export type ItemBiblioteca = {
   tipo_taxa: string
   disponivel: boolean
   criado_em: string
+  partilha_mundo?: boolean
+  partilha_comunidades?: string[]
   perfis?: Perfil
 }
 

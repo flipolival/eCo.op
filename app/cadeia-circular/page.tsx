@@ -212,15 +212,15 @@ export default function CadeiaCircularPage() {
             e a quem reaproveita os resíduos que sobram — fechando o ciclo da economia circular.
           </p>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', alignItems: 'flex-end' }}>
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div className="botoes-acao-coluna">
+          <div className="botoes-acao-grupo">
             <a href="/cadeia-circular/mapa" className="btn btn-secondary">Ver mapa de rotas</a>
             <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
               {mostrarForm ? t('roteiro.cancelar') : t('roteiro.publicar')}
             </button>
           </div>
           {userId && (
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div className="botoes-acao-grupo">
               <a
                 href="/cadeia-circular/trocas"
                 className="btn btn-secondary"

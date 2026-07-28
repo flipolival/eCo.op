@@ -132,11 +132,13 @@ export default function ServicoDetalhePage() {
       )}
       <p className="produto-preco">{servico.boletos_por_hora}β {t('bsd.porHora')}</p>
       <p className="produto-quantidade">
-        {t('bsd.disponibilidadeTotal')}: {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min {t('bsd.semanaAbrev')}
+        {t('bsd.disponibilidadeTotal')}: {servico.disponibilidade_flexivel
+          ? t('flex.label')
+          : `${servico.disponibilidade_horas}h ${servico.disponibilidade_minutos}min ${t('bsd.semanaAbrev')}`}
       </p>
       {servico.descricao && <p>{servico.descricao}</p>}
 
-      {disponibilidade.length > 0 && (
+      {!servico.disponibilidade_flexivel && disponibilidade.length > 0 && (
         <div className="produtor-box">
           <h2>{t('bsd.horarioDisponivel')}</h2>
           <ul style={{ listStyle: 'none', padding: 0 }}>

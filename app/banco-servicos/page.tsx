@@ -245,8 +245,8 @@ export default function BancoServicosPage() {
         )}
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', margin: '1rem 0' }}>
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+      <div className="botoes-acao-topo">
+        <div className="botoes-acao-grupo">
           <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
             {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
           </button>
@@ -260,15 +260,15 @@ export default function BancoServicosPage() {
         </div>
 
         {userId && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.5rem', width: '380px' }}>
+          <div className="botoes-acao-grupo">
             <a
               href="/banco-servicos/trocas"
               className="btn btn-secondary"
-              style={{ whiteSpace: 'nowrap', background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+              style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
             >
               As minhas trocas
             </a>
-            <a href="/banco-servicos/meus-servicos" className="btn btn-secondary" style={{ whiteSpace: 'nowrap' }}>Os meus serviços</a>
+            <a href="/banco-servicos/meus-servicos" className="btn btn-secondary">Os meus serviços</a>
           </div>
         )}
       </div>

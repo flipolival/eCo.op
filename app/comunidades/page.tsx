@@ -116,42 +116,6 @@ export default function ComunidadesPage() {
       <h1>{t('comu.titulo')}</h1>
       <p>{t('comu.subtitulo')}</p>
 
-      <form onSubmit={submeterCriar} className="form">
-        <h2>{t('comu.criarNova')}</h2>
-        <label>
-          {t('comu.nomeComunidade')}
-          <input value={nome} onChange={(e) => setNome(e.target.value)} required placeholder={t('comu.placeholderNome')} />
-        </label>
-        <label>
-          {t('comu.descricaoOpcional')}
-          <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
-        </label>
-        <button type="submit" className="btn btn-primary" disabled={aCriar}>
-          {aCriar ? t('comu.aCriar') : t('comu.criar')}
-        </button>
-        {erroCriar && <p className="form-mensagem form-mensagem--erro">{erroCriar}</p>}
-      </form>
-
-      <form onSubmit={submeterEntrar} className="form" style={{ marginTop: '1.5rem' }}>
-        <h2>{t('comu.entrarComCodigo')}</h2>
-        <label>
-          {t('comu.codigoConvite')}
-          <input
-            value={codigoEntrar}
-            onChange={(e) => setCodigoEntrar(e.target.value)}
-            required
-            placeholder={t('comu.placeholderCodigo')}
-            style={{ textTransform: 'uppercase' }}
-          />
-        </label>
-        <button type="submit" className="btn btn-secondary" disabled={aEntrar}>
-          {aEntrar ? t('comu.aEntrar') : t('comu.entrar')}
-        </button>
-        {erroEntrar && <p className="form-mensagem form-mensagem--erro">{erroEntrar}</p>}
-      </form>
-
-      <h2 style={{ marginTop: '2rem' }}>{t('comu.asMinhas')}</h2>
-
       {comunidades.length === 0 && <p className="empty-state">{t('comu.aindaNenhuma')}</p>}
 
       <ul className="forum-lista-respostas">
@@ -204,6 +168,40 @@ export default function ComunidadesPage() {
           </li>
         ))}
       </ul>
+
+      <form onSubmit={submeterEntrar} className="form" style={{ marginTop: '1.5rem' }}>
+        <h2>{t('comu.entrarComCodigo')}</h2>
+        <label>
+          {t('comu.codigoConvite')}
+          <input
+            value={codigoEntrar}
+            onChange={(e) => setCodigoEntrar(e.target.value)}
+            required
+            placeholder={t('comu.placeholderCodigo')}
+            style={{ textTransform: 'uppercase' }}
+          />
+        </label>
+        <button type="submit" className="btn btn-secondary" disabled={aEntrar}>
+          {aEntrar ? t('comu.aEntrar') : t('comu.entrar')}
+        </button>
+        {erroEntrar && <p className="form-mensagem form-mensagem--erro">{erroEntrar}</p>}
+      </form>
+
+      <form onSubmit={submeterCriar} className="form" style={{ marginTop: '1.5rem' }}>
+        <h2>{t('comu.criarNova')}</h2>
+        <label>
+          {t('comu.nomeComunidade')}
+          <input value={nome} onChange={(e) => setNome(e.target.value)} required placeholder={t('comu.placeholderNome')} />
+        </label>
+        <label>
+          {t('comu.descricaoOpcional')}
+          <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+        </label>
+        <button type="submit" className="btn btn-primary" disabled={aCriar}>
+          {aCriar ? t('comu.aCriar') : t('comu.criar')}
+        </button>
+        {erroCriar && <p className="form-mensagem form-mensagem--erro">{erroCriar}</p>}
+      </form>
 
       <a href="/perfil" className="btn btn-secondary" style={{ marginTop: '1rem' }}>{t('comu.voltarPerfil')}</a>
     </section>

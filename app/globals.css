@@ -194,11 +194,17 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
 }
 .btn-ghost:hover { background: var(--creme-escuro); color: var(--texto); }
 
+/* Grupos de botões de ação (Banco de Serviços, Biblioteca, Roteiro de
+   Materiais, Fórum, Perfil, Comunidades): em vez de se espalharem pela
+   largura toda, ficam juntos num só bloco, com todos os botões do
+   mesmo tamanho — mesmo que passem para outra linha. Vale tanto no
+   browser do PC como na app móvel. */
 .botoes-acao-topo {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 1rem;
   margin: 1rem 0;
 }
@@ -206,12 +212,20 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  align-items: flex-end;
+  align-items: stretch;
+  width: 100%;
+  max-width: 420px;
 }
 .botoes-acao-grupo {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  width: 100%;
+  max-width: 420px;
+}
+.botoes-acao-grupo > .btn {
+  flex: 1 1 calc(50% - 0.4rem);
+  text-align: center;
 }
 
 .how-it-works, .about { padding: 3rem 0; border-top: 1px solid var(--borda); }
@@ -632,27 +646,6 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   main { padding-bottom: 5.5rem; padding-top: 0.25rem; }
   .hero { padding: 0.25rem 1rem 2rem; }
   .botao-voltar { margin-bottom: 0.25rem; }
-
-  /* Grupos de botões de ação (Banco de Serviços, Biblioteca, Roteiro de
-     Materiais, Fórum): em vez de se espalharem pela largura toda, ficam
-     juntos num só bloco, com todos os botões do mesmo tamanho — mesmo
-     que passem para outra linha. */
-  .botoes-acao-topo {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-  }
-  .botoes-acao-coluna {
-    align-items: stretch;
-    width: 100%;
-  }
-  .botoes-acao-grupo {
-    width: 100%;
-  }
-  .botoes-acao-grupo > .btn {
-    flex: 1 1 calc(50% - 0.4rem);
-    text-align: center;
-  }
 }
 
 .bottom-nav {

@@ -112,3 +112,70 @@ export async function sairDaComunidade(
   if (error) return { erro: error.message }
   return {}
 }
+
+export async function obterComunidade(
+  supabase: SupabaseClient,
+  comunidadeId: string
+): Promise<Comunidade | null> {
+  const { data } = await supabase
+    .from('comunidades')
+    .select('*')
+    .eq('id', comunidadeId)
+    .maybeSingle()
+
+  return (data as Comunidade) || null
+}
+
+export type MembroComunidade = {
+  user_id: string
+  nome_exibicao: string
+  foto_url: string | null
+  tipo: string
+  entrou_em: string
+}
+
+export async function listarMembrosComunidade(
+  supabase: SupabaseClient,
+  comunidadeId: string
+): Promise<MembroComunidade[]> {
+  const { data: membros } = await supabase
+    .from('comunidade_membros')
+    .select('user_id, entrou_em')
+    .eq('comunidade_id', comunidadeId)
+    .order('entrou_em', { ascending: true })
+
+  const lista = membros || []
+  if (lista.length === 0) return []
+
+  const ids = lista.map((m: any) => m.user_id)
+  const { data: perfis } = await supabase
+    .from('perfis')
+    .select('user_id, nome_exibicao, foto_url, tipo')
+    .in('user_id', ids)
+  const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+
+  return lista.map((m: any) => ({
+    user_id: m.user_id,
+    entrou_em: m.entrou_em,
+    nome_exibicao: mapa.get(m.user_id)?.nome_exibicao || 'Utilizador',
+    foto_url: mapa.get(m.user_id)?.foto_url || null,
+    tipo: mapa.get(m.user_id)?.tipo || 'consumidor',
+  }))
+}
+
+export async function atualizarComunidade(
+  supabase: SupabaseClient,
+  comunidadeId: string,
+  dados: { nome: string; descricao: string; fotoUrl?: string | null }
+): Promise<{ erro?: string }> {
+  const atualizacao: Record<string, unknown> = {
+    nome: dados.nome.trim(),
+    descricao: dados.descricao.trim() || null,
+  }
+  if (dados.fotoUrl !== undefined) atualizacao.foto_url = dados.fotoUrl
+
+  const { error } = await supabase.from('comunidades').update(atualizacao).eq('id', comunidadeId)
+
+  if (error) return { erro: error.message }
+  return {}
+}

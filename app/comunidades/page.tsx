@@ -158,14 +158,36 @@ export default function ComunidadesPage() {
         {comunidades.map((c) => (
           <li key={c.id} className="forum-resposta">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div>
-                <strong>{c.nome}</strong>
-                {c.descricao && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>{c.descricao}</p>}
-                <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                  {t('comu.codigoConvite')}: <strong style={{ letterSpacing: '0.05em' }}>{c.codigo_convite}</strong>
-                </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                {c.foto_url ? (
+                  <img src={c.foto_url} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: '50%', flexShrink: 0 }} />
+                ) : (
+                  <div
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: '50%',
+                      background: 'var(--creme-escuro)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {c.nome ? c.nome[0].toUpperCase() : '?'}
+                  </div>
+                )}
+                <div>
+                  <strong>{c.nome}</strong>
+                  {c.descricao && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>{c.descricao}</p>}
+                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                    {t('comu.codigoConvite')}: <strong style={{ letterSpacing: '0.05em' }}>{c.codigo_convite}</strong>
+                  </p>
+                </div>
               </div>
-              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+              <div className="botoes-acao-grupo">
+                <a href={`/comunidades/${c.id}`} className="btn btn-secondary">{t('comu.verPerfil')}</a>
+                <a href={`/comunidades/${c.id}/mensagens`} className="btn btn-secondary">{t('comu.conversar')}</a>
                 <button type="button" className="btn btn-secondary" onClick={() => copiarCodigo(c.codigo_convite)}>
                   {codigoCopiado === c.codigo_convite ? t('comu.copiado') : t('comu.copiarCodigo')}
                 </button>

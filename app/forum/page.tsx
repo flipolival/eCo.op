@@ -121,10 +121,12 @@ export default async function ForumPage({
           <T k="forum.ate" />
           <input type="date" name="data_fim" defaultValue={dataFim} />
         </label>
-        <button type="submit" className="btn btn-primary"><T k="forum.filtrar" /></button>
-        {(categoriaId || pesquisa || dataInicio || dataFim) && (
-          <a href="/forum" className="btn btn-secondary"><T k="forum.limparFiltros" /></a>
-        )}
+        <div className="botoes-acao-grupo">
+          <button type="submit" className="btn btn-primary"><T k="forum.filtrar" /></button>
+          {(categoriaId || pesquisa || dataInicio || dataFim) && (
+            <a href="/forum" className="btn btn-secondary"><T k="forum.limparFiltros" /></a>
+          )}
+        </div>
       </form>
 
       <div className="forum-categorias" style={{ alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>

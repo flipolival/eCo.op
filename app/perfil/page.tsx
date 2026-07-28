@@ -165,16 +165,16 @@ export default function PerfilPage() {
           {t('perfil.seccoesVisiveis')}
         </a>
 
-        <a href="/perfil/convites" className="btn btn-secondary">
-          {t('conv.titulo')}
+        <a href="/comunidades" className="btn btn-secondary">
+          {t('comu.titulo')}
         </a>
 
         <a href="/perfil/cooperativa" className="btn btn-secondary">
           {t('coop.titulo')}
         </a>
 
-        <a href="/comunidades" className="btn btn-secondary">
-          {t('comu.titulo')}
+        <a href="/perfil/convites" className="btn btn-secondary">
+          {t('conv.titulo')}
         </a>
       </div>
 

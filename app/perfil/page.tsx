@@ -144,39 +144,41 @@ export default function PerfilPage() {
         </div>
       </div>
 
-      <a href="/perfil/editar" className="btn btn-primary">{t('perfil.editarPerfil')}</a>
+      <div className="botoes-acao-grupo" style={{ justifyContent: 'center' }}>
+        <a href="/perfil/editar" className="btn btn-primary">{t('perfil.editarPerfil')}</a>
 
-      {tipo === 'negocio' && (
-        <a href="/negocio/preferencias" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-          {t('perfil.preferenciasEncomenda')}
+        {tipo === 'negocio' && (
+          <a href="/negocio/preferencias" className="btn btn-secondary">
+            {t('perfil.preferenciasEncomenda')}
+          </a>
+        )}
+
+        <a href="/perfil/comentarios" className="btn btn-secondary">
+          {t('perfil.comentarios')}
         </a>
-      )}
+
+        <a href="/perfil/notificacoes-preferencias" className="btn btn-secondary">
+          {t('perfil.preferenciasNotificacoes')}
+        </a>
+
+        <a href="/perfil/seccoes" className="btn btn-secondary">
+          {t('perfil.seccoesVisiveis')}
+        </a>
+
+        <a href="/perfil/convites" className="btn btn-secondary">
+          {t('conv.titulo')}
+        </a>
+
+        <a href="/perfil/cooperativa" className="btn btn-secondary">
+          {t('coop.titulo')}
+        </a>
+
+        <a href="/comunidades" className="btn btn-secondary">
+          {t('comu.titulo')}
+        </a>
+      </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
-
-      <a href="/perfil/comentarios" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-        {t('perfil.comentarios')}
-      </a>
-
-      <a href="/perfil/notificacoes-preferencias" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-        {t('perfil.preferenciasNotificacoes')}
-      </a>
-
-      <a href="/perfil/seccoes" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-        {t('perfil.seccoesVisiveis')}
-      </a>
-
-      <a href="/perfil/convites" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-        {t('conv.titulo')}
-      </a>
-
-      <a href="/perfil/cooperativa" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-        {t('coop.titulo')}
-      </a>
-
-      <a href="/comunidades" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
-        {t('comu.titulo')}
-      </a>
 
       {(mensalidade || cooperativaNome) && (
         <div className="produtor-box" style={{ textAlign: 'center' }}>

@@ -174,6 +174,10 @@ export default function PerfilPage() {
         {t('coop.titulo')}
       </a>
 
+      <a href="/comunidades" className="btn btn-secondary" style={{ marginLeft: '0.5rem' }}>
+        {t('comu.titulo')}
+      </a>
+
       {(mensalidade || cooperativaNome) && (
         <div className="produtor-box" style={{ textAlign: 'center' }}>
           <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>

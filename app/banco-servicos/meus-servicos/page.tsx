@@ -63,7 +63,9 @@ export default function MeusServicosPage() {
               <div>
                 <strong>{servico.titulo}</strong> · {CATEGORIAS_T[servico.categoria] || servico.categoria}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {servico.disponibilidade_horas}h {servico.disponibilidade_minutos}min {t('ms.semana')} ·{' '}
+                  {servico.disponibilidade_flexivel
+                    ? t('flex.label')
+                    : `${servico.disponibilidade_horas}h ${servico.disponibilidade_minutos}min ${t('ms.semana')}`} ·{' '}
                   {servico.ativo ? t('ms.ativo') : t('ms.inativo')}
                 </p>
               </div>

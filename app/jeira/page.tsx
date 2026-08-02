@@ -1,0 +1,229 @@
+'use client'
+
+import { Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { createClient } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
+import type { Comunidade, ProjetoJeira } from '@/lib/supabase'
+import { listarMinhasComunidades } from '@/lib/comunidades'
+import {
+  ESTADOS_JEIRA,
+  RAMOS_JEIRA,
+  criarProjetoJeira,
+  listarProjetosJeira,
+  nomeDoEstado,
+  nomeDoRamo,
+} from '@/lib/jeira'
+
+export default function JeiraPage() {
+  return (
+    <Suspense fallback={<p>A carregar...</p>}>
+      <JeiraConteudo />
+    </Suspense>
+  )
+}
+
+function JeiraConteudo() {
+  const { t } = useLocale()
+  const searchParams = useSearchParams()
+  const comunidadeParam = searchParams.get('comunidade')
+  const ramoParam = searchParams.get('ramo')
+
+  const [userId, setUserId] = useState<string | null>(null)
+  const [comunidades, setComunidades] = useState<Comunidade[]>([])
+  const [projetos, setProjetos] = useState<ProjetoJeira[]>([])
+  const [loading, setLoading] = useState(true)
+  const [filtroRamo, setFiltroRamo] = useState(ramoParam || '')
+  const [mostrarForm, setMostrarForm] = useState(false)
+
+  const [titulo, setTitulo] = useState('')
+  const [descricao, setDescricao] = useState('')
+  const [ramo, setRamo] = useState<string>(RAMOS_JEIRA[0].valor)
+  const [vagas, setVagas] = useState('1')
+  const [prazo, setPrazo] = useState('')
+  const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
+  const [comunidadeId, setComunidadeId] = useState('')
+  const [erroForm, setErroForm] = useState('')
+  const [aPublicar, setAPublicar] = useState(false)
+
+  async function carregar() {
+    const supabase = createClient()
+    const { data: userData } = await supabase.auth.getUser()
+
+    if (userData.user) {
+      setUserId(userData.user.id)
+      setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
+    }
+
+    const lista = await listarProjetosJeira(supabase, {
+      ramo: filtroRamo || undefined,
+      comunidadeId: comunidadeParam || undefined,
+      apenasAtivos: !comunidadeParam,
+    })
+    setProjetos(lista)
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    carregar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtroRamo, comunidadeParam])
+
+  async function publicar(e: React.FormEvent) {
+    e.preventDefault()
+    if (!userId) {
+      window.location.href = '/login'
+      return
+    }
+    setAPublicar(true)
+    setErroForm('')
+
+    const supabase = createClient()
+    const resultado = await criarProjetoJeira(supabase, userId, {
+      titulo,
+      descricao,
+      ramo,
+      vagas: parseInt(vagas) || 1,
+      prazo: prazo || null,
+      comunidadeId: comunidadeId || null,
+    })
+
+    if (resultado.erro) {
+      setErroForm(resultado.erro)
+      setAPublicar(false)
+      return
+    }
+
+    setTitulo('')
+    setDescricao('')
+    setRamo(RAMOS_JEIRA[0].valor)
+    setVagas('1')
+    setPrazo('')
+    setEstado(ESTADOS_JEIRA[0].valor)
+    setComunidadeId('')
+    setMostrarForm(false)
+    setAPublicar(false)
+    await carregar()
+  }
+
+  if (loading) return <p>{t('jeira.aCarregar')}</p>
+
+  const comunidadeAtiva = comunidadeParam ? comunidades.find((c) => c.id === comunidadeParam) : null
+
+  return (
+    <section className="produtos-page">
+      <div className="forum-header">
+        <div>
+          <h1>{t('jeira.titulo')}</h1>
+          <p>{t('jeira.subtitulo')}</p>
+          {comunidadeAtiva && (
+            <p style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+              {t('jeira.historialDe')} <strong>{comunidadeAtiva.nome}</strong>
+              {filtroRamo && <> — {nomeDoRamo(filtroRamo)}</>}
+              {' · '}<a href="/jeira">{t('jeira.limparFiltro')}</a>
+            </p>
+          )}
+        </div>
+        <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+          {mostrarForm ? t('jeira.cancelar') : t('jeira.criarProjeto')}
+        </button>
+      </div>
+
+      {mostrarForm && (
+        <form onSubmit={publicar} className="form" style={{ background: 'white', padding: '1.5rem', borderRadius: '6px', border: '1px solid var(--borda)', margin: '1.5rem 0' }}>
+          <label>
+            {t('jeira.tituloProjeto')}
+            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
+          </label>
+          <label>
+            {t('jeira.descricao')}
+            <textarea rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+          </label>
+          <div className="form-row">
+            <label>
+              {t('jeira.ramo')}
+              <select value={ramo} onChange={(e) => setRamo(e.target.value)}>
+                {RAMOS_JEIRA.map((r) => (
+                  <option key={r.valor} value={r.valor}>{r.emoji} {r.nome}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('jeira.vagas')}
+              <input type="number" min="1" value={vagas} onChange={(e) => setVagas(e.target.value)} />
+            </label>
+          </div>
+          <div className="form-row">
+            <label>
+              {t('jeira.prazo')}
+              <input type="date" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
+            </label>
+            <label>
+              {t('jeira.estado')}
+              <select value={estado} onChange={(e) => setEstado(e.target.value)}>
+                {ESTADOS_JEIRA.map((es) => (
+                  <option key={es.valor} value={es.valor}>{es.nome}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label>
+            {t('jeira.visibilidade')}
+            <select value={comunidadeId} onChange={(e) => setComunidadeId(e.target.value)}>
+              <option value="">{t('jeira.visivelATodos')}</option>
+              {comunidades.map((c) => (
+                <option key={c.id} value={c.id}>{c.nome}</option>
+              ))}
+            </select>
+            <small style={{ color: 'var(--texto-suave)' }}>{t('jeira.visibilidadeDesc')}</small>
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={aPublicar}>
+            {aPublicar ? t('jeira.aPublicar') : t('jeira.publicar')}
+          </button>
+          {erroForm && <p className="form-mensagem form-mensagem--erro">{erroForm}</p>}
+        </form>
+      )}
+
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '1.5rem 0' }}>
+        <button
+          className="btn btn-secondary"
+          style={!filtroRamo ? { background: 'var(--verde-oliva)', color: 'white' } : undefined}
+          onClick={() => setFiltroRamo('')}
+        >
+          {t('jeira.todosRamos')}
+        </button>
+        {RAMOS_JEIRA.map((r) => (
+          <button
+            key={r.valor}
+            className="btn btn-secondary"
+            style={filtroRamo === r.valor ? { background: 'var(--verde-oliva)', color: 'white' } : undefined}
+            onClick={() => setFiltroRamo(r.valor)}
+          >
+            {r.emoji} {r.nome}
+          </button>
+        ))}
+      </div>
+
+      {projetos.length === 0 ? (
+        <p className="empty-state">{t('jeira.semProjetos')}</p>
+      ) : (
+        <div className="produtos-grid">
+          {projetos.map((p) => (
+            <a key={p.id} href={`/jeira/${p.id}`} className="produto-card" style={{ display: 'block' }}>
+              <div className="produto-imagem">
+                <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>
+                <span className="produto-badge">{nomeDoRamo(p.ramo)}</span>
+              </div>
+              <div className="produto-info">
+                <h3>{p.titulo}</h3>
+                <p className="produto-quantidade">{t('jeira.vagas')}: {p.vagas}</p>
+                <p className="produto-local">{nomeDoEstado(p.estado)}</p>
+                {p.prazo && <p className="produto-local">{t('jeira.prazo')}: {new Date(p.prazo).toLocaleDateString('pt-PT')}</p>}
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}

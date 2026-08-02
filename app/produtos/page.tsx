@@ -1,10 +1,11 @@
 import { createClient } from '@/lib/supabase'
-import type { Produto, ForumCategoria } from '@/lib/supabase'
+import type { Produto, ForumCategoria, MaterialCircular } from '@/lib/supabase'
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
 import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
-import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import T from '@/components/T'
 import PesquisaProdutos from '@/components/PesquisaProdutos'
+import SeparadorMercadoRoteiro from '@/components/SeparadorMercadoRoteiro'
+import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -108,6 +109,29 @@ async function getCategorias(): Promise<ForumCategoria[]> {
   return (data as unknown as ForumCategoria[]) || []
 }
 
+// Materiais do Roteiro de Materiais relacionados com a pesquisa do Mercado
+// (ou, sem pesquisa, os mais recentes). Consulta a tabela materiais_circulares
+// diretamente — sem misturar dados nem regras com a tabela de produtos, só
+// mostra os dois lado a lado na interface.
+async function getMateriaisRelacionados(pesquisa?: string): Promise<MaterialCircular[]> {
+  const supabase = createClient()
+  let query = supabase.from('materiais_circulares').select('*').eq('ativo', true)
+
+  if (pesquisa) {
+    const termo = pesquisa.trim().replace(/[%,]/g, ' ').replace(/\s+/g, ' ')
+    if (termo) {
+      query = query.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%`)
+    }
+  }
+
+  const { data, error } = await query.order('criado_em', { ascending: false }).limit(24)
+  if (error) {
+    console.error(error)
+    return []
+  }
+  return (data as unknown as MaterialCircular[]) || []
+}
+
 export default async function ProdutosPage({
   searchParams,
 }: {
@@ -119,9 +143,10 @@ export default async function ProdutosPage({
   const pesquisa = resolvedSearchParams.pesquisa || ''
   const precoMax = resolvedSearchParams.preco_max || ''
 
-  const [produtos, categorias] = await Promise.all([
+  const [produtos, categorias, materiaisRelacionados] = await Promise.all([
     getProdutos(categoriaId, localidade, pesquisa, precoMax),
     getCategorias(),
+    getMateriaisRelacionados(pesquisa),
   ])
 
   return (
@@ -161,7 +186,22 @@ export default async function ProdutosPage({
         )}
       </form>
 
-      <FiltroRegiaoProdutos produtos={produtos} temFiltros={!!(categoriaId || localidade || pesquisa || precoMax)} termoPesquisa={pesquisa} />
+      {pesquisa && materiaisRelacionados.length > 0 && (
+        <div className="produtor-box" style={{ margin: '1.5rem 0' }}>
+          <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
+            🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span> para &ldquo;{pesquisa}&rdquo;
+          </p>
+          <GrelhaMateriaisRoteiro materiais={materiaisRelacionados.slice(0, 4)} />
+          <a href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</a>
+        </div>
+      )}
+
+      <SeparadorMercadoRoteiro
+        produtos={produtos}
+        temFiltros={!!(categoriaId || localidade || pesquisa || precoMax)}
+        termoPesquisa={pesquisa}
+        materiais={materiaisRelacionados}
+      />
     </section>
   )
 }

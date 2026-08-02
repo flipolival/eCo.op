@@ -10,6 +10,7 @@ export default function HomePage() {
     { href: '/banco-servicos', titulo: t('home.seccoes.banco.titulo'), descricao: t('home.seccoes.banco.desc') },
     { href: '/biblioteca', titulo: t('home.seccoes.biblioteca.titulo'), descricao: t('home.seccoes.biblioteca.desc') },
     { href: '/cadeia-circular', titulo: t('home.seccoes.roteiro.titulo'), descricao: t('home.seccoes.roteiro.desc') },
+    { href: '/jeira', titulo: t('home.seccoes.jeira.titulo'), descricao: t('home.seccoes.jeira.desc') },
     { href: '/forum', titulo: t('home.forum.titulo'), descricao: t('home.forum.desc') },
   ]
 

@@ -74,6 +74,11 @@ const TRADUCOES: Traducoes = {
     pt: 'Liga matérias-primas doadas ou a preços muito baixo a quem as transforma ou reaproveita os resíduos.',
     en: 'Connects donated or very low-cost raw materials to those who transform them or repurpose the waste.',
   },
+  'home.seccoes.jeira.titulo': { pt: 'Jeira', en: 'Jeira' },
+  'home.seccoes.jeira.desc': {
+    pt: 'Jornadas de ajuda entre vizinhos, como nas aldeias do norte de Portugal. Pede ou oferece ajuda num projeto — voluntariado puro, sem boletos.',
+    en: 'Days of mutual help between neighbours, like in villages in northern Portugal. Ask for or offer help on a project — pure volunteering, no boletos.',
+  },
   'home.forum.titulo': { pt: 'Fórum', en: 'Forum' },
   'home.forum.desc': {
     pt: 'Faz perguntas, partilha dicas e conversa com o resto da comunidade.',

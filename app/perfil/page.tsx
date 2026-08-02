@@ -169,6 +169,10 @@ export default function PerfilPage() {
           {t('comu.titulo')}
         </a>
 
+        <a href="/jeira/meus-projetos" className="btn btn-secondary">
+          {t('jeira.meusProjetos')}
+        </a>
+
         <a href="/perfil/cooperativa" className="btn btn-secondary">
           {t('coop.titulo')}
         </a>

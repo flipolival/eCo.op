@@ -351,3 +351,37 @@ export type PreferenciasNegocio = {
   atualizado_em: string
   categorias?: Categoria[]
 }
+
+export type ProjetoJeira = {
+  id: string
+  criado_por: string
+  comunidade_id: string | null
+  titulo: string
+  descricao: string | null
+  ramo: string
+  vagas: number
+  prazo: string | null
+  estado: string
+  criado_em: string
+  perfis?: Perfil
+  comunidades?: Comunidade
+}
+
+export type TarefaJeira = {
+  id: string
+  projeto_id: string
+  titulo: string
+  concluida: boolean
+  criado_em: string
+}
+
+export type CandidaturaJeira = {
+  id: string
+  projeto_id: string
+  user_id: string
+  mensagem: string | null
+  estado: string
+  criado_em: string
+  perfis?: Perfil
+  jeira_projetos?: ProjetoJeira
+}

@@ -34,6 +34,9 @@ function JeiraConteudo() {
   const [projetos, setProjetos] = useState<ProjetoJeira[]>([])
   const [loading, setLoading] = useState(true)
   const [filtroRamo, setFiltroRamo] = useState(ramoParam || '')
+  const [pesquisa, setPesquisa] = useState('')
+  const [periodoDe, setPeriodoDe] = useState('')
+  const [periodoAte, setPeriodoAte] = useState('')
   const [mostrarForm, setMostrarForm] = useState(false)
 
   const [titulo, setTitulo] = useState('')
@@ -110,6 +113,20 @@ function JeiraConteudo() {
 
   const comunidadeAtiva = comunidadeParam ? comunidades.find((c) => c.id === comunidadeParam) : null
 
+  const projetosFiltrados = projetos
+    .filter((p) => {
+      if (!pesquisa.trim()) return true
+      const termo = pesquisa.trim().toLowerCase()
+      return p.titulo.toLowerCase().includes(termo) || (p.descricao || '').toLowerCase().includes(termo)
+    })
+    .filter((p) => {
+      if (!periodoDe && !periodoAte) return true
+      if (!p.prazo) return false
+      if (periodoDe && p.prazo < periodoDe) return false
+      if (periodoAte && p.prazo > periodoAte) return false
+      return true
+    })
+
   return (
     <section className="produtos-page">
       <div className="forum-header">
@@ -184,31 +201,40 @@ function JeiraConteudo() {
         </form>
       )}
 
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '1.5rem 0' }}>
-        <button
-          className="btn btn-secondary"
-          style={!filtroRamo ? { background: 'var(--verde-oliva)', color: 'white' } : undefined}
-          onClick={() => setFiltroRamo('')}
-        >
-          {t('jeira.todosRamos')}
-        </button>
-        {RAMOS_JEIRA.map((r) => (
-          <button
-            key={r.valor}
-            className="btn btn-secondary"
-            style={filtroRamo === r.valor ? { background: 'var(--verde-oliva)', color: 'white' } : undefined}
-            onClick={() => setFiltroRamo(r.valor)}
-          >
-            {r.emoji} {r.nome}
-          </button>
-        ))}
+      <div className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
+        <label style={{ flex: '2 1 260px' }}>
+          {t('jeira.pesquisar')}
+          <input
+            type="text"
+            value={pesquisa}
+            onChange={(e) => setPesquisa(e.target.value)}
+            placeholder={t('jeira.pesquisarPlaceholder')}
+          />
+        </label>
+        <label style={{ flex: '1 1 200px' }}>
+          {t('jeira.ramo')}
+          <select value={filtroRamo} onChange={(e) => setFiltroRamo(e.target.value)}>
+            <option value="">{t('jeira.todosRamos')}</option>
+            {RAMOS_JEIRA.map((r) => (
+              <option key={r.valor} value={r.valor}>{r.emoji} {r.nome}</option>
+            ))}
+          </select>
+        </label>
+        <label style={{ flex: '1 1 160px' }}>
+          {t('jeira.periodoDe')}
+          <input type="date" value={periodoDe} onChange={(e) => setPeriodoDe(e.target.value)} />
+        </label>
+        <label style={{ flex: '1 1 160px' }}>
+          {t('jeira.periodoAte')}
+          <input type="date" value={periodoAte} onChange={(e) => setPeriodoAte(e.target.value)} />
+        </label>
       </div>
 
-      {projetos.length === 0 ? (
+      {projetosFiltrados.length === 0 ? (
         <p className="empty-state">{t('jeira.semProjetos')}</p>
       ) : (
         <div className="produtos-grid">
-          {projetos.map((p) => (
+          {projetosFiltrados.map((p) => (
             <a key={p.id} href={`/jeira/${p.id}`} className="produto-card" style={{ display: 'block' }}>
               <div className="produto-imagem">
                 <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>

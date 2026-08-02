@@ -1,0 +1,262 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { CandidaturaJeira, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
+
+export const RAMOS_JEIRA = [
+  { valor: 'alimentacao', nome: 'Alimentação', emoji: '🌾' },
+  { valor: 'agua', nome: 'Água', emoji: '💧' },
+  { valor: 'habitacao', nome: 'Habitação', emoji: '🏠' },
+  { valor: 'saude', nome: 'Saúde', emoji: '🩺' },
+  { valor: 'educacao', nome: 'Educação', emoji: '📚' },
+  { valor: 'energia', nome: 'Energia', emoji: '⚡' },
+  { valor: 'transporte', nome: 'Transporte', emoji: '🚲' },
+  { valor: 'comunicacao', nome: 'Comunicação', emoji: '📡' },
+  { valor: 'outro', nome: 'Outro', emoji: '✳️' },
+] as const
+
+export const ESTADOS_JEIRA = [
+  { valor: 'aberto', nome: 'Aberto a candidaturas' },
+  { valor: 'em_curso', nome: 'Em curso' },
+  { valor: 'concluido', nome: 'Concluído' },
+  { valor: 'cancelado', nome: 'Cancelado' },
+] as const
+
+export function nomeDoRamo(valor: string): string {
+  return RAMOS_JEIRA.find((r) => r.valor === valor)?.nome || valor
+}
+
+export function emojiDoRamo(valor: string): string {
+  return RAMOS_JEIRA.find((r) => r.valor === valor)?.emoji || '✳️'
+}
+
+export function nomeDoEstado(valor: string): string {
+  return ESTADOS_JEIRA.find((e) => e.valor === valor)?.nome || valor
+}
+
+type FiltrosProjetos = {
+  ramo?: string
+  comunidadeId?: string | null
+  apenasAtivos?: boolean
+}
+
+export async function listarProjetosJeira(
+  supabase: SupabaseClient,
+  filtros: FiltrosProjetos = {}
+): Promise<ProjetoJeira[]> {
+  let query = supabase.from('jeira_projetos').select('*').order('criado_em', { ascending: false })
+
+  if (filtros.ramo) query = query.eq('ramo', filtros.ramo)
+  if (filtros.comunidadeId) query = query.eq('comunidade_id', filtros.comunidadeId)
+  if (filtros.apenasAtivos) query = query.in('estado', ['aberto', 'em_curso'])
+
+  const { data } = await query
+  let lista = (data as ProjetoJeira[]) || []
+
+  const ids = [...new Set(lista.map((p) => p.criado_por))]
+  if (ids.length > 0) {
+    const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
+    const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+    lista = lista.map((p) => ({ ...p, perfis: mapa.get(p.criado_por) }))
+  }
+
+  return lista
+}
+
+export async function obterProjetoJeira(supabase: SupabaseClient, id: string): Promise<ProjetoJeira | null> {
+  const { data } = await supabase.from('jeira_projetos').select('*').eq('id', id).maybeSingle()
+  if (!data) return null
+
+  const { data: perfil } = await supabase.from('perfis').select('*').eq('user_id', data.criado_por).maybeSingle()
+  return { ...(data as ProjetoJeira), perfis: perfil || undefined }
+}
+
+export async function criarProjetoJeira(
+  supabase: SupabaseClient,
+  userId: string,
+  dados: {
+    titulo: string
+    descricao: string
+    ramo: string
+    vagas: number
+    prazo: string | null
+    comunidadeId: string | null
+  }
+): Promise<{ projeto?: ProjetoJeira; erro?: string }> {
+  const { data, error } = await supabase
+    .from('jeira_projetos')
+    .insert({
+      criado_por: userId,
+      comunidade_id: dados.comunidadeId,
+      titulo: dados.titulo.trim(),
+      descricao: dados.descricao.trim() || null,
+      ramo: dados.ramo,
+      vagas: dados.vagas,
+      prazo: dados.prazo || null,
+    })
+    .select('*')
+    .single()
+
+  if (error || !data) return { erro: error?.message || 'Não foi possível criar o projeto.' }
+  return { projeto: data as ProjetoJeira }
+}
+
+export async function atualizarProjetoJeira(
+  supabase: SupabaseClient,
+  projetoId: string,
+  dados: { titulo: string; descricao: string; ramo: string; vagas: number; prazo: string | null; estado: string }
+): Promise<{ erro?: string }> {
+  const { error } = await supabase
+    .from('jeira_projetos')
+    .update({
+      titulo: dados.titulo.trim(),
+      descricao: dados.descricao.trim() || null,
+      ramo: dados.ramo,
+      vagas: dados.vagas,
+      prazo: dados.prazo || null,
+      estado: dados.estado,
+    })
+    .eq('id', projetoId)
+
+  if (error) return { erro: error.message }
+  return {}
+}
+
+export async function eliminarProjetoJeira(supabase: SupabaseClient, projetoId: string): Promise<{ erro?: string }> {
+  const { error } = await supabase.from('jeira_projetos').delete().eq('id', projetoId)
+  if (error) return { erro: error.message }
+  return {}
+}
+
+export async function listarTarefasJeira(supabase: SupabaseClient, projetoId: string): Promise<TarefaJeira[]> {
+  const { data } = await supabase
+    .from('jeira_tarefas')
+    .select('*')
+    .eq('projeto_id', projetoId)
+    .order('criado_em', { ascending: true })
+  return (data as TarefaJeira[]) || []
+}
+
+export async function criarTarefaJeira(
+  supabase: SupabaseClient,
+  projetoId: string,
+  titulo: string
+): Promise<{ erro?: string }> {
+  const { error } = await supabase.from('jeira_tarefas').insert({ projeto_id: projetoId, titulo: titulo.trim() })
+  if (error) return { erro: error.message }
+  return {}
+}
+
+export async function alternarTarefaJeira(
+  supabase: SupabaseClient,
+  tarefaId: string,
+  concluida: boolean
+): Promise<{ erro?: string }> {
+  const { error } = await supabase.from('jeira_tarefas').update({ concluida }).eq('id', tarefaId)
+  if (error) return { erro: error.message }
+  return {}
+}
+
+export async function eliminarTarefaJeira(supabase: SupabaseClient, tarefaId: string): Promise<{ erro?: string }> {
+  const { error } = await supabase.from('jeira_tarefas').delete().eq('id', tarefaId)
+  if (error) return { erro: error.message }
+  return {}
+}
+
+export async function listarCandidaturasJeira(
+  supabase: SupabaseClient,
+  projetoId: string
+): Promise<CandidaturaJeira[]> {
+  const { data } = await supabase
+    .from('jeira_candidaturas')
+    .select('*')
+    .eq('projeto_id', projetoId)
+    .order('criado_em', { ascending: true })
+
+  let lista = (data as CandidaturaJeira[]) || []
+  const ids = [...new Set(lista.map((c) => c.user_id))]
+  if (ids.length > 0) {
+    const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
+    const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+    lista = lista.map((c) => ({ ...c, perfis: mapa.get(c.user_id) }))
+  }
+  return lista
+}
+
+export async function candidatarJeira(
+  supabase: SupabaseClient,
+  userId: string,
+  projetoId: string,
+  mensagem: string
+): Promise<{ erro?: string }> {
+  const { error } = await supabase
+    .from('jeira_candidaturas')
+    .insert({ projeto_id: projetoId, user_id: userId, mensagem: mensagem.trim() || null })
+
+  if (error) {
+    if (error.code === '23505') return { erro: 'Já te candidataste a este projeto.' }
+    return { erro: error.message }
+  }
+  return {}
+}
+
+export async function atualizarEstadoCandidaturaJeira(
+  supabase: SupabaseClient,
+  candidaturaId: string,
+  estado: string
+): Promise<{ erro?: string }> {
+  const { error } = await supabase.from('jeira_candidaturas').update({ estado }).eq('id', candidaturaId)
+  if (error) return { erro: error.message }
+  return {}
+}
+
+export async function retirarCandidaturaJeira(
+  supabase: SupabaseClient,
+  userId: string,
+  candidaturaId: string
+): Promise<{ erro?: string }> {
+  const { error } = await supabase
+    .from('jeira_candidaturas')
+    .delete()
+    .eq('id', candidaturaId)
+    .eq('user_id', userId)
+
+  if (error) return { erro: error.message }
+  return {}
+}
+
+export async function listarMinhasCandidaturasJeira(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<CandidaturaJeira[]> {
+  const { data } = await supabase
+    .from('jeira_candidaturas')
+    .select('*')
+    .eq('user_id', userId)
+    .order('criado_em', { ascending: false })
+
+  let lista = (data as CandidaturaJeira[]) || []
+  const ids = [...new Set(lista.map((c) => c.projeto_id))]
+  if (ids.length > 0) {
+    const { data: projetos } = await supabase.from('jeira_projetos').select('*').in('id', ids)
+    const mapa = new Map((projetos || []).map((p: any) => [p.id, p]))
+    lista = lista.map((c) => ({ ...c, jeira_projetos: mapa.get(c.projeto_id) }))
+  }
+  return lista
+}
+
+export async function contarProjetosAtivosPorRamo(
+  supabase: SupabaseClient,
+  comunidadeId: string
+): Promise<Record<string, number>> {
+  const { data } = await supabase
+    .from('jeira_projetos')
+    .select('ramo')
+    .eq('comunidade_id', comunidadeId)
+    .in('estado', ['aberto', 'em_curso'])
+
+  const contagem: Record<string, number> = {}
+  for (const r of RAMOS_JEIRA) contagem[r.valor] = 0
+  for (const linha of data || []) {
+    contagem[(linha as any).ramo] = (contagem[(linha as any).ramo] || 0) + 1
+  }
+  return contagem
+}

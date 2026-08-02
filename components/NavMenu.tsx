@@ -16,6 +16,7 @@ import {
   IconeSino,
   IconePessoa,
   IconeFerramentas,
+  IconeJeira,
 } from './Icones'
 
 export default function NavMenu() {
@@ -176,6 +177,7 @@ export default function NavMenu() {
       {seccoes.banco_servicos && <a href="/banco-servicos" aria-label={t('nav.bancoServicos')} title={t('nav.bancoServicos')}><IconeRelogio /></a>}
       {seccoes.biblioteca && <a href="/biblioteca" aria-label={t('nav.biblioteca')} title={t('nav.biblioteca')}><IconeCaixa /></a>}
       {seccoes.cadeia_circular && <a href="/cadeia-circular" aria-label={t('nav.roteiro')} title={t('nav.roteiro')}><IconeReciclagem /></a>}
+      <a href="/jeira" aria-label={t('nav.jeira')} title={t('nav.jeira')}><IconeJeira /></a>
       {seccoes.forum && <a href="/forum" aria-label={t('nav.forum')} title={t('nav.forum')}><IconeConversa /></a>}
       {seccoes.mensagens && autenticado && <a href="/mensagens" aria-label={t('nav.mensagens')} title={t('nav.mensagens')}><IconeEnvelope /></a>}
       {seccoes.notificacoes && (autenticado ? (
@@ -250,6 +252,7 @@ export default function NavMenu() {
       {seccoes.cadeia_circular && (
         <a href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}><IconeReciclagem /> {t('nav.roteiro')}</a>
       )}
+      <a href="/jeira" aria-current={ativo('/jeira') ? 'page' : undefined} style={estiloBotaoNav(COR_GRUPO_TROCAS)}><IconeJeira /> {t('nav.jeira')}</a>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>

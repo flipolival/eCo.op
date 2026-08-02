@@ -1,0 +1,49 @@
+import type { MaterialCircular } from '@/lib/supabase'
+
+const ETAPA_NOME: Record<string, string> = {
+  materia_prima: 'Matéria-prima',
+  transformacao: 'Transformação',
+  reutilizacao: 'Reutilização de resíduos',
+}
+
+function precoDoMaterial(material: MaterialCircular): string {
+  if (material.eh_doacao) return 'Doação'
+  if (material.preco == null) return 'A combinar'
+  if (material.aceita_dinheiro && material.aceita_boletos) return `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}β`
+  if (material.aceita_boletos) return `${material.preco.toFixed(2)}β`
+  return `${material.preco.toFixed(2)}€`
+}
+
+export default function GrelhaMateriaisRoteiro({ materiais }: { materiais: MaterialCircular[] }) {
+  if (materiais.length === 0) {
+    return <p className="empty-state">Ainda não há materiais em circulação para mostrar aqui.</p>
+  }
+
+  return (
+    <div className="produtos-grid">
+      {materiais.map((material) => (
+        <a key={material.id} href={`/cadeia-circular/${material.id}`} className="produto-card" style={{ display: 'block', position: 'relative' }}>
+          <div className="produto-imagem">
+            {material.foto_url ? (
+              <img src={material.foto_url} alt={material.titulo} />
+            ) : (
+              <div className="produto-imagem-placeholder" aria-hidden="true">♻️</div>
+            )}
+            <span className="produto-badge" style={{ background: 'var(--verde-oliva)', color: 'white' }}>
+              Roteiro de Materiais
+            </span>
+          </div>
+          <div className="produto-info">
+            <p className="forum-topico-categoria">{ETAPA_NOME[material.etapa] || material.etapa} · {material.categoria}</p>
+            <h3>{material.titulo}</h3>
+            <p className="produto-preco">{precoDoMaterial(material)}</p>
+            {material.quantidade != null && (
+              <p className="produto-quantidade">Quantidade: {material.quantidade} {material.unidade}</p>
+            )}
+            {material.localidade && <p className="produto-local">{material.localidade}</p>}
+          </div>
+        </a>
+      ))}
+    </div>
+  )
+}

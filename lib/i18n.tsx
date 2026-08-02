@@ -259,8 +259,8 @@ const TRADUCOES: Traducoes = {
   'jeira.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'jeira.titulo': { pt: 'Jeira', en: 'Jeira' },
   'jeira.subtitulo': {
-    pt: 'Projetos de voluntariado puro — sem boletos. Qualquer pessoa pode criar um projeto e candidatar-se a ajudar.',
-    en: 'Pure volunteering projects — no boletos. Anyone can create a project and apply to help.',
+    pt: 'Em algumas aldeias do norte de Portugal, as "jeiras" eram jornadas de ajuda entre vizinhos. Aqui podes pedir ajuda para o teu projeto ou oferecer ajuda para concretizar o projeto de outra pessoa.',
+    en: 'In some villages in northern Portugal, "jeiras" were days of mutual help between neighbours. Here you can ask for help with your project, or offer to help make someone else\'s project happen.',
   },
   'jeira.historialDe': { pt: 'A ver o historial de', en: 'Viewing the history of' },
   'jeira.limparFiltro': { pt: 'limpar filtro', en: 'clear filter' },

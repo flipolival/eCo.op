@@ -112,3 +112,14 @@ export function IconeFerramentas({ style }: Props) {
     </svg>
   )
 }
+
+export function IconeJeira({ style }: Props) {
+  return (
+    <svg {...svgProps} style={{ ...base, ...style }}>
+      <path d="M12 20V11" />
+      <path d="M12 11C12 7.5 9.5 5.5 6 5.5c0 3.5 2.5 5.5 6 5.5Z" />
+      <path d="M12 11c0-3.5 2.5-5.5 6-5.5 0 3.5-2.5 5.5-6 5.5Z" />
+      <path d="M5 20h14" />
+    </svg>
+  )
+}

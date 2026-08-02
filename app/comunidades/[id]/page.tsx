@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
 import { listarMembrosComunidade, obterComunidade, type MembroComunidade } from '@/lib/comunidades'
+import { contarProjetosAtivosPorRamo } from '@/lib/jeira'
+import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
 
 export default function PerfilComunidadePage() {
   const { t } = useLocale()
@@ -13,6 +15,7 @@ export default function PerfilComunidadePage() {
   const [userId, setUserId] = useState<string | null>(null)
   const [comunidade, setComunidade] = useState<Comunidade | null>(null)
   const [membros, setMembros] = useState<MembroComunidade[]>([])
+  const [contagemRamos, setContagemRamos] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -26,13 +29,15 @@ export default function PerfilComunidadePage() {
       }
       setUserId(userData.user.id)
 
-      const [dadosComunidade, listaMembros] = await Promise.all([
+      const [dadosComunidade, listaMembros, contagem] = await Promise.all([
         obterComunidade(supabase, params.id),
         listarMembrosComunidade(supabase, params.id),
+        contarProjetosAtivosPorRamo(supabase, params.id),
       ])
 
       setComunidade(dadosComunidade)
       setMembros(listaMembros)
+      setContagemRamos(contagem)
       setLoading(false)
     }
     carregar()
@@ -81,6 +86,9 @@ export default function PerfilComunidadePage() {
         <a href={`/comunidades/${comunidade.id}/mensagens`} className="btn btn-primary">
           {t('comumsg.falarComComunidade')}
         </a>
+        <a href={`/jeira?comunidade=${comunidade.id}`} className="btn btn-secondary">
+          {t('jeira.titulo')}
+        </a>
         {comunidade.criado_por === userId && (
           <a href={`/comunidades/${comunidade.id}/editar`} className="btn btn-secondary">
             {t('editcomu.editar')}
@@ -118,6 +126,10 @@ export default function PerfilComunidadePage() {
           ))}
         </ul>
       )}
+
+      <h2 style={{ marginTop: '2rem' }}>{t('econ.titulo')}</h2>
+      <p style={{ color: 'var(--texto-suave)' }}>{t('econ.subtitulo')}</p>
+      <DiagramaEconomiaComunitaria contagem={contagemRamos} comunidadeId={comunidade.id} />
     </section>
   )
 }

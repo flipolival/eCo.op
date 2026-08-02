@@ -220,14 +220,16 @@ function JeiraConteudo() {
             ))}
           </select>
         </label>
-        <label style={{ flex: '1 1 160px' }}>
-          {t('jeira.periodoDe')}
-          <input type="date" value={periodoDe} onChange={(e) => setPeriodoDe(e.target.value)} />
-        </label>
-        <label style={{ flex: '1 1 160px' }}>
-          {t('jeira.periodoAte')}
-          <input type="date" value={periodoAte} onChange={(e) => setPeriodoAte(e.target.value)} />
-        </label>
+        <div style={{ display: 'flex', gap: '0.75rem', flex: '2 1 340px' }}>
+          <label style={{ flex: 1 }}>
+            {t('jeira.periodoDe')}
+            <input type="date" value={periodoDe} onChange={(e) => setPeriodoDe(e.target.value)} />
+          </label>
+          <label style={{ flex: 1 }}>
+            {t('jeira.periodoAte')}
+            <input type="date" value={periodoAte} onChange={(e) => setPeriodoAte(e.target.value)} />
+          </label>
+        </div>
       </div>
 
       {projetosFiltrados.length === 0 ? (

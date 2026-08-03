@@ -52,6 +52,14 @@ const TRADUCOES: Traducoes = {
   'home.hero.criarConta': { pt: 'Criar conta', en: 'Sign up' },
   'home.hero.venderAqui': { pt: 'Quero vender aqui', en: 'I want to sell here' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
+  'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },
+  'home.pesquisa.placeholder': { pt: 'Ex: tomates, uma escada, ajuda a mudar de casa...', en: 'E.g.: tomatoes, a ladder, help moving house...' },
+  'home.pesquisa.botao': { pt: 'Procurar', en: 'Search' },
+  'home.pesquisa.semResultado': {
+    pt: 'Não encontrámos uma correspondência clara — explora as secções abaixo.',
+    en: "We couldn't find a clear match — explore the sections below.",
+  },
+  'home.pesquisa.escolheOnde': { pt: 'Encontrámos isso em mais do que um sítio. Onde queres procurar?', en: 'We found that in more than one place. Where do you want to look?' },
   'sobre.voltarInicio': { pt: 'Voltar ao início', en: 'Back to home' },
 
   // Página inicial — secções

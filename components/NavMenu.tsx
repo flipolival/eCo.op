@@ -210,6 +210,12 @@ export default function NavMenu() {
         {autenticado && ehAdmin && (
           <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined}><IconeFerramentas /> {t('nav.admin')}</a>
         )}
+        {autenticado && (
+          <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined}><IconePessoa /> {t('nav.meuPerfil')}</a>
+        )}
+        {autenticado && seccoes.notificacoes && (
+          <a href="/notificacoes" aria-current={ativo('/notificacoes') ? 'page' : undefined}>{t('notl.titulo')}</a>
+        )}
         {!autenticado && (
           <>
             <a href="/login">{t('nav.entrar')}</a>
@@ -222,7 +228,7 @@ export default function NavMenu() {
         </div>
       </nav>
 
-      <div className="nav-topo-direita">
+      <div className="nav-topo-esquerda">
         {autenticado ? (
           <>
             {seccoes.notificacoes && <SinoNotificacoes />}

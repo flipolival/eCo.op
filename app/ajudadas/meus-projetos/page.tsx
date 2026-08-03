@@ -40,7 +40,7 @@ export default function MeusProjetosJeiraPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('jeira.meusProjetos')}</h1>
-        <a href="/jeira" className="btn btn-secondary">{t('jeira.voltar')}</a>
+        <a href="/ajudadas" className="btn btn-secondary">{t('jeira.voltar')}</a>
       </div>
 
       <h2>{t('jeira.projetosQueCriei')}</h2>
@@ -56,7 +56,7 @@ export default function MeusProjetosJeiraPage() {
                   {nomeDoEstado(p.estado)} · {t('jeira.vagas')}: {p.vagas}
                 </p>
               </div>
-              <a href={`/jeira/${p.id}/editar`} className="btn btn-secondary">{t('jeira.gerir')}</a>
+              <a href={`/ajudadas/${p.id}/editar`} className="btn btn-secondary">{t('jeira.gerir')}</a>
             </li>
           ))}
         </ul>
@@ -75,7 +75,7 @@ export default function MeusProjetosJeiraPage() {
                   {t('jeira.estadoCandidatura')}: {t(`jeira.estadoCand.${c.estado}`)}
                 </p>
               </div>
-              <a href={`/jeira/${c.projeto_id}`} className="btn btn-secondary">{t('jeira.verProjeto')}</a>
+              <a href={`/ajudadas/${c.projeto_id}`} className="btn btn-secondary">{t('jeira.verProjeto')}</a>
             </li>
           ))}
         </ul>

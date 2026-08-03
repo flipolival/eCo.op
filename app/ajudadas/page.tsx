@@ -137,7 +137,7 @@ function JeiraConteudo() {
             <p style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
               {t('jeira.historialDe')} <strong>{comunidadeAtiva.nome}</strong>
               {filtroRamo && <> — {nomeDoRamo(filtroRamo)}</>}
-              {' · '}<a href="/jeira">{t('jeira.limparFiltro')}</a>
+              {' · '}<a href="/ajudadas">{t('jeira.limparFiltro')}</a>
             </p>
           )}
         </div>
@@ -237,7 +237,7 @@ function JeiraConteudo() {
       ) : (
         <div className="produtos-grid">
           {projetosFiltrados.map((p) => (
-            <a key={p.id} href={`/jeira/${p.id}`} className="produto-card" style={{ display: 'block' }}>
+            <a key={p.id} href={`/ajudadas/${p.id}`} className="produto-card" style={{ display: 'block' }}>
               <div className="produto-imagem">
                 <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>
                 <span className="produto-badge">{nomeDoRamo(p.ramo)}</span>

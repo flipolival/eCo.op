@@ -86,7 +86,7 @@ export default function PerfilComunidadePage() {
         <a href={`/comunidades/${comunidade.id}/mensagens`} className="btn btn-primary">
           {t('comumsg.falarComComunidade')}
         </a>
-        <a href={`/jeira?comunidade=${comunidade.id}`} className="btn btn-secondary">
+        <a href={`/ajudadas?comunidade=${comunidade.id}`} className="btn btn-secondary">
           {t('jeira.titulo')}
         </a>
         {comunidade.criado_por === userId && (

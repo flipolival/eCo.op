@@ -169,7 +169,7 @@ export default function PerfilPage() {
           {t('comu.titulo')}
         </a>
 
-        <a href="/jeira/meus-projetos" className="btn btn-secondary">
+        <a href="/ajudadas/meus-projetos" className="btn btn-secondary">
           {t('jeira.meusProjetos')}
         </a>
 

@@ -197,7 +197,7 @@ export default function NavMenu() {
         {seccoes.cadeia_circular && (
           <a href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined}><IconeReciclagem /> {t('nav.roteiro')}</a>
         )}
-        <a href="/jeira" aria-current={ativo('/jeira') ? 'page' : undefined}><IconeJeira /> {t('nav.jeira')}</a>
+        <a href="/ajudadas" aria-current={ativo('/ajudadas') ? 'page' : undefined}><IconeJeira /> {t('nav.jeira')}</a>
         {seccoes.forum && (
           <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><IconeConversa /> {t('nav.forum')}</a>
         )}

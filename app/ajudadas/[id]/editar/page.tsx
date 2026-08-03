@@ -99,7 +99,7 @@ export default function EditarProjetoJeiraPage() {
     if (!window.confirm(t('jeira.confirmarEliminar'))) return
     const supabase = createClient()
     await eliminarProjetoJeira(supabase, params.id)
-    router.push('/jeira')
+    router.push('/ajudadas')
   }
 
   async function adicionarTarefa(e: React.FormEvent) {
@@ -231,7 +231,7 @@ export default function EditarProjetoJeiraPage() {
         </ul>
       )}
 
-      <a href={`/jeira/${params.id}`} className="btn btn-secondary" style={{ marginTop: '1.5rem' }}>{t('jeira.verProjeto')}</a>
+      <a href={`/ajudadas/${params.id}`} className="btn btn-secondary" style={{ marginTop: '1.5rem' }}>{t('jeira.verProjeto')}</a>
     </section>
   )
 }

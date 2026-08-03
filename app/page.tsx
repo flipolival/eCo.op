@@ -10,7 +10,7 @@ export default function HomePage() {
     { href: '/banco-servicos', titulo: t('home.seccoes.banco.titulo'), descricao: t('home.seccoes.banco.desc') },
     { href: '/biblioteca', titulo: t('home.seccoes.biblioteca.titulo'), descricao: t('home.seccoes.biblioteca.desc') },
     { href: '/cadeia-circular', titulo: t('home.seccoes.roteiro.titulo'), descricao: t('home.seccoes.roteiro.desc') },
-    { href: '/jeira', titulo: t('home.seccoes.jeira.titulo'), descricao: t('home.seccoes.jeira.desc') },
+    { href: '/ajudadas', titulo: t('home.seccoes.jeira.titulo'), descricao: t('home.seccoes.jeira.desc') },
     { href: '/forum', titulo: t('home.forum.titulo'), descricao: t('home.forum.desc') },
   ]
 
@@ -46,24 +46,7 @@ export default function HomePage() {
       <section className="about">
         <h2>{t('home.about.titulo')}</h2>
         <p>{t('home.about.p1')}</p>
-        <p>{t('home.about.p2')}</p>
-        <p>{t('home.about.p3')}</p>
-        <p>{t('home.about.p4')}</p>
-        <p>{t('home.about.p5')}</p>
-        <p>{t('home.about.p6')}</p>
-      </section>
-
-      <section className="about">
-        <h2>{t('home.tinspirar.titulo')}</h2>
-        <p>{t('home.tinspirar.p1')}</p>
-        <p>{t('home.tinspirar.p2')}</p>
-        <p>{t('home.tinspirar.p3')}</p>
-        <p>
-          {t('home.tinspirar.p4')}{' '}
-          <a href="https://redecoopintegral.org" target="_blank" rel="noopener noreferrer">
-            {t('home.tinspirar.linkTexto')}
-          </a>.
-        </p>
+        <a href="/sobre" className="btn btn-secondary">{t('home.saberMais')}</a>
       </section>
     </>
   )

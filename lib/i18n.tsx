@@ -26,7 +26,7 @@ const TRADUCOES: Traducoes = {
   'nav.bancoServicos': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'nav.biblioteca': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'nav.roteiro': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
-  'nav.jeira': { pt: 'Jeira', en: 'Jeira' },
+  'nav.jeira': { pt: 'Ajudadas', en: 'Ajudadas' },
   'nav.forum': { pt: 'Fórum', en: 'Forum' },
   'nav.mensagens': { pt: 'Mensagens', en: 'Messages' },
   'nav.criarConta': { pt: 'Criar conta', en: 'Sign up' },
@@ -51,6 +51,8 @@ const TRADUCOES: Traducoes = {
   },
   'home.hero.criarConta': { pt: 'Criar conta', en: 'Sign up' },
   'home.hero.venderAqui': { pt: 'Quero vender aqui', en: 'I want to sell here' },
+  'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
+  'sobre.voltarInicio': { pt: 'Voltar ao início', en: 'Back to home' },
 
   // Página inicial — secções
   'home.seccoes.titulo': { pt: 'Explora as secções', en: 'Explore the sections' },
@@ -74,10 +76,10 @@ const TRADUCOES: Traducoes = {
     pt: 'Liga matérias-primas doadas ou a preços muito baixo a quem as transforma ou reaproveita os resíduos.',
     en: 'Connects donated or very low-cost raw materials to those who transform them or repurpose the waste.',
   },
-  'home.seccoes.jeira.titulo': { pt: 'Jeira', en: 'Jeira' },
+  'home.seccoes.jeira.titulo': { pt: 'Ajudadas', en: 'Ajudadas' },
   'home.seccoes.jeira.desc': {
-    pt: 'Jornadas de ajuda entre vizinhos, como nas aldeias do norte de Portugal. Pede ou oferece ajuda num projeto — voluntariado puro, sem boletos.',
-    en: 'Days of mutual help between neighbours, like in villages in northern Portugal. Ask for or offer help on a project — pure volunteering, no boletos.',
+    pt: 'Jornadas de entreajuda, como as "jeiras" das aldeias do norte de Portugal. Pede ou oferece ajuda num projeto — voluntariado puro, sem boletos.',
+    en: 'Days of mutual help, like the "jeiras" from villages in northern Portugal. Ask for or offer help on a project — pure volunteering, no boletos.',
   },
   'home.forum.titulo': { pt: 'Fórum', en: 'Forum' },
   'home.forum.desc': {
@@ -115,6 +117,10 @@ const TRADUCOES: Traducoes = {
   'home.about.p4': {
     pt: 'O Roteiro de Materiais é o espaço da economia circular: alguém publica uma matéria-prima que sobrou ou não usa (doada ou vendida a baixo preço), outra pessoa transforma-a em algo novo, e o ciclo continua... Cada pessoa pode indicar de que material provém aquilo que está a publicar, traçando no mapa o percurso das coisas pelo nosso território.',
     en: 'The Materials Route is the circular economy space: someone posts a raw material that\'s left over or unused (donated or sold cheaply), someone else transforms it into something new, and the cycle continues... Each person can indicate which material their post came from, tracing on the map the journey of things across our territory.',
+  },
+  'home.about.ajudadas': {
+    pt: 'As Ajudadas são o espaço da entreajuda: qualquer pessoa pode publicar um projeto que precise de mãos extra, indicando o ramo a que pertence (alimentação, água, habitação, saúde, educação, energia, transporte, comunicação, ou outro). Não há boletos envolvidos — é voluntariado puro. Pede ajuda para o que estás a construir, ou oferece-te para ajudar a concretizar o projeto de outra pessoa.',
+    en: 'Ajudadas are the mutual-help space: anyone can post a project that needs an extra pair of hands, indicating which branch it belongs to (food, water, housing, health, education, energy, transport, communication, or other). No boletos are involved — it\'s pure volunteering. Ask for help with what you\'re building, or offer to help make someone else\'s project happen.',
   },
   'home.about.p5': {
     pt: 'O Fórum é o espaço de conversa aberta da comunidade, onde os membros podem debater diversos tópicos, partilhando ideias, dicas e imagens.',
@@ -260,12 +266,12 @@ const TRADUCOES: Traducoes = {
   'comumsg.voltar': { pt: 'Voltar à comunidade', en: 'Back to the community' },
   'comumsg.semAcesso': { pt: 'Só membros desta comunidade têm acesso a este chat.', en: 'Only members of this community have access to this chat.' },
 
-  // Jeira — projetos de voluntariado
+  // Ajudadas — projetos de voluntariado (antigo "Jeira")
   'jeira.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
-  'jeira.titulo': { pt: 'Jeira', en: 'Jeira' },
+  'jeira.titulo': { pt: 'Ajudadas', en: 'Ajudadas' },
   'jeira.subtitulo': {
-    pt: 'Em algumas aldeias do norte de Portugal, as "jeiras" eram jornadas de ajuda entre vizinhos. Aqui podes pedir ajuda para o teu projeto ou oferecer ajuda para concretizar o projeto de outra pessoa.',
-    en: 'In some villages in northern Portugal, "jeiras" were days of mutual help between neighbours. Here you can ask for help with your project, or offer to help make someone else\'s project happen.',
+    pt: 'Ajudadas são jornadas de entreajuda. Em algumas aldeias do norte de Portugal chamavam-se "jeiras". Aqui podes pedir ajuda para o teu projeto ou oferecer ajuda para concretizar o projeto de outra pessoa.',
+    en: 'Ajudadas are days of mutual help. In some villages in northern Portugal they were called "jeiras". Here you can ask for help with your project, or offer to help make someone else\'s project happen.',
   },
   'jeira.historialDe': { pt: 'A ver o historial de', en: 'Viewing the history of' },
   'jeira.limparFiltro': { pt: 'limpar filtro', en: 'clear filter' },

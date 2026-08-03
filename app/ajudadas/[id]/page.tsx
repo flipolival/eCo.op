@@ -105,7 +105,7 @@ export default function ProjetoJeiraDetalhePage() {
 
       {souCriador ? (
         <div className="botoes-acao-grupo" style={{ marginTop: '1rem' }}>
-          <a href={`/jeira/${projeto.id}/editar`} className="btn btn-primary">{t('jeira.gerir')}</a>
+          <a href={`/ajudadas/${projeto.id}/editar`} className="btn btn-primary">{t('jeira.gerir')}</a>
         </div>
       ) : enviado || jaCandidatado ? (
         <p className="form-mensagem">{t('jeira.candidaturaEnviada')}</p>

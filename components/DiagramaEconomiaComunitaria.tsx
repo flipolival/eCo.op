@@ -40,7 +40,7 @@ export default function DiagramaEconomiaComunitaria({ contagem, comunidadeId }: 
           return (
             <a
               key={r.valor}
-              href={`/jeira?comunidade=${comunidadeId}&ramo=${r.valor}`}
+              href={`/ajudadas?comunidade=${comunidadeId}&ramo=${r.valor}`}
               className="produtor-box"
               style={{ textAlign: 'center', textDecoration: 'none', display: 'block' }}
             >

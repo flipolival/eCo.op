@@ -5,7 +5,6 @@ import './globals.css'
 import NavMenu from '@/components/NavMenu'
 import RegistoServiceWorker from '@/components/RegistoServiceWorker'
 import AvisoAtivarPush from '@/components/AvisoAtivarPush'
-import BotaoVoltar from '@/components/BotaoVoltar'
 import RodapeApp from '@/components/RodapeApp'
 import ChatbotAjuda from '@/components/ChatbotAjuda'
 import { LocaleProvider } from '@/lib/i18n'
@@ -63,7 +62,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </header>
           <AvisoAtivarPush />
           <main>
-            <BotaoVoltar />
             {children}
           </main>
           <RodapeApp />

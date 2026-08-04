@@ -35,6 +35,7 @@ const TRADUCOES: Traducoes = {
   'nav.admin': { pt: 'Admin', en: 'Admin' },
   'nav.abrirMenu': { pt: 'Abrir menu', en: 'Open menu' },
   'nav.idioma': { pt: 'Idioma', en: 'Language' },
+  'nav.voltar': { pt: 'Voltar', en: 'Back' },
 
   // Bottom nav (mobile)
   'bottomnav.mercado': { pt: 'Mercado', en: 'Market' },

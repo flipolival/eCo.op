@@ -154,9 +154,11 @@ h1, h2, h3 {
 }
 .site-header nav.aberto {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.5rem;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 0.4rem 1.25rem;
   position: absolute;
   top: 100%;
   left: 0;
@@ -165,14 +167,20 @@ h1, h2, h3 {
   overflow-y: auto;
   background: #fdfdfa;
   border-bottom: 1px solid var(--borda);
-  padding: 1rem;
+  padding: 0.85rem 1rem;
   z-index: 9999;
   box-shadow: 0 12px 24px rgba(0,0,0,0.18);
 }
 .site-header nav.aberto a,
 .site-header nav.aberto button:not(.nav-hamburguer) {
-  width: 100%;
+  width: auto;
   justify-content: flex-start;
+}
+.site-header nav.aberto .nav-dropdown-idioma {
+  flex-basis: 100%;
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--borda);
 }
 
 .nav-backdrop-mobile {

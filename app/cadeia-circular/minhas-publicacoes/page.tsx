@@ -17,7 +17,7 @@ const NOMES_ETAPA: Record<string, string> = {
 const ETAPAS = Object.entries(NOMES_ETAPA).map(([valor, nome]) => ({ valor, nome }))
 
 const CATEGORIAS = [
-  'Madeira', 'Têxtil', 'Plástico', 'Metal', 'Vidro', 'Orgânico', 'Papel/Cartão', 'Eletrónica', 'Outro',
+  'Madeira', 'Têxtil', 'Plástico', 'Metal', 'Vidro', 'Orgânico', 'Papel/Cartão', 'Eletrónica', 'Sementes', 'Outro',
 ]
 
 export default function MinhasPublicacoesCadeiaCircularPage() {
@@ -39,6 +39,8 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
   const [edQuantidade, setEdQuantidade] = useState('')
   const [edUnidade, setEdUnidade] = useState('kg')
   const [edDescricao, setEdDescricao] = useState('')
+  const [edVariedade, setEdVariedade] = useState('')
+  const [edEpocaPlantio, setEdEpocaPlantio] = useState('')
   const [edLocalidade, setEdLocalidade] = useState('')
   const [edRegiao, setEdRegiao] = useState<PontoMapa[]>([])
   const [edOrigemId, setEdOrigemId] = useState('')
@@ -117,6 +119,8 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
     setEdQuantidade(material.quantidade != null ? String(material.quantidade) : '')
     setEdUnidade(material.unidade || 'kg')
     setEdDescricao(material.descricao || '')
+    setEdVariedade(material.variedade || '')
+    setEdEpocaPlantio(material.epoca_plantio || '')
     setEdLocalidade(material.localidade || '')
     setEdRegiao((material.regiao as PontoMapa[]) || [])
     setEdOrigemId(material.origem_id || '')
@@ -163,6 +167,8 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
         localidade: edLocalidade.trim() || null,
         regiao: edRegiao.length >= 3 ? edRegiao : null,
         origem_id: edOrigemId || null,
+        variedade: edCategoria === 'Sementes' ? edVariedade.trim() || null : null,
+        epoca_plantio: edCategoria === 'Sementes' ? edEpocaPlantio.trim() || null : null,
         foto_url: fotosFinais[0] || null,
         fotos_urls: fotosFinais,
       })
@@ -223,6 +229,19 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                       </select>
                     </label>
                   </div>
+
+                  {edCategoria === 'Sementes' && (
+                    <div className="form-row">
+                      <label>
+                        {t('roteiro.variedade')}
+                        <input value={edVariedade} onChange={(e) => setEdVariedade(e.target.value)} placeholder="Ex: milho-crioulo" />
+                      </label>
+                      <label>
+                        {t('roteiro.epocaPlantio')}
+                        <input value={edEpocaPlantio} onChange={(e) => setEdEpocaPlantio(e.target.value)} placeholder="Ex: Outono" />
+                      </label>
+                    </div>
+                  )}
 
                   <label>
                     {t('rmp.formasPagamento')}

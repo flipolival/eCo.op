@@ -53,7 +53,7 @@ const TRADUCOES: Traducoes = {
   'home.hero.venderAqui': { pt: 'Quero vender aqui', en: 'I want to sell here' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
   'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },
-  'home.pesquisa.placeholder': { pt: 'Ex: tomates, uma escada, ajuda a mudar de casa...', en: 'E.g.: tomatoes, a ladder, help moving house...' },
+  'home.pesquisa.placeholder': { pt: 'Ex: uma escada, mel, madeira, ajuda, etc.', en: 'E.g.: a ladder, honey, wood, help, etc.' },
   'home.pesquisa.botao': { pt: 'Procurar', en: 'Search' },
   'home.pesquisa.semResultado': {
     pt: 'Não encontrámos uma correspondência clara — explora as secções abaixo.',

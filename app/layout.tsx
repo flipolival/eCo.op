@@ -52,11 +52,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LocaleProvider>
           <RegistoServiceWorker />
           <header className="site-header">
-            <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', alignSelf: 'center' }}>
-              <img src="/logo.svg" alt="Logo eCo.op" style={{ height: '4.5rem', width: 'auto' }} />
-              <span style={{ lineHeight: 1.15, textAlign: 'center' }}>
-                <span style={{ display: 'block', fontSize: '1.5rem', fontWeight: 700 }}>eCo.op</span>
-                <span style={{ display: 'block', fontSize: '0.95rem' }}>Economia Cooperativa</span>
+            <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', alignSelf: 'center' }}>
+              <img src="/logo.svg" alt="Logo eCo.op" style={{ height: '2.6rem', width: 'auto' }} />
+              <span style={{ lineHeight: 1.15, textAlign: 'left' }}>
+                <span style={{ display: 'block', fontSize: '1.15rem', fontWeight: 700 }}>eCo.op</span>
+                <span style={{ display: 'block', fontSize: '0.8rem' }}>Economia Cooperativa</span>
               </span>
             </a>
             <NavMenu />

@@ -176,6 +176,8 @@ export type MaterialCircular = {
   localidade: string | null
   regiao?: PontoMapa[] | null
   origem_id?: string | null
+  variedade?: string | null
+  epoca_plantio?: string | null
   ativo: boolean
   criado_em: string
   partilha_mundo?: boolean

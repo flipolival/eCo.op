@@ -167,6 +167,8 @@ export default function MaterialCircularDetalhePage() {
       {material.quantidade != null && (
         <p className="produto-quantidade">{t('rmd.quantidadeDisponivel')}: {material.quantidade} {material.unidade}</p>
       )}
+      {material.variedade && <p className="produto-quantidade">Variedade: {material.variedade}</p>}
+      {material.epoca_plantio && <p className="produto-quantidade">Época de plantio: {material.epoca_plantio}</p>}
       {material.localidade && <p className="produto-local">{t('rmd.localidade')}: {material.localidade}</p>}
       {material.descricao && <p>{material.descricao}</p>}
 

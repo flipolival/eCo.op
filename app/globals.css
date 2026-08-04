@@ -161,12 +161,14 @@ h1, h2, h3 {
   gap: 0.5rem;
   position: absolute;
   top: 100%;
-  left: 0;
   right: 0;
+  width: max-content;
+  max-width: min(90vw, 320px);
   max-height: calc(100vh - 4rem);
   overflow-y: auto;
   background: #fdfdfa;
-  border-bottom: 1px solid var(--borda);
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-sm);
   padding: 1rem;
   z-index: 9999;
   box-shadow: 0 12px 24px rgba(0,0,0,0.18);
@@ -176,6 +178,18 @@ h1, h2, h3 {
   width: 100%;
   justify-content: flex-start;
 }
+.site-header nav.aberto .botao-voltar {
+  height: auto;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--borda);
+  padding: 0 0 0.6rem;
+  margin-bottom: 0.1rem;
+  text-align: left;
+  background: none;
+}
+.site-header nav.aberto .botao-voltar:hover { background: none; color: var(--terra); }
 
 .nav-backdrop-mobile {
   display: block;

@@ -223,7 +223,7 @@ export default function NavMenu() {
           </>
         )}
 
-        <div style={{ marginTop: '0.5rem' }}>
+        <div className="nav-dropdown-idioma">
           <SeletorIdioma />
         </div>
       </nav>

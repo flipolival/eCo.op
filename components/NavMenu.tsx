@@ -6,7 +6,6 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import SeletorIdioma from './SeletorIdioma'
 import SinoNotificacoes from './SinoNotificacoes'
-import BotaoVoltar from './BotaoVoltar'
 import {
   IconeCarrinho,
   IconeRelogio,
@@ -148,8 +147,6 @@ export default function NavMenu() {
       )}
 
       <nav className={menuMobileAberto ? 'aberto' : ''}>
-        <BotaoVoltar />
-
         {seccoes.mercado && (
           <div ref={menuRef} style={{ position: 'relative' }}>
             <button

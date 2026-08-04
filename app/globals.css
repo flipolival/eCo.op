@@ -67,7 +67,12 @@ h1, h2, h3 {
 }
 
 .botao-voltar {
-  display: block;
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: 1px solid var(--borda);
   border-radius: var(--radius-sm);
@@ -77,7 +82,7 @@ h1, h2, h3 {
   line-height: 1;
   cursor: pointer;
   color: var(--verde-escuro);
-  margin-bottom: 1rem;
+  z-index: 5;
 }
 .botao-voltar:hover { background: var(--creme-escuro); }
 
@@ -178,18 +183,6 @@ h1, h2, h3 {
   width: 100%;
   justify-content: flex-start;
 }
-.site-header nav.aberto .botao-voltar {
-  height: auto;
-  font-size: 0.95rem;
-  border: none;
-  border-radius: 0;
-  border-bottom: 1px solid var(--borda);
-  padding: 0 0 0.6rem;
-  margin-bottom: 0.1rem;
-  text-align: left;
-  background: none;
-}
-.site-header nav.aberto .botao-voltar:hover { background: none; color: var(--terra); }
 
 .nav-backdrop-mobile {
   display: block;
@@ -225,7 +218,7 @@ h1, h2, h3 {
 }
 .nav-topo-esquerda a:hover { background: var(--creme-escuro); }
 
-main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 
 .hero {
   text-align: center;
@@ -664,12 +657,11 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   .logo span > span:first-child { font-size: 1rem !important; }
   .logo span > span:last-child { display: none !important; }
   .logo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+  .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; top: 0.75rem; right: 1rem; }
 
   .bottom-nav { display: flex; }
   main { padding-bottom: 5.5rem; padding-top: 0.25rem; }
   .hero { padding: 0.25rem 1rem 2rem; }
-  .botao-voltar { margin-bottom: 0.25rem; }
 }
 
 .bottom-nav {

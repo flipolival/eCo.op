@@ -476,6 +476,8 @@ const TRADUCOES: Traducoes = {
     pt: 'Resíduos ou sobras que podem voltar a entrar na cadeia como nova matéria-prima.',
     en: 'Waste or leftovers that can re-enter the chain as new raw material.',
   },
+  'roteiro.variedade': { pt: 'Variedade (opcional)', en: 'Variety (optional)' },
+  'roteiro.epocaPlantio': { pt: 'Época de plantio (opcional)', en: 'Planting season (optional)' },
 
   // Fórum
   'forum.titulo': { pt: 'Fórum da comunidade', en: 'Community forum' },

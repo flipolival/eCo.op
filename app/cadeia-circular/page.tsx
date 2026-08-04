@@ -19,7 +19,7 @@ const ETAPAS = [
 ]
 
 const CATEGORIAS = [
-  'Madeira', 'Têxtil', 'Plástico', 'Metal', 'Vidro', 'Orgânico', 'Papel/Cartão', 'Eletrónica', 'Outro',
+  'Madeira', 'Têxtil', 'Plástico', 'Metal', 'Vidro', 'Orgânico', 'Papel/Cartão', 'Eletrónica', 'Sementes', 'Outro',
 ]
 
 export default function CadeiaCircularPage() {
@@ -43,6 +43,8 @@ export default function CadeiaCircularPage() {
   const [quantidade, setQuantidade] = useState('')
   const [unidade, setUnidade] = useState('kg')
   const [descricao, setDescricao] = useState('')
+  const [variedade, setVariedade] = useState('')
+  const [epocaPlantio, setEpocaPlantio] = useState('')
   const [fotos, setFotos] = useState<File[]>([])
   const [localidade, setLocalidade] = useState('')
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
@@ -151,6 +153,8 @@ export default function CadeiaCircularPage() {
         localidade: localidade.trim() || null,
         regiao: regiao.length >= 3 ? regiao : null,
         origem_id: origemId || null,
+        variedade: categoria === 'Sementes' ? variedade.trim() || null : null,
+        epoca_plantio: categoria === 'Sementes' ? epocaPlantio.trim() || null : null,
         visivel_apenas_cooperativa: apenasCooperativa,
         partilha_mundo: partilhaMundo,
         partilha_comunidades: partilhaComunidades,
@@ -177,6 +181,8 @@ export default function CadeiaCircularPage() {
     setPreco('')
     setQuantidade('')
     setDescricao('')
+    setVariedade('')
+    setEpocaPlantio('')
     setFotos([])
     setLocalidade('')
     setRegiao([])
@@ -261,6 +267,19 @@ export default function CadeiaCircularPage() {
               ))}
             </select>
           </label>
+
+          {categoria === 'Sementes' && (
+            <div className="form-row">
+              <label>
+                {t('roteiro.variedade')}
+                <input value={variedade} onChange={(e) => setVariedade(e.target.value)} placeholder="Ex: milho-crioulo" />
+              </label>
+              <label>
+                {t('roteiro.epocaPlantio')}
+                <input value={epocaPlantio} onChange={(e) => setEpocaPlantio(e.target.value)} placeholder="Ex: Outono" />
+              </label>
+            </div>
+          )}
 
           <div className="form-row">
             <label>
@@ -464,7 +483,9 @@ export default function CadeiaCircularPage() {
                       {material.foto_url ? (
                         <img src={material.foto_url} alt={material.titulo} />
                       ) : (
-                        <div className="produto-imagem-placeholder" aria-hidden="true">♻️</div>
+                        <div className="produto-imagem-placeholder" aria-hidden="true">
+                          {material.categoria === 'Sementes' ? '🌱' : '♻️'}
+                        </div>
                       )}
                       <span className="produto-badge">{ETAPA_NOME[material.etapa]}</span>
                     </div>
@@ -485,6 +506,7 @@ export default function CadeiaCircularPage() {
                       {material.quantidade != null && (
                         <p className="produto-quantidade">Quantidade: {material.quantidade} {material.unidade}</p>
                       )}
+                      {material.variedade && <p className="produto-quantidade">Variedade: {material.variedade}</p>}
                       {material.localidade && <p className="produto-local">{material.localidade}</p>}
                     </div>
                   </a>

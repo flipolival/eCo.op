@@ -62,6 +62,7 @@ h1, h2, h3 {
   color: var(--verde-escuro);
   text-decoration: none;
   grid-column: 2;
+  grid-row: 1;
   justify-self: center;
 }
 
@@ -132,6 +133,7 @@ h1, h2, h3 {
 
 .nav-hamburguer {
   grid-column: 3;
+  grid-row: 1;
   justify-self: end;
   display: inline-flex;
   align-items: center;
@@ -154,11 +156,9 @@ h1, h2, h3 {
 }
 .site-header nav.aberto {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  align-content: flex-start;
-  gap: 0.4rem 1.25rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
   position: absolute;
   top: 100%;
   left: 0;
@@ -167,20 +167,14 @@ h1, h2, h3 {
   overflow-y: auto;
   background: #fdfdfa;
   border-bottom: 1px solid var(--borda);
-  padding: 0.85rem 1rem;
+  padding: 1rem;
   z-index: 9999;
   box-shadow: 0 12px 24px rgba(0,0,0,0.18);
 }
 .site-header nav.aberto a,
 .site-header nav.aberto button:not(.nav-hamburguer) {
-  width: auto;
+  width: 100%;
   justify-content: flex-start;
-}
-.site-header nav.aberto .nav-dropdown-idioma {
-  flex-basis: 100%;
-  margin-top: 0.4rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--borda);
 }
 
 .nav-backdrop-mobile {
@@ -198,6 +192,7 @@ h1, h2, h3 {
    visíveis no cabeçalho, encostados à esquerda. */
 .nav-topo-esquerda {
   grid-column: 1;
+  grid-row: 1;
   justify-self: start;
   display: flex;
   align-items: center;

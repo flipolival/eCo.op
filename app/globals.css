@@ -231,7 +231,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
 .pesquisa-geral {
   text-align: center;
   padding: 0 1.5rem 2.5rem;
-  max-width: 560px;
+  max-width: 680px;
   margin: 0 auto;
 }
 .pesquisa-geral form {
@@ -240,7 +240,20 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
   flex-wrap: wrap;
   justify-content: center;
 }
-.pesquisa-geral input[type="text"] { flex: 1 1 280px; }
+.pesquisa-geral input[type="text"] {
+  flex: 1 1 340px;
+  padding: 0.9rem 1.1rem;
+  font-size: 1.05rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+}
+.pesquisa-geral input[type="text"]:focus {
+  outline: none;
+  border-color: var(--verde-oliva);
+  box-shadow: 0 0 0 3px rgba(74,93,58,0.15);
+}
+.pesquisa-geral button[type="submit"] { padding: 0.9rem 1.8rem; }
 
 .btn {
   display: inline-block;

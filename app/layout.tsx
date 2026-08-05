@@ -25,8 +25,8 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'eCo.op — produtos locais, pela mão de quem produz',
-  description: 'Plataforma que liga produtores e consumidores da região.',
+  title: 'eCo.op — Uma economia ao serviço da comunidade.',
+  description: 'Uma economia ao serviço da comunidade.',
   manifest: '/manifest.json',
   icons: {
     icon: '/logo.svg',

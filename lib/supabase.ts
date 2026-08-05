@@ -70,6 +70,7 @@ export type Perfil = {
   nome_exibicao: string
   tipo: string
   foto_url?: string | null
+  localidade?: string | null
 }
 
 export type Notificacao = {

@@ -17,6 +17,7 @@ export default function EditarPerfilPage() {
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [nomeExibicao, setNomeExibicao] = useState('')
+  const [localidade, setLocalidade] = useState('')
   const [tipo, setTipo] = useState('consumidor')
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
   const [novaFoto, setNovaFoto] = useState<File | null>(null)
@@ -54,6 +55,7 @@ export default function EditarPerfilPage() {
 
       if (perfil) {
         setNomeExibicao(perfil.nome_exibicao)
+        setLocalidade(perfil.localidade || '')
         setTipo(perfil.tipo)
         setFotoUrl(perfil.foto_url || null)
         setRegiaoInicial((perfil.regiao as PontoMapa[]) || null)
@@ -113,7 +115,7 @@ export default function EditarPerfilPage() {
     // upsert: cria o perfil se ainda não existir, ou atualiza se já existir
     const { error } = await supabase
       .from('perfis')
-      .upsert({ user_id: userId, nome_exibicao: nomeExibicao, tipo, foto_url: novoFotoUrl, regiao: regiao.length >= 3 ? regiao : null }, { onConflict: 'user_id' })
+      .upsert({ user_id: userId, nome_exibicao: nomeExibicao, tipo, foto_url: novoFotoUrl, localidade: localidade.trim() || null, regiao: regiao.length >= 3 ? regiao : null }, { onConflict: 'user_id' })
 
     if (error) {
       setErro(error.message)
@@ -239,6 +241,14 @@ export default function EditarPerfilPage() {
             value={nomeExibicao}
             onChange={(e) => setNomeExibicao(e.target.value)}
             required
+          />
+        </label>
+        <label>
+          {t('edp.localidade')}
+          <input
+            value={localidade}
+            onChange={(e) => setLocalidade(e.target.value)}
+            placeholder="Ex: Braga, Sintra..."
           />
         </label>
         <label>

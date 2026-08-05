@@ -289,7 +289,7 @@ const TRADUCOES: Traducoes = {
   'jeira.tituloProjeto': { pt: 'Título do projeto', en: 'Project title' },
   'jeira.descricao': { pt: 'Descrição', en: 'Description' },
   'jeira.ramo': { pt: 'Ramo', en: 'Branch' },
-  'jeira.vagas': { pt: 'Vagas necessárias', en: 'Volunteers needed' },
+  'jeira.vagas': { pt: 'Vagas', en: 'Volunteers needed' },
   'jeira.prazo': { pt: 'Prazo', en: 'Deadline' },
   'jeira.estado': { pt: 'Estado', en: 'Status' },
   'jeira.visibilidade': { pt: 'Visibilidade', en: 'Visibility' },

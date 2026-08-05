@@ -203,11 +203,16 @@ export default function EncomendasProdutorPage() {
                   </span></>
                 )}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {t('encp.de')}: {encomenda.perfis?.nome_exibicao || t('encp.utilizador')} · {new Date(encomenda.criado_em).toLocaleString('pt-PT')}
+                  {t('encp.de')}: <a href={`/utilizadores/${encomenda.comprador_id}`}>{encomenda.perfis?.nome_exibicao || t('encp.utilizador')}</a>
+                  {encomenda.perfis?.localidade && <> · {encomenda.perfis.localidade}</>}
+                  {' · '}{new Date(encomenda.criado_em).toLocaleString('pt-PT')}
                 </p>
                 {encomenda.mensagem && (
                   <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{encomenda.mensagem}"</p>
                 )}
+                <a href={`/mensagens/${encomenda.comprador_id}`} className="btn btn-secondary" style={{ display: 'inline-block', padding: '0.3rem 0.7rem', fontSize: '0.8rem', marginTop: '0.2rem' }}>
+                  {t('encp.enviarMensagem')}
+                </a>
               </div>
               <span
                 className="forum-categoria-badge"

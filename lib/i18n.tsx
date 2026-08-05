@@ -705,6 +705,7 @@ const TRADUCOES: Traducoes = {
   'encp.marcarEntregue': { pt: 'Marcar como entregue', en: 'Mark as delivered' },
   'encp.cancelar': { pt: 'Cancelar', en: 'Cancel' },
   'encp.aguardaClienteConfirmar': { pt: 'A aguardar confirmação de receção por parte do cliente.', en: 'Awaiting receipt confirmation from the customer.' },
+  'encp.enviarMensagem': { pt: 'Enviar mensagem', en: 'Send message' },
 
   // Login
   'login.titulo': { pt: 'Entrar', en: 'Log in' },
@@ -959,6 +960,7 @@ const TRADUCOES: Traducoes = {
   'edp.fotoPerfil': { pt: 'Foto de perfil', en: 'Profile photo' },
   'edp.nomeUtilizador': { pt: 'Nome de utilizador', en: 'Username' },
   'edp.minhaRegiao': { pt: 'A minha região (opcional)', en: 'My area (optional)' },
+  'edp.localidade': { pt: 'Localidade (opcional)', en: 'Location (optional)' },
   'edp.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
   'edp.guardarAlteracoes': { pt: 'Guardar alterações', en: 'Save changes' },
   'edp.cancelar': { pt: 'Cancelar', en: 'Cancel' },
@@ -1249,6 +1251,7 @@ const TRADUCOES: Traducoes = {
   'pubu.negocio': { pt: 'Negócio', en: 'Business' },
   'pubu.consumidor': { pt: 'Consumidor', en: 'Consumer' },
   'pubu.enviarMensagem': { pt: 'Enviar mensagem', en: 'Send message' },
+  'pubu.localidade': { pt: 'Localidade', en: 'Location' },
 
   // Lista de notificações
   'notl.aCarregar': { pt: 'A carregar...', en: 'Loading...' },

@@ -55,6 +55,11 @@ export default async function PerfilPublicoPage({ params }: { params: Promise<{ 
           <p style={{ margin: 0, opacity: 0.7 }}>
             {perfil.tipo === 'negocio' ? <T k="pubu.negocio" /> : <T k="pubu.consumidor" />}
           </p>
+          {perfil.localidade && (
+            <p style={{ margin: '0.2rem 0 0', fontSize: '0.9rem' }}>
+              <T k="pubu.localidade" />: {perfil.localidade}
+            </p>
+          )}
           {(perfil as any).cooperativa_nome && (perfil as any).cooperativa_confirmada && (
             <p style={{ margin: '0.3rem 0 0', fontSize: '0.85rem', color: 'var(--verde-oliva)', fontWeight: 600 }}>
               🤝 <T k="coop.badgeMembro" /> {(perfil as any).cooperativa_nome}

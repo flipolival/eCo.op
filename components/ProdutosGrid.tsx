@@ -107,7 +107,9 @@ export default function ProdutosGrid({
                 : 'Preço a combinar'}
             </p>
             <p className="produto-quantidade">
-              {produto.quantidade_disponivel} {produto.unidade} disponíve{produto.quantidade_disponivel === 1 ? 'l' : 'is'}
+              {produto.quantidade_disponivel != null
+                ? `${produto.quantidade_disponivel} ${produto.unidade} disponíve${produto.quantidade_disponivel === 1 ? 'l' : 'is'}`
+                : 'Sempre disponível'}
               {produto.produtores?.localidade ? ` · ${produto.produtores.localidade}` : ''}
             </p>
           </div>

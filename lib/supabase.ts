@@ -49,7 +49,7 @@ export type Produto = {
   aceita_boletos: boolean
   eh_doacao: boolean
   unidade: string
-  quantidade_disponivel: number
+  quantidade_disponivel: number | null
   info_entrega: string | null
   encomenda_min_kg: number | null
   encomenda_max_kg: number | null

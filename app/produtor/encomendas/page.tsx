@@ -110,15 +110,18 @@ export default function EncomendasProdutorPage() {
           .eq('id', encomenda.produto_id)
           .maybeSingle()
 
-        if (produtoAtual) {
-          if ((produtoAtual.quantidade_disponivel || 0) < encomenda.quantidade) {
+        // quantidade_disponivel a null significa que o produto não tem
+        // stock controlado (ex: um serviço) — fica sempre disponível,
+        // sem verificação nem desconto de quantidade.
+        if (produtoAtual && produtoAtual.quantidade_disponivel != null) {
+          if (produtoAtual.quantidade_disponivel < encomenda.quantidade) {
             setErro(
-              `Já não há stock suficiente para confirmar esta encomenda (disponível: ${produtoAtual.quantidade_disponivel || 0}, pedido: ${encomenda.quantidade}).`
+              `Já não há stock suficiente para confirmar esta encomenda (disponível: ${produtoAtual.quantidade_disponivel}, pedido: ${encomenda.quantidade}).`
             )
             return
           }
 
-          const novaQuantidade = Math.max(0, (produtoAtual.quantidade_disponivel || 0) - encomenda.quantidade)
+          const novaQuantidade = Math.max(0, produtoAtual.quantidade_disponivel - encomenda.quantidade)
           await supabase
             .from('produtos')
             .update({ quantidade_disponivel: novaQuantidade })
@@ -134,8 +137,8 @@ export default function EncomendasProdutorPage() {
           .eq('id', encomenda.produto_id)
           .maybeSingle()
 
-        if (produtoAtual) {
-          const novaQuantidade = (produtoAtual.quantidade_disponivel || 0) + encomenda.quantidade
+        if (produtoAtual && produtoAtual.quantidade_disponivel != null) {
+          const novaQuantidade = produtoAtual.quantidade_disponivel + encomenda.quantidade
           await supabase
             .from('produtos')
             .update({ quantidade_disponivel: novaQuantidade })

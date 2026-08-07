@@ -11,6 +11,7 @@ const UNIDADE_ABREVIADA: Record<string, string> = {
   kg: 'kg',
   litro: 'L',
   unidade: ' un.',
+  hora: 'h',
 }
 
 async function getProduto(id: string): Promise<Produto | null> {
@@ -81,9 +82,11 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
               : `${produto.preco.toFixed(2)}€ / ${produto.unidade}`
             : <T k="produtos.precoCombinar" />}
         </p>
-        <p className="produto-quantidade">
-          <T k="produtos.quantidadeDisponivel" />: {produto.quantidade_disponivel} {produto.unidade}
-        </p>
+        {produto.quantidade_disponivel != null && (
+          <p className="produto-quantidade">
+            <T k="produtos.quantidadeDisponivel" />: {produto.quantidade_disponivel} {produto.unidade}
+          </p>
+        )}
         {(produto.encomenda_min_kg != null || produto.encomenda_max_kg != null) && (
           <p className="produto-quantidade">
             Volume de encomenda:

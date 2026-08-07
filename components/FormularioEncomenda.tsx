@@ -20,7 +20,7 @@ export default function FormularioEncomenda({
   produtorId: string
   donoUserId?: string
   unidade: string
-  quantidadeDisponivel: number
+  quantidadeDisponivel: number | null
   aceitaDinheiro?: boolean
   aceitaBoletos?: boolean
   ehDoacao?: boolean
@@ -53,7 +53,7 @@ export default function FormularioEncomenda({
     setErro('')
 
     const quantidadeNum = parseFloat(quantidade)
-    if (quantidadeNum > quantidadeDisponivel) {
+    if (quantidadeDisponivel != null && quantidadeNum > quantidadeDisponivel) {
       setErro(`Só há ${quantidadeDisponivel} ${unidade} disponíveis.`)
       setEstado('erro')
       return
@@ -123,7 +123,7 @@ export default function FormularioEncomenda({
     )
   }
 
-  if (quantidadeDisponivel <= 0) {
+  if (quantidadeDisponivel != null && quantidadeDisponivel <= 0) {
     return (
       <div className="produtor-box">
         <h2>{t('fenc.fazerEncomenda')}</h2>
@@ -145,12 +145,13 @@ export default function FormularioEncomenda({
       <h2>{t('fenc.fazerEncomenda')}</h2>
       <form onSubmit={handleSubmit} className="form">
         <label>
-          {t('fenc.quantidade')} ({unidade}) — {quantidadeDisponivel} {t('fenc.disponiveis')}
+          {t('fenc.quantidade')} ({unidade})
+          {quantidadeDisponivel != null && <> — {quantidadeDisponivel} {t('fenc.disponiveis')}</>}
           <input
             type="number"
             step="0.01"
             min="0.01"
-            max={quantidadeDisponivel}
+            max={quantidadeDisponivel != null ? quantidadeDisponivel : undefined}
             value={quantidade}
             onChange={(e) => setQuantidade(e.target.value)}
             required

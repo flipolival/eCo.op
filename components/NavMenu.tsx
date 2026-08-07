@@ -16,7 +16,6 @@ import {
   IconePessoa,
   IconeFerramentas,
   IconeJeira,
-  IconeSino,
 } from './Icones'
 
 export default function NavMenu() {
@@ -202,12 +201,6 @@ export default function NavMenu() {
         )}
         {autenticado && ehAdmin && (
           <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined}><IconeFerramentas /> {t('nav.admin')}</a>
-        )}
-        {autenticado && (
-          <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined}><IconePessoa /> {t('nav.meuPerfil')}</a>
-        )}
-        {autenticado && seccoes.notificacoes && (
-          <a href="/notificacoes" aria-current={ativo('/notificacoes') ? 'page' : undefined}><IconeSino /> {t('notl.titulo')}</a>
         )}
         {!autenticado && (
           <>

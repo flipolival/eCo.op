@@ -26,6 +26,7 @@ const CATEGORIAS_BASE = [
   { valor: 'aulas', nome: 'Aulas / explicações' },
   { valor: 'jardinagem', nome: 'Jardinagem' },
   { valor: 'informatica', nome: 'Informática' },
+  { valor: 'boleias', nome: 'Boleias' },
   { valor: 'outro', nome: 'Outro' },
 ]
 
@@ -49,6 +50,12 @@ export default function BancoServicosPage() {
   const [titulo, setTitulo] = useState('')
   const [categoria, setCategoria] = useState('criancas')
   const [descricao, setDescricao] = useState('')
+  const [origem, setOrigem] = useState('')
+  const [destino, setDestino] = useState('')
+  const [dataViagem, setDataViagem] = useState('')
+  const [horaPartida, setHoraPartida] = useState('')
+  const [lugaresDisponiveis, setLugaresDisponiveis] = useState('')
+  const [custoADividir, setCustoADividir] = useState('')
   const [fotos, setFotos] = useState<File[]>([])
   const [erroForm, setErroForm] = useState('')
   const [horasSemana, setHorasSemana] = useState('0')
@@ -156,6 +163,12 @@ export default function BancoServicosPage() {
         disponibilidade_horas: disponibilidadeFlexivel ? 0 : parseInt(horasSemana) || 0,
         disponibilidade_minutos: disponibilidadeFlexivel ? 0 : parseInt(minutosSemana) || 0,
         disponibilidade_flexivel: disponibilidadeFlexivel,
+        origem: categoria === 'boleias' ? origem.trim() || null : null,
+        destino: categoria === 'boleias' ? destino.trim() || null : null,
+        data_viagem: categoria === 'boleias' ? dataViagem || null : null,
+        hora_partida: categoria === 'boleias' ? horaPartida || null : null,
+        lugares_disponiveis: categoria === 'boleias' && lugaresDisponiveis ? parseInt(lugaresDisponiveis) : null,
+        custo_a_dividir: categoria === 'boleias' && custoADividir ? parseFloat(custoADividir) : null,
         visivel_apenas_cooperativa: apenasCooperativa,
         partilha_mundo: partilhaMundo,
         partilha_comunidades: partilhaComunidades,
@@ -196,6 +209,12 @@ export default function BancoServicosPage() {
 
       setTitulo('')
       setDescricao('')
+      setOrigem('')
+      setDestino('')
+      setDataViagem('')
+      setHoraPartida('')
+      setLugaresDisponiveis('')
+      setCustoADividir('')
       setFotos([])
       setHorasSemana('0')
       setMinutosSemana('0')
@@ -309,6 +328,43 @@ export default function BancoServicosPage() {
               onCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
             />
           </div>
+
+          {categoria === 'boleias' && (
+            <>
+              <div className="form-row">
+                <label>
+                  {t('banco.origem')}
+                  <input value={origem} onChange={(e) => setOrigem(e.target.value)} placeholder="Ex: Braga" required />
+                </label>
+                <label>
+                  {t('banco.destino')}
+                  <input value={destino} onChange={(e) => setDestino(e.target.value)} placeholder="Ex: Porto" required />
+                </label>
+              </div>
+              <div className="form-row">
+                <label>
+                  {t('banco.dataViagem')}
+                  <input type="date" value={dataViagem} onChange={(e) => setDataViagem(e.target.value)} />
+                </label>
+                <label>
+                  {t('banco.horaPartida')}
+                  <input type="time" value={horaPartida} onChange={(e) => setHoraPartida(e.target.value)} />
+                </label>
+              </div>
+              <small style={{ color: 'var(--texto-suave)', margin: '-0.5rem 0 0' }}>{t('banco.ajudaBoleias')}</small>
+              <div className="form-row">
+                <label>
+                  {t('banco.lugaresDisponiveis')}
+                  <input type="number" min="1" step="1" value={lugaresDisponiveis} onChange={(e) => setLugaresDisponiveis(e.target.value)} />
+                </label>
+                <label>
+                  {t('banco.custoADividir')}
+                  <input type="number" min="0" step="0.01" value={custoADividir} onChange={(e) => setCustoADividir(e.target.value)} />
+                </label>
+              </div>
+            </>
+          )}
+
           <div className="form-row">
             <label>
               {t('banco.valor')}
@@ -431,7 +487,9 @@ export default function BancoServicosPage() {
                       {servico.foto_url ? (
                         <img src={servico.foto_url} alt={servico.titulo} />
                       ) : (
-                        <div className="produto-imagem-placeholder" aria-hidden="true">🕒</div>
+                        <div className="produto-imagem-placeholder" aria-hidden="true">
+                          {servico.categoria === 'boleias' ? '🚗' : '🕒'}
+                        </div>
                       )}
                       <span className="produto-badge">
                         {categorias.find((c) => c.valor === servico.categoria)?.nome || servico.categoria}
@@ -439,7 +497,25 @@ export default function BancoServicosPage() {
                     </div>
                     <div className="produto-info">
                       <h3>{servico.titulo}</h3>
-                      <p className="produto-preco">{servico.boletos_por_hora}β {t('bsd.porHora')}</p>
+                      {servico.categoria === 'boleias' && (servico.origem || servico.destino) && (
+                        <p className="produto-quantidade">
+                          {servico.origem} → {servico.destino}
+                        </p>
+                      )}
+                      {servico.categoria === 'boleias' && (servico.data_viagem || servico.hora_partida) && (
+                        <p className="produto-quantidade">
+                          {servico.data_viagem ? new Date(servico.data_viagem).toLocaleDateString('pt-PT') : ''}
+                          {servico.data_viagem && servico.hora_partida ? ' · ' : ''}
+                          {servico.hora_partida ? servico.hora_partida.slice(0, 5) : ''}
+                        </p>
+                      )}
+                      {servico.categoria === 'boleias' ? (
+                        servico.custo_a_dividir != null && (
+                          <p className="produto-preco">{t('banco.custoADividirCurto')}: {servico.custo_a_dividir.toFixed(2)}€</p>
+                        )
+                      ) : (
+                        <p className="produto-preco">{servico.boletos_por_hora}β {t('bsd.porHora')}</p>
+                      )}
                       <p className="produto-quantidade">
                         Disponibilidade: {servico.disponibilidade_flexivel
                           ? t('flex.label')

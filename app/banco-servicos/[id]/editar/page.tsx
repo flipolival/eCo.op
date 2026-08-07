@@ -20,6 +20,7 @@ export default function EditarServicoPage() {
     { valor: 'aulas', nome: t('catbs.aulas') },
     { valor: 'jardinagem', nome: t('catbs.jardinagem') },
     { valor: 'informatica', nome: t('catbs.informatica') },
+    { valor: 'boleias', nome: t('catbs.boleias') },
     { valor: 'outro', nome: t('catbs.outro') },
   ]
   const params = useParams<{ id: string }>()
@@ -34,6 +35,12 @@ export default function EditarServicoPage() {
   const [fotosNovas, setFotosNovas] = useState<File[]>([])
   const [categoria, setCategoria] = useState('criancas')
   const [descricao, setDescricao] = useState('')
+  const [origem, setOrigem] = useState('')
+  const [destino, setDestino] = useState('')
+  const [dataViagem, setDataViagem] = useState('')
+  const [horaPartida, setHoraPartida] = useState('')
+  const [lugaresDisponiveis, setLugaresDisponiveis] = useState('')
+  const [custoADividir, setCustoADividir] = useState('')
   const [horasSemana, setHorasSemana] = useState('0')
   const [minutosSemana, setMinutosSemana] = useState('0')
   const [disponibilidadeFlexivel, setDisponibilidadeFlexivel] = useState(false)
@@ -69,6 +76,12 @@ export default function EditarServicoPage() {
       setTitulo(servico.titulo)
       setCategoria(servico.categoria)
       setDescricao(servico.descricao || '')
+      setOrigem(servico.origem || '')
+      setDestino(servico.destino || '')
+      setDataViagem(servico.data_viagem || '')
+      setHoraPartida(servico.hora_partida ? servico.hora_partida.slice(0, 5) : '')
+      setLugaresDisponiveis(servico.lugares_disponiveis != null ? String(servico.lugares_disponiveis) : '')
+      setCustoADividir(servico.custo_a_dividir != null ? String(servico.custo_a_dividir) : '')
       setHorasSemana(String(servico.disponibilidade_horas || 0))
       setMinutosSemana(String(servico.disponibilidade_minutos || 0))
       setDisponibilidadeFlexivel(!!servico.disponibilidade_flexivel)
@@ -122,6 +135,12 @@ export default function EditarServicoPage() {
         disponibilidade_horas: disponibilidadeFlexivel ? 0 : parseInt(horasSemana) || 0,
         disponibilidade_minutos: disponibilidadeFlexivel ? 0 : parseInt(minutosSemana) || 0,
         disponibilidade_flexivel: disponibilidadeFlexivel,
+        origem: categoria === 'boleias' ? origem.trim() || null : null,
+        destino: categoria === 'boleias' ? destino.trim() || null : null,
+        data_viagem: categoria === 'boleias' ? dataViagem || null : null,
+        hora_partida: categoria === 'boleias' ? horaPartida || null : null,
+        lugares_disponiveis: categoria === 'boleias' && lugaresDisponiveis ? parseInt(lugaresDisponiveis) : null,
+        custo_a_dividir: categoria === 'boleias' && custoADividir ? parseFloat(custoADividir) : null,
         ativo,
         foto_url: fotosFinais[0] || null,
         fotos_urls: fotosFinais,
@@ -185,6 +204,43 @@ export default function EditarServicoPage() {
             ))}
           </select>
         </label>
+
+        {categoria === 'boleias' && (
+          <>
+            <div className="form-row">
+              <label>
+                {t('banco.origem')}
+                <input value={origem} onChange={(e) => setOrigem(e.target.value)} placeholder="Ex: Braga" required />
+              </label>
+              <label>
+                {t('banco.destino')}
+                <input value={destino} onChange={(e) => setDestino(e.target.value)} placeholder="Ex: Porto" required />
+              </label>
+            </div>
+            <div className="form-row">
+              <label>
+                {t('banco.dataViagem')}
+                <input type="date" value={dataViagem} onChange={(e) => setDataViagem(e.target.value)} />
+              </label>
+              <label>
+                {t('banco.horaPartida')}
+                <input type="time" value={horaPartida} onChange={(e) => setHoraPartida(e.target.value)} />
+              </label>
+            </div>
+            <small style={{ color: 'var(--texto-suave)', margin: '-0.5rem 0 0' }}>{t('banco.ajudaBoleias')}</small>
+            <div className="form-row">
+              <label>
+                {t('banco.lugaresDisponiveis')}
+                <input type="number" min="1" step="1" value={lugaresDisponiveis} onChange={(e) => setLugaresDisponiveis(e.target.value)} />
+              </label>
+              <label>
+                {t('banco.custoADividir')}
+                <input type="number" min="0" step="0.01" value={custoADividir} onChange={(e) => setCustoADividir(e.target.value)} />
+              </label>
+            </div>
+          </>
+        )}
+
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
           <input
             type="checkbox"

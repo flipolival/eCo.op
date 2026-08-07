@@ -132,7 +132,7 @@ export default function EditarPerfilPage() {
     // dias — se a linha já existir (já era negócio antes), o erro de
     // duplicado é ignorado propositadamente.
     if (tipo === 'negocio') {
-      await supabase.from('mensalidades').insert({ user_id: userId, tipo: 'negocio' })
+      await supabase.from('mensalidades').upsert({ user_id: userId, tipo: 'negocio' }, { onConflict: 'user_id', ignoreDuplicates: true })
     }
 
     // Se a cooperativa mudou (indicada, removida, ou o nome foi alterado),
@@ -221,7 +221,7 @@ export default function EditarPerfilPage() {
     }
 
     if (novoTipoDowngrade === 'negocio') {
-      await supabase.from('mensalidades').insert({ user_id: userId, tipo: 'negocio' })
+      await supabase.from('mensalidades').upsert({ user_id: userId, tipo: 'negocio' }, { onConflict: 'user_id', ignoreDuplicates: true })
     }
 
     setADowngrade(false)

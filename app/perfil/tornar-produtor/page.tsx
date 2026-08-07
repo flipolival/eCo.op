@@ -61,16 +61,23 @@ export default function TornarProdutorPage() {
 
     const supabase = createClient()
 
-    const { error: erroProdutor } = await supabase.from('produtores').insert({
-      user_id: userId,
-      nome: nome.trim(),
-      nome_negocio: nomeNegocio.trim() || null,
-      localidade: localidade.trim() || null,
-      regiao: regiao.length >= 3 ? regiao : null,
-      telefone: telefone.trim() || null,
-      foto_url: fotoUrl,
-      aprovado: true,
-    })
+    // upsert (não insert): quem já foi produtor antes e deixou de ser já
+    // tem uma linha em "produtores" (não é apagada ao mudar de tipo, para
+    // preservar o histórico) — sem isto, o insert falhava com "duplicate
+    // key value violates unique constraint produtores_user_id_key".
+    const { error: erroProdutor } = await supabase.from('produtores').upsert(
+      {
+        user_id: userId,
+        nome: nome.trim(),
+        nome_negocio: nomeNegocio.trim() || null,
+        localidade: localidade.trim() || null,
+        regiao: regiao.length >= 3 ? regiao : null,
+        telefone: telefone.trim() || null,
+        foto_url: fotoUrl,
+        aprovado: true,
+      },
+      { onConflict: 'user_id' }
+    )
 
     if (erroProdutor) {
       setErro(t('tprod.erro') + erroProdutor.message)
@@ -81,8 +88,13 @@ export default function TornarProdutorPage() {
     await supabase.from('perfis').update({ tipo: 'produtor' }).eq('user_id', userId)
 
     // Início do período de teste de 60 dias, tal como acontece para
-    // quem já se regista diretamente como produtor.
-    await supabase.from('mensalidades').insert({ user_id: userId, tipo: 'produtor' })
+    // quem já se regista diretamente como produtor — se a linha já
+    // existir (já tinha sido produtor antes), o conflito é ignorado
+    // propositadamente, sem reiniciar o período de teste.
+    await supabase.from('mensalidades').upsert(
+      { user_id: userId, tipo: 'produtor' },
+      { onConflict: 'user_id', ignoreDuplicates: true }
+    )
 
     setConcluido(true)
     setAGuardar(false)

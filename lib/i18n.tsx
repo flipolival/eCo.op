@@ -240,6 +240,7 @@ const TRADUCOES: Traducoes = {
   'comu.queroPartilhar': { pt: 'Quero partilhar:', en: 'I want to share:' },
   'comu.comOMundo': { pt: 'Com o mundo (visível para todos)', en: 'With the world (visible to everyone)' },
   'comu.comANossaComunidade': { pt: 'Com a comunidade', en: 'With the community' },
+  'comu.comAMinhaCooperativa': { pt: 'Com a minha cooperativa', en: 'With my cooperative' },
   'comu.escolheUmaOpcao': { pt: 'Escolhe pelo menos uma opção de partilha.', en: 'Choose at least one sharing option.' },
   'comu.verPerfil': { pt: 'Ver perfil', en: 'View profile' },
   'comu.conversar': { pt: 'Conversar', en: 'Chat' },

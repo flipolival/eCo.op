@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase-server'
 import type { Produto, ForumCategoria, MaterialCircular } from '@/lib/supabase'
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
 import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 // Esta página corre no servidor. Em produção, troca para o cliente
 // com service role ou usa Server Components com @supabase/ssr no servidor.
 async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?: string, precoMax?: string): Promise<Produto[]> {
-  const supabase = createClient()
+  const supabase = await createClient()
 
   // Quando há filtro de categoria, vai primeiro buscar os ids dos produtos
   // associados a essa categoria na tabela de relação produto_categorias
@@ -104,7 +104,7 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
 }
 
 async function getCategorias(): Promise<ForumCategoria[]> {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data } = await supabase.from('categorias').select('*').order('nome')
   return (data as unknown as ForumCategoria[]) || []
 }
@@ -114,7 +114,7 @@ async function getCategorias(): Promise<ForumCategoria[]> {
 // diretamente — sem misturar dados nem regras com a tabela de produtos, só
 // mostra os dois lado a lado na interface.
 async function getMateriaisRelacionados(pesquisa?: string): Promise<MaterialCircular[]> {
-  const supabase = createClient()
+  const supabase = await createClient()
   let query = supabase.from('materiais_circulares').select('*').eq('ativo', true)
 
   if (pesquisa) {

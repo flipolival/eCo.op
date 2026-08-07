@@ -11,7 +11,7 @@ import { useLocale } from '@/lib/i18n'
 const NOMES_ETAPA: Record<string, string> = {
   materia_prima: 'Matéria-prima',
   transformacao: 'Transformação',
-  reutilizacao: 'Reutilização de resíduos',
+  reutilizacao: 'Resíduos',
 }
 
 const ETAPAS = Object.entries(NOMES_ETAPA).map(([valor, nome]) => ({ valor, nome }))
@@ -126,6 +126,26 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
     setEdOrigemId(material.origem_id || '')
     setEdFotosExistentes(material.fotos_urls?.length ? material.fotos_urls : (material.foto_url ? [material.foto_url] : []))
     setEdFotosNovas([])
+  }
+
+  // "É uma doação" e as restantes formas de pagamento anulam-se
+  // mutuamente: marcar uma desmarca sempre a outra.
+  function alternarEdDinheiro(marcado: boolean) {
+    setEdAceitaDinheiro(marcado)
+    if (marcado) setEdEhDoacao(false)
+  }
+
+  function alternarEdBoletos(marcado: boolean) {
+    setEdAceitaBoletos(marcado)
+    if (marcado) setEdEhDoacao(false)
+  }
+
+  function alternarEdDoacao(marcado: boolean) {
+    setEdEhDoacao(marcado)
+    if (marcado) {
+      setEdAceitaDinheiro(false)
+      setEdAceitaBoletos(false)
+    }
   }
 
   async function guardarEdicao(materialId: string) {
@@ -246,39 +266,29 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                   <label>
                     {t('rmp.formasPagamento')}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal', flexBasis: '100%' }}>
                         <input
                           type="checkbox"
-                          checked={!edEhDoacao && edAceitaDinheiro}
-                          disabled={edEhDoacao}
-                          onChange={(e) => setEdAceitaDinheiro(e.target.checked)}
+                          checked={edEhDoacao}
+                          onChange={(e) => alternarEdDoacao(e.target.checked)}
                         />
-                        {t('rmp.dinheiro')}
+                        {t('rmp.ehDoacao')}
                       </label>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                         <input
                           type="checkbox"
-                          checked={!edEhDoacao && edAceitaBoletos}
-                          disabled={edEhDoacao}
-                          onChange={(e) => setEdAceitaBoletos(e.target.checked)}
+                          checked={edAceitaBoletos}
+                          onChange={(e) => alternarEdBoletos(e.target.checked)}
                         />
                         {t('rmp.boletosTaxa')}
                       </label>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                         <input
                           type="checkbox"
-                          checked={edEhDoacao}
-                          onChange={(e) => {
-                            setEdEhDoacao(e.target.checked)
-                            if (e.target.checked) {
-                              setEdAceitaDinheiro(false)
-                              setEdAceitaBoletos(false)
-                            } else {
-                              setEdAceitaDinheiro(true)
-                            }
-                          }}
+                          checked={edAceitaDinheiro}
+                          onChange={(e) => alternarEdDinheiro(e.target.checked)}
                         />
-                        {t('rmp.ehDoacao')}
+                        {t('rmp.dinheiro')}
                       </label>
                     </div>
                   </label>

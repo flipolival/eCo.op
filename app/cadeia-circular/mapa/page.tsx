@@ -31,7 +31,7 @@ function carregarLeaflet(): Promise<any> {
 const NOMES_ETAPA: Record<string, string> = {
   materia_prima: 'Matéria-prima',
   transformacao: 'Transformação',
-  reutilizacao: 'Reutilização de resíduos',
+  reutilizacao: 'Resíduos',
 }
 
 const CORES_ETAPA: Record<string, string> = {

@@ -484,7 +484,7 @@ const TRADUCOES: Traducoes = {
     pt: 'Quem transforma matérias-primas em algo novo (oficinas, artesãos, pequenas indústrias).',
     en: 'Those who transform raw materials into something new (workshops, craftspeople, small industries).',
   },
-  'roteiro.reutilizacao': { pt: 'Reutilização de resíduos', en: 'Waste reuse' },
+  'roteiro.reutilizacao': { pt: 'Resíduos', en: 'Waste' },
   'roteiro.reutilizacaoDesc': {
     pt: 'Resíduos ou sobras que podem voltar a entrar na cadeia como nova matéria-prima.',
     en: 'Waste or leftovers that can re-enter the chain as new raw material.',

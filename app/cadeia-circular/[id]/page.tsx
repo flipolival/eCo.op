@@ -21,7 +21,6 @@ export default function MaterialCircularDetalhePage() {
   const [material, setMaterial] = useState<MaterialCircular | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
-  const [aEliminar, setAEliminar] = useState(false)
 
   const [quantidadePedido, setQuantidadePedido] = useState('')
   const [metodoPagamento, setMetodoPagamento] = useState<'dinheiro' | 'boletos' | 'doacao'>('doacao')
@@ -60,17 +59,6 @@ export default function MaterialCircularDetalhePage() {
     }
     carregar()
   }, [params.id])
-
-  async function eliminar() {
-    if (!material) return
-    const confirmar = window.confirm('Tens a certeza que queres eliminar esta publicação?')
-    if (!confirmar) return
-
-    setAEliminar(true)
-    const supabase = createClient()
-    await supabase.from('materiais_circulares').update({ ativo: false }).eq('id', material.id)
-    window.location.href = '/cadeia-circular'
-  }
 
   async function handlePedir(e: React.FormEvent) {
     e.preventDefault()
@@ -180,11 +168,7 @@ export default function MaterialCircularDetalhePage() {
       )}
 
       {souAutor ? (
-        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
-          <button className="btn btn-secondary" style={{ borderColor: '#c1633b', color: '#c1633b' }} onClick={eliminar} disabled={aEliminar}>
-            {aEliminar ? t('rmd.aEliminar') : t('rmd.eliminarPublicacao')}
-          </button>
-        </div>
+        <p className="form-mensagem" style={{ marginTop: '1.5rem' }}>{t('rmd.propriaPublicacao')}</p>
       ) : pedidoEnviado ? (
         <p className="form-mensagem" style={{ marginTop: '1.5rem' }}>
           {t('rmd.pedidoEnviado')}

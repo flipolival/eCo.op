@@ -33,6 +33,10 @@ export default function EditarPerfilPage() {
   const [aEliminar, setAEliminar] = useState(false)
   const [mensagem, setMensagem] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const [produtorId, setProdutorId] = useState<string | null>(null)
+  const [novoTipoDowngrade, setNovoTipoDowngrade] = useState('consumidor')
+  const [aDowngrade, setADowngrade] = useState(false)
+  const [erroDowngrade, setErroDowngrade] = useState('')
   const router = useRouter()
 
   useEffect(() => {
@@ -68,10 +72,11 @@ export default function EditarPerfilPage() {
         if (perfil.tipo === 'produtor') {
           const { data: produtor } = await supabase
             .from('produtores')
-            .select('regiao, foto_url')
+            .select('id, regiao, foto_url')
             .eq('user_id', userData.user.id)
             .maybeSingle()
           if (produtor) {
+            setProdutorId(produtor.id)
             setRegiaoInicial((produtor.regiao as PontoMapa[]) || null)
             if (produtor.foto_url) setFotoUrl(produtor.foto_url)
           }
@@ -167,6 +172,62 @@ export default function EditarPerfilPage() {
     router.push('/perfil')
   }
 
+  async function handleDowngrade() {
+    if (!userId || !produtorId) return
+    setErroDowngrade('')
+
+    const supabase = createClient()
+
+    const { count: produtosAtivos } = await supabase
+      .from('produtos')
+      .select('id', { count: 'exact', head: true })
+      .eq('produtor_id', produtorId)
+      .eq('ativo', true)
+
+    const { count: encomendasPendentes } = await supabase
+      .from('encomendas')
+      .select('id', { count: 'exact', head: true })
+      .eq('produtor_id', produtorId)
+      .eq('estado', 'pendente')
+
+    if ((produtosAtivos || 0) > 0 || (encomendasPendentes || 0) > 0) {
+      const avisos = []
+      if (produtosAtivos) avisos.push(`${produtosAtivos} produto(s) publicado(s)`)
+      if (encomendasPendentes) avisos.push(`${encomendasPendentes} encomenda(s) por tratar`)
+      const confirmar = window.confirm(
+        `Tens ${avisos.join(' e ')}. Ao deixares de ser produtor, os teus produtos são desativados automaticamente e deixas de conseguir tratar encomendas pendentes. Queres mesmo continuar?`
+      )
+      if (!confirmar) return
+    }
+
+    setADowngrade(true)
+
+    const { error: erroDesativar } = await supabase
+      .from('produtos')
+      .update({ ativo: false })
+      .eq('produtor_id', produtorId)
+      .eq('ativo', true)
+    if (erroDesativar) {
+      setErroDowngrade(erroDesativar.message)
+      setADowngrade(false)
+      return
+    }
+
+    const { error: erroTipo } = await supabase.from('perfis').update({ tipo: novoTipoDowngrade }).eq('user_id', userId)
+    if (erroTipo) {
+      setErroDowngrade(erroTipo.message)
+      setADowngrade(false)
+      return
+    }
+
+    if (novoTipoDowngrade === 'negocio') {
+      await supabase.from('mensalidades').insert({ user_id: userId, tipo: 'negocio' })
+    }
+
+    setADowngrade(false)
+    router.push('/perfil')
+  }
+
   async function handleEliminarConta() {
     const confirmar = window.confirm(
       t('edp.confirmarEliminarConta')
@@ -259,9 +320,24 @@ export default function EditarPerfilPage() {
           />
         </label>
         {tipo === 'produtor' ? (
-          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-            {t('perfil.produtor')} · <a href="/produtor/dashboard">{t('tprod.irParaPainel')}</a>
-          </p>
+          <>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
+              {t('perfil.produtor')} · <a href="/produtor/dashboard">{t('tprod.irParaPainel')}</a>
+            </p>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <label style={{ flex: '1 1 200px' }}>
+                {t('edp.deixarProdutor')}
+                <select value={novoTipoDowngrade} onChange={(e) => setNovoTipoDowngrade(e.target.value)}>
+                  <option value="consumidor">{t('reg.consumidorTipo')}</option>
+                  <option value="negocio">{t('reg.negocioTipo')}</option>
+                </select>
+              </label>
+              <button type="button" className="btn btn-secondary" onClick={handleDowngrade} disabled={aDowngrade}>
+                {aDowngrade ? t('tprod.aProcessar') : t('edp.confirmarDeixarProdutor')}
+              </button>
+            </div>
+            {erroDowngrade && <p className="form-mensagem form-mensagem--erro">{erroDowngrade}</p>}
+          </>
         ) : (
           <>
             <label>

@@ -137,7 +137,7 @@ export default function RegistoConsumidorPage() {
   return (
     <section className="form-page">
       <h1>{t('reg.criarConta')}</h1>
-      <p>{t('reg.subtitulo')} <a href="/produtor/registo">{t('reg.registoProdutor')}</a> {t('reg.emVezDeste')}</p>
+      <p>{t('reg.subtitulo')}</p>
 
       <form onSubmit={handleSubmit} className="form">
         <label>
@@ -148,8 +148,8 @@ export default function RegistoConsumidorPage() {
           {t('reg.tipoConta')}
           <select value={tipo} onChange={(e) => setTipo(e.target.value as 'consumidor' | 'negocio' | 'produtor')}>
             <option value="consumidor">{t('reg.consumidorTipo')}</option>
-            <option value="negocio">{t('reg.negocioTipo')}</option>
             <option value="produtor">{t('reg.produtorTipo')}</option>
+            <option value="negocio">{t('reg.negocioTipo')}</option>
           </select>
         </label>
         {tipo === 'produtor' && (

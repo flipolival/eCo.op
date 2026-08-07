@@ -735,9 +735,7 @@ const TRADUCOES: Traducoes = {
   'login.palavraPasse': { pt: 'Palavra-passe', en: 'Password' },
   'login.aEntrar': { pt: 'A entrar...', en: 'Logging in...' },
   'login.aindaNaoTens': { pt: 'Ainda não tens conta?', en: "Don't have an account yet?" },
-  'login.criarContaConsumidor': { pt: 'Criar conta de consumidor/negócio', en: 'Create consumer/business account' },
-  'login.ou': { pt: 'ou', en: 'or' },
-  'login.registarProdutor': { pt: 'registar como produtor/prestador', en: 'register as a producer/provider' },
+  'login.registaTe': { pt: 'Regista-te como consumidor, produtor/prestador ou negócio.', en: 'Sign up as a consumer, producer/provider or business.' },
   'login.esqueciPassword': { pt: 'Esqueci-me da palavra-passe', en: 'I forgot my password' },
 
   // Recuperar palavra-passe
@@ -774,11 +772,9 @@ const TRADUCOES: Traducoes = {
   // Registo (consumidor)
   'reg.criarConta': { pt: 'Criar conta', en: 'Create account' },
   'reg.subtitulo': {
-    pt: 'Regista-te como visitante/consumidor para poderes participar no fórum. Se és produtor, usa o',
-    en: 'Sign up as a visitor/consumer to be able to take part in the forum. If you are a producer, use the',
+    pt: 'Regista-te como consumidor, produtor ou negócio para poderes utilizar as funcionalidades da eCo.op.',
+    en: 'Sign up as a consumer, producer or business to be able to use eCo.op features.',
   },
-  'reg.registoProdutor': { pt: 'registo de produtor/prestador', en: 'producer/provider registration' },
-  'reg.emVezDeste': { pt: 'em vez deste.', en: 'instead.' },
   'reg.nomeMostrar': { pt: 'Nome a mostrar no fórum', en: 'Name to show in the forum' },
   'reg.tipoConta': { pt: 'Tipo de conta', en: 'Account type' },
   'reg.consumidorTipo': { pt: 'Consumidor (compras pessoais)', en: 'Consumer (personal purchases)' },

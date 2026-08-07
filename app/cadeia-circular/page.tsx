@@ -15,7 +15,7 @@ import { listarMinhasComunidades } from '@/lib/comunidades'
 const ETAPAS = [
   { valor: 'materia_prima', nome: 'Matéria-prima', descricao: 'Materiais em bruto, sobras ou excedentes — doados ou vendidos a valores baixos.' },
   { valor: 'transformacao', nome: 'Transformação', descricao: 'Quem transforma matérias-primas em algo novo (oficinas, artesãos, pequenas indústrias).' },
-  { valor: 'reutilizacao', nome: 'Reutilização de resíduos', descricao: 'Resíduos ou sobras que podem voltar a entrar na cadeia como nova matéria-prima.' },
+  { valor: 'reutilizacao', nome: 'Resíduos', descricao: 'Resíduos ou sobras que podem voltar a entrar na cadeia como nova matéria-prima.' },
 ]
 
 const CATEGORIAS = [
@@ -36,9 +36,9 @@ export default function CadeiaCircularPage() {
   const [titulo, setTitulo] = useState('')
   const [categoria, setCategoria] = useState(CATEGORIAS[0])
   const [etapa, setEtapa] = useState(ETAPAS[0].valor)
-  const [aceitaDinheiro, setAceitaDinheiro] = useState(true)
+  const [aceitaDinheiro, setAceitaDinheiro] = useState(false)
   const [aceitaBoletos, setAceitaBoletos] = useState(false)
-  const [ehDoacao, setEhDoacao] = useState(false)
+  const [ehDoacao, setEhDoacao] = useState(true)
   const [preco, setPreco] = useState('')
   const [quantidade, setQuantidade] = useState('')
   const [unidade, setUnidade] = useState('kg')
@@ -187,14 +187,34 @@ export default function CadeiaCircularPage() {
     setLocalidade('')
     setRegiao([])
     setOrigemId('')
-    setAceitaDinheiro(true)
+    setAceitaDinheiro(false)
     setAceitaBoletos(false)
-    setEhDoacao(false)
+    setEhDoacao(true)
     setPartilhaMundo(true)
     setPartilhaComunidades([])
     setMostrarForm(false)
     setAPublicar(false)
     await carregar()
+  }
+
+  // "É uma doação" e as restantes formas de pagamento anulam-se
+  // mutuamente: marcar uma desmarca sempre a outra.
+  function alternarDinheiro(marcado: boolean) {
+    setAceitaDinheiro(marcado)
+    if (marcado) setEhDoacao(false)
+  }
+
+  function alternarBoletos(marcado: boolean) {
+    setAceitaBoletos(marcado)
+    if (marcado) setEhDoacao(false)
+  }
+
+  function alternarDoacao(marcado: boolean) {
+    setEhDoacao(marcado)
+    if (marcado) {
+      setAceitaDinheiro(false)
+      setAceitaBoletos(false)
+    }
   }
 
   if (loading) return <p>A carregar...</p>
@@ -285,39 +305,29 @@ export default function CadeiaCircularPage() {
             <label>
               Formas de pagamento aceites
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal', flexBasis: '100%' }}>
                   <input
                     type="checkbox"
-                    checked={!ehDoacao && aceitaDinheiro}
-                    disabled={ehDoacao}
-                    onChange={(e) => setAceitaDinheiro(e.target.checked)}
+                    checked={ehDoacao}
+                    onChange={(e) => alternarDoacao(e.target.checked)}
                   />
-                  Dinheiro (€)
+                  É uma doação (grátis)
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                   <input
                     type="checkbox"
-                    checked={!ehDoacao && aceitaBoletos}
-                    disabled={ehDoacao}
-                    onChange={(e) => setAceitaBoletos(e.target.checked)}
+                    checked={aceitaBoletos}
+                    onChange={(e) => alternarBoletos(e.target.checked)}
                   />
                   Boletos (1€ = 1β)
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                   <input
                     type="checkbox"
-                    checked={ehDoacao}
-                    onChange={(e) => {
-                      setEhDoacao(e.target.checked)
-                      if (e.target.checked) {
-                        setAceitaDinheiro(false)
-                        setAceitaBoletos(false)
-                      } else {
-                        setAceitaDinheiro(true)
-                      }
-                    }}
+                    checked={aceitaDinheiro}
+                    onChange={(e) => alternarDinheiro(e.target.checked)}
                   />
-                  É uma doação (grátis)
+                  Dinheiro (€)
                 </label>
               </div>
             </label>
@@ -430,7 +440,7 @@ export default function CadeiaCircularPage() {
         />
       </label>
 
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '1.5rem' }}>
         <button
           className="btn btn-secondary"
           style={!filtroEtapa ? { background: 'var(--verde-oliva)', color: 'white' } : undefined}

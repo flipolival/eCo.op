@@ -137,9 +137,9 @@ h1, h2, h3 {
 }
 
 .nav-hamburguer {
-  grid-column: 3;
+  grid-column: 1;
   grid-row: 1;
-  justify-self: end;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -153,7 +153,7 @@ h1, h2, h3 {
   color: var(--verde-escuro);
 }
 
-/* Menu dropdown: acionado pelo hamburguer, na extremidade direita
+/* Menu dropdown: acionado pelo hamburguer, na extremidade esquerda
    do cabeçalho. Fica escondido até ser aberto — deixa de haver uma
    barra de ícones/links sempre visível no cabeçalho. */
 .site-header nav {
@@ -163,18 +163,18 @@ h1, h2, h3 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.5rem;
+  gap: 0.85rem;
   position: absolute;
   top: 100%;
-  right: 0;
+  left: 0;
   width: max-content;
-  max-width: min(90vw, 320px);
+  max-width: min(90vw, 360px);
   max-height: calc(100vh - 4rem);
   overflow-y: auto;
   background: #fdfdfa;
   border: 1px solid var(--borda);
   border-radius: var(--radius-sm);
-  padding: 1rem;
+  padding: 1.25rem;
   z-index: 9999;
   box-shadow: 0 12px 24px rgba(0,0,0,0.18);
 }
@@ -196,17 +196,17 @@ h1, h2, h3 {
 }
 
 /* Sino de notificações e perfil: os únicos ícones que ficam sempre
-   visíveis no cabeçalho, encostados à esquerda. */
-.nav-topo-esquerda {
-  grid-column: 1;
+   visíveis no cabeçalho, encostados à direita. */
+.nav-topo-direita {
+  grid-column: 3;
   grid-row: 1;
-  justify-self: start;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   flex-shrink: 0;
 }
-.nav-topo-esquerda a {
+.nav-topo-direita a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -216,7 +216,7 @@ h1, h2, h3 {
   color: var(--verde-escuro);
   text-decoration: none;
 }
-.nav-topo-esquerda a:hover { background: var(--creme-escuro); }
+.nav-topo-direita a:hover { background: var(--creme-escuro); }
 
 main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 

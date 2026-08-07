@@ -4,12 +4,14 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import ReenviarConfirmacao from '@/components/ReenviarConfirmacao'
 
 export default function LoginPage() {
   const { t } = useLocale()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [erro, setErro] = useState<string | null>(null)
+  const [emailPorConfirmar, setEmailPorConfirmar] = useState(false)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
@@ -17,12 +19,14 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
     setErro(null)
+    setEmailPorConfirmar(false)
 
     const supabase = createClient()
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
     if (error || !data.user) {
       setErro(error?.message || 'Erro ao entrar.')
+      if (error?.code === 'email_not_confirmed') setEmailPorConfirmar(true)
       setLoading(false)
       return
     }
@@ -54,7 +58,9 @@ export default function LoginPage() {
           {loading ? t('login.aEntrar') : t('login.titulo')}
         </button>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+        {emailPorConfirmar && <ReenviarConfirmacao email={email} redirectPath="/forum" />}
       </form>
+      <p className="aviso-legal"><a href="/recuperar-password">{t('login.esqueciPassword')}</a></p>
       <p className="aviso-legal">{t('login.aindaNaoTens')} <a href="/registo">{t('login.criarContaConsumidor')}</a> {t('login.ou')} <a href="/produtor/registo">{t('login.registarProdutor')}</a>.</p>
     </section>
   )

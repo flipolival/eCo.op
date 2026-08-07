@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase-server'
 import type { Produto } from '@/lib/supabase'
 import FormularioEncomenda from '@/components/FormularioEncomenda'
 import GaleriaFotosProduto from '@/components/GaleriaFotosProduto'
@@ -15,7 +15,7 @@ const UNIDADE_ABREVIADA: Record<string, string> = {
 }
 
 async function getProduto(id: string): Promise<Produto | null> {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data, error } = await supabase
     .from('produtos')
     .select('*, produtores(*), produto_categorias(categorias(*))')
@@ -33,6 +33,12 @@ async function getProduto(id: string): Promise<Produto | null> {
   } as Produto
 }
 
+async function estaAutenticado(): Promise<boolean> {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  return !!data.user
+}
+
 export default async function ProdutoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const produto = await getProduto(id)
@@ -43,6 +49,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
 
   const produtor = produto.produtores
   const cooperativa = await getCooperativaConfirmada(produtor?.user_id)
+  const autenticado = await estaAutenticado()
 
   return (
     <section className="produto-detalhe">
@@ -145,9 +152,15 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
             </a>
           )}
           {produtor?.telefone && (
-            <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
-              <T k="produtos.ligar" />: {produtor.telefone}
-            </a>
+            autenticado ? (
+              <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
+                <T k="produtos.ligar" />: {produtor.telefone}
+              </a>
+            ) : (
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                <a href="/login"><T k="pubp.iniciarSessaoVerContacto" /></a>
+              </p>
+            )
           )}
         </div>
 

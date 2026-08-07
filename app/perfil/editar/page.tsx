@@ -21,7 +21,9 @@ export default function EditarPerfilPage() {
   const [tipo, setTipo] = useState('consumidor')
   const [tipoInicial, setTipoInicial] = useState('consumidor')
   const [nomeNegocio, setNomeNegocio] = useState('')
+  const [telefoneNegocio, setTelefoneNegocio] = useState('')
   const [telefone, setTelefone] = useState('')
+  const [website, setWebsite] = useState('')
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
   const [novaFoto, setNovaFoto] = useState<File | null>(null)
   const [previaFoto, setPreviaFoto] = useState<string | null>(null)
@@ -37,6 +39,16 @@ export default function EditarPerfilPage() {
   const [mensagem, setMensagem] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [produtorId, setProdutorId] = useState<string | null>(null)
+  const [email, setEmail] = useState('')
+  const [novoEmail, setNovoEmail] = useState('')
+  const [aGuardarEmail, setAGuardarEmail] = useState(false)
+  const [mensagemEmail, setMensagemEmail] = useState<string | null>(null)
+  const [erroEmail, setErroEmail] = useState<string | null>(null)
+  const [novaPassword, setNovaPassword] = useState('')
+  const [confirmarPassword, setConfirmarPassword] = useState('')
+  const [aGuardarPassword, setAGuardarPassword] = useState(false)
+  const [mensagemPassword, setMensagemPassword] = useState<string | null>(null)
+  const [erroPassword, setErroPassword] = useState<string | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -50,6 +62,8 @@ export default function EditarPerfilPage() {
       }
 
       setUserId(userData.user.id)
+      setEmail(userData.user.email || '')
+      setNovoEmail(userData.user.email || '')
 
       const { data: perfil } = await supabase
         .from('perfis')
@@ -64,6 +78,8 @@ export default function EditarPerfilPage() {
         setTipoInicial(perfil.tipo)
         setFotoUrl(perfil.foto_url || null)
         setRegiaoInicial((perfil.regiao as PontoMapa[]) || null)
+        setTelefone(perfil.telefone || '')
+        setWebsite(perfil.website || '')
         if (perfil.cooperativa_nome) {
           setSouCooperativa(true)
           setCooperativaNome(perfil.cooperativa_nome)
@@ -79,7 +95,7 @@ export default function EditarPerfilPage() {
           if (produtor) {
             setProdutorId(produtor.id)
             setNomeNegocio(produtor.nome_negocio || '')
-            setTelefone(produtor.telefone || '')
+            setTelefoneNegocio(produtor.telefone || '')
             if (produtor.localidade) setLocalidade(produtor.localidade)
             setRegiaoInicial((produtor.regiao as PontoMapa[]) || null)
             if (produtor.foto_url) setFotoUrl(produtor.foto_url)
@@ -152,7 +168,19 @@ export default function EditarPerfilPage() {
     // upsert: cria o perfil se ainda não existir, ou atualiza se já existir
     const { error } = await supabase
       .from('perfis')
-      .upsert({ user_id: userId, nome_exibicao: nomeExibicao, tipo, foto_url: novoFotoUrl, localidade: localidade.trim() || null, regiao: regiao.length >= 3 ? regiao : null }, { onConflict: 'user_id' })
+      .upsert(
+        {
+          user_id: userId,
+          nome_exibicao: nomeExibicao,
+          tipo,
+          foto_url: novoFotoUrl,
+          localidade: localidade.trim() || null,
+          regiao: regiao.length >= 3 ? regiao : null,
+          telefone: telefone.trim() || null,
+          website: website.trim() || null,
+        },
+        { onConflict: 'user_id' }
+      )
 
     if (error) {
       setErro(error.message)
@@ -177,7 +205,7 @@ export default function EditarPerfilPage() {
           nome_negocio: nomeNegocio.trim() || null,
           localidade: localidade.trim() || null,
           regiao: regiao.length >= 3 ? regiao : regiaoInicial,
-          telefone: telefone.trim() || null,
+          telefone: telefoneNegocio.trim() || null,
           foto_url: novoFotoUrl,
           // Por agora a mensalidade ainda não existe (fase de teste), por
           // isso fica aprovado/visível desde logo — no futuro, a aprovação
@@ -230,6 +258,56 @@ export default function EditarPerfilPage() {
 
     setAGuardar(false)
     router.push('/perfil')
+  }
+
+  async function handleMudarEmail(e: React.FormEvent) {
+    e.preventDefault()
+    setMensagemEmail(null)
+    setErroEmail(null)
+
+    const novoEmailLimpo = novoEmail.trim().toLowerCase()
+    if (!novoEmailLimpo || novoEmailLimpo === email.toLowerCase()) return
+
+    setAGuardarEmail(true)
+    const supabase = createClient()
+    const { error } = await supabase.auth.updateUser({ email: novoEmailLimpo })
+    setAGuardarEmail(false)
+
+    if (error) {
+      setErroEmail(error.message)
+      return
+    }
+
+    setMensagemEmail(t('edp.emailConfirmacaoEnviada'))
+  }
+
+  async function handleMudarPassword(e: React.FormEvent) {
+    e.preventDefault()
+    setMensagemPassword(null)
+    setErroPassword(null)
+
+    if (novaPassword.length < 6) {
+      setErroPassword(t('edp.passwordCurta'))
+      return
+    }
+    if (novaPassword !== confirmarPassword) {
+      setErroPassword(t('edp.passwordNaoCoincide'))
+      return
+    }
+
+    setAGuardarPassword(true)
+    const supabase = createClient()
+    const { error } = await supabase.auth.updateUser({ password: novaPassword })
+    setAGuardarPassword(false)
+
+    if (error) {
+      setErroPassword(error.message)
+      return
+    }
+
+    setNovaPassword('')
+    setConfirmarPassword('')
+    setMensagemPassword(t('edp.passwordAtualizada'))
   }
 
   async function handleEliminarConta() {
@@ -344,7 +422,8 @@ export default function EditarPerfilPage() {
             </label>
             <label>
               {t('regp.telefone')}
-              <input value={telefone} onChange={(e) => setTelefone(e.target.value)} required />
+              <input value={telefoneNegocio} onChange={(e) => setTelefoneNegocio(e.target.value)} required />
+              <small style={{ color: 'var(--texto-suave)' }}>{t('edp.telefoneNegocioNota')}</small>
             </label>
           </>
         )}
@@ -354,6 +433,15 @@ export default function EditarPerfilPage() {
             <p style={{ margin: '0.3rem 0 0' }}>{t('mens.teste')}</p>
           </div>
         )}
+        <label>
+          {t('edp.telefone')}
+          <input value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="+351 9xx xxx xxx" />
+          <small style={{ color: 'var(--texto-suave)' }}>{t('edp.telefoneNota')}</small>
+        </label>
+        <label>
+          {t('edp.website')}
+          <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." />
+        </label>
         <label>
           {tipo === 'produtor' ? t('prod.regiaoAtuacao') : t('edp.minhaRegiao')}
           <DesenharRegiaoMapa valorInicial={regiaoInicial} onChange={setRegiao} />
@@ -388,6 +476,36 @@ export default function EditarPerfilPage() {
         </div>
         {mensagem && <p className="form-mensagem">{mensagem}</p>}
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+      </form>
+
+      <form onSubmit={handleMudarEmail} className="form" style={{ marginTop: '1.5rem' }}>
+        <h2 style={{ margin: 0 }}>{t('edp.mudarEmail')}</h2>
+        <label>
+          {t('edp.email')}
+          <input type="email" value={novoEmail} onChange={(e) => setNovoEmail(e.target.value)} required />
+        </label>
+        <button type="submit" className="btn btn-secondary" disabled={aGuardarEmail || novoEmail.trim().toLowerCase() === email.toLowerCase()}>
+          {aGuardarEmail ? t('edp.aGuardar') : t('edp.guardarEmail')}
+        </button>
+        {mensagemEmail && <p className="form-mensagem">{mensagemEmail}</p>}
+        {erroEmail && <p className="form-mensagem form-mensagem--erro">{erroEmail}</p>}
+      </form>
+
+      <form onSubmit={handleMudarPassword} className="form" style={{ marginTop: '1.5rem' }}>
+        <h2 style={{ margin: 0 }}>{t('edp.mudarPassword')}</h2>
+        <label>
+          {t('edp.novaPassword')}
+          <input type="password" value={novaPassword} onChange={(e) => setNovaPassword(e.target.value)} minLength={6} placeholder={t('edp.deixarVazioPassword')} />
+        </label>
+        <label>
+          {t('edp.confirmarPassword')}
+          <input type="password" value={confirmarPassword} onChange={(e) => setConfirmarPassword(e.target.value)} minLength={6} />
+        </label>
+        <button type="submit" className="btn btn-secondary" disabled={aGuardarPassword || !novaPassword}>
+          {aGuardarPassword ? t('edp.aGuardar') : t('edp.guardarPassword')}
+        </button>
+        {mensagemPassword && <p className="form-mensagem">{mensagemPassword}</p>}
+        {erroPassword && <p className="form-mensagem form-mensagem--erro">{erroPassword}</p>}
       </form>
 
       <div className="produtor-box" style={{ marginTop: '1.5rem' }}>

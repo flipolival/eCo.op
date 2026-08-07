@@ -133,7 +133,7 @@ export default function TrocasBoletosPage() {
                 </p>
                 {troca.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{troca.mensagem}"</p>}
               </div>
-              <span className="forum-categoria-badge">{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>
+              <span className="forum-categoria-badge" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>
             </div>
             {troca.estado === 'pendente' && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -165,7 +165,7 @@ export default function TrocasBoletosPage() {
                   {t('bst.de')}: <a href={`/utilizadores/${troca.prestador_id}`}>{troca.perfilPrestador?.nome_exibicao || t('bst.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
                 </p>
               </div>
-              <span className="forum-categoria-badge">{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>
+              <span className="forum-categoria-badge" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>
             </div>
             {(troca.estado === 'pendente' || troca.estado === 'aceite' || troca.estado === 'aguarda_confirmacao') && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>

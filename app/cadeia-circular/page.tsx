@@ -114,7 +114,7 @@ export default function CadeiaCircularPage() {
       return
     }
 
-    if (!partilhaMundo && partilhaComunidades.length === 0) {
+    if (!partilhaMundo && partilhaComunidades.length === 0 && !apenasCooperativa) {
       setErro('Escolhe pelo menos uma opção de partilha.')
       setAPublicar(false)
       return
@@ -406,25 +406,10 @@ export default function CadeiaCircularPage() {
             onChangePartilhaMundo={setPartilhaMundo}
             partilhaComunidades={partilhaComunidades}
             onChangePartilhaComunidades={setPartilhaComunidades}
+            nomeCooperativa={minhaCooperativa}
+            partilhaCooperativa={apenasCooperativa}
+            onChangePartilhaCooperativa={setApenasCooperativa}
           />
-
-          {minhaCooperativa && (
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
-              <input
-                type="checkbox"
-                checked={apenasCooperativa}
-                onChange={(e) => setApenasCooperativa(e.target.checked)}
-                style={{ width: 'auto', marginTop: '0.2rem' }}
-              />
-              <span>
-                {t('coop.apenasCooperativa')}
-                <br />
-                <small style={{ color: 'var(--texto-suave)' }}>
-                  {t('coop.apenasCooperativaDesc')} {minhaCooperativa} {t('coop.apenasCooperativaDesc2')}
-                </small>
-              </span>
-            </label>
-          )}
 
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
             {aPublicar ? t('roteiro.aPublicar') : t('roteiro.publicar')}

@@ -738,6 +738,38 @@ const TRADUCOES: Traducoes = {
   'login.criarContaConsumidor': { pt: 'Criar conta de consumidor/negócio', en: 'Create consumer/business account' },
   'login.ou': { pt: 'ou', en: 'or' },
   'login.registarProdutor': { pt: 'registar como produtor/prestador', en: 'register as a producer/provider' },
+  'login.esqueciPassword': { pt: 'Esqueci-me da palavra-passe', en: 'I forgot my password' },
+
+  // Recuperar palavra-passe
+  'recp.titulo': { pt: 'Recuperar palavra-passe', en: 'Recover password' },
+  'recp.subtitulo': {
+    pt: 'Indica o email da tua conta e enviamos-te um link para definires uma nova palavra-passe.',
+    en: "Enter your account's email and we'll send you a link to set a new password.",
+  },
+  'recp.email': { pt: 'Email', en: 'Email' },
+  'recp.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
+  'recp.enviarLink': { pt: 'Enviar link', en: 'Send link' },
+  'recp.enviado': {
+    pt: 'Se existir uma conta com esse email, vais receber um link para definires uma nova palavra-passe. Verifica a tua caixa de entrada (e o spam).',
+    en: "If an account exists with that email, you'll receive a link to set a new password. Check your inbox (and spam).",
+  },
+  'recp.erro': { pt: 'Não foi possível enviar o email. Tenta novamente.', en: 'Could not send the email. Please try again.' },
+  'recp.voltarLogin': { pt: 'Voltar a entrar', en: 'Back to login' },
+
+  // Redefinir palavra-passe
+  'redp.titulo': { pt: 'Definir nova palavra-passe', en: 'Set new password' },
+  'redp.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'redp.linkInvalido': {
+    pt: 'Este link é inválido ou já expirou.',
+    en: 'This link is invalid or has expired.',
+  },
+  'redp.pedirNovoLink': { pt: 'Pedir um novo link', en: 'Request a new link' },
+  'redp.novaPassword': { pt: 'Nova palavra-passe', en: 'New password' },
+  'redp.confirmarPassword': { pt: 'Confirmar palavra-passe', en: 'Confirm password' },
+  'redp.naoCoincide': { pt: 'As palavras-passe não coincidem.', en: "The passwords don't match." },
+  'redp.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
+  'redp.guardar': { pt: 'Guardar nova palavra-passe', en: 'Save new password' },
+  'redp.sucesso': { pt: 'Palavra-passe alterada com sucesso! A redirecionar...', en: 'Password changed successfully! Redirecting...' },
 
   // Registo (consumidor)
   'reg.criarConta': { pt: 'Criar conta', en: 'Create account' },
@@ -914,6 +946,7 @@ const TRADUCOES: Traducoes = {
   'rmd.utilizador': { pt: 'Utilizador', en: 'User' },
   'rmd.aEliminar': { pt: 'A eliminar...', en: 'Deleting...' },
   'rmd.eliminarPublicacao': { pt: 'Eliminar publicação', en: 'Delete post' },
+  'rmd.propriaPublicacao': { pt: 'Esta é a tua própria publicação.', en: 'This is your own post.' },
   'rmd.pedidoEnviado': {
     pt: 'Pedido enviado! Vais ser notificado quando responderem. Acompanha em "As minhas trocas".',
     en: 'Request sent! You\'ll be notified when they respond. Follow up in "My exchanges".',
@@ -987,6 +1020,10 @@ const TRADUCOES: Traducoes = {
   'rmp.cancelar': { pt: 'Cancelar', en: 'Cancel' },
   'rmp.editar': { pt: 'Editar', en: 'Edit' },
   'rmp.eliminarPublicacao': { pt: 'Eliminar publicação', en: 'Delete post' },
+  'rmp.editarPublicacao': { pt: 'Editar publicação', en: 'Edit post' },
+  'rmp.publicacaoAtiva': { pt: 'Publicação ativa (visível para outros utilizadores)', en: 'Active post (visible to other users)' },
+  'rmp.naoAutorizado': { pt: 'Não tens permissão para editar esta publicação.', en: "You don't have permission to edit this post." },
+  'rmp.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
 
   // Editar perfil
   'edp.aCarregar': { pt: 'A carregar...', en: 'Loading...' },

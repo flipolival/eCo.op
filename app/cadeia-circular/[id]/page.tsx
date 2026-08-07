@@ -11,7 +11,7 @@ import { useLocale } from '@/lib/i18n'
 const NOMES_ETAPA: Record<string, string> = {
   materia_prima: 'Matéria-prima',
   transformacao: 'Transformação',
-  reutilizacao: 'Reutilização de resíduos',
+  reutilizacao: 'Resíduos',
 }
 
 export default function MaterialCircularDetalhePage() {

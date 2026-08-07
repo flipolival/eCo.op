@@ -3,7 +3,7 @@ import type { MaterialCircular } from '@/lib/supabase'
 const ETAPA_NOME: Record<string, string> = {
   materia_prima: 'Matéria-prima',
   transformacao: 'Transformação',
-  reutilizacao: 'Reutilização de resíduos',
+  reutilizacao: 'Resíduos',
 }
 
 function precoDoMaterial(material: MaterialCircular): string {

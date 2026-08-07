@@ -1,17 +1,17 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase-server'
 import type { ForumTopico, ForumCategoria } from '@/lib/supabase'
 import T from '@/components/T'
 
 export const dynamic = 'force-dynamic'
 
 async function getCategorias(): Promise<ForumCategoria[]> {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data } = await supabase.from('forum_categorias').select('*').order('nome')
   return (data as ForumCategoria[]) || []
 }
 
 async function getTopicos(categoriaId?: string, pesquisa?: string, dataInicio?: string, dataFim?: string): Promise<ForumTopico[]> {
-  const supabase = createClient()
+  const supabase = await createClient()
   let query = supabase
     .from('forum_topicos')
     .select('*, forum_categorias(*), forum_respostas(count)')

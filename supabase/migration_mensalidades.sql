@@ -95,6 +95,10 @@ begin
   on conflict (user_id) do nothing;
 
   if v_tipo = 'produtor' then
+    -- aprovado = true: por agora a mensalidade ainda não existe (fase de
+    -- teste), por isso todos os produtores ficam aprovados/visíveis desde
+    -- logo. Quando a cobrança da mensalidade estiver ativa, a aprovação
+    -- passa a ficar condicionada à confirmação do pagamento.
     insert into public.produtores (user_id, nome, nome_negocio, localidade, regiao, telefone, email, aprovado)
     values (
       new.id,

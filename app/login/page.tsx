@@ -61,7 +61,7 @@ export default function LoginPage() {
         {emailPorConfirmar && <ReenviarConfirmacao email={email} redirectPath="/forum" />}
       </form>
       <p className="aviso-legal"><a href="/recuperar-password">{t('login.esqueciPassword')}</a></p>
-      <p className="aviso-legal">{t('login.aindaNaoTens')} <a href="/registo">{t('login.criarContaConsumidor')}</a> {t('login.ou')} <a href="/produtor/registo">{t('login.registarProdutor')}</a>.</p>
+      <p className="aviso-legal">{t('login.aindaNaoTens')} <a href="/registo">{t('login.registaTe')}</a></p>
     </section>
   )
 }

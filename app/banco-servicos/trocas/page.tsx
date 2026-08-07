@@ -127,7 +127,7 @@ export default function TrocasBoletosPage() {
           <li key={troca.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
               <div>
-                <strong>{troca.boletos_servicos?.titulo}</strong> — {troca.horas}h
+                <strong>{troca.boletos_servicos?.titulo}</strong>{troca.boletos_servicos?.categoria !== 'boleias' && <> — {troca.horas}h</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   {t('bst.de')}: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || t('bst.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
                 </p>
@@ -160,7 +160,7 @@ export default function TrocasBoletosPage() {
           <li key={troca.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
               <div>
-                <strong>{troca.boletos_servicos?.titulo}</strong> — {troca.horas}h
+                <strong>{troca.boletos_servicos?.titulo}</strong>{troca.boletos_servicos?.categoria !== 'boleias' && <> — {troca.horas}h</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   {t('bst.de')}: <a href={`/utilizadores/${troca.prestador_id}`}>{troca.perfilPrestador?.nome_exibicao || t('bst.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
                 </p>

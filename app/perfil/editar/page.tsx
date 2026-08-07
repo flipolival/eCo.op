@@ -123,6 +123,13 @@ export default function EditarPerfilPage() {
       return
     }
 
+    // Ao passar a negócio, garante o início do período de teste de 60
+    // dias — se a linha já existir (já era negócio antes), o erro de
+    // duplicado é ignorado propositadamente.
+    if (tipo === 'negocio') {
+      await supabase.from('mensalidades').insert({ user_id: userId, tipo: 'negocio' })
+    }
+
     // Se a cooperativa mudou (indicada, removida, ou o nome foi alterado),
     // atualiza-a através da rota dedicada, que trata da confirmação.
     const novoNomeCooperativa = souCooperativa ? cooperativaNome.trim() : null
@@ -251,6 +258,24 @@ export default function EditarPerfilPage() {
             placeholder="Ex: Braga, Sintra..."
           />
         </label>
+        {tipo === 'produtor' ? (
+          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
+            {t('perfil.produtor')} · <a href="/produtor/dashboard">{t('tprod.irParaPainel')}</a>
+          </p>
+        ) : (
+          <>
+            <label>
+              {t('reg.tipoConta')}
+              <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
+                <option value="consumidor">{t('reg.consumidorTipo')}</option>
+                <option value="negocio">{t('reg.negocioTipo')}</option>
+              </select>
+            </label>
+            <p style={{ margin: 0, fontSize: '0.9rem' }}>
+              <a href="/perfil/tornar-produtor">{t('perfil.tornarProdutor')}</a>
+            </p>
+          </>
+        )}
         <label>
           {tipo === 'produtor' ? t('prod.regiaoAtuacao') : t('edp.minhaRegiao')}
           <DesenharRegiaoMapa valorInicial={regiaoInicial} onChange={setRegiao} />

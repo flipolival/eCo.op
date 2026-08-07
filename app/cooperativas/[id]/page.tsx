@@ -40,7 +40,7 @@ async function souMembroConfirmado(cooperativaId: string): Promise<boolean> {
 }
 
 async function getMembros(id: string): Promise<Membro[]> {
-  const supabase = createClient()
+  const supabase = await createClientServer()
   const { data } = await supabase
     .from('perfis')
     .select('user_id, nome_exibicao, foto_url, tipo')

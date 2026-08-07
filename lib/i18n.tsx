@@ -22,7 +22,7 @@ const TRADUCOES: Traducoes = {
   'nav.encomendasRecebidas': { pt: 'Encomendas recebidas', en: 'Received orders' },
   'nav.minhasEncomendas': { pt: 'As minhas encomendas', en: 'My orders' },
   'nav.meusProdutos': { pt: 'Os meus produtos', en: 'My products' },
-  'nav.souProdutor': { pt: 'Sou Produtor', en: "I'm a Producer" },
+  'nav.souProdutor': { pt: 'Sou Produtor/Prestador', en: "I'm a Producer/Provider" },
   'nav.bancoServicos': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'nav.biblioteca': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'nav.roteiro': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
@@ -364,7 +364,7 @@ const TRADUCOES: Traducoes = {
   'admincoop.semAcesso': { pt: 'Não tens permissões para ver esta página.', en: "You don't have permission to view this page." },
   'admincoop.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'admincoop.semPendentes': { pt: 'Não há pedidos pendentes de momento.', en: 'There are no pending requests at the moment.' },
-  'admincoop.produtor': { pt: 'Produtor', en: 'Producer' },
+  'admincoop.produtor': { pt: 'Produtor/Prestador', en: 'Producer/Provider' },
   'admincoop.negocio': { pt: 'Negócio', en: 'Business' },
   'admincoop.consumidor': { pt: 'Consumidor', en: 'Consumer' },
   'admincoop.confirmar': { pt: 'Confirmar', en: 'Confirm' },
@@ -430,6 +430,7 @@ const TRADUCOES: Traducoes = {
   'banco.destino': { pt: 'Destino', en: 'To' },
   'banco.dataViagem': { pt: 'Data da viagem (opcional)', en: 'Trip date (optional)' },
   'banco.horaPartida': { pt: 'Hora de partida (opcional)', en: 'Departure time (optional)' },
+  'banco.horaChegada': { pt: 'Hora de chegada (opcional)', en: 'Arrival time (optional)' },
   'banco.lugaresDisponiveis': { pt: 'Lugares disponíveis', en: 'Available seats' },
   'banco.custoADividir': { pt: 'Custo a dividir (€, opcional)', en: 'Cost to split (€, optional)' },
   'banco.custoADividirCurto': { pt: 'Custo a dividir', en: 'Cost to split' },
@@ -563,7 +564,7 @@ const TRADUCOES: Traducoes = {
   // Perfil
   'perfil.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'perfil.titulo': { pt: 'O meu perfil', en: 'My profile' },
-  'perfil.produtor': { pt: 'Produtor', en: 'Producer' },
+  'perfil.produtor': { pt: 'Produtor/Prestador', en: 'Producer/Provider' },
   'perfil.consumidor': { pt: 'Consumidor', en: 'Consumer' },
   'perfil.negocio': { pt: 'Negócio', en: 'Business' },
   'perfil.tornarProdutor': { pt: 'Tornar-me produtor', en: 'Become a producer' },
@@ -736,7 +737,7 @@ const TRADUCOES: Traducoes = {
   'login.aindaNaoTens': { pt: 'Ainda não tens conta?', en: "Don't have an account yet?" },
   'login.criarContaConsumidor': { pt: 'Criar conta de consumidor/negócio', en: 'Create consumer/business account' },
   'login.ou': { pt: 'ou', en: 'or' },
-  'login.registarProdutor': { pt: 'registar como produtor', en: 'register as a producer' },
+  'login.registarProdutor': { pt: 'registar como produtor/prestador', en: 'register as a producer/provider' },
 
   // Registo (consumidor)
   'reg.criarConta': { pt: 'Criar conta', en: 'Create account' },
@@ -744,12 +745,13 @@ const TRADUCOES: Traducoes = {
     pt: 'Regista-te como visitante/consumidor para poderes participar no fórum. Se és produtor, usa o',
     en: 'Sign up as a visitor/consumer to be able to take part in the forum. If you are a producer, use the',
   },
-  'reg.registoProdutor': { pt: 'registo de produtor', en: 'producer registration' },
+  'reg.registoProdutor': { pt: 'registo de produtor/prestador', en: 'producer/provider registration' },
   'reg.emVezDeste': { pt: 'em vez deste.', en: 'instead.' },
   'reg.nomeMostrar': { pt: 'Nome a mostrar no fórum', en: 'Name to show in the forum' },
   'reg.tipoConta': { pt: 'Tipo de conta', en: 'Account type' },
   'reg.consumidorTipo': { pt: 'Consumidor (compras pessoais)', en: 'Consumer (personal purchases)' },
   'reg.negocioTipo': { pt: 'Negócio (compras para revenda/restauração)', en: 'Business (purchases for resale/catering)' },
+  'reg.produtorTipo': { pt: 'Produtor/Prestador (vende produtos ou serviços)', en: 'Producer/Provider (sells products or services)' },
   'reg.email': { pt: 'Email', en: 'Email' },
   'reg.zonaInteresse': { pt: 'Zona de interesse (opcional)', en: 'Area of interest (optional)' },
   'reg.palavraPasse': { pt: 'Palavra-passe', en: 'Password' },
@@ -757,7 +759,7 @@ const TRADUCOES: Traducoes = {
   'reg.aCriarConta': { pt: 'A criar conta...', en: 'Creating account...' },
 
   // Registo de Produtor
-  'regp.titulo': { pt: 'Registar como produtor', en: 'Register as a producer' },
+  'regp.titulo': { pt: 'Registar como produtor/prestador', en: 'Register as a producer/provider' },
   'regp.subtitulo': {
     pt: 'Cria a tua conta para publicares os teus produtos. Após o registo, a tua conta passa por uma breve validação antes de ficar visível ao público.',
     en: 'Create your account to publish your products. After signing up, your account goes through a brief review before becoming publicly visible.',
@@ -771,7 +773,7 @@ const TRADUCOES: Traducoes = {
   'regp.palavraPasse': { pt: 'Palavra-passe', en: 'Password' },
   'regp.fotoPerfil': { pt: 'Foto de perfil (opcional)', en: 'Profile photo (optional)' },
   'regp.aCriarConta': { pt: 'A criar conta...', en: 'Creating account...' },
-  'regp.criarContaProdutor': { pt: 'Criar conta de produtor', en: 'Create producer account' },
+  'regp.criarContaProdutor': { pt: 'Criar conta de produtor/prestador', en: 'Create producer/provider account' },
 
   // Tornar-me produtor (converter uma conta já existente)
   'tprod.titulo': { pt: 'Tornar-me produtor', en: 'Become a producer' },
@@ -1254,7 +1256,7 @@ const TRADUCOES: Traducoes = {
   'com.aindaNaoRecebesteClientes': { pt: 'Ainda não recebeste comentários de clientes.', en: "You haven't received any customer reviews yet." },
   'com.aindaNaoTensProdutores': { pt: 'Ainda não tens comentários de produtores.', en: "You don't have any producer reviews yet." },
   'com.cliente': { pt: 'Cliente', en: 'Customer' },
-  'com.produtor': { pt: 'Produtor', en: 'Producer' },
+  'com.produtor': { pt: 'Produtor/Prestador', en: 'Producer/Provider' },
   'com.feitos': { pt: 'Comentários que fizeste', en: 'Reviews you made' },
   'com.aindaNaoComentasteCliente': {
     pt: 'Ainda não comentaste nenhum cliente. Podes fazê-lo em "Encomendas recebidas", depois de uma encomenda ser marcada como entregue.',
@@ -1401,7 +1403,7 @@ const TRADUCOES: Traducoes = {
   'comc.comentarCliente': { pt: 'Comentar este cliente', en: 'Review this customer' },
 
   // Componente: respostas a comentários
-  'resc.produtor': { pt: 'Produtor', en: 'Producer' },
+  'resc.produtor': { pt: 'Produtor/Prestador', en: 'Producer/Provider' },
   'resc.utilizador': { pt: 'Utilizador', en: 'User' },
   'resc.eliminar': { pt: 'Eliminar', en: 'Delete' },
   'resc.confirmarEliminar': { pt: 'Eliminar esta resposta?', en: 'Delete this reply?' },

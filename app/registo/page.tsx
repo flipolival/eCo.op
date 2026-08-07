@@ -25,7 +25,10 @@ export default function RegistoConsumidorPage() {
   const [foto, setFoto] = useState<File | null>(null)
   const [previaFoto, setPreviaFoto] = useState<string | null>(null)
   const [ficheiroParaRecortar, setFicheiroParaRecortar] = useState<File | null>(null)
-  const [tipo, setTipo] = useState<'consumidor' | 'negocio'>('consumidor')
+  const [tipo, setTipo] = useState<'consumidor' | 'negocio' | 'produtor'>('consumidor')
+  const [nomeNegocio, setNomeNegocio] = useState('')
+  const [localidade, setLocalidade] = useState('')
+  const [telefone, setTelefone] = useState('')
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
   const [mensagem, setMensagem] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -70,6 +73,14 @@ export default function RegistoConsumidorPage() {
           tipo,
           regiao: regiao.length >= 3 ? regiao : null,
           cooperativa_nome: souCooperativa ? cooperativaNome : null,
+          ...(tipo === 'produtor'
+            ? {
+                nome,
+                nome_negocio: nomeNegocio.trim() || null,
+                localidade: localidade.trim() || null,
+                telefone: telefone.trim() || null,
+              }
+            : {}),
         },
       },
     })
@@ -115,7 +126,7 @@ export default function RegistoConsumidorPage() {
 
     // Se a confirmação por email estiver desativada, já há sessão iniciada
     if (authData.session) {
-      router.push('/forum')
+      router.push(tipo === 'produtor' ? '/produtor/dashboard' : '/forum')
       return
     }
 
@@ -135,18 +146,37 @@ export default function RegistoConsumidorPage() {
         </label>
         <label>
           {t('reg.tipoConta')}
-          <select value={tipo} onChange={(e) => setTipo(e.target.value as 'consumidor' | 'negocio')}>
+          <select value={tipo} onChange={(e) => setTipo(e.target.value as 'consumidor' | 'negocio' | 'produtor')}>
             <option value="consumidor">{t('reg.consumidorTipo')}</option>
             <option value="negocio">{t('reg.negocioTipo')}</option>
+            <option value="produtor">{t('reg.produtorTipo')}</option>
           </select>
         </label>
+        {tipo === 'produtor' && (
+          <>
+            <label>
+              {t('regp.nomeNegocio')}
+              <input value={nomeNegocio} onChange={(e) => setNomeNegocio(e.target.value)} />
+            </label>
+            <label>
+              {t('regp.telefone')}
+              <input value={telefone} onChange={(e) => setTelefone(e.target.value)} required />
+            </label>
+          </>
+        )}
+        {(tipo === 'produtor' || tipo === 'negocio') && (
+          <div className="produtor-box">
+            <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>
+            <p style={{ margin: '0.3rem 0 0' }}>{t('mens.teste')}</p>
+          </div>
+        )}
         <label>
           {t('reg.email')}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label>
-          {t('reg.zonaInteresse')}
-          <DesenharRegiaoMapa onChange={setRegiao} />
+          {tipo === 'produtor' ? t('regp.regiaoAtuacao') : t('reg.zonaInteresse')}
+          <DesenharRegiaoMapa onChange={setRegiao} localidade={localidade} onLocalidadeChange={setLocalidade} />
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>
           <input type="checkbox" checked={souCooperativa} onChange={(e) => setSouCooperativa(e.target.checked)} style={{ width: 'auto' }} />

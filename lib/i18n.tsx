@@ -46,8 +46,8 @@ const TRADUCOES: Traducoes = {
   // Página inicial — hero
   'home.hero.titulo': { pt: 'A economia ao serviço da comunidade.', en: 'The economy at the service of the community.' },
   'home.hero.texto': {
-    pt: 'A eCo.op junta, num só sítio, um mercado de produtos locais, a partilha de bens e serviços e — porque "nada se perde, tudo se transforma" — um roteiro para a contínua reciclagem de materiais: uma economia que reforça laços de apoio mútuo.',
-    en: 'eCo.op brings together, in one place, a marketplace for local products, the sharing of goods and services, and — because "nothing is lost, everything is transformed" — a route for the continuous recycling of materials: an economy that strengthens bonds of mutual support.',
+    pt: 'A eCo.op junta, num só sítio, um mercado de produtores e prestadores locais, um sistema de partilha de bens e serviços, uma rede de entreajuda e — porque "nada se perde, tudo se transforma" — um roteiro para a contínua reciclagem de materiais.',
+    en: 'eCo.op brings together, in one place, a marketplace for local producers and providers, a system for sharing goods and services, a mutual-aid network, and — because "nothing is lost, everything is transformed" — a route for the continuous recycling of materials.',
   },
   'home.hero.criarConta': { pt: 'Criar conta', en: 'Sign up' },
   'home.hero.venderAqui': { pt: 'Quero vender aqui', en: 'I want to sell here' },

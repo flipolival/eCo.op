@@ -221,13 +221,13 @@ export default function NavMenu() {
         </div>
       </nav>
 
-      <div className="nav-topo-esquerda">
+      <div className="nav-topo-direita">
         {autenticado ? (
           <>
+            {seccoes.notificacoes && <SinoNotificacoes />}
             <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} aria-label={t('nav.meuPerfil')} title={t('nav.meuPerfil')}>
               <IconePessoa />
             </a>
-            {seccoes.notificacoes && <SinoNotificacoes />}
           </>
         ) : (
           <a href="/login" aria-label={t('nav.entrar')} title={t('nav.entrar')}>

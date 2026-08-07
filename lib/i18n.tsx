@@ -425,6 +425,17 @@ const TRADUCOES: Traducoes = {
   'banco.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'banco.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
   'banco.disponiveis': { pt: 'Serviços disponíveis', en: 'Available services' },
+  'banco.origem': { pt: 'Origem', en: 'From' },
+  'banco.destino': { pt: 'Destino', en: 'To' },
+  'banco.dataViagem': { pt: 'Data da viagem (opcional)', en: 'Trip date (optional)' },
+  'banco.horaPartida': { pt: 'Hora de partida (opcional)', en: 'Departure time (optional)' },
+  'banco.lugaresDisponiveis': { pt: 'Lugares disponíveis', en: 'Available seats' },
+  'banco.custoADividir': { pt: 'Custo a dividir (€, opcional)', en: 'Cost to split (€, optional)' },
+  'banco.custoADividirCurto': { pt: 'Custo a dividir', en: 'Cost to split' },
+  'banco.ajudaBoleias': {
+    pt: 'Deixa a data em branco se for uma boleia regular (usa a disponibilidade semanal abaixo para indicar quando).',
+    en: "Leave the date blank for a regular carpool (use the weekly availability below to say when).",
+  },
 
   // Biblioteca de Coisas
   'bib.titulo': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
@@ -1127,6 +1138,7 @@ const TRADUCOES: Traducoes = {
   'catbs.jardinagem': { pt: 'Jardinagem', en: 'Gardening' },
   'catbs.informatica': { pt: 'Informática', en: 'IT support' },
   'catbs.outro': { pt: 'Outro', en: 'Other' },
+  'catbs.boleias': { pt: 'Boleias', en: 'Carpooling' },
 
   // Convites
   'reg.codigoConvite': { pt: 'Código de convite', en: 'Invite code' },

@@ -1347,6 +1347,7 @@ const TRADUCOES: Traducoes = {
   'pubp.naoEncontrado': { pt: 'Produtor não encontrado.', en: 'Producer not found.' },
   'pubp.semFoto': { pt: 'Sem foto', en: 'No photo' },
   'pubp.ligar': { pt: 'Ligar', en: 'Call' },
+  'pubp.iniciarSessaoVerContacto': { pt: 'Inicia sessão para veres o contacto telefónico', en: 'Log in to see the phone contact' },
   'pubp.enviarEmail': { pt: 'Enviar email', en: 'Send email' },
   'pubp.enviarMensagem': { pt: 'Enviar mensagem', en: 'Send message' },
   'pubp.website': { pt: 'Página', en: 'Website' },

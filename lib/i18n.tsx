@@ -1049,8 +1049,6 @@ const TRADUCOES: Traducoes = {
   'edp.erroEliminarConta': { pt: 'Erro ao eliminar a conta.', en: 'Error deleting the account.' },
   'edp.erroEnviarFoto': { pt: 'Erro ao enviar a foto: ', en: 'Error uploading the photo: ' },
   'edp.previaTexto': { pt: 'Pré-visualização — é assim que a foto vai ficar (recortada em quadrado).', en: "Preview — this is how the photo will look (cropped to a square)." },
-  'edp.telefone': { pt: 'Telefone (opcional)', en: 'Phone (optional)' },
-  'edp.telefoneNota': { pt: 'Privado — só tu vês este número, não aparece no teu perfil público.', en: "Private — only you can see this number, it isn't shown on your public profile." },
   'edp.telefoneNegocioNota': { pt: 'Público — mostrado no teu perfil de produtor para os compradores te contactarem.', en: 'Public — shown on your producer profile so buyers can contact you.' },
   'edp.website': { pt: 'Página / Website (opcional)', en: 'Page / Website (optional)' },
   'edp.mudarEmail': { pt: 'Mudar email', en: 'Change email' },

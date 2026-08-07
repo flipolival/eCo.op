@@ -20,7 +20,7 @@ create table produtores (
   telefone text,
   email text,
   foto_url text,
-  aprovado boolean default false,        -- controlo manual de entrada de produtores
+  aprovado boolean default false,        -- fica true automaticamente quando a mensalidade é confirmada como paga (ver migration_mensalidades.sql); durante a fase de teste, em que a mensalidade ainda não existe, os triggers de registo/conversão marcam sempre true
   subscricao_ativa boolean default false, -- controlado pelo Stripe billing
   notificar_procura_sem_resultado boolean default false, -- avisa o produtor se alguém procurar um produto que ele não tem
   stripe_customer_id text,

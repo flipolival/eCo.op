@@ -179,6 +179,9 @@ export default function EditarPerfilPage() {
           regiao: regiao.length >= 3 ? regiao : regiaoInicial,
           telefone: telefone.trim() || null,
           foto_url: novoFotoUrl,
+          // Por agora a mensalidade ainda não existe (fase de teste), por
+          // isso fica aprovado/visível desde logo — no futuro, a aprovação
+          // passa a ficar condicionada à confirmação do pagamento.
           aprovado: true,
         },
         { onConflict: 'user_id' }

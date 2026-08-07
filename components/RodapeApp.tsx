@@ -19,6 +19,7 @@ export default function RodapeApp() {
           <a href="/banco-servicos">{t('nav.bancoServicos')}</a>
           <a href="/biblioteca">{t('nav.biblioteca')}</a>
           <a href="/cadeia-circular">{t('nav.roteiro')}</a>
+          <a href="/ajudadas">{t('nav.jeira')}</a>
         </div>
         <div>
           <strong>{t('footer.comunidade')}</strong>

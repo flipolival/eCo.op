@@ -135,11 +135,12 @@ export default function ServicoDetalhePage() {
           {t('banco.origem')}: {servico.origem} · {t('banco.destino')}: {servico.destino}
         </p>
       )}
-      {servico.categoria === 'boleias' && (servico.data_viagem || servico.hora_partida) && (
+      {servico.categoria === 'boleias' && (servico.data_viagem || servico.hora_partida || servico.hora_chegada) && (
         <p className="produto-quantidade">
           {servico.data_viagem ? new Date(servico.data_viagem).toLocaleDateString('pt-PT') : ''}
           {servico.data_viagem && servico.hora_partida ? ' · ' : ''}
           {servico.hora_partida ? servico.hora_partida.slice(0, 5) : ''}
+          {servico.hora_chegada ? ` → ${servico.hora_chegada.slice(0, 5)}` : ''}
         </p>
       )}
       {servico.categoria === 'boleias' && servico.lugares_disponiveis != null && (

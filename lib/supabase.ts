@@ -253,6 +253,7 @@ export type ServicoBoleto = {
   destino?: string | null
   data_viagem?: string | null
   hora_partida?: string | null
+  hora_chegada?: string | null
   lugares_disponiveis?: number | null
   custo_a_dividir?: number | null
   ativo: boolean

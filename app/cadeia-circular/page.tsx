@@ -378,7 +378,9 @@ export default function CadeiaCircularPage() {
               <select value={origemId} onChange={(e) => setOrigemId(e.target.value)}>
                 <option value="">Não continua nenhuma publicação existente</option>
                 {ETAPAS.filter((e) => ETAPAS.findIndex((x) => x.valor === e.valor) < ETAPAS.findIndex((x) => x.valor === etapa) || (etapa === 'transformacao' && e.valor === 'transformacao')).map((etapaPrecedente) => {
-                  const opcoes = materiais.filter((m) => m.etapa === etapaPrecedente.valor)
+                  const opcoes = materiais
+                    .filter((m) => m.etapa === etapaPrecedente.valor)
+                    .sort((a, b) => a.titulo.localeCompare(b.titulo))
                   if (opcoes.length === 0) return null
                   return (
                     <optgroup key={etapaPrecedente.valor} label={ETAPA_NOME[etapaPrecedente.valor]}>

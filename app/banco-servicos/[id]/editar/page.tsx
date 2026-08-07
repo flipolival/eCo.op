@@ -39,6 +39,7 @@ export default function EditarServicoPage() {
   const [destino, setDestino] = useState('')
   const [dataViagem, setDataViagem] = useState('')
   const [horaPartida, setHoraPartida] = useState('')
+  const [horaChegada, setHoraChegada] = useState('')
   const [lugaresDisponiveis, setLugaresDisponiveis] = useState('')
   const [custoADividir, setCustoADividir] = useState('')
   const [horasSemana, setHorasSemana] = useState('0')
@@ -80,6 +81,7 @@ export default function EditarServicoPage() {
       setDestino(servico.destino || '')
       setDataViagem(servico.data_viagem || '')
       setHoraPartida(servico.hora_partida ? servico.hora_partida.slice(0, 5) : '')
+      setHoraChegada(servico.hora_chegada ? servico.hora_chegada.slice(0, 5) : '')
       setLugaresDisponiveis(servico.lugares_disponiveis != null ? String(servico.lugares_disponiveis) : '')
       setCustoADividir(servico.custo_a_dividir != null ? String(servico.custo_a_dividir) : '')
       setHorasSemana(String(servico.disponibilidade_horas || 0))
@@ -139,6 +141,7 @@ export default function EditarServicoPage() {
         destino: categoria === 'boleias' ? destino.trim() || null : null,
         data_viagem: categoria === 'boleias' ? dataViagem || null : null,
         hora_partida: categoria === 'boleias' ? horaPartida || null : null,
+        hora_chegada: categoria === 'boleias' ? horaChegada || null : null,
         lugares_disponiveis: categoria === 'boleias' && lugaresDisponiveis ? parseInt(lugaresDisponiveis) : null,
         custo_a_dividir: categoria === 'boleias' && custoADividir ? parseFloat(custoADividir) : null,
         ativo,
@@ -225,6 +228,10 @@ export default function EditarServicoPage() {
               <label>
                 {t('banco.horaPartida')}
                 <input type="time" value={horaPartida} onChange={(e) => setHoraPartida(e.target.value)} />
+              </label>
+              <label>
+                {t('banco.horaChegada')}
+                <input type="time" value={horaChegada} onChange={(e) => setHoraChegada(e.target.value)} />
               </label>
             </div>
             <small style={{ color: 'var(--texto-suave)', margin: '-0.5rem 0 0' }}>{t('banco.ajudaBoleias')}</small>

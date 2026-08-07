@@ -26,16 +26,24 @@ export default function SeletorPartilhaComunidade({
 }: Props) {
   const { t } = useLocale()
 
+  // "Com o mundo" e as restantes opções anulam-se mutuamente: marcar
+  // uma desmarca sempre a outra — já que partilhar com o mundo implica
+  // que toda a gente, incluindo a cooperativa e as comunidades, consegue
+  // ver, não faz sentido teres as duas coisas marcadas ao mesmo tempo.
   function alternarComunidade(id: string, marcado: boolean) {
     if (marcado) {
       onChangePartilhaComunidades([...partilhaComunidades, id])
+      onChangePartilhaMundo(false)
     } else {
       onChangePartilhaComunidades(partilhaComunidades.filter((c) => c !== id))
     }
   }
 
-  // Marcar "Com o mundo" anula as outras opções — já implica que toda
-  // a gente, incluindo a cooperativa e as comunidades, consegue ver.
+  function alternarCooperativa(marcado: boolean) {
+    onChangePartilhaCooperativa?.(marcado)
+    if (marcado) onChangePartilhaMundo(false)
+  }
+
   function alternarMundo(marcado: boolean) {
     onChangePartilhaMundo(marcado)
     if (marcado) {
@@ -61,8 +69,7 @@ export default function SeletorPartilhaComunidade({
           <input
             type="checkbox"
             checked={partilhaCooperativa}
-            disabled={partilhaMundo}
-            onChange={(e) => onChangePartilhaCooperativa?.(e.target.checked)}
+            onChange={(e) => alternarCooperativa(e.target.checked)}
             style={{ width: 'auto' }}
           />
           🤝 {t('comu.comAMinhaCooperativa')} {nomeCooperativa}
@@ -73,7 +80,6 @@ export default function SeletorPartilhaComunidade({
           <input
             type="checkbox"
             checked={partilhaComunidades.includes(c.id)}
-            disabled={partilhaMundo}
             onChange={(e) => alternarComunidade(c.id, e.target.checked)}
             style={{ width: 'auto' }}
           />

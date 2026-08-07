@@ -54,6 +54,7 @@ export default function BancoServicosPage() {
   const [destino, setDestino] = useState('')
   const [dataViagem, setDataViagem] = useState('')
   const [horaPartida, setHoraPartida] = useState('')
+  const [horaChegada, setHoraChegada] = useState('')
   const [lugaresDisponiveis, setLugaresDisponiveis] = useState('')
   const [custoADividir, setCustoADividir] = useState('')
   const [fotos, setFotos] = useState<File[]>([])
@@ -167,6 +168,7 @@ export default function BancoServicosPage() {
         destino: categoria === 'boleias' ? destino.trim() || null : null,
         data_viagem: categoria === 'boleias' ? dataViagem || null : null,
         hora_partida: categoria === 'boleias' ? horaPartida || null : null,
+        hora_chegada: categoria === 'boleias' ? horaChegada || null : null,
         lugares_disponiveis: categoria === 'boleias' && lugaresDisponiveis ? parseInt(lugaresDisponiveis) : null,
         custo_a_dividir: categoria === 'boleias' && custoADividir ? parseFloat(custoADividir) : null,
         visivel_apenas_cooperativa: apenasCooperativa,
@@ -213,6 +215,7 @@ export default function BancoServicosPage() {
       setDestino('')
       setDataViagem('')
       setHoraPartida('')
+      setHoraChegada('')
       setLugaresDisponiveis('')
       setCustoADividir('')
       setFotos([])
@@ -349,6 +352,10 @@ export default function BancoServicosPage() {
                 <label>
                   {t('banco.horaPartida')}
                   <input type="time" value={horaPartida} onChange={(e) => setHoraPartida(e.target.value)} />
+                </label>
+                <label>
+                  {t('banco.horaChegada')}
+                  <input type="time" value={horaChegada} onChange={(e) => setHoraChegada(e.target.value)} />
                 </label>
               </div>
               <small style={{ color: 'var(--texto-suave)', margin: '-0.5rem 0 0' }}>{t('banco.ajudaBoleias')}</small>
@@ -487,11 +494,12 @@ export default function BancoServicosPage() {
                           {servico.origem} → {servico.destino}
                         </p>
                       )}
-                      {servico.categoria === 'boleias' && (servico.data_viagem || servico.hora_partida) && (
+                      {servico.categoria === 'boleias' && (servico.data_viagem || servico.hora_partida || servico.hora_chegada) && (
                         <p className="produto-quantidade">
                           {servico.data_viagem ? new Date(servico.data_viagem).toLocaleDateString('pt-PT') : ''}
                           {servico.data_viagem && servico.hora_partida ? ' · ' : ''}
                           {servico.hora_partida ? servico.hora_partida.slice(0, 5) : ''}
+                          {servico.hora_chegada ? ` → ${servico.hora_chegada.slice(0, 5)}` : ''}
                         </p>
                       )}
                       {servico.categoria === 'boleias' ? (

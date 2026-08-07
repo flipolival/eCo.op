@@ -249,6 +249,12 @@ export type ServicoBoleto = {
   disponibilidade_horas: number
   disponibilidade_minutos: number
   disponibilidade_flexivel?: boolean
+  origem?: string | null
+  destino?: string | null
+  data_viagem?: string | null
+  hora_partida?: string | null
+  lugares_disponiveis?: number | null
+  custo_a_dividir?: number | null
   ativo: boolean
   criado_em: string
   partilha_mundo?: boolean

@@ -130,6 +130,24 @@ export default function ServicoDetalhePage() {
       {(servico.perfis as any)?.cooperativa_nome && (servico.perfis as any)?.cooperativa_confirmada && (
         <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {(servico.perfis as any).cooperativa_nome}</p>
       )}
+      {servico.categoria === 'boleias' && (servico.origem || servico.destino) && (
+        <p className="produto-quantidade">
+          {t('banco.origem')}: {servico.origem} · {t('banco.destino')}: {servico.destino}
+        </p>
+      )}
+      {servico.categoria === 'boleias' && (servico.data_viagem || servico.hora_partida) && (
+        <p className="produto-quantidade">
+          {servico.data_viagem ? new Date(servico.data_viagem).toLocaleDateString('pt-PT') : ''}
+          {servico.data_viagem && servico.hora_partida ? ' · ' : ''}
+          {servico.hora_partida ? servico.hora_partida.slice(0, 5) : ''}
+        </p>
+      )}
+      {servico.categoria === 'boleias' && servico.lugares_disponiveis != null && (
+        <p className="produto-quantidade">{t('banco.lugaresDisponiveis')}: {servico.lugares_disponiveis}</p>
+      )}
+      {servico.categoria === 'boleias' && servico.custo_a_dividir != null && (
+        <p className="produto-quantidade">{t('banco.custoADividirCurto')}: {servico.custo_a_dividir.toFixed(2)}€</p>
+      )}
       <p className="produto-preco">{servico.boletos_por_hora}β {t('bsd.porHora')}</p>
       <p className="produto-quantidade">
         {t('bsd.disponibilidadeTotal')}: {servico.disponibilidade_flexivel

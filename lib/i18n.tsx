@@ -993,6 +993,8 @@ const TRADUCOES: Traducoes = {
   'edp.nomeUtilizador': { pt: 'Nome de utilizador', en: 'Username' },
   'edp.minhaRegiao': { pt: 'A minha região (opcional)', en: 'My area (optional)' },
   'edp.localidade': { pt: 'Localidade (opcional)', en: 'Location (optional)' },
+  'edp.deixarProdutor': { pt: 'Deixar de ser produtor, e passar a', en: 'Stop being a producer, and become' },
+  'edp.confirmarDeixarProdutor': { pt: 'Mudar tipo de conta', en: 'Change account type' },
   'edp.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
   'edp.guardarAlteracoes': { pt: 'Guardar alterações', en: 'Save changes' },
   'edp.cancelar': { pt: 'Cancelar', en: 'Cancel' },

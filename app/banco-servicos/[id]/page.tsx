@@ -72,12 +72,14 @@ export default function ServicoDetalhePage() {
     setAEnviar(true)
     setErro('')
 
-    const custoPedido = parseFloat(horas) * servico.boletos_por_hora
+    const horasPedido = servico.categoria === 'boleias' ? 1 : parseFloat(horas)
+    const custoPedido = horasPedido * servico.boletos_por_hora
     const saldoAtual = await obterSaldoAtual(userData.user.id)
 
     if (saldoAtual - custoPedido < SALDO_MINIMO) {
       setErro(
-        `Este pedido deixaria o teu saldo em ${(saldoAtual - custoPedido).toFixed(2)}β, abaixo do limite mínimo de ${SALDO_MINIMO}β. Pede menos horas ou espera que o teu saldo suba.`
+        `Este pedido deixaria o teu saldo em ${(saldoAtual - custoPedido).toFixed(2)}β, abaixo do limite mínimo de ${SALDO_MINIMO}β.` +
+          (servico.categoria === 'boleias' ? '' : ' Pede menos horas ou espera que o teu saldo suba.')
       )
       setAEnviar(false)
       return
@@ -87,7 +89,7 @@ export default function ServicoDetalhePage() {
       servico_id: servico.id,
       prestador_id: servico.user_id,
       solicitante_id: userData.user.id,
-      horas: parseFloat(horas),
+      horas: horasPedido,
       mensagem: mensagem || null,
     })
 
@@ -101,7 +103,10 @@ export default function ServicoDetalhePage() {
       userId: servico.user_id,
       tipo: 'pedido_troca_boletos',
       titulo: 'Novo pedido de troca no Banco de Serviços',
-      mensagem: `Alguém pediu ${horas}h do teu serviço "${servico.titulo}".`,
+      mensagem:
+        servico.categoria === 'boleias'
+          ? `Alguém pediu uma vaga na tua boleia "${servico.titulo}".`
+          : `Alguém pediu ${horas}h do teu serviço "${servico.titulo}".`,
       link: '/banco-servicos/trocas',
     })
 
@@ -112,7 +117,7 @@ export default function ServicoDetalhePage() {
   if (loading) return <p>{t('bsd.aCarregar')}</p>
   if (!servico) return <p>{t('bsd.naoEncontrado')}</p>
 
-  const custoTotal = (parseFloat(horas) || 0) * servico.boletos_por_hora
+  const custoTotal = servico.categoria === 'boleias' ? servico.boletos_por_hora : (parseFloat(horas) || 0) * servico.boletos_por_hora
 
   return (
     <section className="produto-detalhe-pagina">
@@ -179,10 +184,12 @@ export default function ServicoDetalhePage() {
       ) : (
         <form onSubmit={pedirTroca} className="form produtor-box">
           <h2>{t('bsd.pedirServico')}</h2>
-          <label>
-            {t('bsd.quantasHoras')}
-            <input type="number" step="0.5" min="0.5" value={horas} onChange={(e) => setHoras(e.target.value)} required />
-          </label>
+          {servico.categoria !== 'boleias' && (
+            <label>
+              {t('bsd.quantasHoras')}
+              <input type="number" step="0.5" min="0.5" value={horas} onChange={(e) => setHoras(e.target.value)} required />
+            </label>
+          )}
           <p>{t('bsd.custoTotal')}: <strong>{custoTotal.toFixed(2)}β</strong></p>
           <label>
             {t('bsd.mensagemOpcional')}

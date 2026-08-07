@@ -22,7 +22,6 @@ const TRADUCOES: Traducoes = {
   'nav.encomendasRecebidas': { pt: 'Encomendas recebidas', en: 'Received orders' },
   'nav.minhasEncomendas': { pt: 'As minhas encomendas', en: 'My orders' },
   'nav.meusProdutos': { pt: 'Os meus produtos', en: 'My products' },
-  'nav.souProdutor': { pt: 'Sou Produtor/Prestador', en: "I'm a Producer/Provider" },
   'nav.bancoServicos': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'nav.biblioteca': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'nav.roteiro': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
@@ -52,6 +51,7 @@ const TRADUCOES: Traducoes = {
   },
   'home.hero.criarConta': { pt: 'Criar conta', en: 'Sign up' },
   'home.hero.venderAqui': { pt: 'Quero vender aqui', en: 'I want to sell here' },
+  'home.hero.tenhoNegocio': { pt: 'Tenho um negócio', en: 'I have a business' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
   'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },
   'home.pesquisa.placeholder': { pt: 'Ex: uma escada, mel, madeira, ajuda, etc.', en: 'E.g.: a ladder, honey, wood, help, etc.' },
@@ -789,8 +789,8 @@ const TRADUCOES: Traducoes = {
   // Registo de Produtor
   'regp.titulo': { pt: 'Registar como produtor/prestador', en: 'Register as a producer/provider' },
   'regp.subtitulo': {
-    pt: 'Cria a tua conta para publicares os teus produtos. Após o registo, a tua conta passa por uma breve validação antes de ficar visível ao público.',
-    en: 'Create your account to publish your products. After signing up, your account goes through a brief review before becoming publicly visible.',
+    pt: 'Cria a tua conta para publicares os teus produtos e serviços.',
+    en: 'Create your account to publish your products and services.',
   },
   'regp.nome': { pt: 'Nome', en: 'Name' },
   'regp.nomeNegocio': { pt: 'Nome do negócio (opcional)', en: 'Business name (optional)' },
@@ -802,6 +802,26 @@ const TRADUCOES: Traducoes = {
   'regp.fotoPerfil': { pt: 'Foto de perfil (opcional)', en: 'Profile photo (optional)' },
   'regp.aCriarConta': { pt: 'A criar conta...', en: 'Creating account...' },
   'regp.criarContaProdutor': { pt: 'Criar conta de produtor/prestador', en: 'Create producer/provider account' },
+
+  // Registo de Negócio
+  'regn.titulo': { pt: 'Registar como negócio', en: 'Register as a business' },
+  'regn.subtitulo': {
+    pt: 'Cria a tua conta de negócio para comprares a produtores locais com condições pensadas para revenda ou restauração.',
+    en: 'Create your business account to buy from local producers with terms designed for resale or catering.',
+  },
+  'regn.vantagem1': { pt: 'Acesso a ofertas e preços pensados para compras em volume.', en: 'Access to offers and pricing designed for bulk purchases.' },
+  'regn.vantagem2': { pt: 'Define as tuas preferências de encomenda (frequência, volume, categorias) para os produtores te conhecerem melhor.', en: 'Set your order preferences (frequency, volume, categories) so producers get to know you better.' },
+  'regn.vantagem3': { pt: 'Sem necessidade de teres um negócio de produção — é para quem compra, não para quem vende.', en: 'No need to be a production business yourself — this is for buyers, not sellers.' },
+  'regn.nomeNegocio': { pt: 'Nome do negócio', en: 'Business name' },
+  'regn.email': { pt: 'Email', en: 'Email' },
+  'regn.palavraPasse': { pt: 'Palavra-passe', en: 'Password' },
+  'regn.fotoPerfil': { pt: 'Foto de perfil (opcional)', en: 'Profile photo (optional)' },
+  'regn.aCriarConta': { pt: 'A criar conta...', en: 'Creating account...' },
+  'regn.criarContaNegocio': { pt: 'Criar conta de negócio', en: 'Create business account' },
+  'regn.contaCriada': {
+    pt: 'Conta criada com sucesso! Verifica o teu email para confirmar a conta, depois inicia sessão.',
+    en: 'Account created successfully! Check your email to confirm the account, then log in.',
+  },
 
   // Tornar-me produtor (converter uma conta já existente)
   'tprod.titulo': { pt: 'Tornar-me produtor', en: 'Become a producer' },
@@ -1337,6 +1357,8 @@ const TRADUCOES: Traducoes = {
 
   // Perfil público de utilizador
   'pubu.naoEncontrado': { pt: 'Utilizador não encontrado.', en: 'User not found.' },
+  'pubu.precisaLogin': { pt: 'Precisas de ter sessão iniciada para ver este perfil.', en: 'You need to be logged in to view this profile.' },
+  'pubu.iniciarSessao': { pt: 'Iniciar sessão', en: 'Log in' },
   'pubu.negocio': { pt: 'Negócio', en: 'Business' },
   'pubu.consumidor': { pt: 'Consumidor', en: 'Consumer' },
   'pubu.enviarMensagem': { pt: 'Enviar mensagem', en: 'Send message' },

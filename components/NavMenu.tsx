@@ -179,11 +179,6 @@ export default function NavMenu() {
                     {t('nav.meusProdutos')}
                   </a>
                 )}
-                {!ehProdutor && (
-                  <a href={autenticado ? '/perfil/editar' : '/produtor/registo'} onClick={() => setMercadoAberto(false)}>
-                    {t('nav.souProdutor')}
-                  </a>
-                )}
               </div>
             )}
           </div>
@@ -204,9 +199,6 @@ export default function NavMenu() {
         )}
         {autenticado && seccoes.mensagens && (
           <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</a>
-        )}
-        {autenticado && !ehProdutor && (
-          <a href="/perfil/editar">{t('nav.souProdutor')}</a>
         )}
         {autenticado && ehAdmin && (
           <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined}><IconeFerramentas /> {t('nav.admin')}</a>

@@ -800,7 +800,7 @@ const TRADUCOES: Traducoes = {
   'regp.nomeNegocio': { pt: 'Nome do negócio (opcional)', en: 'Business name (optional)' },
   'regp.localidade': { pt: 'Localidade', en: 'Location' },
   'regp.regiaoAtuacao': { pt: 'Região de atuação (opcional)', en: 'Service area (optional)' },
-  'regp.telefone': { pt: 'Telefone', en: 'Phone' },
+  'regp.telefone': { pt: 'Telefone (opcional)', en: 'Phone (optional)' },
   'regp.email': { pt: 'Email', en: 'Email' },
   'regp.palavraPasse': { pt: 'Palavra-passe', en: 'Password' },
   'regp.fotoPerfil': { pt: 'Foto de perfil (opcional)', en: 'Profile photo (optional)' },

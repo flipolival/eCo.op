@@ -21,7 +21,7 @@ export default function EditarPerfilPage() {
   const [tipo, setTipo] = useState('consumidor')
   const [tipoInicial, setTipoInicial] = useState('consumidor')
   const [nomeNegocio, setNomeNegocio] = useState('')
-  const [telefoneNegocio, setTelefoneNegocio] = useState('')
+  const [telefone, setTelefone] = useState('')
   const [website, setWebsite] = useState('')
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
   const [novaFoto, setNovaFoto] = useState<File | null>(null)
@@ -77,6 +77,7 @@ export default function EditarPerfilPage() {
         setTipoInicial(perfil.tipo)
         setFotoUrl(perfil.foto_url || null)
         setRegiaoInicial((perfil.regiao as PontoMapa[]) || null)
+        setTelefone(perfil.telefone || '')
         setWebsite(perfil.website || '')
         if (perfil.cooperativa_nome) {
           setSouCooperativa(true)
@@ -93,7 +94,7 @@ export default function EditarPerfilPage() {
           if (produtor) {
             setProdutorId(produtor.id)
             setNomeNegocio(produtor.nome_negocio || '')
-            setTelefoneNegocio(produtor.telefone || '')
+            setTelefone(produtor.telefone || '')
             if (produtor.localidade) setLocalidade(produtor.localidade)
             setRegiaoInicial((produtor.regiao as PontoMapa[]) || null)
             if (produtor.foto_url) setFotoUrl(produtor.foto_url)
@@ -174,6 +175,7 @@ export default function EditarPerfilPage() {
           foto_url: novoFotoUrl,
           localidade: localidade.trim() || null,
           regiao: regiao.length >= 3 ? regiao : null,
+          telefone: telefone.trim() || null,
           website: website.trim() || null,
         },
         { onConflict: 'user_id' }
@@ -202,7 +204,7 @@ export default function EditarPerfilPage() {
           nome_negocio: nomeNegocio.trim() || null,
           localidade: localidade.trim() || null,
           regiao: regiao.length >= 3 ? regiao : regiaoInicial,
-          telefone: telefoneNegocio.trim() || null,
+          telefone: telefone.trim() || null,
           foto_url: novoFotoUrl,
           // Por agora a mensalidade ainda não existe (fase de teste), por
           // isso fica aprovado/visível desde logo — no futuro, a aprovação
@@ -412,18 +414,16 @@ export default function EditarPerfilPage() {
           </p>
         )}
         {tipo === 'produtor' && (
-          <>
-            <label>
-              {t('regp.nomeNegocio')}
-              <input value={nomeNegocio} onChange={(e) => setNomeNegocio(e.target.value)} />
-            </label>
-            <label>
-              {t('regp.telefone')}
-              <input value={telefoneNegocio} onChange={(e) => setTelefoneNegocio(e.target.value)} required />
-              <small style={{ color: 'var(--texto-suave)' }}>{t('edp.telefoneNegocioNota')}</small>
-            </label>
-          </>
+          <label>
+            {t('regp.nomeNegocio')}
+            <input value={nomeNegocio} onChange={(e) => setNomeNegocio(e.target.value)} />
+          </label>
         )}
+        <label>
+          {t('regp.telefone')}
+          <input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+          {tipo === 'produtor' && <small style={{ color: 'var(--texto-suave)' }}>{t('edp.telefoneNegocioNota')}</small>}
+        </label>
         {(tipo === 'produtor' || tipo === 'negocio') && (
           <div className="produtor-box">
             <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>

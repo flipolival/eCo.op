@@ -22,7 +22,6 @@ export default function EditarPerfilPage() {
   const [tipoInicial, setTipoInicial] = useState('consumidor')
   const [nomeNegocio, setNomeNegocio] = useState('')
   const [telefoneNegocio, setTelefoneNegocio] = useState('')
-  const [telefone, setTelefone] = useState('')
   const [website, setWebsite] = useState('')
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
   const [novaFoto, setNovaFoto] = useState<File | null>(null)
@@ -78,7 +77,6 @@ export default function EditarPerfilPage() {
         setTipoInicial(perfil.tipo)
         setFotoUrl(perfil.foto_url || null)
         setRegiaoInicial((perfil.regiao as PontoMapa[]) || null)
-        setTelefone(perfil.telefone || '')
         setWebsite(perfil.website || '')
         if (perfil.cooperativa_nome) {
           setSouCooperativa(true)
@@ -176,7 +174,6 @@ export default function EditarPerfilPage() {
           foto_url: novoFotoUrl,
           localidade: localidade.trim() || null,
           regiao: regiao.length >= 3 ? regiao : null,
-          telefone: telefone.trim() || null,
           website: website.trim() || null,
         },
         { onConflict: 'user_id' }
@@ -433,11 +430,6 @@ export default function EditarPerfilPage() {
             <p style={{ margin: '0.3rem 0 0' }}>{t('mens.teste')}</p>
           </div>
         )}
-        <label>
-          {t('edp.telefone')}
-          <input value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="+351 9xx xxx xxx" />
-          <small style={{ color: 'var(--texto-suave)' }}>{t('edp.telefoneNota')}</small>
-        </label>
         <label>
           {t('edp.website')}
           <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." />

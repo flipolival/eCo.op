@@ -51,6 +51,12 @@ async function getWebsiteDoProdutor(userId: string | undefined): Promise<string 
   return data?.website || null
 }
 
+async function estaAutenticado(): Promise<boolean> {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  return !!data.user
+}
+
 export default async function PerfilProdutorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const produtor = await getProdutor(id)
@@ -62,6 +68,7 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
   const produtos = await getProdutosDoProdutor(produtor.id)
   const cooperativa = await getCooperativaDoProdutor(produtor.user_id)
   const website = await getWebsiteDoProdutor(produtor.user_id)
+  const autenticado = await estaAutenticado()
 
   return (
     <section className="produto-detalhe">
@@ -88,11 +95,17 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
           </p>
         )}
 
-        <div style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0', alignItems: 'center', flexWrap: 'wrap' }}>
           {produtor.telefone && (
-            <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
-              <T k="pubp.ligar" />: {produtor.telefone}
-            </a>
+            autenticado ? (
+              <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
+                <T k="pubp.ligar" />: {produtor.telefone}
+              </a>
+            ) : (
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                <a href="/login"><T k="pubp.iniciarSessaoVerContacto" /></a>
+              </p>
+            )
           )}
           <a className="btn btn-secondary" href={`/mensagens/${produtor.user_id}`}>
             <T k="pubp.enviarMensagem" />

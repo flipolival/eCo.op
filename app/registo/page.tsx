@@ -73,12 +73,12 @@ export default function RegistoConsumidorPage() {
           tipo,
           regiao: regiao.length >= 3 ? regiao : null,
           cooperativa_nome: souCooperativa ? cooperativaNome : null,
+          telefone: telefone.trim() || null,
           ...(tipo === 'produtor'
             ? {
                 nome,
                 nome_negocio: nomeNegocio.trim() || null,
                 localidade: localidade.trim() || null,
-                telefone: telefone.trim() || null,
               }
             : {}),
         },
@@ -153,17 +153,15 @@ export default function RegistoConsumidorPage() {
           </select>
         </label>
         {tipo === 'produtor' && (
-          <>
-            <label>
-              {t('regp.nomeNegocio')}
-              <input value={nomeNegocio} onChange={(e) => setNomeNegocio(e.target.value)} />
-            </label>
-            <label>
-              {t('regp.telefone')}
-              <input value={telefone} onChange={(e) => setTelefone(e.target.value)} required />
-            </label>
-          </>
+          <label>
+            {t('regp.nomeNegocio')}
+            <input value={nomeNegocio} onChange={(e) => setNomeNegocio(e.target.value)} />
+          </label>
         )}
+        <label>
+          {t('regp.telefone')}
+          <input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+        </label>
         {(tipo === 'produtor' || tipo === 'negocio') && (
           <div className="produtor-box">
             <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>

@@ -163,7 +163,7 @@ export default function RegistoProdutorPage() {
         )}
         <label>
           {t('regp.telefone')}
-          <input value={telefone} onChange={(e) => setTelefone(e.target.value)} required />
+          <input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
         </label>
         <div className="produtor-box">
           <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>

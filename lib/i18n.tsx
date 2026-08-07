@@ -50,7 +50,7 @@ const TRADUCOES: Traducoes = {
     en: 'eCo.op brings together, in one place, a marketplace for local producers and providers, a system for sharing goods and services, a mutual-aid network, and — because "nothing is lost, everything is transformed" — a route for the continuous recycling of materials.',
   },
   'home.hero.criarConta': { pt: 'Criar conta', en: 'Sign up' },
-  'home.hero.venderAqui': { pt: 'Quero vender aqui', en: 'I want to sell here' },
+  'home.hero.venderAqui': { pt: 'Sou produtor', en: "I'm a producer" },
   'home.hero.tenhoNegocio': { pt: 'Tenho um negócio', en: 'I have a business' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
   'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },

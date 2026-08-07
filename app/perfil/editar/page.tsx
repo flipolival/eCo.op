@@ -19,6 +19,9 @@ export default function EditarPerfilPage() {
   const [nomeExibicao, setNomeExibicao] = useState('')
   const [localidade, setLocalidade] = useState('')
   const [tipo, setTipo] = useState('consumidor')
+  const [tipoInicial, setTipoInicial] = useState('consumidor')
+  const [nomeNegocio, setNomeNegocio] = useState('')
+  const [telefone, setTelefone] = useState('')
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
   const [novaFoto, setNovaFoto] = useState<File | null>(null)
   const [previaFoto, setPreviaFoto] = useState<string | null>(null)
@@ -34,9 +37,6 @@ export default function EditarPerfilPage() {
   const [mensagem, setMensagem] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [produtorId, setProdutorId] = useState<string | null>(null)
-  const [novoTipoDowngrade, setNovoTipoDowngrade] = useState('consumidor')
-  const [aDowngrade, setADowngrade] = useState(false)
-  const [erroDowngrade, setErroDowngrade] = useState('')
   const router = useRouter()
 
   useEffect(() => {
@@ -61,6 +61,7 @@ export default function EditarPerfilPage() {
         setNomeExibicao(perfil.nome_exibicao)
         setLocalidade(perfil.localidade || '')
         setTipo(perfil.tipo)
+        setTipoInicial(perfil.tipo)
         setFotoUrl(perfil.foto_url || null)
         setRegiaoInicial((perfil.regiao as PontoMapa[]) || null)
         if (perfil.cooperativa_nome) {
@@ -72,11 +73,14 @@ export default function EditarPerfilPage() {
         if (perfil.tipo === 'produtor') {
           const { data: produtor } = await supabase
             .from('produtores')
-            .select('id, regiao, foto_url')
+            .select('id, nome_negocio, localidade, telefone, regiao, foto_url')
             .eq('user_id', userData.user.id)
             .maybeSingle()
           if (produtor) {
             setProdutorId(produtor.id)
+            setNomeNegocio(produtor.nome_negocio || '')
+            setTelefone(produtor.telefone || '')
+            if (produtor.localidade) setLocalidade(produtor.localidade)
             setRegiaoInicial((produtor.regiao as PontoMapa[]) || null)
             if (produtor.foto_url) setFotoUrl(produtor.foto_url)
           }
@@ -91,11 +95,39 @@ export default function EditarPerfilPage() {
     e.preventDefault()
     if (!userId) return
 
-    setAGuardar(true)
     setMensagem(null)
     setErro(null)
 
     const supabase = createClient()
+
+    // Ao deixar de ser produtor/prestador, avisa se houver produtos
+    // publicados ou encomendas por tratar — ao continuar, os produtos
+    // são desativados automaticamente.
+    if (tipoInicial === 'produtor' && tipo !== 'produtor' && produtorId) {
+      const { count: produtosAtivos } = await supabase
+        .from('produtos')
+        .select('id', { count: 'exact', head: true })
+        .eq('produtor_id', produtorId)
+        .eq('ativo', true)
+
+      const { count: encomendasPendentes } = await supabase
+        .from('encomendas')
+        .select('id', { count: 'exact', head: true })
+        .eq('produtor_id', produtorId)
+        .eq('estado', 'pendente')
+
+      if ((produtosAtivos || 0) > 0 || (encomendasPendentes || 0) > 0) {
+        const avisos = []
+        if (produtosAtivos) avisos.push(`${produtosAtivos} produto(s) publicado(s)`)
+        if (encomendasPendentes) avisos.push(`${encomendasPendentes} encomenda(s) por tratar`)
+        const confirmar = window.confirm(
+          `Tens ${avisos.join(' e ')}. Ao deixares de ser produtor/prestador, os teus produtos são desativados automaticamente e deixas de conseguir tratar encomendas pendentes. Queres mesmo continuar?`
+        )
+        if (!confirmar) return
+      }
+    }
+
+    setAGuardar(true)
 
     // Se foi escolhida uma foto nova, faz o upload e substitui o URL guardado
     // (novaFoto já vem recortada pelo RecortarFoto).
@@ -128,9 +160,48 @@ export default function EditarPerfilPage() {
       return
     }
 
+    // Deixou de ser produtor/prestador: desativa os produtos que tinha.
+    if (tipoInicial === 'produtor' && tipo !== 'produtor' && produtorId) {
+      await supabase.from('produtos').update({ ativo: false }).eq('produtor_id', produtorId).eq('ativo', true)
+    }
+
+    // Tornou-se (ou continua a ser) produtor/prestador: cria ou atualiza
+    // a linha em "produtores" a partir da sessão atual — upsert em vez de
+    // insert porque pode já existir uma linha de uma passagem anterior
+    // por produtor/prestador.
+    if (tipo === 'produtor') {
+      const { error: erroProdutor } = await supabase.from('produtores').upsert(
+        {
+          user_id: userId,
+          nome: nomeExibicao.trim(),
+          nome_negocio: nomeNegocio.trim() || null,
+          localidade: localidade.trim() || null,
+          regiao: regiao.length >= 3 ? regiao : regiaoInicial,
+          telefone: telefone.trim() || null,
+          foto_url: novoFotoUrl,
+          aprovado: true,
+        },
+        { onConflict: 'user_id' }
+      )
+
+      if (erroProdutor) {
+        setErro(erroProdutor.message)
+        setAGuardar(false)
+        return
+      }
+
+      // Início do período de teste de 60 dias — se a linha já existir
+      // (já tinha sido produtor/prestador antes), o conflito é ignorado
+      // propositadamente, sem reiniciar o período de teste.
+      await supabase.from('mensalidades').upsert(
+        { user_id: userId, tipo: 'produtor' },
+        { onConflict: 'user_id', ignoreDuplicates: true }
+      )
+    }
+
     // Ao passar a negócio, garante o início do período de teste de 60
-    // dias — se a linha já existir (já era negócio antes), o erro de
-    // duplicado é ignorado propositadamente.
+    // dias — se a linha já existir (já era negócio antes), o conflito é
+    // ignorado propositadamente.
     if (tipo === 'negocio') {
       await supabase.from('mensalidades').upsert({ user_id: userId, tipo: 'negocio' }, { onConflict: 'user_id', ignoreDuplicates: true })
     }
@@ -154,77 +225,7 @@ export default function EditarPerfilPage() {
       }
     }
 
-    // Se for produtor, mantém também o nome do negócio, a foto, e a região
-    // de atuação sincronizados com a tabela de produtores (é o que aparece
-    // nas páginas dos produtos).
-    if (tipo === 'produtor') {
-      await supabase
-        .from('produtores')
-        .update({
-          nome_negocio: nomeExibicao,
-          foto_url: novoFotoUrl,
-          regiao: regiao.length >= 3 ? regiao : regiaoInicial,
-        })
-        .eq('user_id', userId)
-    }
-
     setAGuardar(false)
-    router.push('/perfil')
-  }
-
-  async function handleDowngrade() {
-    if (!userId || !produtorId) return
-    setErroDowngrade('')
-
-    const supabase = createClient()
-
-    const { count: produtosAtivos } = await supabase
-      .from('produtos')
-      .select('id', { count: 'exact', head: true })
-      .eq('produtor_id', produtorId)
-      .eq('ativo', true)
-
-    const { count: encomendasPendentes } = await supabase
-      .from('encomendas')
-      .select('id', { count: 'exact', head: true })
-      .eq('produtor_id', produtorId)
-      .eq('estado', 'pendente')
-
-    if ((produtosAtivos || 0) > 0 || (encomendasPendentes || 0) > 0) {
-      const avisos = []
-      if (produtosAtivos) avisos.push(`${produtosAtivos} produto(s) publicado(s)`)
-      if (encomendasPendentes) avisos.push(`${encomendasPendentes} encomenda(s) por tratar`)
-      const confirmar = window.confirm(
-        `Tens ${avisos.join(' e ')}. Ao deixares de ser produtor, os teus produtos são desativados automaticamente e deixas de conseguir tratar encomendas pendentes. Queres mesmo continuar?`
-      )
-      if (!confirmar) return
-    }
-
-    setADowngrade(true)
-
-    const { error: erroDesativar } = await supabase
-      .from('produtos')
-      .update({ ativo: false })
-      .eq('produtor_id', produtorId)
-      .eq('ativo', true)
-    if (erroDesativar) {
-      setErroDowngrade(erroDesativar.message)
-      setADowngrade(false)
-      return
-    }
-
-    const { error: erroTipo } = await supabase.from('perfis').update({ tipo: novoTipoDowngrade }).eq('user_id', userId)
-    if (erroTipo) {
-      setErroDowngrade(erroTipo.message)
-      setADowngrade(false)
-      return
-    }
-
-    if (novoTipoDowngrade === 'negocio') {
-      await supabase.from('mensalidades').upsert({ user_id: userId, tipo: 'negocio' }, { onConflict: 'user_id', ignoreDuplicates: true })
-    }
-
-    setADowngrade(false)
     router.push('/perfil')
   }
 
@@ -319,38 +320,36 @@ export default function EditarPerfilPage() {
             placeholder="Ex: Braga, Sintra..."
           />
         </label>
-        {tipo === 'produtor' ? (
-          <>
-            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-              {t('perfil.produtor')} · <a href="/produtor/dashboard">{t('tprod.irParaPainel')}</a>
-            </p>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <label style={{ flex: '1 1 200px' }}>
-                {t('edp.deixarProdutor')}
-                <select value={novoTipoDowngrade} onChange={(e) => setNovoTipoDowngrade(e.target.value)}>
-                  <option value="consumidor">{t('reg.consumidorTipo')}</option>
-                  <option value="negocio">{t('reg.negocioTipo')}</option>
-                </select>
-              </label>
-              <button type="button" className="btn btn-secondary" onClick={handleDowngrade} disabled={aDowngrade}>
-                {aDowngrade ? t('tprod.aProcessar') : t('edp.confirmarDeixarProdutor')}
-              </button>
-            </div>
-            {erroDowngrade && <p className="form-mensagem form-mensagem--erro">{erroDowngrade}</p>}
-          </>
-        ) : (
+        <label>
+          {t('reg.tipoConta')}
+          <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
+            <option value="consumidor">{t('reg.consumidorTipo')}</option>
+            <option value="negocio">{t('reg.negocioTipo')}</option>
+            <option value="produtor">{t('reg.produtorTipo')}</option>
+          </select>
+        </label>
+        {tipoInicial === 'produtor' && tipo === 'produtor' && (
+          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
+            <a href="/produtor/dashboard">{t('tprod.irParaPainel')}</a>
+          </p>
+        )}
+        {tipo === 'produtor' && (
           <>
             <label>
-              {t('reg.tipoConta')}
-              <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
-                <option value="consumidor">{t('reg.consumidorTipo')}</option>
-                <option value="negocio">{t('reg.negocioTipo')}</option>
-              </select>
+              {t('regp.nomeNegocio')}
+              <input value={nomeNegocio} onChange={(e) => setNomeNegocio(e.target.value)} />
             </label>
-            <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              <a href="/perfil/tornar-produtor">{t('perfil.tornarProdutor')}</a>
-            </p>
+            <label>
+              {t('regp.telefone')}
+              <input value={telefone} onChange={(e) => setTelefone(e.target.value)} required />
+            </label>
           </>
+        )}
+        {(tipo === 'produtor' || tipo === 'negocio') && (
+          <div className="produtor-box">
+            <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>
+            <p style={{ margin: '0.3rem 0 0' }}>{t('mens.teste')}</p>
+          </div>
         )}
         <label>
           {tipo === 'produtor' ? t('prod.regiaoAtuacao') : t('edp.minhaRegiao')}

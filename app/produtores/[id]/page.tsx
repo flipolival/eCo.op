@@ -44,6 +44,13 @@ async function getCooperativaDoProdutor(userId: string | undefined): Promise<{ n
   return { nome: data.cooperativa_nome, confirmada: !!data.cooperativa_confirmada }
 }
 
+async function getWebsiteDoProdutor(userId: string | undefined): Promise<string | null> {
+  if (!userId) return null
+  const supabase = createClient()
+  const { data } = await supabase.from('perfis').select('website').eq('user_id', userId).maybeSingle()
+  return data?.website || null
+}
+
 export default async function PerfilProdutorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const produtor = await getProdutor(id)
@@ -54,6 +61,7 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
 
   const produtos = await getProdutosDoProdutor(produtor.id)
   const cooperativa = await getCooperativaDoProdutor(produtor.user_id)
+  const website = await getWebsiteDoProdutor(produtor.user_id)
 
   return (
     <section className="produto-detalhe">
@@ -74,6 +82,11 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
           </p>
         )}
         {produtor.descricao && <p>{produtor.descricao}</p>}
+        {website && (
+          <p style={{ margin: '0.3rem 0 0', fontSize: '0.9rem' }}>
+            <T k="pubp.website" />: <a href={website.startsWith('http') ? website : `https://${website}`} target="_blank" rel="noopener noreferrer">{website}</a>
+          </p>
+        )}
 
         <div style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
           {produtor.telefone && (

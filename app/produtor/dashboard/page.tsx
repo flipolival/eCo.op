@@ -194,7 +194,7 @@ export default function DashboardProdutorPage() {
         aceita_boletos: ehDoacao ? false : aceitaBoletos,
         eh_doacao: ehDoacao,
         unidade,
-        quantidade_disponivel: quantidade ? parseFloat(quantidade) : 0,
+        quantidade_disponivel: quantidade ? parseFloat(quantidade) : null,
         info_entrega: infoEntrega,
         encomenda_min_kg: encomendaMin ? parseFloat(encomendaMin) : null,
         encomenda_max_kg: encomendaMax ? parseFloat(encomendaMax) : null,
@@ -366,7 +366,7 @@ export default function DashboardProdutorPage() {
         aceita_boletos: edEhDoacao ? false : edAceitaBoletos,
         eh_doacao: edEhDoacao,
         unidade: edUnidade,
-        quantidade_disponivel: edQuantidade ? parseFloat(edQuantidade) : 0,
+        quantidade_disponivel: edQuantidade ? parseFloat(edQuantidade) : null,
         info_entrega: edInfoEntrega,
         encomenda_min_kg: edEncomendaMin ? parseFloat(edEncomendaMin) : null,
         encomenda_max_kg: edEncomendaMax ? parseFloat(edEncomendaMax) : null,
@@ -550,6 +550,7 @@ export default function DashboardProdutorPage() {
             <label>
               {t('prod.quantidadeDisponivel')}
               <input type="number" step="0.01" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} />
+              <small style={{ color: 'var(--texto-suave)' }}>{t('prod.ajudaQuantidade')}</small>
             </label>
             <label>
               {t('prod.unidade')}
@@ -560,6 +561,7 @@ export default function DashboardProdutorPage() {
                 <option value="litro">{t('prod.unidadeLitro')}</option>
                 <option value="duzia">{t('prod.unidadeDuzia')}</option>
                 <option value="caixa">{t('prod.unidadeCaixa')}</option>
+                <option value="hora">{t('prod.unidadeHora')}</option>
               </select>
             </label>
           </div>
@@ -757,6 +759,7 @@ export default function DashboardProdutorPage() {
                     <label>
                       {t('prod.quantidadeDisponivel')}
                       <input type="number" step="0.01" value={edQuantidade} onChange={(e) => setEdQuantidade(e.target.value)} />
+                      <small style={{ color: 'var(--texto-suave)' }}>{t('prod.ajudaQuantidade')}</small>
                     </label>
                     <label>
                       {t('prod.unidade')}
@@ -767,6 +770,7 @@ export default function DashboardProdutorPage() {
                         <option value="litro">{t('prod.unidadeLitro')}</option>
                         <option value="duzia">{t('prod.unidadeDuzia')}</option>
                         <option value="caixa">{t('prod.unidadeCaixa')}</option>
+                        <option value="hora">{t('prod.unidadeHora')}</option>
                       </select>
                     </label>
                   </div>
@@ -912,7 +916,10 @@ export default function DashboardProdutorPage() {
                       />
                     )}
                     <div>
-                      <strong>{produto.titulo}</strong> — {produto.quantidade_disponivel} {produto.unidade} {t('prod.disponiveis')}
+                      <strong>{produto.titulo}</strong> —{' '}
+                      {produto.quantidade_disponivel != null
+                        ? `${produto.quantidade_disponivel} ${produto.unidade} ${t('prod.disponiveis')}`
+                        : t('prod.semLimite')}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem' }}>

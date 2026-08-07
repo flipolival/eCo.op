@@ -158,10 +158,6 @@ export default function RegistoConsumidorPage() {
             <input value={nomeNegocio} onChange={(e) => setNomeNegocio(e.target.value)} />
           </label>
         )}
-        <label>
-          {t('regp.telefone')}
-          <input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
-        </label>
         {(tipo === 'produtor' || tipo === 'negocio') && (
           <div className="produtor-box">
             <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>
@@ -171,6 +167,10 @@ export default function RegistoConsumidorPage() {
         <label>
           {t('reg.email')}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </label>
+        <label>
+          {t('regp.telefone')}
+          <input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
         </label>
         <label>
           {tipo === 'produtor' ? t('regp.regiaoAtuacao') : t('reg.zonaInteresse')}

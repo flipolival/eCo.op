@@ -1,11 +1,17 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase-server'
 import type { Perfil } from '@/lib/supabase'
 import T from '@/components/T'
 
 export const dynamic = 'force-dynamic'
 
+async function estaAutenticado(): Promise<boolean> {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  return !!data.user
+}
+
 async function getPerfil(id: string): Promise<Perfil | null> {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data, error } = await supabase
     .from('perfis')
     .select('*')
@@ -21,6 +27,15 @@ async function getPerfil(id: string): Promise<Perfil | null> {
 
 export default async function PerfilPublicoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+
+  if (!(await estaAutenticado())) {
+    return (
+      <p>
+        <T k="pubu.precisaLogin" /> <a href="/login"><T k="pubu.iniciarSessao" /></a>
+      </p>
+    )
+  }
+
   const perfil = await getPerfil(id)
 
   if (!perfil) return <p><T k="pubu.naoEncontrado" /></p>

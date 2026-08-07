@@ -263,8 +263,8 @@ create policy "Autor edita a sua resposta"
 create policy "Autor apaga a sua resposta"
   on forum_respostas for delete using (auth.uid() = autor_id);
 
-create policy "Perfis são públicos"
-  on perfis for select using (true);
+create policy "Perfis visíveis para quem tem sessão iniciada"
+  on perfis for select using (auth.uid() is not null);
 
 create policy "Utilizador gere o próprio perfil"
   on perfis for all using (auth.uid() = user_id);

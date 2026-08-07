@@ -404,8 +404,8 @@ export default function EditarPerfilPage() {
           {t('reg.tipoConta')}
           <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
             <option value="consumidor">{t('reg.consumidorTipo')}</option>
-            <option value="negocio">{t('reg.negocioTipo')}</option>
             <option value="produtor">{t('reg.produtorTipo')}</option>
+            <option value="negocio">{t('reg.negocioTipo')}</option>
           </select>
         </label>
         {tipoInicial === 'produtor' && tipo === 'produtor' && (

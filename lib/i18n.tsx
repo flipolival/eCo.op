@@ -100,13 +100,9 @@ const TRADUCOES: Traducoes = {
   'footer.explorar': { pt: 'Explorar', en: 'Explore' },
   'footer.comunidade': { pt: 'Comunidade', en: 'Community' },
   'footer.comoFunciona': { pt: 'Como funciona', en: 'How it works' },
-  'footer.descricao': {
-    pt: "Produtos locais, pela mão de quem produz — parte da rede de cooperativas integrais.",
-    en: "Local products, by the hands of those who produce them — part of the integral cooperatives network.",
-  },
   'footer.linha': {
-    pt: 'eCo.op — produtos locais, pela mão de quem produz.',
-    en: 'eCo.op — local products, by the hands of those who produce them.',
+    pt: 'eCo.op — A economia ao serviço da comunidade',
+    en: 'eCo.op — The economy at the service of the community',
   },
 
   // Página inicial — "O que é a eCo.op"

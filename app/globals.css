@@ -615,7 +615,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 }
 .site-footer-colunas {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 2rem;
   max-width: 1100px;
   margin: 0 auto 1.5rem;

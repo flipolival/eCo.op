@@ -322,7 +322,9 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                     <select value={edOrigemId} onChange={(e) => setEdOrigemId(e.target.value)}>
                       <option value="">{t('rmp.naoContinua')}</option>
                       {ETAPAS.filter((e) => ETAPAS.findIndex((x) => x.valor === e.valor) < ETAPAS.findIndex((x) => x.valor === edEtapa) || (edEtapa === 'transformacao' && e.valor === 'transformacao')).map((etapaPrecedente) => {
-                        const opcoes = todosMateriais.filter((m) => m.etapa === etapaPrecedente.valor && m.id !== material.id)
+                        const opcoes = todosMateriais
+                          .filter((m) => m.etapa === etapaPrecedente.valor && m.id !== material.id)
+                          .sort((a, b) => a.titulo.localeCompare(b.titulo))
                         if (opcoes.length === 0) return null
                         return (
                           <optgroup key={etapaPrecedente.valor} label={etapaPrecedente.nome}>

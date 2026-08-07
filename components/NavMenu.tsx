@@ -179,7 +179,7 @@ export default function NavMenu() {
                   </a>
                 )}
                 {!ehProdutor && (
-                  <a href="/produtor/registo" onClick={() => setMercadoAberto(false)}>
+                  <a href={autenticado ? '/perfil/tornar-produtor' : '/produtor/registo'} onClick={() => setMercadoAberto(false)}>
                     {t('nav.souProdutor')}
                   </a>
                 )}
@@ -205,7 +205,7 @@ export default function NavMenu() {
           <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</a>
         )}
         {autenticado && !ehProdutor && (
-          <a href="/produtor/registo">{t('nav.souProdutor')}</a>
+          <a href="/perfil/tornar-produtor">{t('nav.souProdutor')}</a>
         )}
         {autenticado && ehAdmin && (
           <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined}><IconeFerramentas /> {t('nav.admin')}</a>

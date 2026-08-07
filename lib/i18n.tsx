@@ -553,6 +553,8 @@ const TRADUCOES: Traducoes = {
   'perfil.titulo': { pt: 'O meu perfil', en: 'My profile' },
   'perfil.produtor': { pt: 'Produtor', en: 'Producer' },
   'perfil.consumidor': { pt: 'Consumidor', en: 'Consumer' },
+  'perfil.negocio': { pt: 'Negócio', en: 'Business' },
+  'perfil.tornarProdutor': { pt: 'Tornar-me produtor', en: 'Become a producer' },
   'perfil.editarPerfil': { pt: 'Editar perfil', en: 'Edit profile' },
   'perfil.preferenciasEncomenda': { pt: 'Preferências de encomenda', en: 'Order preferences' },
   'perfil.comentarios': { pt: 'Comentários', en: 'Reviews' },
@@ -758,6 +760,19 @@ const TRADUCOES: Traducoes = {
   'regp.fotoPerfil': { pt: 'Foto de perfil (opcional)', en: 'Profile photo (optional)' },
   'regp.aCriarConta': { pt: 'A criar conta...', en: 'Creating account...' },
   'regp.criarContaProdutor': { pt: 'Criar conta de produtor', en: 'Create producer account' },
+
+  // Tornar-me produtor (converter uma conta já existente)
+  'tprod.titulo': { pt: 'Tornar-me produtor', en: 'Become a producer' },
+  'tprod.subtitulo': {
+    pt: 'A tua conta atual passa a ter também um painel de produtor, para publicares os teus produtos no Mercado — sem perderes o que já tens (encomendas, mensagens, etc.).',
+    en: 'Your current account gains a producer dashboard too, so you can publish products in the Marketplace — without losing what you already have (orders, messages, etc.).',
+  },
+  'tprod.jaEsProdutor': { pt: 'Esta conta já é uma conta de produtor.', en: 'This account is already a producer account.' },
+  'tprod.aProcessar': { pt: 'A processar...', en: 'Processing...' },
+  'tprod.botao': { pt: 'Tornar-me produtor', en: 'Become a producer' },
+  'tprod.sucesso': { pt: 'Pronto! A tua conta já tem acesso ao painel de produtor.', en: "Done! Your account now has access to the producer dashboard." },
+  'tprod.erro': { pt: 'Não foi possível concluir: ', en: 'Could not complete: ' },
+  'tprod.irParaPainel': { pt: 'Ir para o painel de produtor', en: 'Go to producer dashboard' },
 
   // Biblioteca — detalhe do item
   'bibd.aCarregar': { pt: 'A carregar...', en: 'Loading...' },

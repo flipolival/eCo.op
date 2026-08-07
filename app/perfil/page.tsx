@@ -140,7 +140,9 @@ export default function PerfilPage() {
         )}
         <div style={{ textAlign: 'left' }}>
           <p style={{ fontSize: '1.3rem', fontWeight: 700, margin: 0 }}>{nomeExibicao}</p>
-          <p style={{ margin: 0, opacity: 0.7 }}>{tipo === 'produtor' ? t('perfil.produtor') : t('perfil.consumidor')}</p>
+          <p style={{ margin: 0, opacity: 0.7 }}>
+            {tipo === 'produtor' ? t('perfil.produtor') : tipo === 'negocio' ? t('perfil.negocio') : t('perfil.consumidor')}
+          </p>
         </div>
       </div>
 
@@ -150,6 +152,12 @@ export default function PerfilPage() {
         {tipo === 'negocio' && (
           <a href="/negocio/preferencias" className="btn btn-secondary">
             {t('perfil.preferenciasEncomenda')}
+          </a>
+        )}
+
+        {tipo !== 'produtor' && (
+          <a href="/perfil/tornar-produtor" className="btn btn-secondary">
+            {t('perfil.tornarProdutor')}
           </a>
         )}
 

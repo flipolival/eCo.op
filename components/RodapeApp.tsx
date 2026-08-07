@@ -10,10 +10,6 @@ export default function RodapeApp() {
     <footer className="site-footer">
       <div className="site-footer-colunas">
         <div>
-          <strong>eCo.op</strong>
-          <p>{t('footer.descricao')}</p>
-        </div>
-        <div>
           <strong>{t('footer.explorar')}</strong>
           <a href="/produtos">{t('nav.mercado')}</a>
           <a href="/banco-servicos">{t('nav.bancoServicos')}</a>

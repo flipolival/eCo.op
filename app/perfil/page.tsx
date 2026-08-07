@@ -155,12 +155,6 @@ export default function PerfilPage() {
           </a>
         )}
 
-        {tipo !== 'produtor' && (
-          <a href="/perfil/tornar-produtor" className="btn btn-secondary">
-            {t('perfil.tornarProdutor')}
-          </a>
-        )}
-
         <a href="/perfil/comentarios" className="btn btn-secondary">
           {t('perfil.comentarios')}
         </a>

@@ -52,6 +52,13 @@ export default function HomePage() {
           >
             {t('home.hero.venderAqui')}
           </a>
+          <a
+            className="btn btn-secondary"
+            href="/negocio/registo"
+            style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+          >
+            {t('home.hero.tenhoNegocio')}
+          </a>
         </div>
       </section>
 

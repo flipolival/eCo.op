@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase-server'
 import type { Produtor, Produto } from '@/lib/supabase'
 import AvaliacoesProdutor from '@/components/AvaliacoesProdutor'
 import T from '@/components/T'
@@ -6,7 +6,7 @@ import T from '@/components/T'
 export const dynamic = 'force-dynamic'
 
 async function getProdutor(id: string): Promise<Produtor | null> {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data, error } = await supabase
     .from('produtores')
     .select('*')
@@ -22,7 +22,7 @@ async function getProdutor(id: string): Promise<Produtor | null> {
 }
 
 async function getProdutosDoProdutor(id: string): Promise<Produto[]> {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data } = await supabase
     .from('produtos')
     .select('*')
@@ -34,7 +34,7 @@ async function getProdutosDoProdutor(id: string): Promise<Produto[]> {
 
 async function getCooperativaDoProdutor(userId: string | undefined): Promise<{ nome: string; confirmada: boolean } | null> {
   if (!userId) return null
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data } = await supabase
     .from('perfis')
     .select('cooperativa_nome, cooperativa_confirmada')
@@ -46,7 +46,7 @@ async function getCooperativaDoProdutor(userId: string | undefined): Promise<{ n
 
 async function getWebsiteDoProdutor(userId: string | undefined): Promise<string | null> {
   if (!userId) return null
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data } = await supabase.from('perfis').select('website').eq('user_id', userId).maybeSingle()
   return data?.website || null
 }

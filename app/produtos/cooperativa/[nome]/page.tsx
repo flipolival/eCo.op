@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase-server'
 import type { Produto } from '@/lib/supabase'
 import ProdutosGrid from '@/components/ProdutosGrid'
 import T from '@/components/T'
@@ -6,7 +6,7 @@ import T from '@/components/T'
 export const dynamic = 'force-dynamic'
 
 async function getProdutosDaCooperativa(nomeCooperativa: string): Promise<Produto[]> {
-  const supabase = createClient()
+  const supabase = await createClient()
 
   // 1. Todos os utilizadores confirmados nesta cooperativa (comparação
   // sem distinguir maiúsculas/minúsculas, já que o nome vem do URL).

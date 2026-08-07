@@ -146,21 +146,23 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
               </a>
             </p>
           )}
-          {produtor?.id && (
-            <a className="btn btn-secondary" href={`/produtores/${produtor.id}`}>
-              <T k="produtos.verPerfil" />
-            </a>
-          )}
-          {produtor?.telefone && (
-            autenticado ? (
-              <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
-                <T k="produtos.ligar" />: {produtor.telefone}
-              </a>
-            ) : (
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                <a href="/login"><T k="pubp.iniciarSessaoVerContacto" /></a>
-              </p>
-            )
+          {autenticado ? (
+            <>
+              {produtor?.id && (
+                <a className="btn btn-secondary" href={`/produtores/${produtor.id}`}>
+                  <T k="produtos.verPerfil" />
+                </a>
+              )}
+              {produtor?.telefone && (
+                <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
+                  <T k="produtos.ligar" />: {produtor.telefone}
+                </a>
+              )}
+            </>
+          ) : (
+            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+              <a href="/login"><T k="pubp.iniciarSessaoContactarProdutor" /></a>
+            </p>
           )}
         </div>
 

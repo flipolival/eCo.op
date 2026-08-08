@@ -87,8 +87,8 @@ const TRADUCOES: Traducoes = {
   },
   'home.seccoes.jeira.titulo': { pt: 'Ajudadas', en: 'Ajudadas' },
   'home.seccoes.jeira.desc': {
-    pt: 'Jornadas de entreajuda, como as "jeiras" das aldeias do norte de Portugal. Pede ou oferece ajuda num projeto — voluntariado puro, sem boletos.',
-    en: 'Days of mutual help, like the "jeiras" from villages in northern Portugal. Ask for or offer help on a project — pure volunteering, no boletos.',
+    pt: 'Jornadas de entreajuda. Procura voluntários ou voluntaria-te para ajudar.',
+    en: 'Days of mutual help. Look for volunteers or volunteer to help.',
   },
   'home.forum.titulo': { pt: 'Fórum', en: 'Forum' },
   'home.forum.desc': {
@@ -276,8 +276,8 @@ const TRADUCOES: Traducoes = {
   'jeira.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'jeira.titulo': { pt: 'Ajudadas', en: 'Ajudadas' },
   'jeira.subtitulo': {
-    pt: 'Ajudadas são jornadas de entreajuda. Em algumas aldeias do norte de Portugal chamavam-se "jeiras". Aqui podes pedir ajuda para o teu projeto ou oferecer ajuda para concretizar o projeto de outra pessoa.',
-    en: 'Ajudadas are days of mutual help. In some villages in northern Portugal they were called "jeiras". Here you can ask for help with your project, or offer to help make someone else\'s project happen.',
+    pt: 'Ajudadas são jornadas de entreajuda — o que em algumas aldeias do norte de Portugal se chamava "jeiras". Aqui podes pedir ajuda para o teu projeto ou oferecer ajuda para concretizar o projeto de outra pessoa.',
+    en: 'Ajudadas are days of mutual help — what some villages in northern Portugal called "jeiras". Here you can ask for help with your project, or offer to help make someone else\'s project happen.',
   },
   'jeira.historialDe': { pt: 'A ver o historial de', en: 'Viewing the history of' },
   'jeira.limparFiltro': { pt: 'limpar filtro', en: 'clear filter' },

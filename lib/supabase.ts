@@ -38,7 +38,9 @@ export type Categoria = {
 
 export type Produto = {
   id: string
-  produtor_id: string
+  produtor_id: string | null
+  user_id?: string | null
+  segunda_mao?: boolean
   categoria_id: string | null
   titulo: string
   descricao: string | null
@@ -60,6 +62,7 @@ export type Produto = {
   fotos: string[] | null
   ativo: boolean
   produtores?: Produtor
+  perfis?: Perfil
   // Categorias associadas ao produto (via tabela produto_categorias).
   // Um produto pode ter uma ou várias categorias.
   categorias?: Categoria[]

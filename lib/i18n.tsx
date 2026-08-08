@@ -67,13 +67,13 @@ const TRADUCOES: Traducoes = {
   'home.seccoes.titulo': { pt: 'Explora as secções', en: 'Explore the sections' },
   'home.seccoes.mercado.titulo': { pt: 'Mercado', en: 'Marketplace' },
   'home.seccoes.mercado.desc': {
-    pt: 'Produtos locais diretamente de quem os produz — sem intermediários. Pagamentos em dinheiro ou boletos (ou doações).',
-    en: 'Local products directly from those who produce them — no middlemen. Payments in cash or boletos (or donations).',
+    pt: 'Produtos e serviços de produtores e prestadores locais, incluindo coisas pessoais em segunda mão — sem intermediários. Pagamentos em dinheiro ou boletos (ou doações).',
+    en: 'Products and services from local producers and providers, including personal second-hand things — no middlemen. Payments in cash or boletos (or donations).',
   },
   'home.seccoes.banco.titulo': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'home.seccoes.banco.desc': {
-    pt: 'Troca horas por boletos, ajudando e sendo ajudada/o por outros membros da comunidade.',
-    en: 'Trade hours for boletos, helping and being helped by other community members.',
+    pt: 'Troca horas por boletos — de explicações a boleias — ajudando e sendo ajudada/o por outros membros da comunidade.',
+    en: 'Trade hours for boletos — from tutoring to carpooling — helping and being helped by other community members.',
   },
   'home.seccoes.biblioteca.titulo': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'home.seccoes.biblioteca.desc': {
@@ -82,8 +82,8 @@ const TRADUCOES: Traducoes = {
   },
   'home.seccoes.roteiro.titulo': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
   'home.seccoes.roteiro.desc': {
-    pt: 'Liga matérias-primas doadas ou a preços muito baixo a quem as transforma ou reaproveita os resíduos.',
-    en: 'Connects donated or very low-cost raw materials to those who transform them or repurpose the waste.',
+    pt: 'Liga matérias-primas doadas ou a preços muito baixo — de trocas de sementes a resíduos — a quem as transforma ou reaproveita.',
+    en: 'Connects donated or very low-cost raw materials — from seed swaps to waste — to those who transform or repurpose them.',
   },
   'home.seccoes.jeira.titulo': { pt: 'Ajudadas', en: 'Ajudadas' },
   'home.seccoes.jeira.desc': {
@@ -162,6 +162,46 @@ const TRADUCOES: Traducoes = {
   'produtos.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'produtos.pesquisarPlaceholder': { pt: 'Ex: mel, tomate, queijo...', en: 'E.g.: honey, tomato, cheese...' },
   'produtos.maisProcurados': { pt: 'Produtos mais procurados', en: 'Most searched products' },
+
+  // Mercado — venda de artigos pessoais em segunda mão (aberto a
+  // qualquer utilizador, não só a produtores)
+  'segmao.vender': { pt: 'Vender coisa em segunda mão', en: 'Sell a second-hand item' },
+  'segmao.badge': { pt: 'Segunda mão', en: 'Second-hand' },
+  'segmao.vendidoPor': { pt: 'Vendido por', en: 'Sold by' },
+  'segmao.enviarMensagem': { pt: 'Enviar mensagem', en: 'Send message' },
+  'segmao.titulo': { pt: 'Vender coisa em segunda mão', en: 'Sell a second-hand item' },
+  'segmao.subtitulo': {
+    pt: 'Publica um artigo pessoal que já não uses, para qualquer pessoa comprar diretamente a ti.',
+    en: 'Publish a personal item you no longer use, for anyone to buy directly from you.',
+  },
+  'segmao.tituloItem': { pt: 'Título do artigo', en: 'Item title' },
+  'segmao.placeholderTitulo': { pt: 'Ex: Bicicleta de criança', en: 'E.g.: Kids bicycle' },
+  'segmao.categoria': { pt: 'Categoria (opcional)', en: 'Category (optional)' },
+  'segmao.semCategoria': { pt: 'Sem categoria', en: 'No category' },
+  'segmao.ehOferta': { pt: 'É uma oferta (grátis)', en: "It's a donation (free)" },
+  'segmao.preco': { pt: 'Preço', en: 'Price' },
+  'segmao.dinheiro': { pt: 'Dinheiro', en: 'Cash' },
+  'segmao.boletos': { pt: 'Boletos', en: 'Boletos' },
+  'segmao.descricao': { pt: 'Descrição', en: 'Description' },
+  'segmao.placeholderDescricao': { pt: 'Estado do artigo, motivo da venda, etc.', en: 'Item condition, reason for selling, etc.' },
+  'segmao.entregaRecolha': { pt: 'Entrega / recolha (opcional)', en: 'Delivery / pickup (optional)' },
+  'segmao.placeholderEntrega': { pt: 'Ex: recolha em casa, ou envio pelos CTT', en: 'E.g.: pickup at home, or shipping' },
+  'segmao.fotos': { pt: 'Fotos (opcional)', en: 'Photos (optional)' },
+  'segmao.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
+  'segmao.publicar': { pt: 'Publicar artigo', en: 'Publish item' },
+  'segmao.meusArtigos': { pt: 'Os meus artigos em segunda mão', en: 'My second-hand items' },
+  'segmao.semArtigos': { pt: 'Ainda não publicaste nenhum artigo em segunda mão.', en: "You haven't published any second-hand items yet." },
+  'segmao.inativo': { pt: 'vendido', en: 'sold' },
+  'segmao.marcarVendido': { pt: 'Marcar como vendido', en: 'Mark as sold' },
+  'segmao.reativar': { pt: 'Reativar', en: 'Reactivate' },
+  'segmao.eliminar': { pt: 'Eliminar', en: 'Delete' },
+  'segmao.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'segmao.notifTitulo': { pt: 'Novo artigo em segunda mão no Mercado', en: 'New second-hand item in the Marketplace' },
+  'segmao.notifMensagem': { pt: 'foi acabado de publicar.', en: 'was just published.' },
+  'segmao.confirmarEliminar': {
+    pt: 'Tens a certeza que queres eliminar este artigo? Esta ação é irreversível.',
+    en: 'Are you sure you want to delete this item? This action is irreversible.',
+  },
 
   // Cooperativa
   'coop.souMembro': { pt: 'Faço parte de uma cooperativa', en: "I'm part of a cooperative" },

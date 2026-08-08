@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import type { Produto, ForumCategoria, MaterialCircular } from '@/lib/supabase'
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
-import BotaoVenderSegundaMao from '@/components/BotaoVenderSegundaMao'
+import BotaoMeuPainel from '@/components/BotaoMeuPainel'
 import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
 import T from '@/components/T'
 import PesquisaProdutos from '@/components/PesquisaProdutos'
@@ -164,8 +164,10 @@ export default async function ProdutosPage({
         <h1><T k="produtos.titulo" /></h1>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
           <a href="/produtos/pedidos" className="btn btn-secondary"><T k="produtos.pedidos" /></a>
-          <BotaoVenderSegundaMao />
-          <BotaoAdicionarProduto />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <BotaoAdicionarProduto />
+            <BotaoMeuPainel />
+          </div>
         </div>
       </div>
 

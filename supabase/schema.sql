@@ -45,6 +45,7 @@ insert into categorias (nome, slug) values
   ('Pão e Doçaria', 'pao-docaria'),
   ('Plantas e Flores', 'plantas-flores'),
   ('Artesanato', 'artesanato'),
+  ('Segunda Mão', 'segunda-mao'),
   ('Outros', 'outros');
 
 -- ---------------------------------------------

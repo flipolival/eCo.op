@@ -18,10 +18,10 @@ type Traducoes = Record<string, { pt: string; en: string }>
 const TRADUCOES: Traducoes = {
   // Menu / navegação
   'nav.mercado': { pt: 'Mercado', en: 'Marketplace' },
-  'nav.verProdutos': { pt: 'Ver produtos', en: 'View products' },
+  'nav.verProdutos': { pt: 'Ver produtos/serviços', en: 'View products/services' },
   'nav.encomendasRecebidas': { pt: 'Encomendas recebidas', en: 'Received orders' },
   'nav.minhasEncomendas': { pt: 'As minhas encomendas', en: 'My orders' },
-  'nav.meusProdutos': { pt: 'Os meus produtos', en: 'My products' },
+  'nav.meusProdutos': { pt: 'Os meus produtos/serviços', en: 'My products/services' },
   'nav.bancoServicos': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'nav.biblioteca': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'nav.roteiro': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
@@ -157,38 +157,25 @@ const TRADUCOES: Traducoes = {
   'home.tinspirar.linkTexto': { pt: 'Rede de Cooperativas Integrais', en: 'Rede de Cooperativas Integrais' },
 
   // Mercado — listagem
-  'produtos.titulo': { pt: 'Produtos disponíveis', en: 'Available products' },
-  'produtos.pedidos': { pt: 'Produtos pedidos', en: 'Requested products' },
+  'produtos.titulo': { pt: 'Produtos/Serviços disponíveis', en: 'Available products/services' },
+  'produtos.pedidos': { pt: 'Produtos/Serviços pedidos', en: 'Requested products/services' },
   'produtos.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'produtos.pesquisarPlaceholder': { pt: 'Ex: mel, tomate, queijo...', en: 'E.g.: honey, tomato, cheese...' },
-  'produtos.maisProcurados': { pt: 'Produtos mais procurados', en: 'Most searched products' },
+  'produtos.maisProcurados': { pt: 'Produtos/Serviços mais procurados', en: 'Most searched products/services' },
 
-  // Mercado — venda de artigos pessoais em segunda mão (aberto a
-  // qualquer utilizador, não só a produtores)
-  'segmao.vender': { pt: 'Vender coisa em segunda mão', en: 'Sell a second-hand item' },
+  // Mercado — publicação de um novo produto/serviço (aberta a
+  // qualquer utilizador; "segunda mão" é apenas mais uma categoria)
+  'novop.titulo': { pt: 'Novo produto/serviço', en: 'New product/service' },
+  'novop.subtitulo': {
+    pt: 'Publica um produto, um serviço ou um artigo pessoal em segunda mão no Mercado.',
+    en: 'Publish a product, a service, or a personal second-hand item in the Marketplace.',
+  },
+
+  // Mercado — artigos pessoais em segunda mão (categoria como outra
+  // qualquer, aberta a qualquer utilizador, não só a produtores)
   'segmao.badge': { pt: 'Segunda mão', en: 'Second-hand' },
   'segmao.vendidoPor': { pt: 'Vendido por', en: 'Sold by' },
   'segmao.enviarMensagem': { pt: 'Enviar mensagem', en: 'Send message' },
-  'segmao.titulo': { pt: 'Vender coisa em segunda mão', en: 'Sell a second-hand item' },
-  'segmao.subtitulo': {
-    pt: 'Publica um artigo pessoal que já não uses, para qualquer pessoa comprar diretamente a ti.',
-    en: 'Publish a personal item you no longer use, for anyone to buy directly from you.',
-  },
-  'segmao.tituloItem': { pt: 'Título do artigo', en: 'Item title' },
-  'segmao.placeholderTitulo': { pt: 'Ex: Bicicleta de criança', en: 'E.g.: Kids bicycle' },
-  'segmao.categoria': { pt: 'Categoria (opcional)', en: 'Category (optional)' },
-  'segmao.semCategoria': { pt: 'Sem categoria', en: 'No category' },
-  'segmao.ehOferta': { pt: 'É uma oferta (grátis)', en: "It's a donation (free)" },
-  'segmao.preco': { pt: 'Preço', en: 'Price' },
-  'segmao.dinheiro': { pt: 'Dinheiro', en: 'Cash' },
-  'segmao.boletos': { pt: 'Boletos', en: 'Boletos' },
-  'segmao.descricao': { pt: 'Descrição', en: 'Description' },
-  'segmao.placeholderDescricao': { pt: 'Estado do artigo, motivo da venda, etc.', en: 'Item condition, reason for selling, etc.' },
-  'segmao.entregaRecolha': { pt: 'Entrega / recolha (opcional)', en: 'Delivery / pickup (optional)' },
-  'segmao.placeholderEntrega': { pt: 'Ex: recolha em casa, ou envio pelos CTT', en: 'E.g.: pickup at home, or shipping' },
-  'segmao.fotos': { pt: 'Fotos (opcional)', en: 'Photos (optional)' },
-  'segmao.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
-  'segmao.publicar': { pt: 'Publicar artigo', en: 'Publish item' },
   'segmao.meusArtigos': { pt: 'Os meus artigos em segunda mão', en: 'My second-hand items' },
   'segmao.semArtigos': { pt: 'Ainda não publicaste nenhum artigo em segunda mão.', en: "You haven't published any second-hand items yet." },
   'segmao.inativo': { pt: 'vendido', en: 'sold' },
@@ -671,7 +658,7 @@ const TRADUCOES: Traducoes = {
   // Painel de produtor
   'prod.painel': { pt: 'O meu painel', en: 'My dashboard' },
   'prod.notificacoes': { pt: 'Notificações', en: 'Notifications' },
-  'prod.adicionarProduto': { pt: 'Adicionar novo produto', en: 'Add new product' },
+  'prod.adicionarProduto': { pt: 'Adicionar produto/serviço', en: 'Add product/service' },
   'prod.tituloProduto': { pt: 'Título', en: 'Title' },
   'prod.formasPagamento': { pt: 'Formas de pagamento aceites', en: 'Accepted payment methods' },
   'prod.dinheiro': { pt: 'Dinheiro (€)', en: 'Cash (€)' },
@@ -708,12 +695,14 @@ const TRADUCOES: Traducoes = {
   'prod.categorias': { pt: 'Categorias', en: 'Categories' },
   'prod.semCategorias': { pt: 'Sem categorias disponíveis.', en: 'No categories available.' },
   'prod.infoEntrega': { pt: 'Informação de entrega / recolha / prestação do serviço', en: 'Delivery / pickup / service information' },
-  'prod.fotosProduto': { pt: 'Fotos do produto', en: 'Product photos' },
+  'prod.fotosProduto': { pt: 'Fotos do produto/serviço', en: 'Product/service photos' },
   'prod.fotosSelecionadas': { pt: 'foto(s) selecionada(s)', en: 'photo(s) selected' },
   'prod.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
-  'prod.publicarProduto': { pt: 'Publicar produto', en: 'Publish product' },
-  'prod.meusProdutos': { pt: 'Os meus produtos', en: 'My products' },
-  'prod.aindaNaoTens': { pt: 'Ainda não tens produtos publicados.', en: "You haven't published any products yet." },
+  'prod.publicarProduto': { pt: 'Publicar produto/serviço', en: 'Publish product/service' },
+  'prod.meusProdutos': { pt: 'Os meus produtos/serviços', en: 'My products/services' },
+  'prod.aindaNaoTens': { pt: 'Ainda não tens produtos/serviços publicados.', en: "You haven't published any products/services yet." },
+  'prod.erroVisivelPara': { pt: 'Escolhe pelo menos um grupo para quem o produto/serviço deve aparecer.', en: 'Choose at least one group who should see this product/service.' },
+  'prod.erroGuardarProduto': { pt: 'Erro ao guardar o produto/serviço: ', en: 'Error saving the product/service: ' },
   'prod.editar': { pt: 'Editar', en: 'Edit' },
   'prod.cancelar': { pt: 'Cancelar', en: 'Cancel' },
   'prod.regiaoAtuacao': { pt: 'Região de atuação', en: 'Service area' },
@@ -729,7 +718,7 @@ const TRADUCOES: Traducoes = {
   'prod.ativo': { pt: 'Ativo', en: 'Active' },
   'prod.inativo': { pt: 'Inativo', en: 'Inactive' },
   'prod.eliminar': { pt: 'Eliminar', en: 'Delete' },
-  'prod.confirmarEliminar': { pt: 'Tens a certeza que queres eliminar este produto?', en: 'Are you sure you want to delete this product?' },
+  'prod.confirmarEliminar': { pt: 'Tens a certeza que queres eliminar este produto/serviço?', en: 'Are you sure you want to delete this product/service?' },
   'prod.fotosAtuais': { pt: 'Fotos atuais', en: 'Current photos' },
   'prod.semFotos': { pt: 'Sem fotos.', en: 'No photos.' },
   'prod.removerFoto': { pt: 'Remover foto', en: 'Remove photo' },

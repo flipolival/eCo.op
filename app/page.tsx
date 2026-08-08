@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { categorizarPesquisa, type CategoriaPesquisa } from '@/lib/pesquisaGeral'
 
@@ -10,6 +11,23 @@ export default function HomePage() {
   const router = useRouter()
   const [termo, setTermo] = useState('')
   const [opcoes, setOpcoes] = useState<CategoriaPesquisa[] | null>(null)
+  const [autenticado, setAutenticado] = useState<boolean | null>(null)
+  const [tipo, setTipo] = useState<string | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data }) => {
+      setAutenticado(!!data.user)
+      if (data.user) {
+        supabase
+          .from('perfis')
+          .select('tipo')
+          .eq('user_id', data.user.id)
+          .maybeSingle()
+          .then(({ data: perfil }) => setTipo(perfil?.tipo || null))
+      }
+    })
+  }, [])
 
   const SECCOES = [
     { href: '/produtos', titulo: t('home.seccoes.mercado.titulo'), descricao: t('home.seccoes.mercado.desc') },
@@ -44,21 +62,27 @@ export default function HomePage() {
         <h1>{t('home.hero.titulo')}</h1>
         <p>{t('home.hero.texto')}</p>
         <div className="cta-group">
-          <a className="btn btn-primary" href="/registo">{t('home.hero.criarConta')}</a>
-          <a
-            className="btn btn-secondary"
-            href="/produtor/registo"
-            style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
-          >
-            {t('home.hero.venderAqui')}
-          </a>
-          <a
-            className="btn btn-secondary"
-            href="/negocio/registo"
-            style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
-          >
-            {t('home.hero.tenhoNegocio')}
-          </a>
+          {autenticado === false && (
+            <a className="btn btn-primary" href="/registo">{t('home.hero.criarConta')}</a>
+          )}
+          {(autenticado === false || tipo === 'consumidor') && (
+            <a
+              className="btn btn-secondary"
+              href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}
+              style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+            >
+              {t('home.hero.venderAqui')}
+            </a>
+          )}
+          {(autenticado === false || tipo === 'consumidor') && (
+            <a
+              className="btn btn-secondary"
+              href={autenticado ? '/perfil/editar?tipo=negocio' : '/negocio/registo'}
+              style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+            >
+              {t('home.hero.tenhoNegocio')}
+            </a>
+          )}
         </div>
       </section>
 

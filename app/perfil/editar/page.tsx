@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
@@ -9,6 +9,14 @@ import { useLocale } from '@/lib/i18n'
 import RecortarFoto from '@/components/RecortarFoto'
 
 export default function EditarPerfilPage() {
+  return (
+    <Suspense fallback={<p>A carregar...</p>}>
+      <EditarPerfilConteudo />
+    </Suspense>
+  )
+}
+
+function EditarPerfilConteudo() {
   const [cooperativasSugeridas, setCooperativasSugeridas] = useState<string[]>([])
 
   useEffect(() => {
@@ -49,6 +57,8 @@ export default function EditarPerfilPage() {
   const [mensagemPassword, setMensagemPassword] = useState<string | null>(null)
   const [erroPassword, setErroPassword] = useState<string | null>(null)
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const tipoParam = searchParams.get('tipo')
 
   useEffect(() => {
     async function carregar() {
@@ -99,6 +109,13 @@ export default function EditarPerfilPage() {
             setRegiaoInicial((produtor.regiao as PontoMapa[]) || null)
             if (produtor.foto_url) setFotoUrl(produtor.foto_url)
           }
+        }
+
+        // Vindo de um link do tipo "?tipo=produtor" (ex: botão "Sou
+        // produtor" da página inicial) — pré-seleciona o tipo de conta
+        // pretendido, para poupar um clique.
+        if (tipoParam && ['consumidor', 'produtor', 'negocio'].includes(tipoParam) && tipoParam !== perfil.tipo) {
+          setTipo(tipoParam)
         }
       }
       setLoading(false)

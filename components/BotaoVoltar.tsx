@@ -1,9 +1,12 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 
 export default function BotaoVoltar() {
   const router = useRouter()
+  const pathname = usePathname()
+
+  if (pathname === '/') return null
 
   return (
     <button

@@ -66,22 +66,22 @@ export default function HomePage() {
             <a className="btn btn-primary" href="/registo">{t('home.hero.criarConta')}</a>
           )}
           {(autenticado === false || tipo === 'consumidor') && (
-            <a
-              className="btn btn-secondary"
-              href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}
-              style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
-            >
-              {t('home.hero.venderAqui')}
-            </a>
-          )}
-          {(autenticado === false || tipo === 'consumidor') && (
-            <a
-              className="btn btn-secondary"
-              href={autenticado ? '/perfil/editar?tipo=negocio' : '/negocio/registo'}
-              style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
-            >
-              {t('home.hero.tenhoNegocio')}
-            </a>
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'nowrap' }}>
+              <a
+                className="btn btn-secondary"
+                href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}
+                style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+              >
+                {t('home.hero.venderAqui')}
+              </a>
+              <a
+                className="btn btn-secondary"
+                href={autenticado ? '/perfil/editar?tipo=negocio' : '/negocio/registo'}
+                style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+              >
+                {t('home.hero.tenhoNegocio')}
+              </a>
+            </div>
           )}
         </div>
       </section>

@@ -6,6 +6,7 @@ import { useLocale } from '@/lib/i18n'
 
 export default function BotaoMeuPainel() {
   const { t } = useLocale()
+  const [autenticado, setAutenticado] = useState(false)
   const [ehProdutor, setEhProdutor] = useState(false)
 
   useEffect(() => {
@@ -13,6 +14,7 @@ export default function BotaoMeuPainel() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) return
+      setAutenticado(true)
 
       const { data: produtor } = await supabase
         .from('produtores')
@@ -25,10 +27,10 @@ export default function BotaoMeuPainel() {
     verificar()
   }, [])
 
-  if (!ehProdutor) return null
+  if (!autenticado) return null
 
   return (
-    <a href="/produtor/dashboard" className="btn btn-secondary">
+    <a href={ehProdutor ? '/produtor/dashboard' : '/minhas-encomendas'} className="btn btn-secondary">
       {t('prod.painel')}
     </a>
   )

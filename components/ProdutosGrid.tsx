@@ -64,10 +64,13 @@ export default function ProdutosGrid({
             ) : (
               <div className="produto-imagem-placeholder" aria-hidden="true">🌿</div>
             )}
+            {produto.segunda_mao && (
+              <span className="produto-badge">{t('segmao.badge')}</span>
+            )}
           </div>
           <div className="produto-info">
             <h3>{produto.titulo}</h3>
-            {produto.produtores && (
+            {produto.produtores ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', margin: '0.2rem 0' }}>
                 {produto.produtores.foto_url ? (
                   <img
@@ -80,6 +83,21 @@ export default function ProdutosGrid({
                 )}
                 <span style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
                   {produto.produtores.nome_negocio || produto.produtores.nome}
+                </span>
+              </div>
+            ) : produto.perfis && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', margin: '0.2rem 0' }}>
+                {produto.perfis.foto_url ? (
+                  <img
+                    src={produto.perfis.foto_url}
+                    alt=""
+                    style={{ width: '0.8rem', height: '0.8rem', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                  />
+                ) : (
+                  <span style={{ width: '0.8rem', height: '0.8rem', borderRadius: '50%', background: 'var(--borda)', flexShrink: 0, display: 'inline-block' }} />
+                )}
+                <span style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                  {produto.perfis.nome_exibicao}
                 </span>
               </div>
             )}
@@ -110,7 +128,11 @@ export default function ProdutosGrid({
               {produto.quantidade_disponivel != null
                 ? `${produto.quantidade_disponivel} ${produto.unidade} disponíve${produto.quantidade_disponivel === 1 ? 'l' : 'is'}`
                 : 'Sempre disponível'}
-              {produto.produtores?.localidade ? ` · ${produto.produtores.localidade}` : ''}
+              {produto.produtores?.localidade
+                ? ` · ${produto.produtores.localidade}`
+                : produto.perfis?.localidade
+                ? ` · ${produto.perfis.localidade}`
+                : ''}
             </p>
           </div>
         </a>

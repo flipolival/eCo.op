@@ -162,7 +162,7 @@ export default async function ProdutosPage({
     <section className="produtos-page">
       <div className="forum-header">
         <h1><T k="produtos.titulo" /></h1>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
+        <div className="produtos-botoes-topo">
           <BotaoAdicionarProduto />
           <div className="produtos-botoes-secundarios">
             <a href="/produtos/pedidos" className="btn btn-secondary"><T k="produtos.pedidos" /></a>

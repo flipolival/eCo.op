@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import type { Produto, ForumCategoria, MaterialCircular } from '@/lib/supabase'
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
+import BotaoVenderSegundaMao from '@/components/BotaoVenderSegundaMao'
 import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
 import T from '@/components/T'
 import PesquisaProdutos from '@/components/PesquisaProdutos'
@@ -79,24 +80,32 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
     )
   }
 
-  // Anexa o nome da cooperativa confirmada de cada produtor (se tiver),
-  // para mostrar nos cartões junto ao nome do produtor.
-  const idsUtilizadores = [...new Set(produtos.map((p) => p.produtores?.user_id).filter(Boolean))]
+  // Anexa o nome da cooperativa confirmada de cada produtor (se tiver), e
+  // o perfil de quem vende diretamente um artigo em segunda mão (sem
+  // produtor associado), para mostrar nos cartões quem publicou.
+  const idsUtilizadores = [
+    ...new Set([
+      ...produtos.map((p) => p.produtores?.user_id).filter(Boolean),
+      ...produtos.map((p) => p.user_id).filter(Boolean),
+    ]),
+  ] as string[]
   if (idsUtilizadores.length > 0) {
     const { data: perfis } = await supabase
       .from('perfis')
-      .select('user_id, cooperativa_nome, cooperativa_confirmada')
+      .select('user_id, nome_exibicao, foto_url, localidade, cooperativa_nome, cooperativa_confirmada')
       .in('user_id', idsUtilizadores)
-    const mapaCooperativas = new Map(
-      (perfis || [])
-        .filter((p: any) => p.cooperativa_nome && p.cooperativa_confirmada)
-        .map((p: any) => [p.user_id, p.cooperativa_nome])
-    )
+    const mapaPerfis = new Map((perfis || []).map((p: any) => [p.user_id, p]))
     produtos = produtos.map((p) => ({
       ...p,
       produtores: p.produtores
-        ? { ...p.produtores, cooperativa_nome: mapaCooperativas.get(p.produtores.user_id) || null }
+        ? {
+            ...p.produtores,
+            cooperativa_nome: mapaPerfis.get(p.produtores.user_id)?.cooperativa_confirmada
+              ? mapaPerfis.get(p.produtores.user_id)?.cooperativa_nome
+              : null,
+          }
         : p.produtores,
+      perfis: p.user_id ? mapaPerfis.get(p.user_id) : undefined,
     }))
   }
 
@@ -155,6 +164,7 @@ export default async function ProdutosPage({
         <h1><T k="produtos.titulo" /></h1>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
           <a href="/produtos/pedidos" className="btn btn-secondary"><T k="produtos.pedidos" /></a>
+          <BotaoVenderSegundaMao />
           <BotaoAdicionarProduto />
         </div>
       </div>

@@ -158,7 +158,7 @@ const TRADUCOES: Traducoes = {
 
   // Mercado — listagem
   'produtos.titulo': { pt: 'Produtos/Serviços disponíveis', en: 'Available products/services' },
-  'produtos.pedidos': { pt: 'Produtos/Serviços pedidos', en: 'Requested products/services' },
+  'produtos.pedidos': { pt: 'Pedidos', en: 'Requests' },
   'produtos.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'produtos.pesquisarPlaceholder': { pt: 'Ex: mel, tomate, queijo...', en: 'E.g.: honey, tomato, cheese...' },
   'produtos.maisProcurados': { pt: 'Produtos/Serviços mais procurados', en: 'Most searched products/services' },

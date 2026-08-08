@@ -67,23 +67,23 @@ const TRADUCOES: Traducoes = {
   'home.seccoes.titulo': { pt: 'Explora as secções', en: 'Explore the sections' },
   'home.seccoes.mercado.titulo': { pt: 'Mercado', en: 'Marketplace' },
   'home.seccoes.mercado.desc': {
-    pt: 'Produtos e serviços de produtores e prestadores locais, incluindo coisas pessoais em segunda mão — sem intermediários. Pagamentos em dinheiro ou boletos (ou doações).',
-    en: 'Products and services from local producers and providers, including personal second-hand things — no middlemen. Payments in cash or boletos (or donations).',
+    pt: 'Produtos e serviços de produtores e prestadores locais — sem intermediários — incluindo coisas em segunda mão. Pagamentos em dinheiro ou boletos (ou doações).',
+    en: 'Products and services from local producers and providers — no middlemen — including second-hand things. Payments in cash or boletos (or donations).',
   },
   'home.seccoes.banco.titulo': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'home.seccoes.banco.desc': {
-    pt: 'Troca horas por boletos — de explicações a boleias — ajudando e sendo ajudada/o por outros membros da comunidade.',
-    en: 'Trade hours for boletos — from tutoring to carpooling — helping and being helped by other community members.',
+    pt: 'Ajuda e sê ajudada/o por outros membros da comunidade através da troca de boletos — de boleias a todo o tipo de serviços.',
+    en: 'Help and be helped by other community members by trading boletos — from carpooling to all kinds of services.',
   },
   'home.seccoes.biblioteca.titulo': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'home.seccoes.biblioteca.desc': {
-    pt: 'Empresta o que tens parado em casa, ou pede emprestado o que precisas por uns dias.',
-    en: "Lend what's sitting unused at home, or borrow what you need for a few days.",
+    pt: 'Empresta o que tens parado em casa, ou pede emprestado aquilo de que precisas. Hoje és tu, amanhã serei eu.',
+    en: "Lend what's sitting unused at home, or borrow what you need. Today it's you, tomorrow it'll be me.",
   },
   'home.seccoes.roteiro.titulo': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
   'home.seccoes.roteiro.desc': {
-    pt: 'Liga matérias-primas doadas ou a preços muito baixo — de trocas de sementes a resíduos — a quem as transforma ou reaproveita.',
-    en: 'Connects donated or very low-cost raw materials — from seed swaps to waste — to those who transform or repurpose them.',
+    pt: 'Liga matérias-primas doadas ou a baixo custo a quem as transforma ou reaproveita. Das sementes ao composto, da madeira às aparas, nada é desperdiçado!',
+    en: 'Connects donated or low-cost raw materials to those who transform or repurpose them. From seeds to compost, from wood to shavings, nothing goes to waste!',
   },
   'home.seccoes.jeira.titulo': { pt: 'Ajudadas', en: 'Ajudadas' },
   'home.seccoes.jeira.desc': {

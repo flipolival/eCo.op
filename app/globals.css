@@ -518,6 +518,9 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 }
 .forum-header p { color: var(--texto-suave); max-width: 560px; }
 
+.produtos-botoes-secundarios { display: flex; gap: 0.75rem; }
+.produtos-botoes-secundarios > a { flex: 1; }
+
 .forum-categorias { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0; }
 .forum-categoria-badge {
   font-size: 0.8rem;

@@ -70,14 +70,14 @@ export default function HomePage() {
               <a
                 className="btn btn-secondary"
                 href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}
-                style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+                style={{ color: 'var(--terra)', borderColor: 'var(--terra)', flex: 1, textAlign: 'center' }}
               >
                 {t('home.hero.venderAqui')}
               </a>
               <a
                 className="btn btn-secondary"
                 href={autenticado ? '/perfil/editar?tipo=negocio' : '/negocio/registo'}
-                style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+                style={{ color: 'var(--terra)', borderColor: 'var(--terra)', flex: 1, textAlign: 'center' }}
               >
                 {t('home.hero.tenhoNegocio')}
               </a>

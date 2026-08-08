@@ -39,6 +39,17 @@ async function estaAutenticado(): Promise<boolean> {
   return !!data.user
 }
 
+async function getVendedor(userId: string | null | undefined) {
+  if (!userId) return null
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('perfis')
+    .select('user_id, nome_exibicao, foto_url, localidade')
+    .eq('user_id', userId)
+    .maybeSingle()
+  return data
+}
+
 export default async function ProdutoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const produto = await getProduto(id)
@@ -50,23 +61,36 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
   const produtor = produto.produtores
   const cooperativa = await getCooperativaConfirmada(produtor?.user_id)
   const autenticado = await estaAutenticado()
+  const vendedor = produto.segunda_mao ? await getVendedor(produto.user_id) : null
 
   return (
     <section className="produto-detalhe">
       <div className="produto-detalhe-imagem">
         <GaleriaFotosProduto fotos={produto.fotos || []} titulo={produto.titulo} />
 
-        <FormularioEncomenda
-          produtoId={produto.id}
-          produtorId={produtor?.id || ''}
-          donoUserId={produtor?.user_id}
-          unidade={produto.unidade}
-          quantidadeDisponivel={produto.quantidade_disponivel}
-          aceitaDinheiro={produto.aceita_dinheiro}
-          aceitaBoletos={produto.aceita_boletos}
-          ehDoacao={produto.eh_doacao}
-          preco={produto.preco}
-        />
+        {produto.segunda_mao ? (
+          autenticado ? (
+            <a className="btn btn-primary" href={`/mensagens/${produto.user_id}`} style={{ display: 'block', textAlign: 'center' }}>
+              <T k="segmao.enviarMensagem" />
+            </a>
+          ) : (
+            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+              <a href="/login"><T k="pubp.iniciarSessaoContactarProdutor" /></a>
+            </p>
+          )
+        ) : (
+          <FormularioEncomenda
+            produtoId={produto.id}
+            produtorId={produtor?.id || ''}
+            donoUserId={produtor?.user_id}
+            unidade={produto.unidade}
+            quantidadeDisponivel={produto.quantidade_disponivel}
+            aceitaDinheiro={produto.aceita_dinheiro}
+            aceitaBoletos={produto.aceita_boletos}
+            ehDoacao={produto.eh_doacao}
+            preco={produto.preco}
+          />
+        )}
       </div>
 
       <div className="produto-detalhe-info">
@@ -118,53 +142,83 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
         <h2><T k="produtos.entregaRecolha" /></h2>
         <p>{produto.info_entrega || <T k="produtos.entregaCombinar" />}</p>
 
-        <div className="produtor-box">
-          <h2><T k="produtos.produtor" /></h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            {produtor?.foto_url && (
-              <img
-                src={produtor.foto_url}
-                alt={produtor?.nome_negocio || produtor?.nome || ''}
-                style={{ width: '3.5rem', height: '3.5rem', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
-              />
+        {produto.segunda_mao ? (
+          <div className="produtor-box">
+            <h2><T k="segmao.vendidoPor" /></h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              {vendedor?.foto_url && (
+                <img
+                  src={vendedor.foto_url}
+                  alt={vendedor.nome_exibicao || ''}
+                  style={{ width: '3.5rem', height: '3.5rem', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                />
+              )}
+              <p style={{ margin: 0 }}>
+                <strong>
+                  {autenticado && vendedor ? (
+                    <a href={`/utilizadores/${vendedor.user_id}`}>{vendedor.nome_exibicao}</a>
+                  ) : (
+                    vendedor?.nome_exibicao
+                  )}
+                </strong>
+              </p>
+            </div>
+            {vendedor?.localidade && <p>{vendedor.localidade}</p>}
+            {!autenticado && (
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                <a href="/login"><T k="pubp.iniciarSessaoContactarProdutor" /></a>
+              </p>
             )}
-            <p style={{ margin: 0 }}>
-              <strong>
-                {produtor?.id ? (
-                  <a href={`/produtores/${produtor.id}`}>{produtor?.nome_negocio || produtor?.nome}</a>
-                ) : (
-                  produtor?.nome_negocio || produtor?.nome
-                )}
-              </strong>
-            </p>
           </div>
-          <p>{produtor?.localidade}</p>
-          {cooperativa && (
-            <p style={{ fontSize: '0.85rem' }}>
-              <a href={`/produtos/cooperativa/${encodeURIComponent(cooperativa)}`} style={{ color: 'var(--verde-oliva)' }}>
-                <T k="coop.rotulo" />: {cooperativa}
-              </a>
-            </p>
-          )}
-          {autenticado ? (
-            <>
-              {produtor?.id && (
-                <a className="btn btn-secondary" href={`/produtores/${produtor.id}`}>
-                  <T k="produtos.verPerfil" />
-                </a>
+        ) : (
+          <div className="produtor-box">
+            <h2><T k="produtos.produtor" /></h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              {produtor?.foto_url && (
+                <img
+                  src={produtor.foto_url}
+                  alt={produtor?.nome_negocio || produtor?.nome || ''}
+                  style={{ width: '3.5rem', height: '3.5rem', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                />
               )}
-              {produtor?.telefone && (
-                <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
-                  <T k="produtos.ligar" />: {produtor.telefone}
+              <p style={{ margin: 0 }}>
+                <strong>
+                  {produtor?.id ? (
+                    <a href={`/produtores/${produtor.id}`}>{produtor?.nome_negocio || produtor?.nome}</a>
+                  ) : (
+                    produtor?.nome_negocio || produtor?.nome
+                  )}
+                </strong>
+              </p>
+            </div>
+            <p>{produtor?.localidade}</p>
+            {cooperativa && (
+              <p style={{ fontSize: '0.85rem' }}>
+                <a href={`/produtos/cooperativa/${encodeURIComponent(cooperativa)}`} style={{ color: 'var(--verde-oliva)' }}>
+                  <T k="coop.rotulo" />: {cooperativa}
                 </a>
-              )}
-            </>
-          ) : (
-            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-              <a href="/login"><T k="pubp.iniciarSessaoContactarProdutor" /></a>
-            </p>
-          )}
-        </div>
+              </p>
+            )}
+            {autenticado ? (
+              <>
+                {produtor?.id && (
+                  <a className="btn btn-secondary" href={`/produtores/${produtor.id}`}>
+                    <T k="produtos.verPerfil" />
+                  </a>
+                )}
+                {produtor?.telefone && (
+                  <a className="btn btn-primary" href={`tel:${produtor.telefone}`}>
+                    <T k="produtos.ligar" />: {produtor.telefone}
+                  </a>
+                )}
+              </>
+            ) : (
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                <a href="/login"><T k="pubp.iniciarSessaoContactarProdutor" /></a>
+              </p>
+            )}
+          </div>
+        )}
 
         <p className="aviso-legal">
           O pagamento e a entrega são combinados diretamente entre o produtor e o

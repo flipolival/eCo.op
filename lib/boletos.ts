@@ -80,7 +80,7 @@ export async function obterSaldoAtual(userId: string): Promise<number> {
       user_id: userId,
       tipo: 'depreciacao',
       valor: -valorPerdido,
-      descricao: `Depreciação de ${diasPassados} dia(s)`,
+      descricao: `Deterioração de ${diasPassados} dia(s)`,
       saldo_antes: carteira.saldo,
     })
   }

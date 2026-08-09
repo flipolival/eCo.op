@@ -393,7 +393,9 @@ export type TarefaJeira = {
 export type CandidaturaJeira = {
   id: string
   projeto_id: string
-  user_id: string
+  user_id: string | null
+  nome_convidado?: string | null
+  email_convidado?: string | null
   mensagem: string | null
   estado: string
   criado_em: string

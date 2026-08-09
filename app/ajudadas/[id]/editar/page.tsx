@@ -210,7 +210,11 @@ export default function EditarProjetoJeiraPage() {
           {candidaturas.map((c) => (
             <li key={c.id} className="forum-resposta">
               <p style={{ margin: 0, fontWeight: 600 }}>
-                <a href={`/utilizadores/${c.user_id}`}>{c.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
+                {c.user_id ? (
+                  <a href={`/utilizadores/${c.user_id}`}>{c.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
+                ) : (
+                  <>{c.nome_convidado} <span style={{ fontWeight: 400, color: 'var(--texto-suave)' }}>({t('jeira.candidatoConvidado')} — {c.email_convidado})</span></>
+                )}
               </p>
               {c.mensagem && <p style={{ margin: '0.3rem 0' }}>{c.mensagem}</p>}
               <p style={{ margin: '0.3rem 0', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>

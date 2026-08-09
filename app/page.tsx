@@ -133,7 +133,7 @@ export default function HomePage() {
 
       <section className="about">
         <h2>{t('home.about.titulo')}</h2>
-        <p>{t('home.about.p1')}</p>
+        <p>{t('home.about.intro')}</p>
         <a href="/sobre" className="btn btn-secondary">{t('home.saberMais')}</a>
       </section>
     </>

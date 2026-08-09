@@ -248,8 +248,9 @@ export default function BancoServicosPage() {
         <div>
           <h1>{t('banco.titulo')}</h1>
           <p>
-            Troca serviços por boletos — a moeda interna da comunidade. Todos os serviços
-            valem {VALOR_FIXO_HORA} boletos/hora. 1 boleto perde 1% do seu valor a cada 24h,
+            Ajuda e sê ajudada/o por outros membros da comunidade através da troca de
+            boletos — de boleias a todo o tipo de serviços. Todos os serviços valem{' '}
+            {VALOR_FIXO_HORA} boletos/hora. Os boletos perdem 1% do seu valor a cada 24h,
             para incentivar a troca em vez da acumulação.
           </p>
         </div>

@@ -1,3 +1,5 @@
+import { algumaPalavraCorresponde } from './pesquisa'
+
 export type CategoriaPesquisa = {
   valor: string
   nome: string
@@ -71,16 +73,14 @@ export const CATEGORIAS_PESQUISA: CategoriaPesquisa[] = [
 ]
 
 // Devolve as categorias cujo nome ou palavras-chave batem com o termo
-// escrito — não é inteligência artificial, é só correspondência simples
-// de texto, por isso mais do que uma categoria pode bater certo (ex:
-// "composto" aparece no Roteiro de Materiais e no Mercado).
+// escrito — não é inteligência artificial, é correspondência de texto
+// tolerante a plural/singular, masculino/feminino e pequenos erros de
+// escrita (ver lib/pesquisa.ts), por isso mais do que uma categoria pode
+// bater certo (ex: "composto" aparece no Roteiro de Materiais e no Mercado).
 export function categorizarPesquisa(termo: string): CategoriaPesquisa[] {
-  const termoNormalizado = termo.trim().toLowerCase()
-  if (!termoNormalizado) return []
+  if (!termo.trim()) return []
 
   return CATEGORIAS_PESQUISA.filter((categoria) =>
-    categoria.palavrasChave.some(
-      (palavra) => termoNormalizado.includes(palavra) || palavra.includes(termoNormalizado)
-    )
+    algumaPalavraCorresponde(termo, categoria.palavrasChave)
   )
 }

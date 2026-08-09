@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade, PontoMapa, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasComunidades } from '@/lib/comunidades'
-import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
+import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
 import {
   ESTADOS_JEIRA,
   RAMOS_JEIRA,
@@ -48,7 +48,7 @@ function JeiraConteudo() {
   const [prazo, setPrazo] = useState('')
   const [dataFim, setDataFim] = useState('')
   const [localizacao, setLocalizacao] = useState('')
-  const [regiao, setRegiao] = useState<PontoMapa[]>([])
+  const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
   const [comunidadeId, setComunidadeId] = useState('')
   const [erroForm, setErroForm] = useState('')
@@ -100,7 +100,7 @@ function JeiraConteudo() {
       prazo: prazo || null,
       dataFim: dataFim || null,
       localizacao,
-      regiao,
+      ponto,
       comunidadeId: comunidadeId || null,
     })
 
@@ -117,7 +117,7 @@ function JeiraConteudo() {
     setPrazo('')
     setDataFim('')
     setLocalizacao('')
-    setRegiao([])
+    setPonto(null)
     setEstado(ESTADOS_JEIRA[0].valor)
     setComunidadeId('')
     setMostrarForm(false)
@@ -203,9 +203,9 @@ function JeiraConteudo() {
           </div>
           <label>
             {t('jeira.localizacao')}
-            <DesenharRegiaoMapa
-              valorInicial={regiao}
-              onChange={setRegiao}
+            <SelecionarPontoMapa
+              valorInicial={ponto}
+              onChange={setPonto}
               localidade={localizacao}
               onLocalidadeChange={setLocalizacao}
             />

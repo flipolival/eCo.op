@@ -534,9 +534,12 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   gap: 0.5rem;
   margin-left: auto;
 }
-.produtos-botoes-topo .btn { white-space: nowrap; }
+.produtos-botoes-topo > .btn { white-space: nowrap; }
 .produtos-botoes-secundarios { display: flex; gap: 0.75rem; }
-.produtos-botoes-secundarios > a { flex: 1; }
+.produtos-botoes-secundarios > a { flex: 1; white-space: nowrap; }
+@media (max-width: 480px) {
+  .produtos-botoes-secundarios > a { white-space: normal; min-width: 0; }
+}
 
 .forum-categorias { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0; }
 .forum-categoria-badge {

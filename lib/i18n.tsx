@@ -375,7 +375,7 @@ const TRADUCOES: Traducoes = {
   'jeira.meusProjetos': { pt: 'As minhas ajudadas', en: 'My Ajudadas' },
   'jeira.projetosQueCriei': { pt: 'Ajudadas que criei', en: 'Ajudadas I created' },
   'jeira.aindaNaoCriaste': { pt: 'Ainda não criaste nenhuma ajudada.', en: "You haven't created any ajudada yet." },
-  'jeira.candidaturasQueFiz': { pt: 'Candidaturas que fiz', en: 'Applications I made' },
+  'jeira.candidaturasQueFiz': { pt: 'Candidatura que enviei', en: 'Application I sent' },
   'jeira.aindaNaoTeCandidataste': { pt: 'Ainda não te candidataste a nenhuma ajudada.', en: "You haven't applied to any ajudada yet." },
   'jeira.projeto': { pt: 'Ajudada', en: 'Ajudada' },
   'jeira.convite.titulo': { pt: 'Convidar para esta Ajudada', en: 'Invite to this Ajudada' },

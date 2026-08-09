@@ -172,24 +172,29 @@ export async function listarCandidaturasJeira(
     .order('criado_em', { ascending: true })
 
   let lista = (data as CandidaturaJeira[]) || []
-  const ids = [...new Set(lista.map((c) => c.user_id))]
+  const ids = [...new Set(lista.map((c) => c.user_id).filter((id): id is string => !!id))]
   if (ids.length > 0) {
     const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
     const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
-    lista = lista.map((c) => ({ ...c, perfis: mapa.get(c.user_id) }))
+    lista = lista.map((c) => ({ ...c, perfis: c.user_id ? mapa.get(c.user_id) : undefined }))
   }
   return lista
 }
 
 export async function candidatarJeira(
   supabase: SupabaseClient,
-  userId: string,
   projetoId: string,
-  mensagem: string
+  mensagem: string,
+  identidade: { userId: string } | { nomeConvidado: string; emailConvidado: string }
 ): Promise<{ erro?: string }> {
+  const dadosIdentidade =
+    'userId' in identidade
+      ? { user_id: identidade.userId }
+      : { user_id: null, nome_convidado: identidade.nomeConvidado.trim(), email_convidado: identidade.emailConvidado.trim() }
+
   const { error } = await supabase
     .from('jeira_candidaturas')
-    .insert({ projeto_id: projetoId, user_id: userId, mensagem: mensagem.trim() || null })
+    .insert({ projeto_id: projetoId, mensagem: mensagem.trim() || null, ...dadosIdentidade })
 
   if (error) {
     if (error.code === '23505') return { erro: 'Já te candidataste a este projeto.' }

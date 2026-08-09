@@ -88,7 +88,7 @@ function palavraCorresponde(consulta: string, alvo: string): boolean {
   if (alvo.includes(consulta) || consulta.includes(alvo)) return true
   // Tolerância a pequenos erros de escrita — quanto mais curta a palavra,
   // menor a margem, para não gerar demasiados falsos positivos.
-  const limite = consulta.length <= 6 ? 1 : 2
+  const limite = consulta.length <= 9 ? 1 : 2
   return distanciaLevenshtein(consulta, alvo) <= limite
 }
 
@@ -108,6 +108,30 @@ export function pesquisaCorresponde(termo: string, campos: (string | null | unde
   if (palavrasAlvo.length === 0) return false
 
   return palavrasConsulta.every((palavraConsulta) => {
+    const variantes = gerarVariantes(palavraConsulta)
+    return palavrasAlvo.some((palavraAlvo) =>
+      variantes.some((variante) => palavraCorresponde(variante, palavraAlvo))
+    )
+  })
+}
+
+/**
+ * Indica se pelo menos uma palavra do termo de pesquisa corresponde a
+ * pelo menos uma das palavras-chave dadas (tolerante a plural/singular,
+ * masculino/feminino e pequenos erros de escrita). Ao contrário de
+ * pesquisaCorresponde, não exige que todas as palavras do termo batam
+ * certo — serve para detetar a que categoria/assunto uma pesquisa geral
+ * pertence a partir de uma lista de palavras-chave representativas,
+ * onde nenhuma palavra-chave sozinha cobre tudo o que o utilizador pode escrever.
+ */
+export function algumaPalavraCorresponde(termo: string, palavrasChave: string[]): boolean {
+  const palavrasConsulta = tokenizar(termo)
+  if (palavrasConsulta.length === 0) return false
+
+  const palavrasAlvo = tokenizar(palavrasChave.join(' '))
+  if (palavrasAlvo.length === 0) return false
+
+  return palavrasConsulta.some((palavraConsulta) => {
     const variantes = gerarVariantes(palavraConsulta)
     return palavrasAlvo.some((palavraAlvo) =>
       variantes.some((variante) => palavraCorresponde(variante, palavraAlvo))

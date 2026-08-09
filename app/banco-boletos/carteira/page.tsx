@@ -95,7 +95,7 @@ export default function CarteiraBoletosPage() {
         <p style={{ margin: 0, fontSize: '2rem', fontWeight: 700, color: 'var(--terra)' }}>
           {saldo?.toFixed(2)} {t('cart.boletos')}
         </p>
-        <p style={{ fontSize: '0.8rem', color: 'var(--texto-suave)' }}>
+        <p style={{ fontSize: '0.8rem', color: 'var(--texto-suave)', whiteSpace: 'pre-line' }}>
           {t('cart.avisoDepreciacao')}
         </p>
         <CestoBoletos diasSemUso={diasSemUso} />

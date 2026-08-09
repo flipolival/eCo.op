@@ -9,6 +9,7 @@ import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
+import { pesquisaCorresponde } from '@/lib/pesquisa'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -41,16 +42,6 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
     query = query.in('id', idsComCategoria)
   }
 
-  // Pesquisa por palavra-chave no título ou na descrição do produto.
-  // Usa-se ilike (case-insensitive) e escapam-se os caracteres especiais
-  // do PostgREST (%, ,) para evitar quebrar a query com input do utilizador.
-  if (pesquisa) {
-    const termo = pesquisa.trim().replace(/[%,]/g, ' ').replace(/\s+/g, ' ')
-    if (termo) {
-      query = query.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%`)
-    }
-  }
-
   // Filtro de preço máx. — visível para todos os utilizadores na interface.
   if (precoMax) {
     const valor = parseFloat(precoMax)
@@ -72,6 +63,13 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
     ...p,
     categorias: (p.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
   }))
+
+  // Pesquisa por palavra-chave no título ou na descrição do produto,
+  // aplicada em JavaScript (em vez de ilike na base de dados) para
+  // tolerar plural/singular, masculino/feminino e pequenos erros de escrita.
+  if (pesquisa) {
+    produtos = produtos.filter((p) => pesquisaCorresponde(pesquisa, [p.titulo, p.descricao]))
+  }
 
   // Filtro de localidade é aplicado aqui porque está numa tabela relacionada
   // (produtores), e faz-se uma comparação parcial e sem distinguir maiúsculas/minúsculas.
@@ -133,63 +131,71 @@ async function getCategorias(): Promise<ForumCategoria[]> {
 // mostra os dois lado a lado na interface.
 async function getMateriaisRelacionados(pesquisa?: string): Promise<MaterialCircular[]> {
   const supabase = await createClient()
-  let query = supabase.from('materiais_circulares').select('*').eq('ativo', true)
+  const query = supabase
+    .from('materiais_circulares')
+    .select('*')
+    .eq('ativo', true)
+    .order('criado_em', { ascending: false })
+    .limit(pesquisa ? 200 : 24)
 
-  if (pesquisa) {
-    const termo = pesquisa.trim().replace(/[%,]/g, ' ').replace(/\s+/g, ' ')
-    if (termo) {
-      query = query.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%`)
-    }
-  }
-
-  const { data, error } = await query.order('criado_em', { ascending: false }).limit(24)
+  const { data, error } = await query
   if (error) {
     console.error(error)
     return []
   }
-  return (data as unknown as MaterialCircular[]) || []
+  let materiais = (data as unknown as MaterialCircular[]) || []
+  // Filtro em JavaScript (em vez de ilike na base de dados) para tolerar
+  // plural/singular, masculino/feminino e pequenos erros de escrita.
+  if (pesquisa) {
+    materiais = materiais.filter((m) => pesquisaCorresponde(pesquisa, [m.titulo, m.descricao])).slice(0, 24)
+  }
+  return materiais
 }
 
 // Itens da Biblioteca de Coisas relacionados com a pesquisa do Mercado (ou,
 // sem pesquisa, os mais recentes) — mesma lógica que os materiais do Roteiro.
 async function getItensBibliotecaRelacionados(pesquisa?: string): Promise<ItemBiblioteca[]> {
   const supabase = await createClient()
-  let query = supabase.from('biblioteca_itens').select('*').eq('disponivel', true)
+  const query = supabase
+    .from('biblioteca_itens')
+    .select('*')
+    .eq('disponivel', true)
+    .order('criado_em', { ascending: false })
+    .limit(pesquisa ? 200 : 24)
 
-  if (pesquisa) {
-    const termo = pesquisa.trim().replace(/[%,]/g, ' ').replace(/\s+/g, ' ')
-    if (termo) {
-      query = query.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%`)
-    }
-  }
-
-  const { data, error } = await query.order('criado_em', { ascending: false }).limit(24)
+  const { data, error } = await query
   if (error) {
     console.error(error)
     return []
   }
-  return (data as unknown as ItemBiblioteca[]) || []
+  let itens = (data as unknown as ItemBiblioteca[]) || []
+  if (pesquisa) {
+    itens = itens.filter((i) => pesquisaCorresponde(pesquisa, [i.titulo, i.descricao])).slice(0, 24)
+  }
+  return itens
 }
 
 // Serviços do Banco de Serviços relacionados com a pesquisa do Mercado (ou,
 // sem pesquisa, os mais recentes) — mesma lógica que os materiais do Roteiro.
 async function getServicosBancoRelacionados(pesquisa?: string): Promise<ServicoBoleto[]> {
   const supabase = await createClient()
-  let query = supabase.from('boletos_servicos').select('*').eq('ativo', true)
+  const query = supabase
+    .from('boletos_servicos')
+    .select('*')
+    .eq('ativo', true)
+    .order('criado_em', { ascending: false })
+    .limit(pesquisa ? 200 : 24)
 
-  if (pesquisa) {
-    const termo = pesquisa.trim().replace(/[%,]/g, ' ').replace(/\s+/g, ' ')
-    if (termo) {
-      query = query.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%`)
-    }
-  }
-
-  const { data, error } = await query.order('criado_em', { ascending: false }).limit(24)
+  const { data, error } = await query
   if (error) {
     console.error(error)
     return []
   }
-  return (data as unknown as ServicoBoleto[]) || []
+  let servicos = (data as unknown as ServicoBoleto[]) || []
+  if (pesquisa) {
+    servicos = servicos.filter((s) => pesquisaCorresponde(pesquisa, [s.titulo, s.descricao])).slice(0, 24)
+  }
+  return servicos
 }
 
 export default async function ProdutosPage({

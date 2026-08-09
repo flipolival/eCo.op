@@ -1204,7 +1204,7 @@ const TRADUCOES: Traducoes = {
   'cart.recebido': { pt: 'Recebido', en: 'Received' },
   'cart.pago': { pt: 'Pago', en: 'Paid' },
   'cart.bonusInicial': { pt: 'Bónus de boas-vindas', en: 'Welcome bonus' },
-  'cart.depreciacao': { pt: 'Depreciação', en: 'Depreciation' },
+  'cart.depreciacao': { pt: 'Deterioração', en: 'Deterioration' },
 
   // Componente: desenhar região no mapa
   'drm.erroCarregarMapa': { pt: 'Não foi possível carregar o mapa.', en: 'Could not load the map.' },

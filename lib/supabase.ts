@@ -378,6 +378,7 @@ export type ProjetoJeira = {
   prazo: string | null
   data_fim: string | null
   localizacao: string | null
+  regiao?: PontoMapa[] | null
   estado: string
   criado_em: string
   perfis?: Perfil

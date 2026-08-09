@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { CandidaturaJeira, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
+import type { CandidaturaJeira, PontoMapa, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
 
 export const RAMOS_JEIRA = [
   { valor: 'alimentacao', nome: 'Alimentação', emoji: '🌾' },
@@ -89,6 +89,7 @@ export async function criarProjetoJeira(
     prazo: string | null
     dataFim: string | null
     localizacao: string
+    regiao: PontoMapa[]
     comunidadeId: string | null
   }
 ): Promise<{ projeto?: ProjetoJeira; erro?: string }> {
@@ -104,6 +105,7 @@ export async function criarProjetoJeira(
       prazo: dados.prazo || null,
       data_fim: dados.prazo ? dados.dataFim || null : null,
       localizacao: dados.localizacao.trim() || null,
+      regiao: dados.regiao.length >= 3 ? dados.regiao : null,
     })
     .select('*')
     .single()
@@ -123,6 +125,7 @@ export async function atualizarProjetoJeira(
     prazo: string | null
     dataFim: string | null
     localizacao: string
+    regiao: PontoMapa[]
     estado: string
   }
 ): Promise<{ erro?: string }> {
@@ -136,6 +139,7 @@ export async function atualizarProjetoJeira(
       prazo: dados.prazo || null,
       data_fim: dados.prazo ? dados.dataFim || null : null,
       localizacao: dados.localizacao.trim() || null,
+      regiao: dados.regiao.length >= 3 ? dados.regiao : null,
       estado: dados.estado,
     })
     .eq('id', projetoId)

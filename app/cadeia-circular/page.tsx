@@ -285,10 +285,22 @@ export default function CadeiaCircularPage() {
             a fechar o ciclo da economia circular.
           </p>
         </div>
-        <div className="botoes-acao-coluna">
-          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-            {mostrarForm ? t('roteiro.cancelar') : t('roteiro.publicar')}
-          </button>
+      </div>
+
+      <div className="produtos-botoes-topo">
+        <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+          {mostrarForm ? t('roteiro.cancelar') : t('roteiro.publicar')}
+        </button>
+        <div className="produtos-botoes-secundarios">
+          {userId && (
+            <a
+              href="/cadeia-circular/painel"
+              className="btn btn-secondary"
+              style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
+            >
+              {t('prod.painel')}
+            </a>
+          )}
           <a
             href="/cadeia-circular/pedidos"
             className="btn btn-secondary"
@@ -296,25 +308,16 @@ export default function CadeiaCircularPage() {
           >
             {t('qp.pedidosComunidade')}
           </a>
-          {userId && (
-            <>
-              <a
-                href="/cadeia-circular/painel"
-                className="btn btn-secondary"
-                style={{ marginTop: '0.6rem', borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
-              >
-                {t('prod.painel')}
-              </a>
-              <a
-                href="/cadeia-circular/mapa"
-                className="btn btn-secondary"
-                style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
-              >
-                {t('roteiro.verMapaRotas')}
-              </a>
-            </>
-          )}
         </div>
+        {userId && (
+          <a
+            href="/cadeia-circular/mapa"
+            className="btn btn-secondary"
+            style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
+          >
+            {t('roteiro.verMapaRotas')}
+          </a>
+        )}
       </div>
 
       {mostrarForm && (

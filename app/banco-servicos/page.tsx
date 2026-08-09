@@ -284,7 +284,7 @@ export default function BancoServicosPage() {
 
   return (
     <section className="produtos-page">
-      <div className="forum-header" style={{ alignItems: 'center' }}>
+      <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('banco.titulo')}</h1>
           <p>
@@ -302,7 +302,7 @@ export default function BancoServicosPage() {
               <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
                 {saldo?.toFixed(2)} boletos
               </p>
-              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver carteira e histórico</a>
+              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</a>
             </div>
           </div>
         )}

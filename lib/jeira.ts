@@ -4,7 +4,7 @@ import type { CandidaturaJeira, ProjetoJeira, TarefaJeira } from '@/lib/supabase
 export const RAMOS_JEIRA = [
   { valor: 'alimentacao', nome: 'Alimentação', emoji: '🌾' },
   { valor: 'agua', nome: 'Água', emoji: '💧' },
-  { valor: 'habitacao', nome: 'Habitação', emoji: '🏠' },
+  { valor: 'habitacao', nome: 'Construção e Habitação', emoji: '🏠' },
   { valor: 'saude', nome: 'Saúde', emoji: '🩺' },
   { valor: 'educacao', nome: 'Educação', emoji: '📚' },
   { valor: 'energia', nome: 'Energia', emoji: '⚡' },
@@ -30,6 +30,15 @@ export function emojiDoRamo(valor: string): string {
 
 export function nomeDoEstado(valor: string): string {
   return ESTADOS_JEIRA.find((e) => e.valor === valor)?.nome || valor
+}
+
+// Mostra a data de uma ajudada, com o intervalo completo quando dura
+// vários dias (prazo = data de início, data_fim = data de fim opcional).
+export function intervaloDatas(prazo: string, dataFim: string | null): string {
+  const inicio = new Date(prazo).toLocaleDateString('pt-PT')
+  if (!dataFim || dataFim === prazo) return inicio
+  const fim = new Date(dataFim).toLocaleDateString('pt-PT')
+  return `${inicio} — ${fim}`
 }
 
 type FiltrosProjetos = {
@@ -78,6 +87,8 @@ export async function criarProjetoJeira(
     ramo: string
     vagas: number
     prazo: string | null
+    dataFim: string | null
+    localizacao: string
     comunidadeId: string | null
   }
 ): Promise<{ projeto?: ProjetoJeira; erro?: string }> {
@@ -91,6 +102,8 @@ export async function criarProjetoJeira(
       ramo: dados.ramo,
       vagas: dados.vagas,
       prazo: dados.prazo || null,
+      data_fim: dados.prazo ? dados.dataFim || null : null,
+      localizacao: dados.localizacao.trim() || null,
     })
     .select('*')
     .single()
@@ -102,7 +115,16 @@ export async function criarProjetoJeira(
 export async function atualizarProjetoJeira(
   supabase: SupabaseClient,
   projetoId: string,
-  dados: { titulo: string; descricao: string; ramo: string; vagas: number; prazo: string | null; estado: string }
+  dados: {
+    titulo: string
+    descricao: string
+    ramo: string
+    vagas: number
+    prazo: string | null
+    dataFim: string | null
+    localizacao: string
+    estado: string
+  }
 ): Promise<{ erro?: string }> {
   const { error } = await supabase
     .from('jeira_projetos')
@@ -112,6 +134,8 @@ export async function atualizarProjetoJeira(
       ramo: dados.ramo,
       vagas: dados.vagas,
       prazo: dados.prazo || null,
+      data_fim: dados.prazo ? dados.dataFim || null : null,
+      localizacao: dados.localizacao.trim() || null,
       estado: dados.estado,
     })
     .eq('id', projetoId)

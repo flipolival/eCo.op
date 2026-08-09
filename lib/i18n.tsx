@@ -1002,7 +1002,7 @@ const TRADUCOES: Traducoes = {
   // Banco de Serviços — trocas
   'bst.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'bst.titulo': { pt: 'As minhas trocas', en: 'My exchanges' },
-  'bst.pedidosRecebidos': { pt: 'Pedidos recebidos (és o prestador)', en: "Received requests (you're the provider)" },
+  'bst.pedidosRecebidos': { pt: 'Pedidos recebidos', en: 'Received requests' },
   'bst.aindaNaoRecebeste': { pt: 'Ainda não recebeste nenhum pedido.', en: "You haven't received any requests yet." },
   'bst.de': { pt: 'De', en: 'From' },
   'bst.utilizador': { pt: 'Utilizador', en: 'User' },
@@ -1010,7 +1010,7 @@ const TRADUCOES: Traducoes = {
   'bst.recusar': { pt: 'Recusar', en: 'Decline' },
   'bst.marcarConcluida': { pt: 'Marcar como concluída', en: 'Mark as completed' },
   'bst.aguardaRececao': { pt: 'A aguardar confirmação de receção por parte de quem pediu.', en: 'Awaiting receipt confirmation from the requester.' },
-  'bst.pedidosFeitos': { pt: 'Pedidos que fizeste', en: 'Requests you made' },
+  'bst.pedidosFeitos': { pt: 'Os meus pedidos', en: 'My requests' },
   'bst.aindaNaoPediste': { pt: 'Ainda não pediste nenhuma troca.', en: "You haven't requested any exchange yet." },
   'bst.confirmarRecebi': { pt: 'Confirmar que recebi o serviço', en: 'Confirm I received the service' },
   'bst.cancelar': { pt: 'Cancelar', en: 'Cancel' },
@@ -1051,7 +1051,7 @@ const TRADUCOES: Traducoes = {
   // Roteiro de Materiais — trocas
   'rmt.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'rmt.titulo': { pt: 'As minhas trocas', en: 'My exchanges' },
-  'rmt.pedidosRecebidos': { pt: 'Pedidos recebidos (és quem publicou)', en: "Received requests (you're the poster)" },
+  'rmt.pedidosRecebidos': { pt: 'Pedidos recebidos', en: 'Received requests' },
   'rmt.aindaNaoRecebeste': { pt: 'Ainda não recebeste nenhum pedido.', en: "You haven't received any requests yet." },
   'rmt.de': { pt: 'De', en: 'From' },
   'rmt.utilizador': { pt: 'Utilizador', en: 'User' },

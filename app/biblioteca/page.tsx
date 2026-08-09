@@ -259,18 +259,9 @@ export default function BibliotecaPage() {
 
       <div className="botoes-acao-topo">
         <div className="botoes-acao-coluna">
-          <div className="botoes-acao-grupo">
-            <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-              {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
-            </button>
-            <button
-              className="btn btn-secondary"
-              style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-              onClick={() => setMostrarPedido(!mostrarPedido)}
-            >
-              {mostrarPedido ? t('bib.cancelar') : t('bib.pedirAlgo')}
-            </button>
-          </div>
+          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+            {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
+          </button>
           <a
             href="/biblioteca/pedidos"
             className="btn btn-secondary"
@@ -293,21 +284,6 @@ export default function BibliotecaPage() {
           </div>
         )}
       </div>
-
-      <QuadroPedidos
-        variant="formulario"
-        tabela="pedidos_biblioteca"
-        categorias={categorias}
-        userId={userId}
-        aberto={mostrarPedido}
-        onFecharForm={() => setMostrarPedido(false)}
-        onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
-        tipoNotificacao="resposta_pedido_biblioteca"
-        linkNotificacao="/biblioteca"
-        placeholderTitulo={t('qp.placeholderPedidoBiblioteca')}
-        tabelaCategorias="categorias_biblioteca"
-        onCategoriaCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
-      />
 
       {mostrarForm && (
         <form onSubmit={publicarItem} className="form dashboard-novo-produto">
@@ -408,7 +384,38 @@ export default function BibliotecaPage() {
             <h2 style={{ marginTop: '1rem' }}>{t('bib.disponiveis')}</h2>
 
             {lista.length === 0 && (
-              <p className="empty-state">Ainda não há itens publicados nesta categoria.</p>
+              pesquisa.trim() ? (
+                <div className="empty-state">
+                  <p>{t('qp.naoEncontramos')} &ldquo;{pesquisa}&rdquo;.</p>
+                  {!mostrarPedido ? (
+                    <button
+                      className="btn btn-secondary"
+                      style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+                      onClick={() => setMostrarPedido(true)}
+                    >
+                      {t('qp.pedirIstoComunidade')}
+                    </button>
+                  ) : (
+                    <QuadroPedidos
+                      variant="formulario"
+                      tabela="pedidos_biblioteca"
+                      categorias={categorias}
+                      userId={userId}
+                      aberto={mostrarPedido}
+                      onFecharForm={() => setMostrarPedido(false)}
+                      onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
+                      tipoNotificacao="resposta_pedido_biblioteca"
+                      linkNotificacao="/biblioteca"
+                      placeholderTitulo={t('qp.placeholderPedidoBiblioteca')}
+                      tabelaCategorias="categorias_biblioteca"
+                      onCategoriaCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
+                      tituloInicial={pesquisa}
+                    />
+                  )}
+                </div>
+              ) : (
+                <p className="empty-state">Ainda não há itens publicados nesta categoria.</p>
+              )
             )}
 
             <div className="produtos-grid">

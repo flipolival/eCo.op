@@ -680,7 +680,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 
   .bottom-nav { display: flex; }
   main { padding-bottom: 5.5rem; padding-top: 0.25rem; }
-  .hero { padding: 0.25rem 1rem 2rem; }
+  .hero { padding: 2.5rem 1rem 2rem; }
 }
 
 .bottom-nav {

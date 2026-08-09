@@ -1181,10 +1181,13 @@ const TRADUCOES: Traducoes = {
 
   // Carteira de Boletos
   'cart.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
-  'cart.titulo': { pt: 'A minha carteira', en: 'My wallet' },
+  'cart.titulo': { pt: 'O meu cesto', en: 'My basket' },
   'cart.saldoAtual': { pt: 'Saldo atual', en: 'Current balance' },
   'cart.boletos': { pt: 'boletos', en: 'boletos' },
-  'cart.avisoDepreciacao': { pt: 'Perde 1% de valor a cada 24h — usa os teus boletos!', en: 'Loses 1% of value every 24h — use your boletos!' },
+  'cart.avisoDepreciacao': {
+    pt: 'Todos os membros começam com 100 boletos.\nAtenção: eles deterioram-se rapidamente, perdendo 1% de valor a cada 24h. Usa os teus boletos!',
+    en: 'All members start with 100 boletos.\nHeads up: they deteriorate quickly, losing 1% of their value every 24h. Use your boletos!',
+  },
   'cart.historico': { pt: 'Histórico', en: 'History' },
   'cart.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'cart.placeholderPesquisa': { pt: 'Ex: troca, empréstimo, encomenda...', en: 'E.g.: exchange, loan, order...' },

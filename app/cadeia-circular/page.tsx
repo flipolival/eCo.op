@@ -289,7 +289,7 @@ export default function CadeiaCircularPage() {
 
       <div className="produtos-botoes-topo">
         <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-          {mostrarForm ? t('roteiro.cancelar') : t('roteiro.publicar')}
+          {mostrarForm ? t('roteiro.cancelar') : t('roteiro.adicionarMaterial')}
         </button>
         <div className="produtos-botoes-secundarios">
           {userId && (
@@ -484,7 +484,7 @@ export default function CadeiaCircularPage() {
           />
 
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
-            {aPublicar ? t('roteiro.aPublicar') : t('roteiro.publicar')}
+            {aPublicar ? t('roteiro.aPublicar') : t('roteiro.publicarMaterial')}
           </button>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         </form>
@@ -492,15 +492,17 @@ export default function CadeiaCircularPage() {
 
       <h2 style={{ marginTop: '2rem' }}>{t('roteiro.disponiveis')}</h2>
 
-      <label style={{ display: 'block', maxWidth: '360px', marginBottom: '1rem' }}>
-        {t('roteiro.pesquisar')}
-        <input
-          type="text"
-          value={pesquisa}
-          onChange={(e) => setPesquisa(e.target.value)}
-          placeholder="Ex: madeira, têxtil..."
-        />
-      </label>
+      <div className="form" style={{ maxWidth: '560px', marginTop: 0, marginBottom: '1rem' }}>
+        <label>
+          {t('roteiro.pesquisar')}
+          <input
+            type="text"
+            value={pesquisa}
+            onChange={(e) => setPesquisa(e.target.value)}
+            placeholder="Ex: madeira, têxtil..."
+          />
+        </label>
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '1.5rem' }}>
         <button

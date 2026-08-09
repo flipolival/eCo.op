@@ -494,10 +494,13 @@ export default function DashboardProdutorPage() {
                     tabela="categorias"
                     colunaValor="slug"
                     pequeno
-                    onCriada={async () => {
+                    onCriada={async (categoria) => {
                       const supabase = createClient()
                       const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
                       setCategorias((listaCategorias as Categoria[]) || [])
+                      if (categoria.id) {
+                        setEdCategoriasSelecionadas((atuais) => [...atuais, categoria.id!])
+                      }
                     }}
                   />
                   <label>

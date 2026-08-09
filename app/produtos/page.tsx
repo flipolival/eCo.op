@@ -115,7 +115,14 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
 async function getCategorias(): Promise<ForumCategoria[]> {
   const supabase = await createClient()
   const { data } = await supabase.from('categorias').select('*').order('nome')
-  return (data as unknown as ForumCategoria[]) || []
+  const categorias = (data as unknown as ForumCategoria[]) || []
+  return [...categorias].sort((a, b) => {
+    const aEhOutros = a.nome.toLowerCase().startsWith('outro')
+    const bEhOutros = b.nome.toLowerCase().startsWith('outro')
+    if (aEhOutros && !bEhOutros) return 1
+    if (!aEhOutros && bEhOutros) return -1
+    return 0
+  })
 }
 
 // Materiais do Roteiro de Materiais relacionados com a pesquisa do Mercado

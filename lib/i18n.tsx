@@ -692,6 +692,7 @@ const TRADUCOES: Traducoes = {
 
   // Painel de produtor
   'prod.painel': { pt: 'O meu painel', en: 'My dashboard' },
+  'painel.tituloPagina': { pt: 'O meu painel', en: 'My dashboard' },
   'prod.notificacoes': { pt: 'Notificações', en: 'Notifications' },
   'prod.adicionarProduto': { pt: 'Adicionar produto/serviço', en: 'Add product/service' },
   'prod.tituloProduto': { pt: 'Título', en: 'Title' },

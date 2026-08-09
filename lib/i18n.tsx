@@ -360,7 +360,6 @@ const TRADUCOES: Traducoes = {
   'jeira.recusar': { pt: 'Recusar', en: 'Decline' },
   'jeira.verProjeto': { pt: 'Ver projeto', en: 'View project' },
   'jeira.meusProjetos': { pt: 'Os meus projetos de voluntariado', en: 'My volunteering projects' },
-  'jeira.voltar': { pt: 'Voltar à Jeira', en: 'Back to Jeira' },
   'jeira.projetosQueCriei': { pt: 'Projetos que criei', en: 'Projects I created' },
   'jeira.aindaNaoCriaste': { pt: 'Ainda não criaste nenhum projeto.', en: "You haven't created any project yet." },
   'jeira.candidaturasQueFiz': { pt: 'Candidaturas que fiz', en: 'Applications I made' },
@@ -388,7 +387,13 @@ const TRADUCOES: Traducoes = {
   },
   'jeira.iniciarSessao': { pt: 'Iniciar sessão', en: 'Sign in' },
   'jeira.candidatoConvidado': { pt: 'Convidado', en: 'Guest' },
-  'jeira.calendarioPessoal': { pt: 'O meu calendário de Ajudadas', en: 'My Ajudadas calendar' },
+  'jeira.calendarioPessoal': { pt: 'As minhas ajudadas', en: 'My Ajudadas' },
+  'jeira.verCalendario': { pt: 'Ver calendário', en: 'View calendar' },
+  'jeira.calendario.tituloPagina': { pt: 'Calendário de Ajudadas', en: 'Ajudadas calendar' },
+  'jeira.calendario.mesAnterior': { pt: '← Mês anterior', en: '← Previous month' },
+  'jeira.calendario.mesSeguinte': { pt: 'Mês seguinte →', en: 'Next month →' },
+  'jeira.calendario.hoje': { pt: 'Hoje', en: 'Today' },
+  'jeira.calendario.semData': { pt: 'Ajudadas sem data definida', en: 'Ajudadas without a set date' },
 
   // Economia Comunitária
   'econ.titulo': { pt: 'Economia Comunitária', en: 'Community Economy' },

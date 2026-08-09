@@ -40,7 +40,7 @@ export default function MeusProjetosJeiraPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('jeira.calendarioPessoal')}</h1>
-        <a href="/ajudadas" className="btn btn-secondary">{t('jeira.voltar')}</a>
+        <a href="/ajudadas/calendario" className="btn btn-secondary">{t('jeira.verCalendario')}</a>
       </div>
 
       <h2>{t('jeira.projetosQueCriei')}</h2>

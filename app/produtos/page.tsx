@@ -205,6 +205,13 @@ export default async function ProdutosPage({
         )}
       </form>
 
+      <SeparadorMercadoRoteiro
+        produtos={produtos}
+        temFiltros={!!(categoriaId || localidade || pesquisa || precoMax)}
+        termoPesquisa={pesquisa}
+        materiais={materiaisRelacionados}
+      />
+
       {pesquisa && materiaisRelacionados.length > 0 && (
         <div className="produtor-box" style={{ margin: '1.5rem 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
@@ -214,13 +221,6 @@ export default async function ProdutosPage({
           <a href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</a>
         </div>
       )}
-
-      <SeparadorMercadoRoteiro
-        produtos={produtos}
-        temFiltros={!!(categoriaId || localidade || pesquisa || precoMax)}
-        termoPesquisa={pesquisa}
-        materiais={materiaisRelacionados}
-      />
     </section>
   )
 }

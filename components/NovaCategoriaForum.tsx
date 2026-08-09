@@ -23,8 +23,7 @@ export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria
   const [erro, setErro] = useState('')
   const router = useRouter()
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  async function handleSubmit() {
     setErro('')
 
     if (!nome.trim()) {
@@ -86,8 +85,12 @@ export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
+    // Nota: propositadamente um <div>, não um <form> — este componente é
+    // sempre usado dentro do formulário maior da página (criar tópico), e
+    // um <form> aninhado dentro de outro é HTML inválido: o evento de
+    // submit propaga para o formulário exterior e dispara os dois
+    // onSubmit no mesmo clique.
+    <div
       className="form"
       style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}
     >
@@ -97,6 +100,12 @@ export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria
           type="text"
           value={nome}
           onChange={(e) => setNome(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              handleSubmit()
+            }
+          }}
           placeholder={t('ncf.placeholderNome')}
           required
         />
@@ -107,10 +116,16 @@ export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria
           type="text"
           value={descricao}
           onChange={(e) => setDescricao(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              handleSubmit()
+            }
+          }}
           placeholder={t('ncf.placeholderDescricao')}
         />
       </label>
-      <button type="submit" className="btn btn-primary" disabled={aEnviar}>
+      <button type="button" className="btn btn-primary" disabled={aEnviar} onClick={handleSubmit}>
         {aEnviar ? t('ncg.aCriar') : t('ncg.criarCategoria')}
       </button>
       <button type="button" className="btn btn-secondary" onClick={() => setAberto(false)}>
@@ -119,6 +134,6 @@ export default function NovaCategoriaForum({ onCriada }: { onCriada?: (categoria
       {erro && (
         <p className="form-mensagem form-mensagem--erro" style={{ flexBasis: '100%' }}>{erro}</p>
       )}
-    </form>
+    </div>
   )
 }

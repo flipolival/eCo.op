@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { ProjetoJeira, TarefaJeira } from '@/lib/supabase'
-import { candidatarJeira, listarTarefasJeira, nomeDoEstado, nomeDoRamo, obterProjetoJeira } from '@/lib/jeira'
+import { candidatarJeira, intervaloDatas, listarTarefasJeira, nomeDoEstado, nomeDoRamo, obterProjetoJeira } from '@/lib/jeira'
 import { baixarICS, gerarConteudoICS, linkGoogleCalendar } from '@/lib/calendario'
 
 export default function ProjetoJeiraDetalhePage() {
@@ -98,7 +98,10 @@ export default function ProjetoJeiraDetalhePage() {
       <p className="produto-quantidade">{t('jeira.estado')}: {nomeDoEstado(projeto.estado)}</p>
       <p className="produto-quantidade">{t('jeira.vagas')}: {projeto.vagas}</p>
       {projeto.prazo && (
-        <p className="produto-quantidade">{t('jeira.prazo')}: {new Date(projeto.prazo).toLocaleDateString('pt-PT')}</p>
+        <p className="produto-quantidade">{t('jeira.prazo')}: {intervaloDatas(projeto.prazo, projeto.data_fim)}</p>
+      )}
+      {projeto.localizacao && (
+        <p className="produto-local">📍 {projeto.localizacao}</p>
       )}
       {projeto.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{projeto.descricao}</p>}
 
@@ -119,7 +122,8 @@ export default function ProjetoJeiraDetalhePage() {
                 projeto.titulo,
                 projeto.descricao || '',
                 projeto.prazo,
-                typeof window !== 'undefined' ? window.location.href : undefined
+                typeof window !== 'undefined' ? window.location.href : undefined,
+                projeto.data_fim
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -138,7 +142,8 @@ export default function ProjetoJeiraDetalhePage() {
                     projeto.descricao || '',
                     projeto.prazo!,
                     projeto.id,
-                    typeof window !== 'undefined' ? window.location.href : undefined
+                    typeof window !== 'undefined' ? window.location.href : undefined,
+                    projeto.data_fim
                   )
                 )
               }

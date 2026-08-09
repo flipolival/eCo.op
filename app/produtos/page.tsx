@@ -224,7 +224,13 @@ export default async function ProdutosPage({
         <div className="produtos-botoes-topo">
           <BotaoAdicionarProduto />
           <div className="produtos-botoes-secundarios">
-            <a href="/produtos/pedidos" className="btn btn-secondary"><T k="produtos.pedidos" /></a>
+            <a
+              href="/produtos/pedidos"
+              className="btn btn-secondary"
+              style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+            >
+              <T k="produtos.pedidos" />
+            </a>
             <BotaoMeuPainel />
           </div>
         </div>
@@ -270,7 +276,7 @@ export default async function ProdutosPage({
               ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span> para &ldquo;{pesquisa}&rdquo;</>
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span></>}
           </p>
-          <GrelhaMateriaisRoteiro materiais={materiaisRelacionados.slice(0, 4)} />
+          <GrelhaMateriaisRoteiro materiais={materiaisRelacionados.slice(0, 3)} />
           <a href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</a>
         </div>
       )}
@@ -282,7 +288,7 @@ export default async function ProdutosPage({
               ? <>🔄 Também encontrámos na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span> para &ldquo;{pesquisa}&rdquo;</>
               : <>🔄 Também na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span></>}
           </p>
-          <GrelhaItensBiblioteca itens={itensBibliotecaRelacionados.slice(0, 4)} />
+          <GrelhaItensBiblioteca itens={itensBibliotecaRelacionados.slice(0, 3)} />
           <a href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</a>
         </div>
       )}
@@ -294,7 +300,7 @@ export default async function ProdutosPage({
               ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span> para &ldquo;{pesquisa}&rdquo;</>
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span></>}
           </p>
-          <GrelhaServicosBanco servicos={servicosBancoRelacionados.slice(0, 4)} />
+          <GrelhaServicosBanco servicos={servicosBancoRelacionados.slice(0, 3)} />
           <a href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</a>
         </div>
       )}

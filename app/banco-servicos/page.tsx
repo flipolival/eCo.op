@@ -327,7 +327,7 @@ export default function BancoServicosPage() {
             className="btn btn-secondary"
             style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
           >
-            {t('qp.pedidosComunidade')}
+            {t('qp.pedidos')}
           </a>
         </div>
       </div>

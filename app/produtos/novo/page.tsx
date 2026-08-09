@@ -417,7 +417,7 @@ export default function NovoProdutoPage() {
                 tabela="categorias"
                 colunaValor="slug"
                 pequeno
-                onCriada={async () => {
+                onCriada={async (categoria) => {
                   const supabase = createClient()
                   const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
                   const categoriasOrdenadas = [...((listaCategorias as Categoria[]) || [])].sort((a, b) => {
@@ -428,6 +428,9 @@ export default function NovoProdutoPage() {
                     return 0
                   })
                   setCategorias(categoriasOrdenadas)
+                  if (categoria.id) {
+                    setCategoriasSelecionadas((atuais) => [...atuais, categoria.id!])
+                  }
                 }}
               />
             </div>

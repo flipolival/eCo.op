@@ -158,7 +158,6 @@ const TRADUCOES: Traducoes = {
 
   // Mercado — listagem
   'produtos.titulo': { pt: 'Produtos/Serviços disponíveis', en: 'Available products/services' },
-  'produtos.pedidos': { pt: 'Pedidos da comunidade', en: 'Community requests' },
   'produtos.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'produtos.pesquisarPlaceholder': { pt: 'Ex: mel, tomate, queijo...', en: 'E.g.: honey, tomato, cheese...' },
   'produtos.maisProcurados': { pt: 'Produtos/Serviços mais procurados', en: 'Most searched products/services' },
@@ -1605,6 +1604,7 @@ const TRADUCOES: Traducoes = {
   'qp.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
   'qp.publicarPedido': { pt: 'Publicar pedido', en: 'Publish request' },
   'qp.pedidosComunidade': { pt: 'Pedidos da comunidade', en: 'Community requests' },
+  'qp.pedidos': { pt: 'Pedidos', en: 'Requests' },
   'qp.pedidoPor': { pt: 'Pedido por', en: 'Requested by' },
   'qp.utilizador': { pt: 'Utilizador', en: 'User' },
   'qp.marcarResolvido': { pt: 'Marcar como resolvido', en: 'Mark as resolved' },

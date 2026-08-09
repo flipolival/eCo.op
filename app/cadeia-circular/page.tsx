@@ -306,7 +306,7 @@ export default function CadeiaCircularPage() {
             className="btn btn-secondary"
             style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
           >
-            {t('qp.pedidosComunidade')}
+            {t('qp.pedidos')}
           </a>
         </div>
         {userId && (

@@ -19,9 +19,9 @@ function escaparTextoICS(texto: string): string {
   return texto.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
 }
 
-export function linkGoogleCalendar(titulo: string, descricao: string, dataISO: string, url?: string): string {
+export function linkGoogleCalendar(titulo: string, descricao: string, dataISO: string, url?: string, dataFimISO?: string | null): string {
   const inicio = paraDataICS(dataISO)
-  const fim = paraDataSeguinteICS(dataISO)
+  const fim = paraDataSeguinteICS(dataFimISO || dataISO)
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: titulo,
@@ -31,9 +31,9 @@ export function linkGoogleCalendar(titulo: string, descricao: string, dataISO: s
   return `https://calendar.google.com/calendar/render?${params.toString()}`
 }
 
-export function gerarConteudoICS(titulo: string, descricao: string, dataISO: string, uid: string, url?: string): string {
+export function gerarConteudoICS(titulo: string, descricao: string, dataISO: string, uid: string, url?: string, dataFimISO?: string | null): string {
   const inicio = paraDataICS(dataISO)
-  const fim = paraDataSeguinteICS(dataISO)
+  const fim = paraDataSeguinteICS(dataFimISO || dataISO)
   const agora = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
   const linhas = [
     'BEGIN:VCALENDAR',

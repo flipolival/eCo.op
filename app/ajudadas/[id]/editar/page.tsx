@@ -36,6 +36,8 @@ export default function EditarProjetoJeiraPage() {
   const [ramo, setRamo] = useState<string>(RAMOS_JEIRA[0].valor)
   const [vagas, setVagas] = useState('1')
   const [prazo, setPrazo] = useState('')
+  const [dataFim, setDataFim] = useState('')
+  const [localizacao, setLocalizacao] = useState('')
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
   const [aGuardar, setAGuardar] = useState(false)
 
@@ -62,6 +64,8 @@ export default function EditarProjetoJeiraPage() {
     setRamo(projeto.ramo)
     setVagas(String(projeto.vagas))
     setPrazo(projeto.prazo || '')
+    setDataFim(projeto.data_fim || '')
+    setLocalizacao(projeto.localizacao || '')
     setEstado(projeto.estado)
 
     setTarefas(await listarTarefasJeira(supabase, params.id))
@@ -76,8 +80,14 @@ export default function EditarProjetoJeiraPage() {
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault()
-    setAGuardar(true)
     setErro('')
+
+    if (dataFim && prazo && dataFim < prazo) {
+      setErro('A data de fim não pode ser anterior à data de início.')
+      return
+    }
+
+    setAGuardar(true)
 
     const supabase = createClient()
     const resultado = await atualizarProjetoJeira(supabase, params.id, {
@@ -86,6 +96,8 @@ export default function EditarProjetoJeiraPage() {
       ramo,
       vagas: parseInt(vagas) || 1,
       prazo: prazo || null,
+      dataFim: dataFim || null,
+      localizacao,
       estado,
     })
 
@@ -163,6 +175,16 @@ export default function EditarProjetoJeiraPage() {
           <label>
             {t('jeira.prazo')}
             <input type="date" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
+          </label>
+          <label>
+            {t('jeira.dataAte')}
+            <input type="date" value={dataFim} onChange={(e) => setDataFim(e.target.value)} min={prazo || undefined} disabled={!prazo} />
+          </label>
+        </div>
+        <div className="form-row">
+          <label>
+            {t('jeira.localizacao')}
+            <input value={localizacao} onChange={(e) => setLocalizacao(e.target.value)} placeholder={t('jeira.placeholderLocalizacao')} />
           </label>
           <label>
             {t('jeira.estado')}

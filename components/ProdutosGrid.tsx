@@ -5,6 +5,9 @@ import { createClient } from '@/lib/supabase'
 import type { Produto } from '@/lib/supabase'
 import NotificarProcuraSemResultado from './NotificarProcuraSemResultado'
 import { useLocale } from '@/lib/i18n'
+import Paginacao from './Paginacao'
+
+const ITENS_POR_PAGINA = 10
 
 export default function ProdutosGrid({
   produtos,
@@ -17,6 +20,7 @@ export default function ProdutosGrid({
 }) {
   const { t } = useLocale()
   const [tipo, setTipo] = useState<'consumidor' | 'negocio'>('consumidor')
+  const [paginaAtual, setPaginaAtual] = useState(1)
 
   useEffect(() => {
     async function verificar() {
@@ -41,6 +45,13 @@ export default function ProdutosGrid({
     tipo === 'negocio' ? p.visivel_negocio !== false : p.visivel_consumidor !== false
   )
 
+  const totalPaginas = Math.max(1, Math.ceil(produtosVisiveis.length / ITENS_POR_PAGINA))
+  const paginaSegura = Math.min(paginaAtual, totalPaginas)
+
+  useEffect(() => {
+    setPaginaAtual(1)
+  }, [produtosVisiveis.length])
+
   if (produtosVisiveis.length === 0) {
     if (termoPesquisa) {
       return <NotificarProcuraSemResultado termo={termoPesquisa} />
@@ -54,9 +65,12 @@ export default function ProdutosGrid({
     )
   }
 
+  const produtosPaginados = produtosVisiveis.slice((paginaSegura - 1) * ITENS_POR_PAGINA, paginaSegura * ITENS_POR_PAGINA)
+
   return (
+    <>
     <div className="produtos-grid">
-      {produtosVisiveis.map((produto) => (
+      {produtosPaginados.map((produto) => (
         <a key={produto.id} href={`/produtos/${produto.id}`} className="produto-card">
           <div className="produto-imagem">
             {produto.fotos?.[0] ? (
@@ -138,5 +152,7 @@ export default function ProdutosGrid({
         </a>
       ))}
     </div>
+    <Paginacao paginaAtual={paginaSegura} totalPaginas={totalPaginas} onChange={setPaginaAtual} />
+    </>
   )
 }

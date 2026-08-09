@@ -519,7 +519,8 @@ const TRADUCOES: Traducoes = {
   // Roteiro de Materiais
   'roteiro.titulo': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
   'roteiro.cancelar': { pt: 'Cancelar', en: 'Cancel' },
-  'roteiro.publicar': { pt: 'Publicar', en: 'Publish' },
+  'roteiro.adicionarMaterial': { pt: 'Adicionar um material', en: 'Add a material' },
+  'roteiro.publicarMaterial': { pt: 'Publicar material', en: 'Publish material' },
   'roteiro.tituloItem': { pt: 'Título', en: 'Title' },
   'roteiro.etapaCadeia': { pt: 'Etapa da cadeia', en: 'Chain stage' },
   'roteiro.categoria': { pt: 'Categoria', en: 'Category' },

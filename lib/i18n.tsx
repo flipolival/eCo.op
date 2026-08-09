@@ -1185,8 +1185,8 @@ const TRADUCOES: Traducoes = {
   'cart.saldoAtual': { pt: 'Saldo atual', en: 'Current balance' },
   'cart.boletos': { pt: 'boletos', en: 'boletos' },
   'cart.avisoDepreciacao': {
-    pt: 'Todos os membros começam com 100 boletos.\nAtenção: eles deterioram-se rapidamente, perdendo 1% de valor a cada 24h. Usa os teus boletos!',
-    en: 'All members start with 100 boletos.\nHeads up: they deteriorate quickly, losing 1% of their value every 24h. Use your boletos!',
+    pt: 'Todos os membros começam com 100 boletos.\nAtenção: eles deterioram-se rapidamente, perdendo 1% de valor a cada 24h.\nAproveita os teus boletos!',
+    en: 'All members start with 100 boletos.\nHeads up: they deteriorate quickly, losing 1% of their value every 24h.\nMake the most of your boletos!',
   },
   'cart.historico': { pt: 'Histórico', en: 'History' },
   'cart.pesquisar': { pt: 'Pesquisar', en: 'Search' },

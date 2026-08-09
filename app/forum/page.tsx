@@ -86,9 +86,9 @@ export default async function ForumPage({
         <div>
           <h1><T k="forum.titulo" /></h1>
           <p>
-            Espaço para produtores e consumidores partilharem experiências sobre
-            agricultura, cooperativismo, produtos e tudo o que interessa à
-            comunidade local.
+            Espaço dedicado à partilha de experiências e conhecimentos. Também
+            podes ajudar a melhorar a eCo.op deixando comentários e sugestões
+            sobre a aplicação.
           </p>
         </div>
         <a className="btn btn-primary" href="/forum/novo">Criar tópico</a>

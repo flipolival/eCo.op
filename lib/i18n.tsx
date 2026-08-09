@@ -568,7 +568,7 @@ const TRADUCOES: Traducoes = {
   // Mensagens
   'msg.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'msg.titulo': { pt: 'Mensagens', en: 'Messages' },
-  'msg.subtitulo': { pt: 'As tuas conversas diretas com outros utilizadores da comunidade.', en: 'Your direct conversations with other community members.' },
+  'msg.subtitulo': { pt: 'As tuas conversas diretas com outros membros da eCo.op.', en: 'Your direct conversations with other eCo.op members.' },
   'msg.semConversas': {
     pt: 'Ainda não tens nenhuma conversa. Podes começar uma a partir do perfil de um produtor ou utilizador.',
     en: "You don't have any conversations yet. You can start one from a producer's or user's profile.",
@@ -679,6 +679,8 @@ const TRADUCOES: Traducoes = {
   'prod.unidadeDuzia': { pt: 'duzia', en: 'dozen' },
   'prod.unidadeCaixa': { pt: 'caixa', en: 'box' },
   'prod.unidadeHora': { pt: 'hora', en: 'hour' },
+  'prod.unidadeMinutos': { pt: 'minutos', en: 'minutes' },
+  'prod.erroCategoria': { pt: 'Escolhe pelo menos uma categoria.', en: 'Choose at least one category.' },
   'prod.volumeMin': { pt: 'Volume de encomenda mínimo', en: 'Minimum order volume' },
   'prod.volumeMax': { pt: 'Volume de encomenda máximo', en: 'Maximum order volume' },
   'prod.visivelPara': { pt: 'Visível para', en: 'Visible to' },

@@ -131,6 +131,18 @@ create policy "Produtor gere os seus produtos"
     produtor_id in (select id from produtores where user_id = auth.uid())
   );
 
+-- A lista de categorias do Mercado é pública de ver; qualquer
+-- utilizador com sessão iniciada pode propor uma nova categoria (ex:
+-- a partir do formulário "Novo produto/serviço").
+alter table categorias enable row level security;
+
+create policy "Categorias do Mercado são públicas para leitura"
+  on categorias for select using (true);
+
+create policy "Qualquer utilizador autenticado pode criar categorias do Mercado"
+  on categorias for insert
+  with check (auth.uid() is not null);
+
 -- Categorias de cada produto são públicas de ver; só o produtor dono
 -- do produto é que pode adicionar/remover categorias associadas.
 alter table produto_categorias enable row level security;

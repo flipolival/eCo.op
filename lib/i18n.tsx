@@ -375,7 +375,7 @@ const TRADUCOES: Traducoes = {
   'jeira.meusProjetos': { pt: 'As minhas ajudadas', en: 'My Ajudadas' },
   'jeira.projetosQueCriei': { pt: 'Ajudadas que criei', en: 'Ajudadas I created' },
   'jeira.aindaNaoCriaste': { pt: 'Ainda não criaste nenhuma ajudada.', en: "You haven't created any ajudada yet." },
-  'jeira.candidaturasQueFiz': { pt: 'Candidaturas que fiz', en: 'Applications I made' },
+  'jeira.candidaturasQueFiz': { pt: 'Candidatura que enviei', en: 'Application I sent' },
   'jeira.aindaNaoTeCandidataste': { pt: 'Ainda não te candidataste a nenhuma ajudada.', en: "You haven't applied to any ajudada yet." },
   'jeira.projeto': { pt: 'Ajudada', en: 'Ajudada' },
   'jeira.convite.titulo': { pt: 'Convidar para esta Ajudada', en: 'Invite to this Ajudada' },
@@ -938,7 +938,7 @@ const TRADUCOES: Traducoes = {
 
   // Biblioteca — Os meus itens
   'bibmi.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
-  'bibmi.titulo': { pt: 'Os meus itens', en: 'My items' },
+  'bibmi.titulo': { pt: 'As minhas coisas', en: 'My things' },
   'bibmi.aindaNao': { pt: 'Ainda não publicaste nenhum item.', en: "You haven't published any items yet." },
   'bibmi.gratis': { pt: 'Grátis', en: 'Free' },
   'bibmi.disponivel': { pt: 'Disponível', en: 'Available' },
@@ -949,7 +949,7 @@ const TRADUCOES: Traducoes = {
   // Biblioteca — Empréstimos
   'bibe.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'bibe.titulo': { pt: 'Os meus empréstimos', en: 'My loans' },
-  'bibe.pedidosRecebidos': { pt: 'Pedidos recebidos (és o responsável)', en: "Received requests (you're the owner)" },
+  'bibe.pedidosRecebidos': { pt: 'Pedidos recebidos', en: 'Received requests' },
   'bibe.aindaNaoRecebeste': { pt: 'Ainda não recebeste nenhum pedido.', en: "You haven't received any requests yet." },
   'bibe.de': { pt: 'De', en: 'From' },
   'bibe.utilizador': { pt: 'Utilizador', en: 'User' },
@@ -1073,7 +1073,7 @@ const TRADUCOES: Traducoes = {
   'rmt.doacao': { pt: 'Doação', en: 'Donation' },
 
   // Roteiro de Materiais — Minhas Publicações
-  'rmp.titulo': { pt: 'As minhas publicações', en: 'My posts' },
+  'rmp.titulo': { pt: 'Os meus materiais', en: 'My materials' },
   'rmp.aindaNao': { pt: 'Ainda não publicaste nada no Roteiro de Materiais.', en: "You haven't posted anything in the Materials Route yet." },
   'rmp.tituloItem': { pt: 'Título', en: 'Title' },
   'rmp.etapaCadeia': { pt: 'Etapa da cadeia', en: 'Chain stage' },

@@ -203,7 +203,6 @@ export default function ComunidadesPage() {
         {erroCriar && <p className="form-mensagem form-mensagem--erro">{erroCriar}</p>}
       </form>
 
-      <a href="/perfil" className="btn btn-secondary" style={{ marginTop: '1rem' }}>{t('comu.voltarPerfil')}</a>
     </section>
   )
 }

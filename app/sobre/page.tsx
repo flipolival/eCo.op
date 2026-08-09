@@ -31,9 +31,6 @@ export default function SobrePage() {
         </p>
       </section>
 
-      <section style={{ padding: '0 2rem 3rem' }}>
-        <a href="/" className="btn btn-secondary">{t('sobre.voltarInicio')}</a>
-      </section>
     </>
   )
 }

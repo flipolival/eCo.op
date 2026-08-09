@@ -115,7 +115,6 @@ export default function TrocasBoletosPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('bst.titulo')}</h1>
-        <a href="/banco-servicos" className="btn btn-secondary">{t('bst.voltar')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

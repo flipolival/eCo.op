@@ -141,7 +141,6 @@ export default function ConversaPage() {
     <section className="forum-topico-detalhe">
       <div className="forum-header">
         <h1>{t('msg.conversaCom')} {outroNome}</h1>
-        <a href="/mensagens" className="btn btn-secondary">{t('msg.voltarMensagens')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

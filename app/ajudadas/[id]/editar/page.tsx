@@ -18,7 +18,7 @@ import {
   listarTarefasJeira,
   obterProjetoJeira,
 } from '@/lib/jeira'
-import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
+import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
 
 export default function EditarProjetoJeiraPage() {
   const { t } = useLocale()
@@ -39,7 +39,7 @@ export default function EditarProjetoJeiraPage() {
   const [prazo, setPrazo] = useState('')
   const [dataFim, setDataFim] = useState('')
   const [localizacao, setLocalizacao] = useState('')
-  const [regiao, setRegiao] = useState<PontoMapa[]>([])
+  const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
   const [aGuardar, setAGuardar] = useState(false)
 
@@ -68,7 +68,7 @@ export default function EditarProjetoJeiraPage() {
     setPrazo(projeto.prazo || '')
     setDataFim(projeto.data_fim || '')
     setLocalizacao(projeto.localizacao || '')
-    setRegiao(projeto.regiao || [])
+    setPonto(projeto.regiao?.[0] || null)
     setEstado(projeto.estado)
 
     setTarefas(await listarTarefasJeira(supabase, params.id))
@@ -101,7 +101,7 @@ export default function EditarProjetoJeiraPage() {
       prazo: prazo || null,
       dataFim: dataFim || null,
       localizacao,
-      regiao,
+      ponto,
       estado,
     })
 
@@ -187,9 +187,9 @@ export default function EditarProjetoJeiraPage() {
         </div>
         <label>
           {t('jeira.localizacao')}
-          <DesenharRegiaoMapa
-            valorInicial={regiao}
-            onChange={setRegiao}
+          <SelecionarPontoMapa
+            valorInicial={ponto}
+            onChange={setPonto}
             localidade={localizacao}
             onLocalidadeChange={setLocalizacao}
           />

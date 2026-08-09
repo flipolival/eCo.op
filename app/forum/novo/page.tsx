@@ -25,7 +25,16 @@ export default function NovoTopicoPage() {
     async function carregar() {
       const supabase = createClient()
       const { data } = await supabase.from('forum_categorias').select('*').order('nome')
-      setCategorias((data as ForumCategoria[]) || [])
+      const categorias = (data as ForumCategoria[]) || []
+      setCategorias(
+        [...categorias].sort((a, b) => {
+          const aEhGeral = a.nome.toLowerCase().startsWith('geral')
+          const bEhGeral = b.nome.toLowerCase().startsWith('geral')
+          if (aEhGeral && !bEhGeral) return 1
+          if (!aEhGeral && bEhGeral) return -1
+          return 0
+        })
+      )
     }
     carregar()
   }, [])
@@ -100,7 +109,20 @@ export default function NovoTopicoPage() {
               ))}
             </select>
           </label>
-          <NovaCategoriaForum onCriada={(nova) => setCategorias((prev) => [...prev, nova as ForumCategoria].sort((a, b) => a.nome.localeCompare(b.nome)))} />
+          <NovaCategoriaForum
+            onCriada={(nova) => {
+              setCategorias((prev) =>
+                [...prev, nova as ForumCategoria].sort((a, b) => {
+                  const aEhGeral = a.nome.toLowerCase().startsWith('geral')
+                  const bEhGeral = b.nome.toLowerCase().startsWith('geral')
+                  if (aEhGeral && !bEhGeral) return 1
+                  if (!aEhGeral && bEhGeral) return -1
+                  return a.nome.localeCompare(b.nome)
+                })
+              )
+              setCategoriaId((nova as ForumCategoria).id)
+            }}
+          />
         </div>
         <label>
           {t('forum.tituloCampo')}

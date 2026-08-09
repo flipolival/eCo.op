@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import type { ForumTopico, ForumCategoria } from '@/lib/supabase'
 import T from '@/components/T'
+import { pesquisaCorresponde } from '@/lib/pesquisa'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,16 +28,6 @@ async function getTopicos(categoriaId?: string, pesquisa?: string, dataInicio?: 
     query = query.eq('categoria_id', categoriaId)
   }
 
-  // Pesquisa por palavra-chave no título ou no conteúdo do tópico.
-  // Usa-se ilike (case-insensitive) e escapam-se caracteres especiais
-  // do PostgREST (%, ,) para não quebrar a query com o input do utilizador.
-  if (pesquisa) {
-    const termo = pesquisa.trim().replace(/[%,]/g, ' ').replace(/\s+/g, ' ')
-    if (termo) {
-      query = query.or(`titulo.ilike.%${termo}%,conteudo.ilike.%${termo}%`)
-    }
-  }
-
   // Filtro por intervalo de datas de criação do tópico.
   // dataFim é ajustado para incluir o dia inteiro (até às 23:59:59).
   if (dataInicio) {
@@ -55,7 +46,14 @@ async function getTopicos(categoriaId?: string, pesquisa?: string, dataInicio?: 
     return []
   }
 
-  const topicos = (data as unknown as ForumTopico[]) || []
+  let topicos = (data as unknown as ForumTopico[]) || []
+
+  // Pesquisa por palavra-chave no título ou no conteúdo do tópico, aplicada
+  // em JavaScript (em vez de ilike na base de dados) para tolerar
+  // plural/singular, masculino/feminino e pequenos erros de escrita.
+  if (pesquisa) {
+    topicos = topicos.filter((t) => pesquisaCorresponde(pesquisa, [t.titulo, t.conteudo]))
+  }
 
   // Vai buscar os perfis (nomes de exibição) separadamente, já que não há
   // uma foreign key direta entre forum_topicos e perfis.

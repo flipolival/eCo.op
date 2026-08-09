@@ -48,8 +48,6 @@ export default function PreferenciasPage() {
     { chave: 'cadeia_circular' as const, titulo: t('secc.roteiroTitulo') },
     { chave: 'ajudadas' as const, titulo: t('secc.ajudadasTitulo') },
     { chave: 'forum' as const, titulo: t('secc.forumTitulo') },
-    { chave: 'mensagens' as const, titulo: t('secc.mensagensTitulo') },
-    { chave: 'notificacoes' as const, titulo: t('secc.notificacoesTitulo') },
   ]
   const CATEGORIAS = [
     { chave: 'encomendas_mercado' as const, titulo: t('notif.mercadoTitulo'), descricao: t('notif.mercadoDesc') },

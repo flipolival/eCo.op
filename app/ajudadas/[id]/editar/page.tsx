@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
-import type { CandidaturaJeira, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
+import type { CandidaturaJeira, PontoMapa, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
 import {
   ESTADOS_JEIRA,
   RAMOS_JEIRA,
@@ -18,6 +18,7 @@ import {
   listarTarefasJeira,
   obterProjetoJeira,
 } from '@/lib/jeira'
+import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 
 export default function EditarProjetoJeiraPage() {
   const { t } = useLocale()
@@ -38,6 +39,7 @@ export default function EditarProjetoJeiraPage() {
   const [prazo, setPrazo] = useState('')
   const [dataFim, setDataFim] = useState('')
   const [localizacao, setLocalizacao] = useState('')
+  const [regiao, setRegiao] = useState<PontoMapa[]>([])
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
   const [aGuardar, setAGuardar] = useState(false)
 
@@ -66,6 +68,7 @@ export default function EditarProjetoJeiraPage() {
     setPrazo(projeto.prazo || '')
     setDataFim(projeto.data_fim || '')
     setLocalizacao(projeto.localizacao || '')
+    setRegiao(projeto.regiao || [])
     setEstado(projeto.estado)
 
     setTarefas(await listarTarefasJeira(supabase, params.id))
@@ -98,6 +101,7 @@ export default function EditarProjetoJeiraPage() {
       prazo: prazo || null,
       dataFim: dataFim || null,
       localizacao,
+      regiao,
       estado,
     })
 
@@ -181,11 +185,16 @@ export default function EditarProjetoJeiraPage() {
             <input type="date" value={dataFim} onChange={(e) => setDataFim(e.target.value)} min={prazo || undefined} disabled={!prazo} />
           </label>
         </div>
+        <label>
+          {t('jeira.localizacao')}
+          <DesenharRegiaoMapa
+            valorInicial={regiao}
+            onChange={setRegiao}
+            localidade={localizacao}
+            onLocalidadeChange={setLocalizacao}
+          />
+        </label>
         <div className="form-row">
-          <label>
-            {t('jeira.localizacao')}
-            <input value={localizacao} onChange={(e) => setLocalizacao(e.target.value)} placeholder={t('jeira.placeholderLocalizacao')} />
-          </label>
           <label>
             {t('jeira.estado')}
             <select value={estado} onChange={(e) => setEstado(e.target.value)}>

@@ -104,35 +104,54 @@ const TRADUCOES: Traducoes = {
     en: 'eCo.op — The economy at the service of the community',
   },
 
-  // Página inicial — "O que é a eCo.op"
-  'home.about.titulo': { pt: 'O que é a eCo.op', en: 'What is eCo.op' },
-  'home.about.p1': {
-    pt: 'A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo cada vez menos dos mercados capitalistas e reforçando laços de proximidade, solidariedade e apoio mútuo. Permite comprar e vender sem intermediários, investir o nosso tempo a ajudar outras pessoas, emprestar e pedir emprestado, e dar um destino útil a materiais que de outra forma seriam desperdiçados.',
-    en: 'eCo.op (Cooperative Economy) is a platform for communities that want to organize themselves more fairly, depending less and less on capitalist markets and strengthening bonds of proximity, solidarity, and mutual support. It allows buying and selling without middlemen, investing our time in helping others, lending and borrowing, and giving a useful purpose to materials that would otherwise be wasted.',
+  // Página inicial — "Como funciona a eCo.op"
+  'home.about.titulo': { pt: 'Como funciona a eCo.op', en: 'How eCo.op works' },
+  'home.about.intro': {
+    pt: 'A eCo.op (Economia Cooperativa) divide-se em seis secções:',
+    en: 'eCo.op (Economia Cooperativa) is divided into six sections:',
   },
-  'home.about.p2': {
-    pt: 'No Mercado, produtores locais publicam o que têm disponível — fruta, legumes, artesanato, o que for — e quem compra pode definir o meio de pagamento (dinheiro ou boletos), combinar diretamente a entrega e esclarecer outros detalhes. Não há intermediários nem comissões sobre as vendas. E também aceitamos doações!',
-    en: 'In the Marketplace, local producers post what they have available — fruit, vegetables, crafts, anything — and buyers can choose the payment method (cash or boletos), arrange delivery directly, and clarify other details. There are no middlemen or sales commissions. And we also accept donations!',
+  'home.about.item.mercado': {
+    pt: 'O Mercado, onde se pode vender bens e serviços — de vegetais da horta a carpintaria, de peças de artesanato a roupa em segunda mão. Quem vende pode definir o meio de pagamento (dinheiro ou boletos), combinar diretamente a entrega e esclarecer outros detalhes. Não há intermediários nem comissões sobre as vendas. E também aceitamos doações!',
+    en: 'The Marketplace, where you can sell goods and services — from garden vegetables to carpentry, from craft pieces to second-hand clothes. Sellers can choose the payment method (cash or boletos), arrange delivery directly, and clarify other details. There are no middlemen or sales commissions. And we also accept donations!',
   },
-  'home.about.p3': {
-    pt: 'O Banco de Serviços e a Biblioteca de Coisas funcionam com boletos (β), uma moeda comunitária própria desta plataforma: 1 hora de trabalho equivale a 10 β e cada conta nova começa com 100 β de oferta. Prestas um serviço ou emprestas algo, ganhas boletos; pedes ajuda ou pedes algo emprestado, gastas boletos. Os boletos também podem ser trocados por alguns produtos do Mercado: 1 β equivale a 1 €. Atenção: os boletos tendem a oxidar, perdendo 1% do seu valor a cada 24 horas parados para incentivar a troca em vez da acumulação. O saldo de cada conta pode ir até -10 boletos: na vida há momentos em que podemos contribuir menos para a comunidade, e em outros em que podemos contribuir mais.',
-    en: 'The Service Bank and the Library of Things run on boletos (β), a community currency of this platform: 1 hour of work equals 10 β, and every new account starts with 100 β as a welcome gift. You provide a service or lend something, you earn boletos; you ask for help or borrow something, you spend boletos. Boletos can also be exchanged for some Marketplace products: 1 β equals €1. Note: boletos tend to "rust", losing 1% of their value every 24 hours left unused, to encourage exchange over hoarding. Each account balance can go down to -10 boletos: in life there are times we can contribute less to the community, and others when we can contribute more.',
+  'home.about.item.banco': {
+    pt: 'O Banco de Serviços, em que se podem trocar serviços por boletos (β), uma moeda comunitária: 1 hora de trabalho equivale a 10 β.',
+    en: 'The Service Bank, where you can exchange services for boletos (β), a community currency: 1 hour of work equals 10 β.',
   },
-  'home.about.p4': {
-    pt: 'O Roteiro de Materiais é o espaço da economia circular: alguém publica uma matéria-prima que sobrou ou não usa (doada ou vendida a baixo preço), outra pessoa transforma-a em algo novo, e o ciclo continua... Cada pessoa pode indicar de que material provém aquilo que está a publicar, traçando no mapa o percurso das coisas pelo nosso território.',
-    en: 'The Materials Route is the circular economy space: someone posts a raw material that\'s left over or unused (donated or sold cheaply), someone else transforms it into something new, and the cycle continues... Each person can indicate which material their post came from, tracing on the map the journey of things across our territory.',
+  'home.about.item.biblioteca': {
+    pt: 'A Biblioteca de Coisas, que facilita o empréstimo de todo o tipo de utensílios entre membros. É possível estipular uma taxa (em boletos) para compensar o desgaste.',
+    en: 'The Library of Things, which makes it easy to borrow all kinds of tools between members. A fee (in boletos) can be set to compensate for wear and tear.',
   },
-  'home.about.ajudadas': {
-    pt: 'As Ajudadas são o espaço da entreajuda: qualquer pessoa pode publicar um projeto que precise de mãos extra, indicando o ramo a que pertence (alimentação, água, habitação, saúde, educação, energia, transporte, comunicação, ou outro). Não há boletos envolvidos — é voluntariado puro. Pede ajuda para o que estás a construir, ou oferece-te para ajudar a concretizar o projeto de outra pessoa.',
-    en: 'Ajudadas are the mutual-help space: anyone can post a project that needs an extra pair of hands, indicating which branch it belongs to (food, water, housing, health, education, energy, transport, communication, or other). No boletos are involved — it\'s pure volunteering. Ask for help with what you\'re building, or offer to help make someone else\'s project happen.',
+  'home.about.item.roteiro': {
+    pt: 'O Roteiro de Materiais, o espaço da economia circular, onde matérias-primas são doadas ou vendidas a baixo custo, outras pessoas transformam-nas em algo novo, e o ciclo continua... Ao indicar a proveniência dos materiais, podemos traçar no mapa o seu percurso pelo território.',
+    en: 'The Materials Route, the circular economy space, where raw materials are donated or sold cheaply, other people transform them into something new, and the cycle continues... By indicating where materials come from, we can trace their journey across the territory on the map.',
   },
-  'home.about.p5': {
-    pt: 'O Fórum é o espaço de conversa aberta da comunidade, onde os membros podem debater diversos tópicos, partilhando ideias, dicas e imagens.',
-    en: 'The Forum is the community\'s open discussion space, where members can debate various topics, sharing ideas, tips, and images.',
+  'home.about.item.ajudadas': {
+    pt: 'As Ajudadas, o centro de apoio mútuo, onde podes organizar ou voluntariar-te para participar em sessões de trabalho coletivo. São oportunidade para aprender, conhecer pessoas e solidificar redes de entreajuda.',
+    en: 'Ajudadas, the mutual-help centre, where you can organize or volunteer to take part in collective work sessions. They\'re an opportunity to learn, meet people, and strengthen mutual-support networks.',
   },
-  'home.about.p6': {
-    pt: 'Podes ainda enviar mensagens diretas a outros utilizadores, escolher que notificações queres receber, e decidir que secções da app queres ver no teu menu.',
-    en: 'You can also send direct messages to other users, choose which notifications you want to receive, and decide which sections of the app you want to see in your menu.',
+  'home.about.item.forum': {
+    pt: 'O Fórum, onde os membros trocam ideias, experiências, conhecimentos e imagens.',
+    en: 'The Forum, where members exchange ideas, experiences, knowledge, and images.',
+  },
+  'home.about.fecho': {
+    pt: 'Podes ainda trocar mensagens diretas com outros utilizadores, criar comunidades e gerir a economia comunitária, escolher que notificações queres receber, e decidir que secções da app queres ver no teu menu.',
+    en: 'You can also exchange direct messages with other users, create communities and manage the community economy, choose which notifications you want to receive, and decide which sections of the app you want to see in your menu.',
+  },
+
+  // Página inicial — "Sobre os boletos"
+  'home.boletos.titulo': { pt: 'Sobre os boletos', en: 'About boletos' },
+  'home.boletos.p1': {
+    pt: 'O boleto (β) é a moeda comunitária desta plataforma. Cada conta começa com 100 β de oferta. Prestas um serviço ou emprestas algo, ganhas boletos; recebes um serviço ou pedes algo emprestado, gastas boletos. Os boletos também podem ser trocados por alguns produtos do Mercado: 1 β equivale a 1 €.',
+    en: 'The boleto (β) is this platform\'s community currency. Every account starts with 100 β as a welcome gift. You provide a service or lend something, you earn boletos; you receive a service or borrow something, you spend boletos. Boletos can also be exchanged for some Marketplace products: 1 β equals €1.',
+  },
+  'home.boletos.p2': {
+    pt: 'Atenção: os boletos tendem a oxidar, perdendo 1% do seu valor a cada 24 horas parados. O objetivo é incentivar a troca em vez da acumulação. Cada conta pode atingir um mínimo de -10 boletos.',
+    en: 'Note: boletos tend to "rust", losing 1% of their value every 24 hours left unused. The goal is to encourage exchange over hoarding. Each account can go as low as -10 boletos.',
+  },
+  'home.boletos.p3': {
+    pt: 'Na vida há momentos em que podemos contribuir menos para a comunidade, e outros em que podemos contribuir mais!',
+    en: 'In life there are times when we can contribute less to the community, and others when we can contribute more!',
   },
 
   // Página inicial — T'inspirar
@@ -142,8 +161,8 @@ const TRADUCOES: Traducoes = {
     en: "T'inspirar is an integral cooperative based in Tomar, Portugal: a non-profit organization where producers and consumers (prosumers) join in a single structure to act in several sectors at once — consumption and production, services, culture and crafts, housing and construction, agriculture, and education. Its purpose is to put people and ecosystems (not profit) at the centre of the economy, promoting more supportive, sustainable, and fulfilling ways of life.",
   },
   'home.tinspirar.p2': {
-    pt: "Ser um projeto da T'inspirar significa valorizar a nossa interdependência e contar com o apoio de pessoas com habilidades distintas, mas valores convergentes. Parte da tua mensalidade (5%) reverte diretamente para a cooperativa, ajudando a pagar despesas partilhadas e a alimentar um fundo comum, cujo destino é decidido democraticamente pelos cooperadores, em Assembleia Geral. Os restantes 95% destinam-se a remunerar as pessoas que desenvolvem esta app e que investem o seu tempo, dinheiro e energia noutros projetos de cooperação e autonomia comunitária.",
-    en: "Being a T'inspirar project means valuing our interdependence and counting on the support of people with different skills but shared values. Part of your monthly fee (5%) goes directly to the cooperative, helping to cover shared expenses and feed a common fund, whose use is decided democratically by the cooperators at the General Assembly. The remaining 95% goes towards paying the people who develop this app and who invest their time, money, and energy in other cooperation and community autonomy projects.",
+    pt: "Ser um projeto da T'inspirar significa reconhecer a nossa interdependência e contar com o apoio de pessoas com habilidades distintas, mas valores partilhados. Parte da tua mensalidade (5%) reverte diretamente para a cooperativa, ajudando a pagar despesas e a alimentar um fundo comum, cujo destino é decidido democraticamente pelos cooperadores em Assembleia Geral.",
+    en: "Being a T'inspirar project means recognizing our interdependence and counting on the support of people with different skills but shared values. Part of your monthly fee (5%) goes directly to the cooperative, helping to cover expenses and feed a common fund, whose use is decided democratically by the cooperators at the General Assembly.",
   },
   'home.tinspirar.p3': {
     pt: "A T'inspirar faz também parte da Rede de Cooperativas Integrais, um movimento de cooperativas portuguesas com princípios semelhantes — equidade, auto-gestão, democracia direta, economia circular e solidária — que se apoiam mutuamente e partilham conhecimento entre si.",
@@ -297,14 +316,14 @@ const TRADUCOES: Traducoes = {
   'jeira.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'jeira.titulo': { pt: 'Ajudadas', en: 'Ajudadas' },
   'jeira.subtitulo': {
-    pt: 'Ajudadas são jornadas de entreajuda — o que em algumas aldeias do norte de Portugal se chamava "jeiras". Aqui podes pedir ajuda para o teu projeto ou oferecer ajuda para concretizar o projeto de outra pessoa.',
-    en: 'Ajudadas are days of mutual help — what some villages in northern Portugal called "jeiras". Here you can ask for help with your project, or offer to help make someone else\'s project happen.',
+    pt: 'Ajudadas são jornadas de entreajuda — o que em algumas aldeias do norte de Portugal se chamava "jeiras". Aqui podes pedir ajuda para a tua ajudada ou oferecer ajuda para concretizar a ajudada de outra pessoa.',
+    en: 'Ajudadas are days of mutual help — what some villages in northern Portugal called "jeiras". Here you can ask for help with your ajudada, or offer to help make someone else\'s ajudada happen.',
   },
   'jeira.historialDe': { pt: 'A ver o historial de', en: 'Viewing the history of' },
   'jeira.limparFiltro': { pt: 'limpar filtro', en: 'clear filter' },
   'jeira.cancelar': { pt: 'Cancelar', en: 'Cancel' },
-  'jeira.criarProjeto': { pt: '+ Criar projeto', en: '+ Create project' },
-  'jeira.tituloProjeto': { pt: 'Título do projeto', en: 'Project title' },
+  'jeira.criarProjeto': { pt: '+ Criar ajudada', en: '+ Create ajudada' },
+  'jeira.tituloProjeto': { pt: 'Título da ajudada', en: 'Ajudada title' },
   'jeira.descricao': { pt: 'Descrição', en: 'Description' },
   'jeira.ramo': { pt: 'Ramo', en: 'Branch' },
   'jeira.vagas': { pt: 'Vagas', en: 'Volunteers needed' },
@@ -316,30 +335,30 @@ const TRADUCOES: Traducoes = {
   'jeira.visibilidade': { pt: 'Visibilidade', en: 'Visibility' },
   'jeira.visivelATodos': { pt: '🌐 Visível a todos (sem comunidade)', en: '🌐 Visible to everyone (no community)' },
   'jeira.visibilidadeDesc': {
-    pt: 'Se escolheres uma comunidade, só os seus membros confirmados vão ver este projeto.',
-    en: "If you choose a community, only its confirmed members will see this project.",
+    pt: 'Se escolheres uma comunidade, só os seus membros confirmados vão ver esta ajudada.',
+    en: "If you choose a community, only its confirmed members will see this ajudada.",
   },
   'jeira.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
-  'jeira.publicar': { pt: 'Publicar projeto', en: 'Publish project' },
+  'jeira.publicar': { pt: 'Publicar ajudada', en: 'Publish ajudada' },
   'jeira.todosRamos': { pt: 'Todos os ramos', en: 'All branches' },
   'jeira.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'jeira.pesquisarPlaceholder': { pt: 'Ex: horta comunitária, apoio escolar...', en: 'E.g.: community garden, school support...' },
   'jeira.periodoDe': { pt: 'Data de', en: 'Date from' },
   'jeira.periodoAte': { pt: 'Data até', en: 'Date until' },
-  'jeira.semProjetos': { pt: 'Ainda não há projetos de voluntariado nesta seleção.', en: 'No volunteering projects in this selection yet.' },
-  'jeira.naoEncontrado': { pt: 'Projeto não encontrado, ou não tens acesso a ele.', en: "Project not found, or you don't have access to it." },
+  'jeira.semProjetos': { pt: 'Ainda não há ajudadas nesta seleção.', en: 'No ajudadas in this selection yet.' },
+  'jeira.naoEncontrado': { pt: 'Ajudada não encontrada, ou não tens acesso a ela.', en: "Ajudada not found, or you don't have access to it." },
   'jeira.tarefas': { pt: 'Tarefas', en: 'Tasks' },
   'jeira.gerir': { pt: 'Gerir', en: 'Manage' },
-  'jeira.candidaturaEnviada': { pt: 'Já te candidataste a este projeto.', en: "You've already applied to this project." },
+  'jeira.candidaturaEnviada': { pt: 'Já te candidataste a esta ajudada.', en: "You've already applied to this ajudada." },
   'jeira.candidatar': { pt: 'Candidatar-me', en: 'Apply' },
   'jeira.mensagemOpcional': { pt: 'Mensagem (opcional)', en: 'Message (optional)' },
   'jeira.placeholderMensagem': { pt: 'Diz porque queres ajudar, disponibilidade, experiência, etc.', en: 'Say why you want to help, availability, experience, etc.' },
   'jeira.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
-  'jeira.semAcesso': { pt: 'Só quem criou este projeto pode geri-lo.', en: 'Only the creator of this project can manage it.' },
+  'jeira.semAcesso': { pt: 'Só quem criou esta ajudada pode geri-la.', en: 'Only the creator of this ajudada can manage it.' },
   'jeira.guardarAlteracoes': { pt: 'Guardar alterações', en: 'Save changes' },
   'jeira.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
-  'jeira.eliminarProjeto': { pt: 'Eliminar projeto', en: 'Delete project' },
-  'jeira.confirmarEliminar': { pt: 'Eliminar este projeto? Esta ação não pode ser desfeita.', en: 'Delete this project? This action cannot be undone.' },
+  'jeira.eliminarProjeto': { pt: 'Eliminar ajudada', en: 'Delete ajudada' },
+  'jeira.confirmarEliminar': { pt: 'Eliminar esta ajudada? Esta ação não pode ser desfeita.', en: 'Delete this ajudada? This action cannot be undone.' },
   'jeira.eliminarTarefa': { pt: 'Eliminar', en: 'Delete' },
   'jeira.novaTarefa': { pt: 'Nova tarefa', en: 'New task' },
   'jeira.placeholderTarefa': { pt: 'Ex: Contactar voluntários', en: 'E.g.: Contact volunteers' },
@@ -353,16 +372,16 @@ const TRADUCOES: Traducoes = {
   'jeira.aceitar': { pt: 'Aceitar', en: 'Accept' },
   'jeira.recusar': { pt: 'Recusar', en: 'Decline' },
   'jeira.verProjeto': { pt: 'Ver', en: 'View' },
-  'jeira.meusProjetos': { pt: 'Os meus projetos de voluntariado', en: 'My volunteering projects' },
-  'jeira.projetosQueCriei': { pt: 'Projetos que criei', en: 'Projects I created' },
-  'jeira.aindaNaoCriaste': { pt: 'Ainda não criaste nenhum projeto.', en: "You haven't created any project yet." },
+  'jeira.meusProjetos': { pt: 'As minhas ajudadas', en: 'My Ajudadas' },
+  'jeira.projetosQueCriei': { pt: 'Ajudadas que criei', en: 'Ajudadas I created' },
+  'jeira.aindaNaoCriaste': { pt: 'Ainda não criaste nenhuma ajudada.', en: "You haven't created any ajudada yet." },
   'jeira.candidaturasQueFiz': { pt: 'Candidaturas que fiz', en: 'Applications I made' },
-  'jeira.aindaNaoTeCandidataste': { pt: 'Ainda não te candidataste a nenhum projeto.', en: "You haven't applied to any project yet." },
-  'jeira.projeto': { pt: 'Projeto', en: 'Project' },
+  'jeira.aindaNaoTeCandidataste': { pt: 'Ainda não te candidataste a nenhuma ajudada.', en: "You haven't applied to any ajudada yet." },
+  'jeira.projeto': { pt: 'Ajudada', en: 'Ajudada' },
   'jeira.convite.titulo': { pt: 'Convidar para esta Ajudada', en: 'Invite to this Ajudada' },
   'jeira.convite.desc': {
-    pt: 'Partilha este link para convidares alguém a participar. Se o projeto for público, quem receber o link pode candidatar-se sem ter conta na eCo.op.',
-    en: "Share this link to invite someone to take part. If the project is public, whoever receives the link can apply without an eCo.op account.",
+    pt: 'Partilha este link para convidares alguém a participar. Se a ajudada for pública, quem receber o link pode candidatar-se sem ter conta na eCo.op.',
+    en: "Share this link to invite someone to take part. If the ajudada is public, whoever receives the link can apply without an eCo.op account.",
   },
   'jeira.copiarLink': { pt: 'Copiar link de convite', en: 'Copy invite link' },
   'jeira.linkCopiado': { pt: 'Link copiado!', en: 'Link copied!' },
@@ -374,12 +393,12 @@ const TRADUCOES: Traducoes = {
   'jeira.convidado.nome': { pt: 'O teu nome', en: 'Your name' },
   'jeira.convidado.email': { pt: 'O teu email', en: 'Your email' },
   'jeira.convidado.aviso': {
-    pt: 'Estás a candidatar-te sem ter sessão iniciada. Guardamos o teu nome e email para o criador do projeto poder contactar-te.',
-    en: "You're applying without being signed in. We'll keep your name and email so the project's creator can contact you.",
+    pt: 'Estás a candidatar-te sem ter sessão iniciada. Guardamos o teu nome e email para o criador da ajudada poder contactar-te.',
+    en: "You're applying without being signed in. We'll keep your name and email so the ajudada's creator can contact you.",
   },
   'jeira.precisaLoginComunidade': {
-    pt: 'Este projeto pertence a uma comunidade — precisas de iniciar sessão para te candidatares.',
-    en: "This project belongs to a community — you need to sign in to apply.",
+    pt: 'Esta ajudada pertence a uma comunidade — precisas de iniciar sessão para te candidatares.',
+    en: "This ajudada belongs to a community — you need to sign in to apply.",
   },
   'jeira.iniciarSessao': { pt: 'Iniciar sessão', en: 'Sign in' },
   'jeira.candidatoConvidado': { pt: 'Convidado', en: 'Guest' },
@@ -394,11 +413,11 @@ const TRADUCOES: Traducoes = {
   // Economia Comunitária
   'econ.titulo': { pt: 'Economia Comunitária', en: 'Community Economy' },
   'econ.subtitulo': {
-    pt: 'Como os projetos de voluntariado desta comunidade se distribuem pelos 8 ramos. Clica num ramo para ver o seu historial.',
-    en: 'How this community\'s volunteering projects are distributed across the 8 branches. Click a branch to see its history.',
+    pt: 'Como as ajudadas desta comunidade se distribuem pelos 8 ramos. Clica num ramo para ver o seu historial.',
+    en: 'How this community\'s ajudadas are distributed across the 8 branches. Click a branch to see its history.',
   },
-  'econ.projeto': { pt: 'projeto', en: 'project' },
-  'econ.projetos': { pt: 'projetos', en: 'projects' },
+  'econ.projeto': { pt: 'ajudada', en: 'ajudada' },
+  'econ.projetos': { pt: 'ajudadas', en: 'ajudadas' },
 
   // Disponibilidade flexível (Banco de Serviços)
   'flex.disponibilidadeFlexivel': { pt: 'Disponibilidade flexível (a combinar)', en: 'Flexible availability (to arrange)' },

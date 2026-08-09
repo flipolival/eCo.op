@@ -363,6 +363,29 @@ const TRADUCOES: Traducoes = {
   'jeira.candidaturasQueFiz': { pt: 'Candidaturas que fiz', en: 'Applications I made' },
   'jeira.aindaNaoTeCandidataste': { pt: 'Ainda não te candidataste a nenhum projeto.', en: "You haven't applied to any project yet." },
   'jeira.projeto': { pt: 'Projeto', en: 'Project' },
+  'jeira.convite.titulo': { pt: 'Convidar para esta Ajudada', en: 'Invite to this Ajudada' },
+  'jeira.convite.desc': {
+    pt: 'Partilha este link para convidares alguém a participar. Se o projeto for público, quem receber o link pode candidatar-se sem ter conta na eCo.op.',
+    en: "Share this link to invite someone to take part. If the project is public, whoever receives the link can apply without an eCo.op account.",
+  },
+  'jeira.copiarLink': { pt: 'Copiar link de convite', en: 'Copy invite link' },
+  'jeira.linkCopiado': { pt: 'Link copiado!', en: 'Link copied!' },
+  'jeira.calendario.titulo': { pt: 'Adicionar ao calendário', en: 'Add to calendar' },
+  'jeira.calendario.google': { pt: 'Google Calendar', en: 'Google Calendar' },
+  'jeira.calendario.ics': { pt: 'Descarregar .ics (Nextcloud, Outlook, Apple Calendar...)', en: 'Download .ics (Nextcloud, Outlook, Apple Calendar...)' },
+  'jeira.convidado.nome': { pt: 'O teu nome', en: 'Your name' },
+  'jeira.convidado.email': { pt: 'O teu email', en: 'Your email' },
+  'jeira.convidado.aviso': {
+    pt: 'Estás a candidatar-te sem ter sessão iniciada. Guardamos o teu nome e email para o criador do projeto poder contactar-te.',
+    en: "You're applying without being signed in. We'll keep your name and email so the project's creator can contact you.",
+  },
+  'jeira.precisaLoginComunidade': {
+    pt: 'Este projeto pertence a uma comunidade — precisas de iniciar sessão para te candidatares.',
+    en: "This project belongs to a community — you need to sign in to apply.",
+  },
+  'jeira.iniciarSessao': { pt: 'Iniciar sessão', en: 'Sign in' },
+  'jeira.candidatoConvidado': { pt: 'Convidado', en: 'Guest' },
+  'jeira.calendarioPessoal': { pt: 'O meu calendário de Ajudadas', en: 'My Ajudadas calendar' },
 
   // Economia Comunitária
   'econ.titulo': { pt: 'Economia Comunitária', en: 'Community Economy' },

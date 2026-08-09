@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { ProjetoJeira, TarefaJeira } from '@/lib/supabase'
 import { candidatarJeira, listarTarefasJeira, nomeDoEstado, nomeDoRamo, obterProjetoJeira } from '@/lib/jeira'
+import { baixarICS, gerarConteudoICS, linkGoogleCalendar } from '@/lib/calendario'
 
 export default function ProjetoJeiraDetalhePage() {
   const { t } = useLocale()
@@ -17,9 +18,12 @@ export default function ProjetoJeiraDetalhePage() {
   const [loading, setLoading] = useState(true)
 
   const [mensagem, setMensagem] = useState('')
+  const [nomeConvidado, setNomeConvidado] = useState('')
+  const [emailConvidado, setEmailConvidado] = useState('')
   const [aEnviar, setAEnviar] = useState(false)
   const [enviado, setEnviado] = useState(false)
   const [erro, setErro] = useState('')
+  const [linkCopiado, setLinkCopiado] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -51,15 +55,16 @@ export default function ProjetoJeiraDetalhePage() {
 
   async function submeterCandidatura(e: React.FormEvent) {
     e.preventDefault()
-    if (!userId) {
-      window.location.href = '/login'
-      return
-    }
     setAEnviar(true)
     setErro('')
 
     const supabase = createClient()
-    const resultado = await candidatarJeira(supabase, userId, params.id, mensagem)
+    const resultado = await candidatarJeira(
+      supabase,
+      params.id,
+      mensagem,
+      userId ? { userId } : { nomeConvidado, emailConvidado }
+    )
 
     if (resultado.erro) {
       setErro(resultado.erro)
@@ -69,6 +74,13 @@ export default function ProjetoJeiraDetalhePage() {
 
     setEnviado(true)
     setAEnviar(false)
+  }
+
+  function copiarLinkConvite() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setLinkCopiado(true)
+      setTimeout(() => setLinkCopiado(false), 2000)
+    })
   }
 
   if (loading) return <p>{t('jeira.aCarregar')}</p>
@@ -90,6 +102,53 @@ export default function ProjetoJeiraDetalhePage() {
       )}
       {projeto.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{projeto.descricao}</p>}
 
+      <div className="produtor-box">
+        <h2>{t('jeira.convite.titulo')}</h2>
+        <p>{t('jeira.convite.desc')}</p>
+        <button type="button" className="btn btn-secondary" onClick={copiarLinkConvite}>
+          {linkCopiado ? t('jeira.linkCopiado') : t('jeira.copiarLink')}
+        </button>
+      </div>
+
+      {projeto.prazo && (
+        <div className="produtor-box">
+          <h2>{t('jeira.calendario.titulo')}</h2>
+          <div className="botoes-acao-grupo">
+            <a
+              href={linkGoogleCalendar(
+                projeto.titulo,
+                projeto.descricao || '',
+                projeto.prazo,
+                typeof window !== 'undefined' ? window.location.href : undefined
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary"
+            >
+              {t('jeira.calendario.google')}
+            </a>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() =>
+                baixarICS(
+                  `ajudada-${projeto.id}.ics`,
+                  gerarConteudoICS(
+                    projeto.titulo,
+                    projeto.descricao || '',
+                    projeto.prazo!,
+                    projeto.id,
+                    typeof window !== 'undefined' ? window.location.href : undefined
+                  )
+                )
+              }
+            >
+              {t('jeira.calendario.ics')}
+            </button>
+          </div>
+        </div>
+      )}
+
       {tarefas.length > 0 && (
         <div className="produtor-box">
           <h2>{t('jeira.tarefas')}</h2>
@@ -109,9 +168,27 @@ export default function ProjetoJeiraDetalhePage() {
         </div>
       ) : enviado || jaCandidatado ? (
         <p className="form-mensagem">{t('jeira.candidaturaEnviada')}</p>
+      ) : !userId && projeto.comunidade_id ? (
+        <div className="produtor-box">
+          <p>{t('jeira.precisaLoginComunidade')}</p>
+          <a href="/login" className="btn btn-primary">{t('jeira.iniciarSessao')}</a>
+        </div>
       ) : (
         <form onSubmit={submeterCandidatura} className="form produtor-box">
           <h2>{t('jeira.candidatar')}</h2>
+          {!userId && (
+            <>
+              <p className="form-mensagem">{t('jeira.convidado.aviso')}</p>
+              <label>
+                {t('jeira.convidado.nome')}
+                <input type="text" required value={nomeConvidado} onChange={(e) => setNomeConvidado(e.target.value)} />
+              </label>
+              <label>
+                {t('jeira.convidado.email')}
+                <input type="email" required value={emailConvidado} onChange={(e) => setEmailConvidado(e.target.value)} />
+              </label>
+            </>
+          )}
           <label>
             {t('jeira.mensagemOpcional')}
             <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder={t('jeira.placeholderMensagem')} />

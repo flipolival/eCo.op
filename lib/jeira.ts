@@ -89,7 +89,7 @@ export async function criarProjetoJeira(
     prazo: string | null
     dataFim: string | null
     localizacao: string
-    regiao: PontoMapa[]
+    ponto: PontoMapa | null
     comunidadeId: string | null
   }
 ): Promise<{ projeto?: ProjetoJeira; erro?: string }> {
@@ -105,7 +105,7 @@ export async function criarProjetoJeira(
       prazo: dados.prazo || null,
       data_fim: dados.prazo ? dados.dataFim || null : null,
       localizacao: dados.localizacao.trim() || null,
-      regiao: dados.regiao.length >= 3 ? dados.regiao : null,
+      regiao: dados.ponto ? [dados.ponto] : null,
     })
     .select('*')
     .single()
@@ -125,7 +125,7 @@ export async function atualizarProjetoJeira(
     prazo: string | null
     dataFim: string | null
     localizacao: string
-    regiao: PontoMapa[]
+    ponto: PontoMapa | null
     estado: string
   }
 ): Promise<{ erro?: string }> {
@@ -139,7 +139,7 @@ export async function atualizarProjetoJeira(
       prazo: dados.prazo || null,
       data_fim: dados.prazo ? dados.dataFim || null : null,
       localizacao: dados.localizacao.trim() || null,
-      regiao: dados.regiao.length >= 3 ? dados.regiao : null,
+      regiao: dados.ponto ? [dados.ponto] : null,
       estado: dados.estado,
     })
     .eq('id', projetoId)

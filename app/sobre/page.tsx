@@ -1,6 +1,14 @@
 'use client'
 
 import { useLocale } from '@/lib/i18n'
+import {
+  IconeCarrinho,
+  IconeRelogio,
+  IconeCaixa,
+  IconeReciclagem,
+  IconeJeira,
+  IconeConversa,
+} from '@/components/Icones'
 
 export default function SobrePage() {
   const { t } = useLocale()
@@ -9,13 +17,23 @@ export default function SobrePage() {
     <>
       <section className="about">
         <h2>{t('home.about.titulo')}</h2>
-        <p>{t('home.about.p1')}</p>
-        <p>{t('home.about.p2')}</p>
-        <p>{t('home.about.p3')}</p>
-        <p>{t('home.about.p4')}</p>
-        <p>{t('home.about.ajudadas')}</p>
-        <p>{t('home.about.p5')}</p>
-        <p>{t('home.about.p6')}</p>
+        <p>{t('home.about.intro')}</p>
+        <ul className="about-lista-seccoes">
+          <li><IconeCarrinho /> <span>{t('home.about.item.mercado')}</span></li>
+          <li><IconeRelogio /> <span>{t('home.about.item.banco')}</span></li>
+          <li><IconeCaixa /> <span>{t('home.about.item.biblioteca')}</span></li>
+          <li><IconeReciclagem /> <span>{t('home.about.item.roteiro')}</span></li>
+          <li><IconeJeira /> <span>{t('home.about.item.ajudadas')}</span></li>
+          <li><IconeConversa /> <span>{t('home.about.item.forum')}</span></li>
+        </ul>
+        <p>{t('home.about.fecho')}</p>
+      </section>
+
+      <section className="about">
+        <h2>{t('home.boletos.titulo')}</h2>
+        <p>{t('home.boletos.p1')}</p>
+        <p>{t('home.boletos.p2')}</p>
+        <p>{t('home.boletos.p3')}</p>
       </section>
 
       <section className="about">

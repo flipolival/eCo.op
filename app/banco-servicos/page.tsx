@@ -323,16 +323,13 @@ export default function BancoServicosPage() {
         </div>
 
         {userId && (
-          <div className="botoes-acao-grupo">
-            <a
-              href="/banco-servicos/trocas"
-              className="btn btn-secondary"
-              style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
-            >
-              As minhas trocas
-            </a>
-            <a href="/banco-servicos/meus-servicos" className="btn btn-secondary">Os meus serviços</a>
-          </div>
+          <a
+            href="/banco-servicos/painel"
+            className="btn btn-secondary"
+            style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
+          >
+            {t('prod.painel')}
+          </a>
         )}
       </div>
 

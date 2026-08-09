@@ -5,7 +5,7 @@ import BotaoMeuPainel from '@/components/BotaoMeuPainel'
 import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
 import T from '@/components/T'
 import PesquisaProdutos from '@/components/PesquisaProdutos'
-import SeparadorMercadoRoteiro from '@/components/SeparadorMercadoRoteiro'
+import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
@@ -205,17 +205,18 @@ export default async function ProdutosPage({
         )}
       </form>
 
-      <SeparadorMercadoRoteiro
+      <FiltroRegiaoProdutos
         produtos={produtos}
         temFiltros={!!(categoriaId || localidade || pesquisa || precoMax)}
         termoPesquisa={pesquisa}
-        materiais={materiaisRelacionados}
       />
 
-      {pesquisa && materiaisRelacionados.length > 0 && (
-        <div className="produtor-box" style={{ margin: '1.5rem 0' }}>
+      {materiaisRelacionados.length > 0 && (
+        <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
-            🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span> para &ldquo;{pesquisa}&rdquo;
+            {pesquisa
+              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span> para &ldquo;{pesquisa}&rdquo;</>
+              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span></>}
           </p>
           <GrelhaMateriaisRoteiro materiais={materiaisRelacionados.slice(0, 4)} />
           <a href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</a>

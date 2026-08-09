@@ -130,7 +130,6 @@ export default function MaterialCircularDetalhePage() {
           </p>
           <h1>{material.titulo}</h1>
         </div>
-        <a href="/cadeia-circular" className="btn btn-secondary">{t('rmd.voltar')}</a>
       </div>
 
       {material.foto_url && (

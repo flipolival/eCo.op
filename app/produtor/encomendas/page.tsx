@@ -172,7 +172,6 @@ export default function EncomendasProdutorPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('encp.titulo')}</h1>
-        <a href="/produtor/dashboard" className="btn btn-secondary">{t('encp.voltarPainel')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

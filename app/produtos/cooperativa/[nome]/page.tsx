@@ -56,9 +56,6 @@ export default async function ProdutosCooperativaPage({ params }: { params: Prom
   return (
     <section className="produtos-page">
       <h1><T k="coop.rotulo" />: {nomeCooperativa}</h1>
-      <a href="/produtos" className="btn btn-secondary" style={{ marginBottom: '1rem', display: 'inline-block' }}>
-        <T k="mapa.voltar" />
-      </a>
 
       {produtos.length === 0 ? (
         <p className="empty-state"><T k="coopprod.semProdutos" /></p>

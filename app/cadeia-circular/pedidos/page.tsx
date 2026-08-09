@@ -31,7 +31,6 @@ export default function PedidosRoteiroPage() {
           <h1>{t('qp.pedidosComunidade')}</h1>
           <p>Materiais que a comunidade precisa — se tiveres o que procuram, responde diretamente.</p>
         </div>
-        <a href="/cadeia-circular" className="btn btn-secondary">Voltar ao Roteiro de Materiais</a>
       </div>
 
       <QuadroPedidos

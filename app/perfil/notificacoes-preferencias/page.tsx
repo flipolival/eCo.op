@@ -211,7 +211,6 @@ export default function PreferenciasNotificacoesPage() {
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('notif.aGuardar') : t('notif.guardarPreferencias')}
           </button>
-          <a href="/perfil" className="btn btn-secondary">{t('notif.voltarPerfil')}</a>
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         {guardado && !erro && <p className="form-mensagem">{t('secc.guardado')}</p>}

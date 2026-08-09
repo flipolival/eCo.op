@@ -61,7 +61,6 @@ const TRADUCOES: Traducoes = {
     en: "We couldn't find a clear match — explore the sections below.",
   },
   'home.pesquisa.escolheOnde': { pt: 'Encontrámos isso em mais do que um sítio. Onde queres procurar?', en: 'We found that in more than one place. Where do you want to look?' },
-  'sobre.voltarInicio': { pt: 'Voltar ao início', en: 'Back to home' },
 
   // Página inicial — secções
   'home.seccoes.titulo': { pt: 'Explora as secções', en: 'Explore the sections' },
@@ -215,7 +214,6 @@ const TRADUCOES: Traducoes = {
   'coop.semPendentes': { pt: 'Não há ninguém à espera de confirmação de momento.', en: 'No one is awaiting confirmation at the moment.' },
   'coop.confirmar': { pt: 'Confirmar', en: 'Confirm' },
   'coop.aConfirmar': { pt: 'A confirmar...', en: 'Confirming...' },
-  'coop.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
   'coop.verProdutos': { pt: 'Ver produtos desta cooperativa', en: "See this cooperative's products" },
   'coop.membrosTitulo': { pt: 'Membros', en: 'Members' },
   'coop.semMembros': { pt: 'Ainda não há mais membros confirmados.', en: 'No other confirmed members yet.' },
@@ -256,7 +254,6 @@ const TRADUCOES: Traducoes = {
   'comu.novoCodigo': { pt: 'Gerar novo código', en: 'Generate new code' },
   'comu.sair': { pt: 'Sair', en: 'Leave' },
   'comu.confirmarSair': { pt: 'Tens a certeza que queres sair desta comunidade?', en: 'Are you sure you want to leave this community?' },
-  'comu.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
   'comu.semComunidadesForm': { pt: 'Ainda não fazes parte de nenhuma comunidade.', en: "You're not part of any community yet." },
   'comu.criarOuEntrar': { pt: 'Criar ou entrar numa comunidade', en: 'Create or join a community' },
   'comu.queroPartilhar': { pt: 'Quero partilhar:', en: 'I want to share:' },
@@ -272,7 +269,6 @@ const TRADUCOES: Traducoes = {
     pt: 'Comunidade não encontrada, ou não tens acesso a ela.',
     en: "Community not found, or you don't have access to it.",
   },
-  'comu.voltarComunidades': { pt: 'Voltar às comunidades', en: 'Back to communities' },
   'comu.semFoto': { pt: 'Sem foto', en: 'No photo' },
 
   // Editar perfil de uma comunidade
@@ -295,7 +291,6 @@ const TRADUCOES: Traducoes = {
   'comumsg.placeholder': { pt: 'Escreve uma mensagem para todos os membros...', en: 'Write a message to all members...' },
   'comumsg.enviar': { pt: 'Enviar a todos', en: 'Send to everyone' },
   'comumsg.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
-  'comumsg.voltar': { pt: 'Voltar à comunidade', en: 'Back to the community' },
   'comumsg.semAcesso': { pt: 'Só membros desta comunidade têm acesso a este chat.', en: 'Only members of this community have access to this chat.' },
 
   // Ajudadas — projetos de voluntariado (antigo "Jeira")
@@ -425,7 +420,6 @@ const TRADUCOES: Traducoes = {
   'admincoop.confirmar': { pt: 'Confirmar', en: 'Confirm' },
   'admincoop.rejeitar': { pt: 'Rejeitar', en: 'Reject' },
   'admincoop.aProcessar': { pt: 'A processar...', en: 'Processing...' },
-  'admincoop.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
   'admincoop.mensalidadesTitulo': { pt: 'Mensalidades de cooperativas', en: 'Cooperative membership fees' },
   'admincoop.mensalidadesSubtitulo': { pt: '10€ por cada bloco de 5 produtores confirmados.', en: '€10 for each block of 5 confirmed producers.' },
   'admincoop.semStripe': { pt: 'Sem cobrança iniciada', en: 'Billing not started' },
@@ -610,7 +604,6 @@ const TRADUCOES: Traducoes = {
   },
   'msg.novas': { pt: 'nova(s)', en: 'new' },
   'msg.conversaCom': { pt: 'Conversa com', en: 'Conversation with' },
-  'msg.voltarMensagens': { pt: 'Voltar às mensagens', en: 'Back to messages' },
   'msg.aindaNaoHa': { pt: 'Ainda não há mensagens. Escreve a primeira!', en: 'No messages yet. Write the first one!' },
   'msg.placeholderMensagem': {
     pt: 'Escreve a tua mensagem... (podes colar ou arrastar imagens diretamente para aqui)',
@@ -643,7 +636,6 @@ const TRADUCOES: Traducoes = {
   'coopmsg.placeholder': { pt: 'Escreve uma mensagem para todos os membros...', en: 'Write a message to all members...' },
   'coopmsg.enviar': { pt: 'Enviar a todos', en: 'Send to everyone' },
   'coopmsg.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
-  'coopmsg.voltar': { pt: 'Voltar à cooperativa', en: 'Back to the cooperative' },
   'coop.verPerfil': { pt: 'Ver perfil público', en: 'View public profile' },
   'editcoop.editar': { pt: 'Editar perfil da cooperativa', en: 'Edit cooperative profile' },
   'editcoop.titulo': { pt: 'Editar perfil da cooperativa', en: 'Edit cooperative profile' },
@@ -767,7 +759,6 @@ const TRADUCOES: Traducoes = {
   // Encomendas recebidas (produtor)
   'encp.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'encp.titulo': { pt: 'Encomendas recebidas', en: 'Received orders' },
-  'encp.voltarPainel': { pt: 'Voltar ao painel', en: 'Back to dashboard' },
   'encp.filtrarPorEstado': { pt: 'Filtrar por estado', en: 'Filter by status' },
   'encp.todos': { pt: 'Todos', en: 'All' },
   'encp.pendente': { pt: 'Pendente', en: 'Pending' },
@@ -929,7 +920,6 @@ const TRADUCOES: Traducoes = {
   // Biblioteca — Os meus itens
   'bibmi.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'bibmi.titulo': { pt: 'Os meus itens', en: 'My items' },
-  'bibmi.voltar': { pt: 'Voltar à Biblioteca de Coisas', en: 'Back to Library of Things' },
   'bibmi.aindaNao': { pt: 'Ainda não publicaste nenhum item.', en: "You haven't published any items yet." },
   'bibmi.gratis': { pt: 'Grátis', en: 'Free' },
   'bibmi.disponivel': { pt: 'Disponível', en: 'Available' },
@@ -940,7 +930,6 @@ const TRADUCOES: Traducoes = {
   // Biblioteca — Empréstimos
   'bibe.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'bibe.titulo': { pt: 'Os meus empréstimos', en: 'My loans' },
-  'bibe.voltar': { pt: 'Voltar à Biblioteca de Coisas', en: 'Back to Library of Things' },
   'bibe.pedidosRecebidos': { pt: 'Pedidos recebidos (és o responsável)', en: "Received requests (you're the owner)" },
   'bibe.aindaNaoRecebeste': { pt: 'Ainda não recebeste nenhum pedido.', en: "You haven't received any requests yet." },
   'bibe.de': { pt: 'De', en: 'From' },
@@ -994,7 +983,6 @@ const TRADUCOES: Traducoes = {
   // Banco de Serviços — trocas
   'bst.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'bst.titulo': { pt: 'As minhas trocas', en: 'My exchanges' },
-  'bst.voltar': { pt: 'Voltar ao Banco de Serviços', en: 'Back to Service Bank' },
   'bst.pedidosRecebidos': { pt: 'Pedidos recebidos (és o prestador)', en: "Received requests (you're the provider)" },
   'bst.aindaNaoRecebeste': { pt: 'Ainda não recebeste nenhum pedido.', en: "You haven't received any requests yet." },
   'bst.de': { pt: 'De', en: 'From' },
@@ -1016,7 +1004,6 @@ const TRADUCOES: Traducoes = {
   // Roteiro de Materiais — detalhe
   'rmd.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'rmd.naoEncontrado': { pt: 'Publicação não encontrada.', en: 'Post not found.' },
-  'rmd.voltar': { pt: 'Voltar ao Roteiro de Materiais', en: 'Back to Materials Route' },
   'rmd.doacao': { pt: 'Doação', en: 'Donation' },
   'rmd.valorCombinar': { pt: 'Valor a combinar', en: 'Price to be arranged' },
   'rmd.quantidadeDisponivel': { pt: 'Quantidade disponível', en: 'Available quantity' },
@@ -1045,7 +1032,6 @@ const TRADUCOES: Traducoes = {
   // Roteiro de Materiais — trocas
   'rmt.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'rmt.titulo': { pt: 'As minhas trocas', en: 'My exchanges' },
-  'rmt.voltar': { pt: 'Voltar ao Roteiro de Materiais', en: 'Back to Materials Route' },
   'rmt.pedidosRecebidos': { pt: 'Pedidos recebidos (és quem publicou)', en: "Received requests (you're the poster)" },
   'rmt.aindaNaoRecebeste': { pt: 'Ainda não recebeste nenhum pedido.', en: "You haven't received any requests yet." },
   'rmt.de': { pt: 'De', en: 'From' },
@@ -1069,7 +1055,6 @@ const TRADUCOES: Traducoes = {
 
   // Roteiro de Materiais — Minhas Publicações
   'rmp.titulo': { pt: 'As minhas publicações', en: 'My posts' },
-  'rmp.voltar': { pt: 'Voltar ao Roteiro de Materiais', en: 'Back to Materials Route' },
   'rmp.aindaNao': { pt: 'Ainda não publicaste nada no Roteiro de Materiais.', en: "You haven't posted anything in the Materials Route yet." },
   'rmp.tituloItem': { pt: 'Título', en: 'Title' },
   'rmp.etapaCadeia': { pt: 'Etapa da cadeia', en: 'Chain stage' },
@@ -1171,7 +1156,6 @@ const TRADUCOES: Traducoes = {
   'secc.notificacoesTitulo': { pt: 'Notificações', en: 'Notifications' },
   'secc.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
   'secc.guardar': { pt: 'Guardar', en: 'Save' },
-  'secc.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
   'secc.guardado': { pt: 'Preferências guardadas.', en: 'Preferences saved.' },
 
   // Preferências de notificações
@@ -1203,7 +1187,6 @@ const TRADUCOES: Traducoes = {
   'notif.receberEmail': { pt: 'Receber também por email', en: 'Also receive by email' },
   'notif.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
   'notif.guardarPreferencias': { pt: 'Guardar preferências', en: 'Save preferences' },
-  'notif.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
   'notif.aEnviarTeste': { pt: 'A enviar teste...', en: 'Sending test...' },
   'notif.enviarEmailTeste': { pt: 'Enviar email de teste', en: 'Send test email' },
   'notif.notificacoesPush': { pt: 'Notificações push', en: 'Push notifications' },
@@ -1236,7 +1219,6 @@ const TRADUCOES: Traducoes = {
   'cart.aindaNaoHa': { pt: 'Ainda não há transações.', en: 'There are no transactions yet.' },
   'cart.nenhumaCorresponde': { pt: 'Nenhuma transação corresponde aos filtros escolhidos.', en: 'No transaction matches the chosen filters.' },
   'cart.saldoAntes': { pt: 'Saldo antes:', en: 'Balance before:' },
-  'cart.voltar': { pt: 'Voltar ao Banco de Boletos', en: 'Back to Boletos Bank' },
   'cart.recebido': { pt: 'Recebido', en: 'Received' },
   'cart.pago': { pt: 'Pago', en: 'Paid' },
   'cart.bonusInicial': { pt: 'Bónus de boas-vindas', en: 'Welcome bonus' },
@@ -1305,13 +1287,11 @@ const TRADUCOES: Traducoes = {
   'conv.usadoPor': { pt: 'Usado por', en: 'Used by' },
   'conv.copiar': { pt: 'Copiar', en: 'Copy' },
   'conv.copiado': { pt: 'Copiado!', en: 'Copied!' },
-  'conv.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
   'conv.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
 
   // Meus Serviços
   'ms.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'ms.titulo': { pt: 'Os meus serviços', en: 'My services' },
-  'ms.voltar': { pt: 'Voltar ao Banco de Serviços', en: 'Back to Service Bank' },
   'ms.aindaNao': { pt: 'Ainda não publicaste nenhum serviço.', en: "You haven't published any services yet." },
   'ms.semana': { pt: '/ semana', en: '/ week' },
   'ms.ativo': { pt: 'Ativo', en: 'Active' },
@@ -1413,7 +1393,6 @@ const TRADUCOES: Traducoes = {
     pt: 'Ainda não comentaste nenhum produtor. Podes fazê-lo na página de um produtor, na secção de comentários.',
     en: "You haven't reviewed any producer yet. You can do so on a producer's page, in the reviews section.",
   },
-  'com.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
 
   // Perfil público de produtor
   'pubp.naoEncontrado': { pt: 'Produtor não encontrado.', en: 'Producer not found.' },
@@ -1448,7 +1427,6 @@ const TRADUCOES: Traducoes = {
 
   // Mapa de produtores
   'mapa.titulo': { pt: 'Mapa de produtores', en: 'Producer map' },
-  'mapa.voltar': { pt: 'Voltar aos produtos', en: 'Back to products' },
   'mapa.subtitulo': {
     pt: 'Explora todos os produtores registados e aprovados, espalhados pelo país. Clica num marcador para veres o nome e o link para o perfil do produtor.',
     en: 'Explore all registered and approved producers, spread across the country. Click a marker to see the name and link to the producer\'s profile.',
@@ -1469,7 +1447,6 @@ const TRADUCOES: Traducoes = {
     pt: 'Produtos que a comunidade procurou mas ainda não encontrou no Mercado. Se és produtor e tens algum destes, publica-o e depois marca-o aqui como disponível.',
     en: "Products the community searched for but hasn't found in the Marketplace yet. If you're a producer and have any of these, publish it and then mark it here as available.",
   },
-  'pp.voltarMercado': { pt: 'Voltar ao Mercado', en: 'Back to Marketplace' },
   'pp.aindaPorEncontrar': { pt: 'Ainda por encontrar', en: 'Still to be found' },
   'pp.naoHaPendentes': { pt: 'Não há pedidos pendentes de momento.', en: 'There are no pending requests at the moment.' },
   'pp.pedidoVez': { pt: 'Pedido', en: 'Requested' },
@@ -1484,7 +1461,6 @@ const TRADUCOES: Traducoes = {
   'negp.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'negp.titulo': { pt: 'Preferências de encomenda', en: 'Order preferences' },
   'negp.naoAutorizado': { pt: 'Esta secção está disponível apenas para contas do tipo negócio.', en: 'This section is only available for business-type accounts.' },
-  'negp.voltarPerfil': { pt: 'Voltar ao perfil', en: 'Back to profile' },
   'negp.subtitulo': {
     pt: 'Define aqui as tuas preferências habituais. Os produtores podem ver estas informações no teu perfil, o que facilita o contacto e a combinação de encomendas.',
     en: 'Set your usual preferences here. Producers can see this information on your profile, which makes it easier to get in touch and arrange orders.',

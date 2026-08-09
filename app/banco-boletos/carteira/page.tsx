@@ -167,7 +167,6 @@ export default function CarteiraBoletosPage() {
         ))}
       </ul>
 
-      <a href="/banco-boletos" className="btn btn-secondary" style={{ marginTop: '1rem' }}>{t('cart.voltar')}</a>
     </section>
   )
 }

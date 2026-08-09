@@ -154,7 +154,6 @@ export default function MapaProdutoresPage() {
     <section className="produtos-page">
       <div className="forum-header">
         <h1>{t('mapa.titulo')}</h1>
-        <a href="/produtos" className="btn btn-secondary">{t('mapa.voltar')}</a>
       </div>
 
       <p style={{ marginTop: 0 }}>

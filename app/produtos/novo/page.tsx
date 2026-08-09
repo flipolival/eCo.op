@@ -65,7 +65,14 @@ export default function NovoProdutoPage() {
     }
 
     const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-    setCategorias((listaCategorias as Categoria[]) || [])
+    const categoriasOrdenadas = [...((listaCategorias as Categoria[]) || [])].sort((a, b) => {
+      const aEhOutros = a.nome.toLowerCase().startsWith('outro')
+      const bEhOutros = b.nome.toLowerCase().startsWith('outro')
+      if (aEhOutros && !bEhOutros) return 1
+      if (!aEhOutros && bEhOutros) return -1
+      return 0
+    })
+    setCategorias(categoriasOrdenadas)
 
     if (!produtor) {
       const { data: listaArtigos } = await supabase
@@ -97,6 +104,11 @@ export default function NovoProdutoPage() {
 
     if (!visivelConsumidor && !visivelNegocio) {
       setErro(t('prod.erroVisivelPara'))
+      return
+    }
+
+    if (categoriasSelecionadas.length === 0) {
+      setErro(t('prod.erroCategoria'))
       return
     }
 
@@ -306,6 +318,7 @@ export default function NovoProdutoPage() {
               <option value="duzia">{t('prod.unidadeDuzia')}</option>
               <option value="caixa">{t('prod.unidadeCaixa')}</option>
               <option value="hora">{t('prod.unidadeHora')}</option>
+              <option value="minutos">{t('prod.unidadeMinutos')}</option>
             </select>
           </label>
         </div>
@@ -407,7 +420,14 @@ export default function NovoProdutoPage() {
                 onCriada={async () => {
                   const supabase = createClient()
                   const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-                  setCategorias((listaCategorias as Categoria[]) || [])
+                  const categoriasOrdenadas = [...((listaCategorias as Categoria[]) || [])].sort((a, b) => {
+                    const aEhOutros = a.nome.toLowerCase().startsWith('outro')
+                    const bEhOutros = b.nome.toLowerCase().startsWith('outro')
+                    if (aEhOutros && !bEhOutros) return 1
+                    if (!aEhOutros && bEhOutros) return -1
+                    return 0
+                  })
+                  setCategorias(categoriasOrdenadas)
                 }}
               />
             </div>

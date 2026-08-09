@@ -257,11 +257,20 @@ export default function BibliotecaPage() {
         )}
       </div>
 
-      <div className="botoes-acao-topo">
-        <div className="botoes-acao-coluna">
-          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-            {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
-          </button>
+      <div className="produtos-botoes-topo">
+        <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+          {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
+        </button>
+        <div className="produtos-botoes-secundarios">
+          {userId && (
+            <a
+              href="/biblioteca/painel"
+              className="btn btn-secondary"
+              style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
+            >
+              {t('prod.painel')}
+            </a>
+          )}
           <a
             href="/biblioteca/pedidos"
             className="btn btn-secondary"
@@ -270,16 +279,6 @@ export default function BibliotecaPage() {
             {t('qp.pedidosComunidade')}
           </a>
         </div>
-
-        {userId && (
-          <a
-            href="/biblioteca/painel"
-            className="btn btn-secondary"
-            style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
-          >
-            {t('prod.painel')}
-          </a>
-        )}
       </div>
 
       {mostrarForm && (

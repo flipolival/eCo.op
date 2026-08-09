@@ -198,9 +198,9 @@ export default function BibliotecaPage() {
         <div>
           <h1>{t('bib.titulo')}</h1>
           <p>
-            Empresta e pede emprestado ferramentas e objetos à comunidade. Quem
-            empresta pode definir uma taxa de desgaste, cobrada em boletos — a
-            moeda interna que perde 1% de valor a cada 24h.
+            Empresta e pede emprestado à comunidade ferramentas e outras coisas
+            úteis. Quem empresta pode definir uma taxa de desgaste, cobrada em
+            boletos — a moeda interna que perde 1% de valor a cada 24h.
           </p>
         </div>
         {userId && (

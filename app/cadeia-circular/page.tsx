@@ -286,18 +286,9 @@ export default function CadeiaCircularPage() {
           </p>
         </div>
         <div className="botoes-acao-coluna">
-          <div className="botoes-acao-grupo">
-            <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-              {mostrarForm ? t('roteiro.cancelar') : t('roteiro.publicar')}
-            </button>
-            <button
-              className="btn btn-secondary"
-              style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-              onClick={() => setMostrarPedido(!mostrarPedido)}
-            >
-              {mostrarPedido ? t('roteiro.cancelar') : t('roteiro.pedirMaterial')}
-            </button>
-          </div>
+          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+            {mostrarForm ? t('roteiro.cancelar') : t('roteiro.publicar')}
+          </button>
           <a
             href="/cadeia-circular/pedidos"
             className="btn btn-secondary"
@@ -328,19 +319,6 @@ export default function CadeiaCircularPage() {
           )}
         </div>
       </div>
-
-      <QuadroPedidos
-        variant="formulario"
-        tabela="pedidos_circular"
-        categorias={CATEGORIAS_PEDIDOS}
-        userId={userId}
-        aberto={mostrarPedido}
-        onFecharForm={() => setMostrarPedido(false)}
-        onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
-        tipoNotificacao="resposta_pedido_circular"
-        linkNotificacao="/cadeia-circular"
-        placeholderTitulo={t('qp.placeholderPedidoCircular')}
-      />
 
       {mostrarForm && (
         <form onSubmit={publicar} className="form" style={{ background: 'white', padding: '1.5rem', borderRadius: '6px', border: '1px solid var(--borda)', marginBottom: '2rem' }}>
@@ -551,7 +529,36 @@ export default function CadeiaCircularPage() {
         renderLista={(lista) => (
           <>
             {lista.length === 0 && (
-              <p className="empty-state">Ainda não há publicações nesta etapa. Sê o primeiro a contribuir!</p>
+              pesquisa.trim() ? (
+                <div className="empty-state">
+                  <p>{t('qp.naoEncontramos')} &ldquo;{pesquisa}&rdquo;.</p>
+                  {!mostrarPedido ? (
+                    <button
+                      className="btn btn-secondary"
+                      style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+                      onClick={() => setMostrarPedido(true)}
+                    >
+                      {t('qp.pedirIstoComunidade')}
+                    </button>
+                  ) : (
+                    <QuadroPedidos
+                      variant="formulario"
+                      tabela="pedidos_circular"
+                      categorias={CATEGORIAS_PEDIDOS}
+                      userId={userId}
+                      aberto={mostrarPedido}
+                      onFecharForm={() => setMostrarPedido(false)}
+                      onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
+                      tipoNotificacao="resposta_pedido_circular"
+                      linkNotificacao="/cadeia-circular"
+                      placeholderTitulo={t('qp.placeholderPedidoCircular')}
+                      tituloInicial={pesquisa}
+                    />
+                  )}
+                </div>
+              ) : (
+                <p className="empty-state">Ainda não há publicações nesta etapa. Sê o primeiro a contribuir!</p>
+              )
             )}
 
             <div className="produtos-grid">

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import QuadroPedidos from '@/components/QuadroPedidos'
-import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 
 const CATEGORIAS_BASE = [
   { valor: 'ferramentas', nome: 'Ferramentas' },
@@ -19,7 +18,6 @@ export default function PedidosBibliotecaPage() {
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [categorias, setCategorias] = useState(CATEGORIAS_BASE)
-  const [mostrarPedido, setMostrarPedido] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -45,24 +43,16 @@ export default function PedidosBibliotecaPage() {
           <h1>{t('qp.pedidosComunidade')}</h1>
           <p>Coisas que a comunidade precisa emprestadas — se tiveres o que procuram, responde diretamente.</p>
         </div>
-        <div className="botoes-acao-grupo">
-          <button
-            className="btn btn-secondary"
-            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-            onClick={() => setMostrarPedido(!mostrarPedido)}
-          >
-            {mostrarPedido ? t('bib.cancelar') : t('bib.pedirAlgo')}
-          </button>
-          <a href="/biblioteca" className="btn btn-secondary">{t('bib.titulo')}</a>
-        </div>
+        <a href="/biblioteca" className="btn btn-secondary">{t('bib.titulo')}</a>
       </div>
 
       <QuadroPedidos
+        variant="lista"
         tabela="pedidos_biblioteca"
         categorias={categorias}
         userId={userId}
-        aberto={mostrarPedido}
-        onFecharForm={() => setMostrarPedido(false)}
+        aberto={false}
+        onFecharForm={() => {}}
         tipoNotificacao="resposta_pedido_biblioteca"
         linkNotificacao="/biblioteca"
         placeholderTitulo={t('qp.placeholderPedidoBiblioteca')}

@@ -11,6 +11,7 @@ import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
 import type { MaterialCircular, PontoMapa, Comunidade } from '@/lib/supabase'
 import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
 import { listarMinhasComunidades } from '@/lib/comunidades'
+import { pesquisaCorresponde } from '@/lib/pesquisa'
 
 const ETAPAS = [
   { valor: 'materia_prima', nome: 'Matéria-prima', descricao: 'Materiais em bruto, sobras ou excedentes — doados ou vendidos a valores baixos.' },
@@ -222,11 +223,7 @@ export default function CadeiaCircularPage() {
   const materiaisFiltrados = materiais
     .filter((m) => m.user_id !== userId)
     .filter((m) => (filtroEtapa ? m.etapa === filtroEtapa : true))
-    .filter((m) => {
-      if (!pesquisa.trim()) return true
-      const termo = pesquisa.trim().toLowerCase()
-      return m.titulo.toLowerCase().includes(termo) || (m.descricao || '').toLowerCase().includes(termo)
-    })
+    .filter((m) => !pesquisa.trim() || pesquisaCorresponde(pesquisa, [m.titulo, m.descricao]))
 
   return (
     <section className="produtos-page">

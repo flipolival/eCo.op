@@ -103,7 +103,7 @@ export default function CarteiraBoletosPage() {
 
       <h2 style={{ marginTop: '1.5rem' }}>{t('cart.historico')}</h2>
 
-      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end', margin: '0.5rem 0 1rem' }}>
+      <div className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '0.75rem', margin: '0.5rem 0 1rem' }}>
         <label style={{ flex: '2 1 200px' }}>
           {t('cart.pesquisar')}
           <input

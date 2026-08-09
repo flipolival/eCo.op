@@ -13,7 +13,7 @@ function gerarValor(texto: string): string {
     .replace(/^-+|-+$/g, '')         // remove hífens no início/fim
 }
 
-type Categoria = { valor: string; nome: string }
+type Categoria = { valor: string; nome: string; id?: string }
 
 type Props = {
   tabela: string
@@ -32,8 +32,7 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
   const [aEnviar, setAEnviar] = useState(false)
   const [erro, setErro] = useState('')
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  async function handleSubmit() {
     setErro('')
 
     if (!nome.trim()) {
@@ -55,7 +54,11 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
     }
 
     setAEnviar(true)
-    const { error } = await supabase.from(tabela).insert({ [colunaValor]: valor, nome: nome.trim() })
+    const { data, error } = await supabase
+      .from(tabela)
+      .insert({ [colunaValor]: valor, nome: nome.trim() })
+      .select()
+      .single()
     setAEnviar(false)
 
     if (error) {
@@ -63,7 +66,7 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
       return
     }
 
-    onCriada({ valor, nome: nome.trim() })
+    onCriada({ valor, nome: nome.trim(), id: data?.id })
     setNome('')
     setAberto(false)
   }
@@ -82,8 +85,12 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
+    // Nota: propositadamente um <div>, não um <form> — este componente é
+    // sempre usado dentro do formulário maior da página (ex: criar/editar
+    // produto), e um <form> aninhado dentro de outro é HTML inválido: o
+    // evento de submit propaga para o formulário exterior e dispara os
+    // dois onSubmit no mesmo clique.
+    <div
       className="form"
       style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}
     >
@@ -93,11 +100,17 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
           type="text"
           value={nome}
           onChange={(e) => setNome(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              handleSubmit()
+            }
+          }}
           placeholder={t('ncg.placeholder')}
           required
         />
       </label>
-      <button type="submit" className="btn btn-primary" disabled={aEnviar}>
+      <button type="button" className="btn btn-primary" disabled={aEnviar} onClick={handleSubmit}>
         {aEnviar ? t('ncg.aCriar') : t('ncg.criarCategoria')}
       </button>
       <button type="button" className="btn btn-secondary" onClick={() => setAberto(false)}>
@@ -106,6 +119,6 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
       {erro && (
         <p className="form-mensagem form-mensagem--erro" style={{ flexBasis: '100%' }}>{erro}</p>
       )}
-    </form>
+    </div>
   )
 }

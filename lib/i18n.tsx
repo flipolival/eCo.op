@@ -54,7 +54,7 @@ const TRADUCOES: Traducoes = {
   'home.hero.tenhoNegocio': { pt: 'Tenho um negócio', en: 'I have a business' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
   'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },
-  'home.pesquisa.placeholder': { pt: 'Ex: um berbequim, mel, madeira', en: 'E.g.: a drill, honey, wood' },
+  'home.pesquisa.placeholder': { pt: 'Ex: motoserra, madeira, mel', en: 'E.g.: chainsaw, wood, honey' },
   'home.pesquisa.botao': { pt: 'Procurar', en: 'Search' },
   'home.pesquisa.semResultado': {
     pt: 'Não encontrámos uma correspondência clara — explora as secções abaixo.',

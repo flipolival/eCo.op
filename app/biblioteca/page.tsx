@@ -224,13 +224,13 @@ export default function BibliotecaPage() {
   const temPesquisa = !!pesquisa.trim()
   const produtosParaMostrar = (
     temPesquisa ? produtosRelacionados.filter((p) => pesquisaCorresponde(pesquisa, [p.titulo, p.descricao])) : produtosRelacionados
-  ).slice(0, 4)
+  ).slice(0, 3)
   const servicosParaMostrar = (
     temPesquisa ? servicosRelacionados.filter((s) => pesquisaCorresponde(pesquisa, [s.titulo, s.descricao])) : servicosRelacionados
-  ).slice(0, 4)
+  ).slice(0, 3)
   const materiaisParaMostrar = (
     temPesquisa ? materiaisRelacionados.filter((m) => pesquisaCorresponde(pesquisa, [m.titulo, m.descricao])) : materiaisRelacionados
-  ).slice(0, 4)
+  ).slice(0, 3)
 
   return (
     <section className="produtos-page">
@@ -258,17 +258,26 @@ export default function BibliotecaPage() {
       </div>
 
       <div className="botoes-acao-topo">
-        <div className="botoes-acao-grupo">
-          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-            {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
-          </button>
-          <button
+        <div className="botoes-acao-coluna">
+          <div className="botoes-acao-grupo">
+            <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+              {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
+            </button>
+            <button
+              className="btn btn-secondary"
+              style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+              onClick={() => setMostrarPedido(!mostrarPedido)}
+            >
+              {mostrarPedido ? t('bib.cancelar') : t('bib.pedirAlgo')}
+            </button>
+          </div>
+          <a
+            href="/biblioteca/pedidos"
             className="btn btn-secondary"
             style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-            onClick={() => setMostrarPedido(!mostrarPedido)}
           >
-            {mostrarPedido ? t('bib.cancelar') : t('bib.pedirAlgo')}
-          </button>
+            {t('qp.pedidosComunidade')}
+          </a>
         </div>
 
         {userId && (
@@ -464,6 +473,8 @@ export default function BibliotecaPage() {
         formularioOferta="item_biblioteca"
         pesquisa={pesquisa}
         regiaoAtiva={regiaoAtiva}
+        limite={3}
+        linkVerMais="/biblioteca/pedidos"
       />
 
       {produtosParaMostrar.length > 0 && (

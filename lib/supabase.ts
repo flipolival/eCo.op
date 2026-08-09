@@ -376,6 +376,8 @@ export type ProjetoJeira = {
   ramo: string
   vagas: number
   prazo: string | null
+  data_fim: string | null
+  localizacao: string | null
   estado: string
   criado_em: string
   perfis?: Perfil

@@ -5,6 +5,9 @@ import type { PontoMapa } from '@/lib/supabase'
 import { createClient } from '@/lib/supabase'
 import { pontoDentroDoPoligono } from '@/lib/geografia'
 import DesenharRegiaoMapa from './DesenharRegiaoMapa'
+import Paginacao from './Paginacao'
+
+const ITENS_POR_PAGINA = 10
 
 function centroide(pontos: PontoMapa[]): PontoMapa {
   const lat = pontos.reduce((soma, p) => soma + p.lat, 0) / pontos.length
@@ -40,6 +43,7 @@ export default function FiltroRegiaoGenerico<T>({
 
   const [minhaRegiao, setMinhaRegiao] = useState<PontoMapa[] | null>(null)
   const [aCarregarPerfil, setACarregarPerfil] = useState(true)
+  const [paginaAtual, setPaginaAtual] = useState(1)
 
   useEffect(() => {
     async function carregarRegiaoDoPerfil() {
@@ -136,6 +140,16 @@ export default function FiltroRegiaoGenerico<T>({
 
   const listaAMostrar = regiaoAtiva ? itensFiltrados || [] : itens
 
+  const totalPaginas = Math.max(1, Math.ceil(listaAMostrar.length / ITENS_POR_PAGINA))
+  const paginaSegura = Math.min(paginaAtual, totalPaginas)
+
+  useEffect(() => {
+    setPaginaAtual(1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listaAMostrar.length])
+
+  const listaPaginada = listaAMostrar.slice((paginaSegura - 1) * ITENS_POR_PAGINA, paginaSegura * ITENS_POR_PAGINA)
+
   return (
     <div>
       <div className="form-row" style={{ margin: '1rem 0' }}>
@@ -180,7 +194,8 @@ export default function FiltroRegiaoGenerico<T>({
         </p>
       )}
 
-      {renderLista(listaAMostrar, semLocalizacao)}
+      {renderLista(listaPaginada, semLocalizacao)}
+      <Paginacao paginaAtual={paginaSegura} totalPaginas={totalPaginas} onChange={setPaginaAtual} />
     </div>
   )
 }

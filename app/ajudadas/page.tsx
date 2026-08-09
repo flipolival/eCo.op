@@ -10,6 +10,7 @@ import {
   ESTADOS_JEIRA,
   RAMOS_JEIRA,
   criarProjetoJeira,
+  intervaloDatas,
   listarProjetosJeira,
   nomeDoEstado,
   nomeDoRamo,
@@ -44,6 +45,8 @@ function JeiraConteudo() {
   const [ramo, setRamo] = useState<string>(RAMOS_JEIRA[0].valor)
   const [vagas, setVagas] = useState('1')
   const [prazo, setPrazo] = useState('')
+  const [dataFim, setDataFim] = useState('')
+  const [localizacao, setLocalizacao] = useState('')
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
   const [comunidadeId, setComunidadeId] = useState('')
   const [erroForm, setErroForm] = useState('')
@@ -78,6 +81,11 @@ function JeiraConteudo() {
       window.location.href = '/login'
       return
     }
+    if (dataFim && prazo && dataFim < prazo) {
+      setErroForm('A data de fim não pode ser anterior à data de início.')
+      return
+    }
+
     setAPublicar(true)
     setErroForm('')
 
@@ -88,6 +96,8 @@ function JeiraConteudo() {
       ramo,
       vagas: parseInt(vagas) || 1,
       prazo: prazo || null,
+      dataFim: dataFim || null,
+      localizacao,
       comunidadeId: comunidadeId || null,
     })
 
@@ -102,6 +112,8 @@ function JeiraConteudo() {
     setRamo(RAMOS_JEIRA[0].valor)
     setVagas('1')
     setPrazo('')
+    setDataFim('')
+    setLocalizacao('')
     setEstado(ESTADOS_JEIRA[0].valor)
     setComunidadeId('')
     setMostrarForm(false)
@@ -181,6 +193,16 @@ function JeiraConteudo() {
               <input type="date" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
             </label>
             <label>
+              {t('jeira.dataAte')}
+              <input type="date" value={dataFim} onChange={(e) => setDataFim(e.target.value)} min={prazo || undefined} disabled={!prazo} />
+            </label>
+          </div>
+          <div className="form-row">
+            <label>
+              {t('jeira.localizacao')}
+              <input value={localizacao} onChange={(e) => setLocalizacao(e.target.value)} placeholder={t('jeira.placeholderLocalizacao')} />
+            </label>
+            <label>
               {t('jeira.estado')}
               <select value={estado} onChange={(e) => setEstado(e.target.value)}>
                 {ESTADOS_JEIRA.map((es) => (
@@ -251,7 +273,8 @@ function JeiraConteudo() {
                 <h3>{p.titulo}</h3>
                 <p className="produto-quantidade">{t('jeira.vagas')}: {p.vagas}</p>
                 <p className="produto-local">{nomeDoEstado(p.estado)}</p>
-                {p.prazo && <p className="produto-local">{t('jeira.prazo')}: {new Date(p.prazo).toLocaleDateString('pt-PT')}</p>}
+                {p.prazo && <p className="produto-local">{t('jeira.prazo')}: {intervaloDatas(p.prazo, p.data_fim)}</p>}
+                {p.localizacao && <p className="produto-local">📍 {p.localizacao}</p>}
               </div>
             </a>
           ))}

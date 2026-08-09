@@ -14,6 +14,7 @@ const CATEGORIA_POR_TIPO: Record<
   estado_emprestimo: 'pedidos_biblioteca',
   pedido_troca_circular: 'pedidos_circular',
   estado_troca_circular: 'pedidos_circular',
+  resposta_pedido_circular: 'pedidos_circular',
   nova_encomenda: 'encomendas_mercado',
   estado_encomenda: 'encomendas_mercado',
   resposta_topico: 'forum',

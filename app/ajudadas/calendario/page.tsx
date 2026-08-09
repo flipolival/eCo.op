@@ -76,17 +76,18 @@ export default function CalendarioAjudadasPage() {
         <div>
           <h1>{t('jeira.calendario.tituloPagina')}</h1>
         </div>
-        <a href="/ajudadas/meus-projetos" className="btn btn-secondary">{t('jeira.calendarioPessoal')}</a>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', margin: '1rem 0' }}>
-        <button type="button" className="btn btn-secondary" onClick={() => setMesRef(new Date(ano, mes - 1, 1))}>
-          {t('jeira.calendario.mesAnterior')}
-        </button>
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <button type="button" className="btn btn-secondary" onClick={() => setMesRef(new Date(ano, mes - 1, 1))}>
+            {t('jeira.calendario.mesAnterior')}
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => setMesRef(new Date(ano, mes + 1, 1))}>
+            {t('jeira.calendario.mesSeguinte')}
+          </button>
+        </div>
         <span style={{ fontWeight: 700, textTransform: 'capitalize' }}>{nomeMes}</span>
-        <button type="button" className="btn btn-secondary" onClick={() => setMesRef(new Date(ano, mes + 1, 1))}>
-          {t('jeira.calendario.mesSeguinte')}
-        </button>
       </div>
 
       <div className="calendario-grelha">
@@ -115,6 +116,16 @@ export default function CalendarioAjudadasPage() {
             </div>
           )
         })}
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '1rem 0' }}>
+        <a
+          href="/ajudadas/meus-projetos"
+          className="btn btn-secondary"
+          style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+        >
+          {t('jeira.calendarioPessoal')}
+        </a>
       </div>
 
       {eventosSemData.length > 0 && (

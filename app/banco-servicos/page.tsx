@@ -18,6 +18,7 @@ import SeletorDisponibilidadeSemanal, {
 } from '@/components/SeletorDisponibilidadeSemanal'
 import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
 import { listarMinhasComunidades } from '@/lib/comunidades'
+import { pesquisaCorresponde } from '@/lib/pesquisa'
 
 const CATEGORIAS_BASE = [
   { valor: 'criancas', nome: 'Cuidar de crianças' },
@@ -236,11 +237,7 @@ export default function BancoServicosPage() {
   const servicosFiltrados = servicos
     .filter((s) => s.user_id !== userId)
     .filter((s) => (filtroCategoria ? s.categoria === filtroCategoria : true))
-    .filter((s) => {
-      if (!pesquisa.trim()) return true
-      const termo = pesquisa.trim().toLowerCase()
-      return s.titulo.toLowerCase().includes(termo) || (s.descricao || '').toLowerCase().includes(termo)
-    })
+    .filter((s) => !pesquisa.trim() || pesquisaCorresponde(pesquisa, [s.titulo, s.descricao]))
 
   return (
     <section className="produtos-page">

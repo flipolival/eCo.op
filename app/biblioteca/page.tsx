@@ -14,6 +14,7 @@ import { useLocale } from '@/lib/i18n'
 import type { ItemBiblioteca, PontoMapa, Comunidade } from '@/lib/supabase'
 import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
 import { listarMinhasComunidades } from '@/lib/comunidades'
+import { pesquisaCorresponde } from '@/lib/pesquisa'
 
 const CATEGORIAS_BASE = [
   { valor: 'ferramentas', nome: 'Ferramentas' },
@@ -186,11 +187,7 @@ export default function BibliotecaPage() {
   const itensFiltrados = itens
     .filter((i) => i.user_id !== userId)
     .filter((i) => (filtroCategoria ? i.categoria === filtroCategoria : true))
-    .filter((i) => {
-      if (!pesquisa.trim()) return true
-      const termo = pesquisa.trim().toLowerCase()
-      return i.titulo.toLowerCase().includes(termo) || (i.descricao || '').toLowerCase().includes(termo)
-    })
+    .filter((i) => !pesquisa.trim() || pesquisaCorresponde(pesquisa, [i.titulo, i.descricao]))
 
   return (
     <section className="produtos-page">

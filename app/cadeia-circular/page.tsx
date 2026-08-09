@@ -15,6 +15,7 @@ import { pesquisaCorresponde } from '@/lib/pesquisa'
 import GrelhaProdutosMercado from '@/components/GrelhaProdutosMercado'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
+import QuadroPedidos from '@/components/QuadroPedidos'
 
 const ETAPAS = [
   { valor: 'materia_prima', nome: 'Matéria-prima', descricao: 'Materiais em bruto, sobras ou excedentes — doados ou vendidos a valores baixos.' },
@@ -26,6 +27,8 @@ const CATEGORIAS = [
   'Madeira', 'Têxtil', 'Plástico', 'Metal', 'Vidro', 'Orgânico', 'Papel/Cartão', 'Eletrónica', 'Sementes', 'Outro',
 ]
 
+const CATEGORIAS_PEDIDOS = CATEGORIAS.map((c) => ({ valor: c, nome: c }))
+
 export default function CadeiaCircularPage() {
   const { t } = useLocale()
   const ETAPA_NOME: Record<string, string> = { materia_prima: t('roteiro.materiaPrima'), transformacao: t('roteiro.transformacao'), reutilizacao: t('roteiro.reutilizacao') }
@@ -36,6 +39,8 @@ export default function CadeiaCircularPage() {
   const [filtroEtapa, setFiltroEtapa] = useState('')
   const [pesquisa, setPesquisa] = useState('')
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [mostrarPedido, setMostrarPedido] = useState(false)
+  const [refreshPedidos, setRefreshPedidos] = useState(0)
   const [produtosRelacionados, setProdutosRelacionados] = useState<Produto[]>([])
   const [itensRelacionados, setItensRelacionados] = useState<ItemBiblioteca[]>([])
   const [servicosRelacionados, setServicosRelacionados] = useState<ServicoBoleto[]>([])
@@ -261,13 +266,13 @@ export default function CadeiaCircularPage() {
   const temPesquisa = !!pesquisa.trim()
   const produtosParaMostrar = (
     temPesquisa ? produtosRelacionados.filter((p) => pesquisaCorresponde(pesquisa, [p.titulo, p.descricao])) : produtosRelacionados
-  ).slice(0, 4)
+  ).slice(0, 3)
   const itensParaMostrar = (
     temPesquisa ? itensRelacionados.filter((i) => pesquisaCorresponde(pesquisa, [i.titulo, i.descricao])) : itensRelacionados
-  ).slice(0, 4)
+  ).slice(0, 3)
   const servicosParaMostrar = (
     temPesquisa ? servicosRelacionados.filter((s) => pesquisaCorresponde(pesquisa, [s.titulo, s.descricao])) : servicosRelacionados
-  ).slice(0, 4)
+  ).slice(0, 3)
 
   return (
     <section className="produtos-page">
@@ -282,25 +287,60 @@ export default function CadeiaCircularPage() {
         </div>
         <div className="botoes-acao-coluna">
           <div className="botoes-acao-grupo">
-            <a href="/cadeia-circular/mapa" className="btn btn-secondary">Ver mapa de rotas</a>
             <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
               {mostrarForm ? t('roteiro.cancelar') : t('roteiro.publicar')}
             </button>
+            <button
+              className="btn btn-secondary"
+              style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+              onClick={() => setMostrarPedido(!mostrarPedido)}
+            >
+              {mostrarPedido ? t('roteiro.cancelar') : t('roteiro.pedirMaterial')}
+            </button>
           </div>
+          <a
+            href="/cadeia-circular/pedidos"
+            className="btn btn-secondary"
+            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+          >
+            {t('qp.pedidosComunidade')}
+          </a>
           {userId && (
-            <div className="botoes-acao-grupo">
+            <>
+              <div className="botoes-acao-grupo" style={{ marginTop: '0.6rem' }}>
+                <a
+                  href="/cadeia-circular/trocas"
+                  className="btn btn-secondary"
+                  style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+                >
+                  As minhas trocas
+                </a>
+                <a href="/cadeia-circular/minhas-publicacoes" className="btn btn-secondary">As minhas publicações</a>
+              </div>
               <a
-                href="/cadeia-circular/trocas"
+                href="/cadeia-circular/mapa"
                 className="btn btn-secondary"
-                style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+                style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
               >
-                As minhas trocas
+                {t('roteiro.verMapaRotas')}
               </a>
-              <a href="/cadeia-circular/minhas-publicacoes" className="btn btn-secondary">As minhas publicações</a>
-            </div>
+            </>
           )}
         </div>
       </div>
+
+      <QuadroPedidos
+        variant="formulario"
+        tabela="pedidos_circular"
+        categorias={CATEGORIAS_PEDIDOS}
+        userId={userId}
+        aberto={mostrarPedido}
+        onFecharForm={() => setMostrarPedido(false)}
+        onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
+        tipoNotificacao="resposta_pedido_circular"
+        linkNotificacao="/cadeia-circular"
+        placeholderTitulo={t('qp.placeholderPedidoCircular')}
+      />
 
       {mostrarForm && (
         <form onSubmit={publicar} className="form" style={{ background: 'white', padding: '1.5rem', borderRadius: '6px', border: '1px solid var(--borda)', marginBottom: '2rem' }}>
@@ -562,6 +602,22 @@ export default function CadeiaCircularPage() {
             </div>
           </>
         )}
+      />
+
+      <QuadroPedidos
+        variant="lista"
+        refreshKey={refreshPedidos}
+        tabela="pedidos_circular"
+        categorias={CATEGORIAS_PEDIDOS}
+        userId={userId}
+        aberto={mostrarPedido}
+        onFecharForm={() => setMostrarPedido(false)}
+        tipoNotificacao="resposta_pedido_circular"
+        linkNotificacao="/cadeia-circular"
+        placeholderTitulo={t('qp.placeholderPedidoCircular')}
+        pesquisa={pesquisa}
+        limite={3}
+        linkVerMais="/cadeia-circular/pedidos"
       />
 
       {produtosParaMostrar.length > 0 && (

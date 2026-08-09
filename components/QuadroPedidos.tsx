@@ -28,7 +28,7 @@ type Pedido = {
 }
 
 type Props = {
-  tabela: 'pedidos_servicos' | 'pedidos_biblioteca'
+  tabela: 'pedidos_servicos' | 'pedidos_biblioteca' | 'pedidos_circular'
   categorias: Categoria[]
   userId: string | null
   aberto: boolean
@@ -53,6 +53,12 @@ type Props = {
    * categoria" junto ao campo Categoria do formulário de pedido. */
   tabelaCategorias?: string
   onCategoriaCriada?: (categoria: Categoria) => void
+  /** Quando definido, mostra só os primeiros N pedidos (pré-visualização
+   * numa página principal) em vez da lista toda, seguidos de um link
+   * para a página "Pedidos da comunidade" da secção, se houver mais. */
+  limite?: number
+  linkVerMais?: string
+  textoVerMais?: string
 }
 
 export default function QuadroPedidos({
@@ -73,6 +79,9 @@ export default function QuadroPedidos({
   onPedidoCriado,
   tabelaCategorias,
   onCategoriaCriada,
+  limite,
+  linkVerMais,
+  textoVerMais,
 }: Props) {
   const { t } = useLocale()
   const [pedidos, setPedidos] = useState<Pedido[]>([])
@@ -165,13 +174,19 @@ export default function QuadroPedidos({
       return
     }
 
+    const CONFIG_NOVIDADE = {
+      pedidos_servicos: { categoria: 'novos_servicos' as const, tipo: 'pedido_servico_comunidade', titulo: t('qp.novoPedidoAjuda'), link: '/banco-servicos' },
+      pedidos_biblioteca: { categoria: 'novos_itens_biblioteca' as const, tipo: 'pedido_biblioteca_comunidade', titulo: t('qp.novoPedidoBiblioteca'), link: '/biblioteca' },
+      pedidos_circular: { categoria: 'novos_materiais_circulares' as const, tipo: 'pedido_circular_comunidade', titulo: t('qp.novoPedidoCircular'), link: '/cadeia-circular' },
+    }[tabela]
+
     await enviarNotificacaoNovidade({
-      categoria: tabela === 'pedidos_servicos' ? 'novos_servicos' : 'novos_itens_biblioteca',
+      categoria: CONFIG_NOVIDADE.categoria,
       excluirUserId: userId,
-      tipo: tabela === 'pedidos_servicos' ? 'pedido_servico_comunidade' : 'pedido_biblioteca_comunidade',
-      titulo: tabela === 'pedidos_servicos' ? t('qp.novoPedidoAjuda') : t('qp.novoPedidoBiblioteca'),
+      tipo: CONFIG_NOVIDADE.tipo,
+      titulo: CONFIG_NOVIDADE.titulo,
       mensagem: `"${titulo.trim()}"`,
-      link: tabela === 'pedidos_servicos' ? '/banco-servicos' : '/biblioteca',
+      link: CONFIG_NOVIDADE.link,
     })
 
     setTitulo('')
@@ -408,12 +423,14 @@ export default function QuadroPedidos({
             return pontoDentroDoPoligono(centroide(regiaoPerfil), regiaoAtiva)
           })
 
+        const pedidosParaMostrar = limite ? pedidosFiltrados.slice(0, limite) : pedidosFiltrados
+
         return (
       !loading && pedidosFiltrados.length > 0 && (
         <div style={{ margin: '1.5rem 0' }}>
           <h2>{t('qp.pedidosComunidade')}</h2>
           <div className="produtos-grid">
-            {pedidosFiltrados.map((pedido) => (
+            {pedidosParaMostrar.map((pedido) => (
               <div key={pedido.id} className="produto-card">
               <div className="produto-info">
                 <p style={{ margin: 0, fontWeight: 600 }}>{pedido.titulo}</p>
@@ -588,6 +605,11 @@ export default function QuadroPedidos({
             </div>
             ))}
           </div>
+          {limite && linkVerMais && pedidosFiltrados.length > limite && (
+            <a href={linkVerMais} style={{ display: 'inline-block', marginTop: '0.75rem' }}>
+              {textoVerMais || t('qp.verMaisPedidos')}
+            </a>
+          )}
         </div>
       )
         )

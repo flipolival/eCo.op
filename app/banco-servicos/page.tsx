@@ -274,13 +274,13 @@ export default function BancoServicosPage() {
   const temPesquisa = !!pesquisa.trim()
   const produtosParaMostrar = (
     temPesquisa ? produtosRelacionados.filter((p) => pesquisaCorresponde(pesquisa, [p.titulo, p.descricao])) : produtosRelacionados
-  ).slice(0, 4)
+  ).slice(0, 3)
   const itensParaMostrar = (
     temPesquisa ? itensRelacionados.filter((i) => pesquisaCorresponde(pesquisa, [i.titulo, i.descricao])) : itensRelacionados
-  ).slice(0, 4)
+  ).slice(0, 3)
   const materiaisParaMostrar = (
     temPesquisa ? materiaisRelacionados.filter((m) => pesquisaCorresponde(pesquisa, [m.titulo, m.descricao])) : materiaisRelacionados
-  ).slice(0, 4)
+  ).slice(0, 3)
 
   return (
     <section className="produtos-page">
@@ -309,17 +309,26 @@ export default function BancoServicosPage() {
       </div>
 
       <div className="botoes-acao-topo">
-        <div className="botoes-acao-grupo">
-          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-            {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
-          </button>
-          <button
+        <div className="botoes-acao-coluna">
+          <div className="botoes-acao-grupo">
+            <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+              {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
+            </button>
+            <button
+              className="btn btn-secondary"
+              style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+              onClick={() => setMostrarPedido(!mostrarPedido)}
+            >
+              {mostrarPedido ? t('banco.cancelar') : t('banco.pedirServico')}
+            </button>
+          </div>
+          <a
+            href="/banco-servicos/pedidos"
             className="btn btn-secondary"
             style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-            onClick={() => setMostrarPedido(!mostrarPedido)}
           >
-            {mostrarPedido ? t('banco.cancelar') : t('banco.pedirServico')}
-          </button>
+            {t('qp.pedidosComunidade')}
+          </a>
         </div>
 
         {userId && (
@@ -596,6 +605,8 @@ export default function BancoServicosPage() {
         formularioOferta="servico"
         pesquisa={pesquisa}
         regiaoAtiva={regiaoAtiva}
+        limite={3}
+        linkVerMais="/banco-servicos/pedidos"
       />
 
       {produtosParaMostrar.length > 0 && (

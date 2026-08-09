@@ -7,7 +7,14 @@ export const dynamic = 'force-dynamic'
 async function getCategorias(): Promise<ForumCategoria[]> {
   const supabase = await createClient()
   const { data } = await supabase.from('forum_categorias').select('*').order('nome')
-  return (data as ForumCategoria[]) || []
+  const categorias = (data as ForumCategoria[]) || []
+  return [...categorias].sort((a, b) => {
+    const aEhGeral = a.nome.toLowerCase().startsWith('geral')
+    const bEhGeral = b.nome.toLowerCase().startsWith('geral')
+    if (aEhGeral && !bEhGeral) return 1
+    if (!aEhGeral && bEhGeral) return -1
+    return 0
+  })
 }
 
 async function getTopicos(categoriaId?: string, pesquisa?: string, dataInicio?: string, dataFim?: string): Promise<ForumTopico[]> {

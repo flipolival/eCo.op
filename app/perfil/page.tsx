@@ -167,7 +167,7 @@ export default function PerfilPage() {
           {t('perfil.seccoesVisiveis')}
         </a>
 
-        <a href="/comunidades" className="btn btn-secondary">
+        <a href="/comunidades" className="btn btn-secondary" style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}>
           {t('comu.titulo')}
         </a>
 
@@ -175,7 +175,7 @@ export default function PerfilPage() {
           {t('jeira.meusProjetos')}
         </a>
 
-        <a href="/perfil/cooperativa" className="btn btn-secondary">
+        <a href="/perfil/cooperativa" className="btn btn-secondary" style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}>
           {t('coop.titulo')}
         </a>
 

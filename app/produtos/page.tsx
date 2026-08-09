@@ -221,7 +221,10 @@ export default async function ProdutosPage({
     <section className="produtos-page">
       <div className="forum-header">
         <h1><T k="produtos.titulo" /></h1>
-        <div className="produtos-botoes-topo">
+      </div>
+
+      <div className="form-row">
+        <div className="produtos-botoes-topo" style={{ gridColumn: 'span 2', marginLeft: 0 }}>
           <BotaoAdicionarProduto />
           <div className="produtos-botoes-secundarios">
             <BotaoMeuPainel />

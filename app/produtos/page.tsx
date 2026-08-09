@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase-server'
-import type { Produto, ForumCategoria, MaterialCircular } from '@/lib/supabase'
+import type { Produto, ForumCategoria, MaterialCircular, ItemBiblioteca, ServicoBoleto } from '@/lib/supabase'
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
 import BotaoMeuPainel from '@/components/BotaoMeuPainel'
 import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
@@ -7,6 +7,8 @@ import T from '@/components/T'
 import PesquisaProdutos from '@/components/PesquisaProdutos'
 import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
+import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
+import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -148,6 +150,48 @@ async function getMateriaisRelacionados(pesquisa?: string): Promise<MaterialCirc
   return (data as unknown as MaterialCircular[]) || []
 }
 
+// Itens da Biblioteca de Coisas relacionados com a pesquisa do Mercado (ou,
+// sem pesquisa, os mais recentes) — mesma lógica que os materiais do Roteiro.
+async function getItensBibliotecaRelacionados(pesquisa?: string): Promise<ItemBiblioteca[]> {
+  const supabase = await createClient()
+  let query = supabase.from('biblioteca_itens').select('*').eq('disponivel', true)
+
+  if (pesquisa) {
+    const termo = pesquisa.trim().replace(/[%,]/g, ' ').replace(/\s+/g, ' ')
+    if (termo) {
+      query = query.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%`)
+    }
+  }
+
+  const { data, error } = await query.order('criado_em', { ascending: false }).limit(24)
+  if (error) {
+    console.error(error)
+    return []
+  }
+  return (data as unknown as ItemBiblioteca[]) || []
+}
+
+// Serviços do Banco de Serviços relacionados com a pesquisa do Mercado (ou,
+// sem pesquisa, os mais recentes) — mesma lógica que os materiais do Roteiro.
+async function getServicosBancoRelacionados(pesquisa?: string): Promise<ServicoBoleto[]> {
+  const supabase = await createClient()
+  let query = supabase.from('boletos_servicos').select('*').eq('ativo', true)
+
+  if (pesquisa) {
+    const termo = pesquisa.trim().replace(/[%,]/g, ' ').replace(/\s+/g, ' ')
+    if (termo) {
+      query = query.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%`)
+    }
+  }
+
+  const { data, error } = await query.order('criado_em', { ascending: false }).limit(24)
+  if (error) {
+    console.error(error)
+    return []
+  }
+  return (data as unknown as ServicoBoleto[]) || []
+}
+
 export default async function ProdutosPage({
   searchParams,
 }: {
@@ -159,10 +203,12 @@ export default async function ProdutosPage({
   const pesquisa = resolvedSearchParams.pesquisa || ''
   const precoMax = resolvedSearchParams.preco_max || ''
 
-  const [produtos, categorias, materiaisRelacionados] = await Promise.all([
+  const [produtos, categorias, materiaisRelacionados, itensBibliotecaRelacionados, servicosBancoRelacionados] = await Promise.all([
     getProdutos(categoriaId, localidade, pesquisa, precoMax),
     getCategorias(),
     getMateriaisRelacionados(pesquisa),
+    getItensBibliotecaRelacionados(pesquisa),
+    getServicosBancoRelacionados(pesquisa),
   ])
 
   return (
@@ -220,6 +266,30 @@ export default async function ProdutosPage({
           </p>
           <GrelhaMateriaisRoteiro materiais={materiaisRelacionados.slice(0, 4)} />
           <a href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</a>
+        </div>
+      )}
+
+      {itensBibliotecaRelacionados.length > 0 && (
+        <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
+          <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
+            {pesquisa
+              ? <>🔄 Também encontrámos na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span> para &ldquo;{pesquisa}&rdquo;</>
+              : <>🔄 Também na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span></>}
+          </p>
+          <GrelhaItensBiblioteca itens={itensBibliotecaRelacionados.slice(0, 4)} />
+          <a href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</a>
+        </div>
+      )}
+
+      {servicosBancoRelacionados.length > 0 && (
+        <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
+          <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
+            {pesquisa
+              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span> para &ldquo;{pesquisa}&rdquo;</>
+              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span></>}
+          </p>
+          <GrelhaServicosBanco servicos={servicosBancoRelacionados.slice(0, 4)} />
+          <a href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</a>
         </div>
       )}
     </section>

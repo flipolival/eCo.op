@@ -129,7 +129,6 @@ export default function PreferenciasNegocioPage() {
       <section className="form-page">
         <h1>{t('negp.titulo')}</h1>
         <p>{t('negp.naoAutorizado')}</p>
-        <a href="/perfil" className="btn btn-secondary">{t('negp.voltarPerfil')}</a>
       </section>
     )
   }
@@ -206,7 +205,6 @@ export default function PreferenciasNegocioPage() {
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('negp.aGuardar') : t('negp.guardarPreferencias')}
           </button>
-          <a href="/perfil" className="btn btn-secondary">{t('negp.voltarPerfil')}</a>
         </div>
         {mensagem && <p className="form-mensagem">{mensagem}</p>}
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

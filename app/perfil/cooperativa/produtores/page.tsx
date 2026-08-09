@@ -130,7 +130,6 @@ export default function ProdutoresCooperativaPage() {
         </>
       )}
 
-      <a href="/perfil/cooperativa" className="btn btn-secondary" style={{ marginTop: '1rem' }}>{t('coop.voltarPerfil')}</a>
     </section>
   )
 }

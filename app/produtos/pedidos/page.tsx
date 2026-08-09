@@ -115,7 +115,6 @@ export default function ProdutosPedidosPage() {
             {t('pp.subtitulo')}
           </p>
         </div>
-        <a href="/produtos" className="btn btn-secondary">{t('pp.voltarMercado')}</a>
       </div>
 
       <h2>{t('pp.aindaPorEncontrar')}</h2>

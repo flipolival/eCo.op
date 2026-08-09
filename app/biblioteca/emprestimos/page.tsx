@@ -132,7 +132,6 @@ export default function EmprestimosPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('bibe.titulo')}</h1>
-        <a href="/biblioteca" className="btn btn-secondary">{t('bibe.voltar')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

@@ -197,7 +197,6 @@ export default function MapaRotasCadeiaCircularPage() {
     <section className="produtos-page">
       <div className="forum-header">
         <h1>{t('mrc.titulo')}</h1>
-        <a href="/cadeia-circular" className="btn btn-secondary">{t('mrc.voltar')}</a>
       </div>
 
       <p style={{ marginTop: 0 }}>

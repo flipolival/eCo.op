@@ -11,7 +11,7 @@ import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { useLocale } from '@/lib/i18n'
-import type { ServicoBoleto, PontoMapa, Comunidade } from '@/lib/supabase'
+import type { ServicoBoleto, PontoMapa, Comunidade, Produto, ItemBiblioteca, MaterialCircular } from '@/lib/supabase'
 import SeletorDisponibilidadeSemanal, {
   slotsSemanaVazios,
   type SlotsSemana,
@@ -19,6 +19,9 @@ import SeletorDisponibilidadeSemanal, {
 import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
 import { listarMinhasComunidades } from '@/lib/comunidades'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
+import GrelhaProdutosMercado from '@/components/GrelhaProdutosMercado'
+import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
+import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 
 const CATEGORIAS_BASE = [
   { valor: 'criancas', nome: 'Cuidar de crianças' },
@@ -47,6 +50,9 @@ export default function BancoServicosPage() {
   const [filtroCategoria, setFiltroCategoria] = useState('')
   const [pesquisa, setPesquisa] = useState('')
   const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
+  const [produtosRelacionados, setProdutosRelacionados] = useState<Produto[]>([])
+  const [itensRelacionados, setItensRelacionados] = useState<ItemBiblioteca[]>([])
+  const [materiaisRelacionados, setMateriaisRelacionados] = useState<MaterialCircular[]>([])
 
   const [titulo, setTitulo] = useState('')
   const [categoria, setCategoria] = useState('criancas')
@@ -118,6 +124,32 @@ export default function BancoServicosPage() {
     if (categoriasDb && categoriasDb.length > 0) {
       setCategorias(categoriasDb)
     }
+
+    // Resultados relacionados das outras secções — mesma lógica já usada
+    // no Mercado, para mostrar no fim da página.
+    const { data: produtosDb } = await supabase
+      .from('produtos')
+      .select('*, produtores(*)')
+      .eq('ativo', true)
+      .order('criado_em', { ascending: false })
+      .limit(100)
+    setProdutosRelacionados((produtosDb as unknown as Produto[]) || [])
+
+    const { data: itensDb } = await supabase
+      .from('biblioteca_itens')
+      .select('*')
+      .eq('disponivel', true)
+      .order('criado_em', { ascending: false })
+      .limit(100)
+    setItensRelacionados((itensDb as unknown as ItemBiblioteca[]) || [])
+
+    const { data: materiaisDb } = await supabase
+      .from('materiais_circulares')
+      .select('*')
+      .eq('ativo', true)
+      .order('criado_em', { ascending: false })
+      .limit(100)
+    setMateriaisRelacionados((materiaisDb as unknown as MaterialCircular[]) || [])
 
     setLoading(false)
   }
@@ -238,6 +270,17 @@ export default function BancoServicosPage() {
     .filter((s) => s.user_id !== userId)
     .filter((s) => (filtroCategoria ? s.categoria === filtroCategoria : true))
     .filter((s) => !pesquisa.trim() || pesquisaCorresponde(pesquisa, [s.titulo, s.descricao]))
+
+  const temPesquisa = !!pesquisa.trim()
+  const produtosParaMostrar = (
+    temPesquisa ? produtosRelacionados.filter((p) => pesquisaCorresponde(pesquisa, [p.titulo, p.descricao])) : produtosRelacionados
+  ).slice(0, 4)
+  const itensParaMostrar = (
+    temPesquisa ? itensRelacionados.filter((i) => pesquisaCorresponde(pesquisa, [i.titulo, i.descricao])) : itensRelacionados
+  ).slice(0, 4)
+  const materiaisParaMostrar = (
+    temPesquisa ? materiaisRelacionados.filter((m) => pesquisaCorresponde(pesquisa, [m.titulo, m.descricao])) : materiaisRelacionados
+  ).slice(0, 4)
 
   return (
     <section className="produtos-page">
@@ -554,6 +597,42 @@ export default function BancoServicosPage() {
         pesquisa={pesquisa}
         regiaoAtiva={regiaoAtiva}
       />
+
+      {produtosParaMostrar.length > 0 && (
+        <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
+          <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
+            {temPesquisa
+              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span> para &ldquo;{pesquisa}&rdquo;</>
+              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span></>}
+          </p>
+          <GrelhaProdutosMercado produtos={produtosParaMostrar} />
+          <a href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</a>
+        </div>
+      )}
+
+      {itensParaMostrar.length > 0 && (
+        <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
+          <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
+            {temPesquisa
+              ? <>🔄 Também encontrámos na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span> para &ldquo;{pesquisa}&rdquo;</>
+              : <>🔄 Também na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span></>}
+          </p>
+          <GrelhaItensBiblioteca itens={itensParaMostrar} />
+          <a href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</a>
+        </div>
+      )}
+
+      {materiaisParaMostrar.length > 0 && (
+        <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
+          <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
+            {temPesquisa
+              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span> para &ldquo;{pesquisa}&rdquo;</>
+              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span></>}
+          </p>
+          <GrelhaMateriaisRoteiro materiais={materiaisParaMostrar} />
+          <a href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</a>
+        </div>
+      )}
     </section>
   )
 }

@@ -1261,6 +1261,13 @@ const TRADUCOES: Traducoes = {
   'drm.regiaoDefinida': { pt: 'Região definida com', en: 'Area defined with' },
   'drm.pontos': { pt: 'pontos.', en: 'points.' },
   'drm.aCarregarMapa': { pt: 'A carregar mapa...', en: 'Loading map...' },
+  'spm.instrucoes': {
+    pt: 'Escreve a localidade — aparece automaticamente no mapa para confirmares — e/ou clica diretamente no mapa para indicares o local exato. Podes arrastar o marcador para ajustar.',
+    en: 'Type the location — it appears automatically on the map for you to confirm — and/or click directly on the map to point to the exact spot. You can drag the marker to adjust it.',
+  },
+  'spm.limparPonto': { pt: 'Limpar localização', en: 'Clear location' },
+  'spm.aindaNaoEscolheste': { pt: 'Ainda não escolheste um local no mapa.', en: "You haven't chosen a spot on the map yet." },
+  'spm.localDefinido': { pt: 'Local definido no mapa.', en: 'Location set on the map.' },
 
   // Categorias fixas usadas na edição de item da biblioteca
   'catbib.ferramentas': { pt: 'Ferramentas', en: 'Tools' },
@@ -1624,6 +1631,8 @@ const TRADUCOES: Traducoes = {
   'qp.novoPedidoCircular': { pt: 'Novo pedido no Roteiro de Materiais', en: 'New request in the Materials Route' },
   'qp.placeholderPedidoCircular': { pt: 'Ex: Preciso de paletes de madeira usadas', en: 'E.g.: I need used wooden pallets' },
   'qp.verMaisPedidos': { pt: 'Ver mais em Pedidos da comunidade →', en: 'See more in Community requests →' },
+  'qp.naoEncontramos': { pt: 'Não encontrámos nada para', en: "We didn't find anything for" },
+  'qp.pedirIstoComunidade': { pt: 'Pedir isto à comunidade', en: 'Ask the community for this' },
   'resc.cancelar': { pt: 'Cancelar', en: 'Cancel' },
 }
 

@@ -59,6 +59,10 @@ type Props = {
   limite?: number
   linkVerMais?: string
   textoVerMais?: string
+  /** Pré-preenche o título do pedido quando o formulário abre — usado
+   * quando o formulário é aberto a partir de uma pesquisa sem
+   * resultados, para poupar a pessoa a reescrever o termo. */
+  tituloInicial?: string
 }
 
 export default function QuadroPedidos({
@@ -82,12 +86,18 @@ export default function QuadroPedidos({
   limite,
   linkVerMais,
   textoVerMais,
+  tituloInicial,
 }: Props) {
   const { t } = useLocale()
   const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(true)
 
   const [titulo, setTitulo] = useState('')
+  useEffect(() => {
+    if (aberto && tituloInicial) setTitulo(tituloInicial)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aberto, tituloInicial])
+
   const [categoria, setCategoria] = useState('')
   const [descricao, setDescricao] = useState('')
   const [aPublicar, setAPublicar] = useState(false)

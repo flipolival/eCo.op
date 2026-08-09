@@ -310,18 +310,9 @@ export default function BancoServicosPage() {
 
       <div className="botoes-acao-topo">
         <div className="botoes-acao-coluna">
-          <div className="botoes-acao-grupo">
-            <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-              {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
-            </button>
-            <button
-              className="btn btn-secondary"
-              style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-              onClick={() => setMostrarPedido(!mostrarPedido)}
-            >
-              {mostrarPedido ? t('banco.cancelar') : t('banco.pedirServico')}
-            </button>
-          </div>
+          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+            {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
+          </button>
           <a
             href="/banco-servicos/pedidos"
             className="btn btn-secondary"
@@ -344,21 +335,6 @@ export default function BancoServicosPage() {
           </div>
         )}
       </div>
-
-      <QuadroPedidos
-        variant="formulario"
-        tabela="pedidos_servicos"
-        categorias={categorias}
-        userId={userId}
-        aberto={mostrarPedido}
-        onFecharForm={() => setMostrarPedido(false)}
-        onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
-        tipoNotificacao="resposta_pedido_servico"
-        linkNotificacao="/banco-servicos"
-        placeholderTitulo={t('qp.placeholderPedidoServico')}
-        tabelaCategorias="categorias_servicos"
-        onCategoriaCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
-      />
 
       {mostrarForm && (
         <form onSubmit={publicarServico} className="form dashboard-novo-produto">
@@ -518,7 +494,38 @@ export default function BancoServicosPage() {
             <h2 style={{ marginTop: '1rem' }}>{t('banco.disponiveis')}</h2>
 
             {lista.length === 0 && (
-              <p className="empty-state">Ainda não há serviços publicados nesta categoria.</p>
+              pesquisa.trim() ? (
+                <div className="empty-state">
+                  <p>{t('qp.naoEncontramos')} &ldquo;{pesquisa}&rdquo;.</p>
+                  {!mostrarPedido ? (
+                    <button
+                      className="btn btn-secondary"
+                      style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+                      onClick={() => setMostrarPedido(true)}
+                    >
+                      {t('qp.pedirIstoComunidade')}
+                    </button>
+                  ) : (
+                    <QuadroPedidos
+                      variant="formulario"
+                      tabela="pedidos_servicos"
+                      categorias={categorias}
+                      userId={userId}
+                      aberto={mostrarPedido}
+                      onFecharForm={() => setMostrarPedido(false)}
+                      onPedidoCriado={() => setRefreshPedidos((v) => v + 1)}
+                      tipoNotificacao="resposta_pedido_servico"
+                      linkNotificacao="/banco-servicos"
+                      placeholderTitulo={t('qp.placeholderPedidoServico')}
+                      tabelaCategorias="categorias_servicos"
+                      onCategoriaCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
+                      tituloInicial={pesquisa}
+                    />
+                  )}
+                </div>
+              ) : (
+                <p className="empty-state">Ainda não há serviços publicados nesta categoria.</p>
+              )
             )}
 
             <div className="produtos-grid">

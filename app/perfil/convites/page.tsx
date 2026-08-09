@@ -128,7 +128,6 @@ export default function ConvitesPage() {
         ))}
       </ul>
 
-      <a href="/perfil" className="btn btn-secondary" style={{ marginTop: '1rem' }}>{t('conv.voltarPerfil')}</a>
     </section>
   )
 }

@@ -44,7 +44,6 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('rmp.titulo')}</h1>
-        <a href="/cadeia-circular" className="btn btn-secondary">{t('rmp.voltar')}</a>
       </div>
 
       {materiais.length === 0 && <p className="empty-state">{t('rmp.aindaNao')}</p>}

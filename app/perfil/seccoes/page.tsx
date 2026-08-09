@@ -179,7 +179,6 @@ export default function PreferenciasSeccoesPage() {
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('secc.aGuardar') : t('secc.guardar')}
           </button>
-          <a href="/perfil" className="btn btn-secondary">{t('secc.voltarPerfil')}</a>
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         {guardado && !erro && <p className="form-mensagem">{t('secc.guardado')}</p>}

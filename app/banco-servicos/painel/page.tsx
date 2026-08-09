@@ -118,7 +118,6 @@ export default function PainelBancoServicosPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('painel.tituloPagina')}</h1>
-        <a href="/banco-servicos" className="btn btn-secondary">{t('bst.voltar')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

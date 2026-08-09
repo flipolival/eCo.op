@@ -122,7 +122,6 @@ export default function CooperativaPage() {
         </>
       )}
 
-      <a href="/perfil" className="btn btn-secondary" style={{ marginTop: '1rem' }}>{t('coop.voltarPerfil')}</a>
     </section>
   )
 }

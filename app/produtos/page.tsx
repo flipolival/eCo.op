@@ -224,6 +224,7 @@ export default async function ProdutosPage({
         <div className="produtos-botoes-topo">
           <BotaoAdicionarProduto />
           <div className="produtos-botoes-secundarios">
+            <BotaoMeuPainel />
             <a
               href="/produtos/pedidos"
               className="btn btn-secondary"
@@ -231,7 +232,6 @@ export default async function ProdutosPage({
             >
               <T k="produtos.pedidos" />
             </a>
-            <BotaoMeuPainel />
           </div>
         </div>
       </div>

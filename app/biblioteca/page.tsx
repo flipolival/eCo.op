@@ -272,16 +272,13 @@ export default function BibliotecaPage() {
         </div>
 
         {userId && (
-          <div className="botoes-acao-grupo">
-            <a
-              href="/biblioteca/emprestimos"
-              className="btn btn-secondary"
-              style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
-            >
-              Os meus empréstimos
-            </a>
-            <a href="/biblioteca/meus-itens" className="btn btn-secondary">As minhas coisas</a>
-          </div>
+          <a
+            href="/biblioteca/painel"
+            className="btn btn-secondary"
+            style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
+          >
+            {t('prod.painel')}
+          </a>
         )}
       </div>
 

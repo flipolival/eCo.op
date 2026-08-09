@@ -298,16 +298,13 @@ export default function CadeiaCircularPage() {
           </a>
           {userId && (
             <>
-              <div className="botoes-acao-grupo" style={{ marginTop: '0.6rem' }}>
-                <a
-                  href="/cadeia-circular/trocas"
-                  className="btn btn-secondary"
-                  style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
-                >
-                  As minhas trocas
-                </a>
-                <a href="/cadeia-circular/minhas-publicacoes" className="btn btn-secondary">As minhas publicações</a>
-              </div>
+              <a
+                href="/cadeia-circular/painel"
+                className="btn btn-secondary"
+                style={{ marginTop: '0.6rem', borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
+              >
+                {t('prod.painel')}
+              </a>
               <a
                 href="/cadeia-circular/mapa"
                 className="btn btn-secondary"

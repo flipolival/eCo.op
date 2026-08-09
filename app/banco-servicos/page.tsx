@@ -308,11 +308,20 @@ export default function BancoServicosPage() {
         )}
       </div>
 
-      <div className="botoes-acao-topo">
-        <div className="botoes-acao-coluna">
-          <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-            {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
-          </button>
+      <div className="produtos-botoes-topo">
+        <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
+          {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
+        </button>
+        <div className="produtos-botoes-secundarios">
+          {userId && (
+            <a
+              href="/banco-servicos/painel"
+              className="btn btn-secondary"
+              style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
+            >
+              {t('prod.painel')}
+            </a>
+          )}
           <a
             href="/banco-servicos/pedidos"
             className="btn btn-secondary"
@@ -321,16 +330,6 @@ export default function BancoServicosPage() {
             {t('qp.pedidosComunidade')}
           </a>
         </div>
-
-        {userId && (
-          <a
-            href="/banco-servicos/painel"
-            className="btn btn-secondary"
-            style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
-          >
-            {t('prod.painel')}
-          </a>
-        )}
       </div>
 
       {mostrarForm && (

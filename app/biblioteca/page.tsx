@@ -276,7 +276,7 @@ export default function BibliotecaPage() {
             className="btn btn-secondary"
             style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
           >
-            {t('qp.pedidosComunidade')}
+            {t('qp.pedidos')}
           </a>
         </div>
       </div>

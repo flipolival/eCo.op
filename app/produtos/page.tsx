@@ -230,7 +230,7 @@ export default async function ProdutosPage({
               className="btn btn-secondary"
               style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
             >
-              <T k="produtos.pedidos" />
+              <T k="qp.pedidos" />
             </a>
           </div>
         </div>

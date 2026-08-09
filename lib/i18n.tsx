@@ -1327,7 +1327,6 @@ const TRADUCOES: Traducoes = {
 
   // Mapa de rotas (Roteiro de Materiais)
   'mrc.titulo': { pt: 'Mapa de rotas do Roteiro de Materiais', en: 'Materials Route map' },
-  'mrc.voltar': { pt: 'Voltar ao Roteiro de Materiais', en: 'Back to Materials Route' },
   'mrc.subtitulo': {
     pt: 'Cada ponto é uma publicação (matéria-prima, transformação ou reutilização), incluindo as tuas. As linhas tracejadas ligam publicações que se referenciam entre si — a rota que um material percorreu ao longo da cadeia.',
     en: 'Each point is a post (raw material, transformation, or reuse), including yours. Dashed lines connect posts that reference each other — the route a material took along the chain.',

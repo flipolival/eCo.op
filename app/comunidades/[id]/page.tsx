@@ -94,7 +94,6 @@ export default function PerfilComunidadePage() {
             {t('editcomu.editar')}
           </a>
         )}
-        <a href="/comunidades" className="btn btn-secondary">{t('comu.voltarComunidades')}</a>
       </div>
 
       <h2 style={{ marginTop: '2rem' }}>{t('comu.membrosTitulo')}</h2>

@@ -292,7 +292,6 @@ export default function ComentariosPage() {
         )}
       </div>
 
-      <a href="/perfil" className="btn btn-secondary">{t('com.voltarPerfil')}</a>
     </section>
   )
 }

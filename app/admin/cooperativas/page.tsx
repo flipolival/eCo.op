@@ -203,7 +203,6 @@ export default function AdminCooperativasPage() {
         ))}
       </ul>
 
-      <a href="/perfil" className="btn btn-secondary" style={{ marginTop: '1rem' }}>{t('admincoop.voltarPerfil')}</a>
     </section>
   )
 }

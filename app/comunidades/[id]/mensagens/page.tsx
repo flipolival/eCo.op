@@ -111,7 +111,6 @@ export default function MensagensComunidadePage() {
     <section className="forum-topico-detalhe">
       <div className="forum-header">
         <h1>{t('comumsg.titulo')}{comunidadeNome ? ` — ${comunidadeNome}` : ''}</h1>
-        <a href={`/comunidades/${params.id}`} className="btn btn-secondary">{t('comumsg.voltar')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

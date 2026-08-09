@@ -20,7 +20,6 @@ export default function PedidosBancoServicosPage() {
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [categorias, setCategorias] = useState(CATEGORIAS_BASE)
-  const [mostrarPedido, setMostrarPedido] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -46,24 +45,16 @@ export default function PedidosBancoServicosPage() {
           <h1>{t('qp.pedidosComunidade')}</h1>
           <p>Ajuda que a comunidade precisa — se puderes ajudar, responde diretamente.</p>
         </div>
-        <div className="botoes-acao-grupo">
-          <button
-            className="btn btn-secondary"
-            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-            onClick={() => setMostrarPedido(!mostrarPedido)}
-          >
-            {mostrarPedido ? t('banco.cancelar') : t('banco.pedirServico')}
-          </button>
-          <a href="/banco-servicos" className="btn btn-secondary">{t('banco.titulo')}</a>
-        </div>
+        <a href="/banco-servicos" className="btn btn-secondary">{t('banco.titulo')}</a>
       </div>
 
       <QuadroPedidos
+        variant="lista"
         tabela="pedidos_servicos"
         categorias={categorias}
         userId={userId}
-        aberto={mostrarPedido}
-        onFecharForm={() => setMostrarPedido(false)}
+        aberto={false}
+        onFecharForm={() => {}}
         tipoNotificacao="resposta_pedido_servico"
         linkNotificacao="/banco-servicos"
         placeholderTitulo={t('qp.placeholderPedidoServico')}

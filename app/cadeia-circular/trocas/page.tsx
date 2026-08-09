@@ -124,7 +124,6 @@ export default function TrocasCadeiaCircularPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('rmt.titulo')}</h1>
-        <a href="/cadeia-circular" className="btn btn-secondary">{t('rmt.voltar')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

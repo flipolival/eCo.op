@@ -112,7 +112,6 @@ export default function TrocasBoletosPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>As minhas trocas</h1>
-        <a href="/banco-boletos" className="btn btn-secondary">Voltar ao Banco de Boletos</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

@@ -47,7 +47,6 @@ export default function MeusItensPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('bibmi.titulo')}</h1>
-        <a href="/biblioteca" className="btn btn-secondary">{t('bibmi.voltar')}</a>
       </div>
 
       {itens.length === 0 && (

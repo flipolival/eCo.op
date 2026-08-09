@@ -42,7 +42,6 @@ export default function MeusServicosPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('ms.titulo')}</h1>
-        <a href="/banco-servicos" className="btn btn-secondary">{t('ms.voltar')}</a>
       </div>
 
       {servicos.length === 0 && (

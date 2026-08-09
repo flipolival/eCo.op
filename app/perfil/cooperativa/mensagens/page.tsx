@@ -120,7 +120,6 @@ export default function MensagensCooperativaPage() {
     <section className="forum-topico-detalhe">
       <div className="forum-header">
         <h1>{t('coopmsg.titulo')}{cooperativaNome ? ` — ${cooperativaNome}` : ''}</h1>
-        <a href="/perfil/cooperativa" className="btn btn-secondary">{t('coopmsg.voltar')}</a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

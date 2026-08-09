@@ -11,6 +11,15 @@ export default function MeusProjetosJeiraPage() {
   const [projetos, setProjetos] = useState<ProjetoJeira[]>([])
   const [candidaturas, setCandidaturas] = useState<CandidaturaJeira[]>([])
   const [loading, setLoading] = useState(true)
+  const [linkCopiadoId, setLinkCopiadoId] = useState<string | null>(null)
+
+  function copiarConvite(id: string) {
+    const url = `${window.location.origin}/ajudadas/${id}`
+    navigator.clipboard.writeText(url).then(() => {
+      setLinkCopiadoId(id)
+      setTimeout(() => setLinkCopiadoId((atual) => (atual === id ? null : atual)), 2000)
+    })
+  }
 
   useEffect(() => {
     async function carregar() {
@@ -56,7 +65,17 @@ export default function MeusProjetosJeiraPage() {
                   {nomeDoEstado(p.estado)} · {t('jeira.vagas')}: {p.vagas}
                 </p>
               </div>
-              <a href={`/ajudadas/${p.id}/editar`} className="btn btn-secondary">{t('jeira.gerir')}</a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                <a href={`/ajudadas/${p.id}/editar`} className="btn btn-secondary">{t('jeira.gerir')}</a>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+                  onClick={() => copiarConvite(p.id)}
+                >
+                  {linkCopiadoId === p.id ? t('jeira.convite.copiado') : t('jeira.convite.botao')}
+                </button>
+              </div>
             </li>
           ))}
         </ul>
@@ -75,7 +94,17 @@ export default function MeusProjetosJeiraPage() {
                   {t('jeira.estadoCandidatura')}: {t(`jeira.estadoCand.${c.estado}`)}
                 </p>
               </div>
-              <a href={`/ajudadas/${c.projeto_id}`} className="btn btn-secondary">{t('jeira.verProjeto')}</a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                <a href={`/ajudadas/${c.projeto_id}`} className="btn btn-secondary">{t('jeira.verProjeto')}</a>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+                  onClick={() => copiarConvite(c.projeto_id)}
+                >
+                  {linkCopiadoId === c.projeto_id ? t('jeira.convite.copiado') : t('jeira.convite.botao')}
+                </button>
+              </div>
             </li>
           ))}
         </ul>

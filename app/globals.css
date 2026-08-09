@@ -536,7 +536,14 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 }
 .produtos-botoes-topo > .btn { white-space: nowrap; }
 .produtos-botoes-secundarios { display: flex; gap: 0.75rem; }
-.produtos-botoes-secundarios > a { flex: 1; white-space: nowrap; }
+.produtos-botoes-secundarios > a {
+  flex: 1;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
 @media (max-width: 480px) {
   .produtos-botoes-secundarios > a { white-space: normal; min-width: 0; }
 }

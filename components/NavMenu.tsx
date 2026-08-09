@@ -25,7 +25,7 @@ export default function NavMenu() {
   const [ehAdmin, setEhAdmin] = useState(false)
   const [mercadoAberto, setMercadoAberto] = useState(false)
   const [menuMobileAberto, setMenuMobileAberto] = useState(false)
-  const [seccoes, setSeccoes] = useState({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, forum: true, mensagens: true, notificacoes: true })
+  const [seccoes, setSeccoes] = useState({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, ajudadas: true, forum: true, mensagens: true, notificacoes: true })
   const menuRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
 
@@ -67,12 +67,13 @@ export default function NavMenu() {
           banco_servicos: data.banco_servicos ?? true,
           biblioteca: data.biblioteca ?? true,
           cadeia_circular: data.cadeia_circular ?? true,
+          ajudadas: data.ajudadas ?? true,
           forum: data.forum ?? true,
           mensagens: data.mensagens ?? true,
           notificacoes: data.notificacoes ?? true,
         })
       } else {
-        setSeccoes({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, forum: true, mensagens: true, notificacoes: true })
+        setSeccoes({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, ajudadas: true, forum: true, mensagens: true, notificacoes: true })
       }
     }
 
@@ -192,7 +193,9 @@ export default function NavMenu() {
         {seccoes.cadeia_circular && (
           <a href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined}><IconeReciclagem /> {t('nav.roteiro')}</a>
         )}
-        <a href="/ajudadas" aria-current={ativo('/ajudadas') ? 'page' : undefined}><IconeJeira /> {t('nav.jeira')}</a>
+        {seccoes.ajudadas && (
+          <a href="/ajudadas" aria-current={ativo('/ajudadas') ? 'page' : undefined}><IconeJeira /> {t('nav.jeira')}</a>
+        )}
         {seccoes.forum && (
           <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><IconeConversa /> {t('nav.forum')}</a>
         )}

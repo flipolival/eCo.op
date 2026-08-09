@@ -159,20 +159,12 @@ export default function PerfilPage() {
           {t('perfil.comentarios')}
         </a>
 
-        <a href="/perfil/notificacoes-preferencias" className="btn btn-secondary">
-          {t('perfil.preferenciasNotificacoes')}
-        </a>
-
-        <a href="/perfil/seccoes" className="btn btn-secondary">
-          {t('perfil.seccoesVisiveis')}
+        <a href="/perfil/preferencias" className="btn btn-secondary">
+          {t('perfil.preferencias')}
         </a>
 
         <a href="/comunidades" className="btn btn-secondary" style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}>
           {t('comu.titulo')}
-        </a>
-
-        <a href="/ajudadas/meus-projetos" className="btn btn-secondary">
-          {t('jeira.meusProjetos')}
         </a>
 
         <a href="/perfil/cooperativa" className="btn btn-secondary" style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}>

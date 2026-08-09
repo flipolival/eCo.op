@@ -679,6 +679,8 @@ const TRADUCOES: Traducoes = {
   'prod.unidadeDuzia': { pt: 'duzia', en: 'dozen' },
   'prod.unidadeCaixa': { pt: 'caixa', en: 'box' },
   'prod.unidadeHora': { pt: 'hora', en: 'hour' },
+  'prod.unidadeMinutos': { pt: 'minutos', en: 'minutes' },
+  'prod.erroCategoria': { pt: 'Escolhe pelo menos uma categoria.', en: 'Choose at least one category.' },
   'prod.volumeMin': { pt: 'Volume de encomenda mínimo', en: 'Minimum order volume' },
   'prod.volumeMax': { pt: 'Volume de encomenda máximo', en: 'Maximum order volume' },
   'prod.visivelPara': { pt: 'Visível para', en: 'Visible to' },

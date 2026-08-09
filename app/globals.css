@@ -385,9 +385,18 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   align-items: center;
   justify-content: center;
   height: 100%;
+  color: var(--verde-oliva);
+  font-size: 2.6rem;
+  text-align: center;
+  padding: 0 1rem;
+  background:
+    radial-gradient(circle at center, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.85) 34%, transparent 36%),
+    linear-gradient(135deg, rgba(107,122,61,0.22), rgba(193,99,59,0.16));
+}
+.produto-imagem-placeholder:not([aria-hidden]) {
+  font-size: 0.95rem;
+  font-weight: 600;
   color: var(--texto-suave);
-  font-size: 1.8rem;
-  background: repeating-linear-gradient(135deg, var(--creme-escuro), var(--creme-escuro) 10px, #e8dfc8 10px, #e8dfc8 20px);
 }
 .produto-info { padding: 1rem; }
 .produto-info h3 { margin: 0 0 0.3rem; font-size: 1.02rem; }

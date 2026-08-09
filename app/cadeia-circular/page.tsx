@@ -234,8 +234,9 @@ export default function CadeiaCircularPage() {
         <div>
           <h1>{t('roteiro.titulo')}</h1>
           <p>
-            Ligar quem tem matérias-primas (doadas ou vendidas a valores baixos) a quem as transforma,
-            e a quem reaproveita os resíduos que sobram — fechando o ciclo da economia circular.
+            Liga matérias-primas doadas ou a baixo custo a quem as transforma ou
+            reaproveita — das sementes ao composto, da madeira às aparas. Ajuda-nos
+            a fechar o ciclo da economia circular.
           </p>
         </div>
         <div className="botoes-acao-coluna">

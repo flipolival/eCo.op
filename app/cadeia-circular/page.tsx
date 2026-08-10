@@ -374,7 +374,6 @@ export default function CadeiaCircularPage() {
                   <input
                     type="checkbox"
                     checked={ehDoacao}
-                    disabled={aceitaDinheiro || aceitaBoletos}
                     onChange={(e) => alternarDoacao(e.target.checked)}
                   />
                   É uma doação (grátis)

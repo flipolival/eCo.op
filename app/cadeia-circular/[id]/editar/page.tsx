@@ -258,7 +258,6 @@ export default function EditarMaterialPage() {
               <input
                 type="checkbox"
                 checked={ehDoacao}
-                disabled={aceitaDinheiro || aceitaBoletos}
                 onChange={(e) => alternarDoacao(e.target.checked)}
               />
               {t('rmp.ehDoacao')}

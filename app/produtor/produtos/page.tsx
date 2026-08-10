@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import type { Produto, Categoria } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
+import { ordenarCategorias } from '@/lib/categorias'
 
 export default function ProdutosProdutorPage() {
   const { t } = useLocale()
@@ -76,13 +77,7 @@ export default function ProdutosProdutorPage() {
         .from('categorias')
         .select('*')
         .order('nome')
-      const categoriasOrdenadas = [...((listaCategorias as Categoria[]) || [])].sort((a, b) => {
-        const aEhOutros = a.nome.toLowerCase().startsWith('outro')
-        const bEhOutros = b.nome.toLowerCase().startsWith('outro')
-        if (aEhOutros && !bEhOutros) return 1
-        if (!aEhOutros && bEhOutros) return -1
-        return 0
-      })
+      const categoriasOrdenadas = ordenarCategorias((listaCategorias as Categoria[]) || [])
       setCategorias(categoriasOrdenadas)
 
       setLoading(false)
@@ -260,6 +255,10 @@ export default function ProdutosProdutorPage() {
                     {t('prod.tituloProduto')}
                     <input value={edTitulo} onChange={(e) => setEdTitulo(e.target.value)} required />
                   </label>
+                  <label>
+                    {t('prod.descricao')}
+                    <textarea value={edDescricao} onChange={(e) => setEdDescricao(e.target.value)} />
+                  </label>
                   <div className="form-row">
                     <label>
                       {t('prod.formasPagamento')}
@@ -386,10 +385,6 @@ export default function ProdutosProdutorPage() {
                     </select>
                   </label>
                   <label>
-                    {t('prod.descricao')}
-                    <textarea value={edDescricao} onChange={(e) => setEdDescricao(e.target.value)} />
-                  </label>
-                  <label>
                     {t('prod.categorias')}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
                       {categorias.map((cat) => (
@@ -411,7 +406,7 @@ export default function ProdutosProdutorPage() {
                     onCriada={async (categoria) => {
                       const supabase = createClient()
                       const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-                      setCategorias((listaCategorias as Categoria[]) || [])
+                      setCategorias(ordenarCategorias((listaCategorias as Categoria[]) || []))
                       if (categoria.id) {
                         setEdCategoriasSelecionadas((atuais) => [...atuais, categoria.id!])
                       }

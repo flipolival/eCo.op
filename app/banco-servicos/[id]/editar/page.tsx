@@ -200,6 +200,10 @@ export default function EditarServicoPage() {
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
         </label>
         <label>
+          {t('bse.descricao')}
+          <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+        </label>
+        <label>
           {t('bse.categoria')}
           <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
             {CATEGORIAS.map((c) => (
@@ -273,10 +277,6 @@ export default function EditarServicoPage() {
             </label>
           </div>
         )}
-        <label>
-          {t('bse.descricao')}
-          <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
-        </label>
         <label>
           {t('banco.fotoOpcional')}
           <GestorFotosPublicacao

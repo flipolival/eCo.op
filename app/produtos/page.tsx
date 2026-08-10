@@ -250,6 +250,7 @@ export default async function ProdutosPage({
       <div className="forum-header">
         <h1><T k="produtos.titulo" /></h1>
       </div>
+      <p><T k="produtos.subtitulo" /></p>
 
       <div className="form-row">
         <div className="produtos-botoes-topo" style={{ gridColumn: 'span 2', marginLeft: 0 }}>

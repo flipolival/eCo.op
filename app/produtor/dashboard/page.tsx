@@ -100,9 +100,9 @@ export default function DashboardProdutorPage() {
         <h2>{t('prod.encomendasPorTratar')}</h2>
         {encomendasPendentes.length === 0 && <p className="empty-state">{t('prod.semEncomendasPendentes')}</p>}
         {encomendasPendentes.length > 0 && (
-          <ul className="forum-lista-respostas">
+          <ul className="dashboard-produtos-lista">
             {encomendasPendentes.map((enc) => (
-              <li key={enc.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <li key={enc.id}>
                 <span>
                   <strong>{enc.produtos?.titulo || t('prod.disponiveis')}</strong>
                   {' · '}
@@ -117,9 +117,9 @@ export default function DashboardProdutorPage() {
         </a>
       </div>
 
-      <div className="dashboard-lista">
-        <h2 style={{ margin: 0 }}>{t('prod.meusProdutos')}</h2>
-        {produtos.length === 0 && <p>{t('prod.aindaNaoTens')}</p>}
+      <div className="dashboard-novo-produto">
+        <h2>{t('prod.meusProdutos')}</h2>
+        {produtos.length === 0 && <p className="empty-state">{t('prod.aindaNaoTens')}</p>}
         <ul className="dashboard-produtos-lista">
           {produtos.slice(0, 3).map((produto: any) => (
             <li key={produto.id}>
@@ -146,13 +146,13 @@ export default function DashboardProdutorPage() {
         </a>
       </div>
 
-      <div className="dashboard-lista">
-        <h2 style={{ margin: 0 }}>{t('prod.minhasEncomendas')}</h2>
+      <div className="dashboard-novo-produto">
+        <h2>{t('prod.minhasEncomendas')}</h2>
         {minhasEncomendas.length === 0 && <p className="empty-state">{t('prod.semEncomendasCompra')}</p>}
         {minhasEncomendas.length > 0 && (
-          <ul className="forum-lista-respostas">
+          <ul className="dashboard-produtos-lista">
             {minhasEncomendas.map((enc) => (
-              <li key={enc.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <li key={enc.id}>
                 <span>{enc.produtos?.titulo || t('prod.disponiveis')}</span>
                 <span
                   style={{

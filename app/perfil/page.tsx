@@ -147,7 +147,7 @@ export default function PerfilPage() {
       </div>
 
       <div className="botoes-acao-grupo" style={{ justifyContent: 'center' }}>
-        <a href="/perfil/editar" className="btn btn-primary">{t('perfil.editarPerfil')}</a>
+        <a href="/perfil/editar" className="btn btn-primary" style={{ flex: '1 1 100%' }}>{t('perfil.editarPerfil')}</a>
 
         {tipo === 'negocio' && (
           <a href="/negocio/preferencias" className="btn btn-secondary">
@@ -163,12 +163,12 @@ export default function PerfilPage() {
           {t('perfil.preferencias')}
         </a>
 
-        <a href="/comunidades" className="btn btn-secondary" style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}>
-          {t('comu.titulo')}
-        </a>
-
         <a href="/perfil/cooperativa" className="btn btn-secondary" style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}>
           {t('coop.titulo')}
+        </a>
+
+        <a href="/comunidades" className="btn btn-secondary" style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}>
+          {t('comu.titulo')}
         </a>
 
         <a href="/perfil/convites" className="btn btn-secondary">

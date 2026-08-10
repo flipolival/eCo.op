@@ -173,7 +173,7 @@ export default function ProjetoJeiraDetalhePage() {
         </div>
       ) : enviado || jaCandidatado ? (
         <p className="form-mensagem">{t('jeira.candidaturaEnviada')}</p>
-      ) : !userId && projeto.comunidade_id ? (
+      ) : !userId && !projeto.partilha_mundo ? (
         <div className="produtor-box">
           <p>{t('jeira.precisaLoginComunidade')}</p>
           <a href="/login" className="btn btn-primary">{t('jeira.iniciarSessao')}</a>

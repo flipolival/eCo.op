@@ -9,6 +9,7 @@ import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
+import { ordenarCategorias } from '@/lib/categorias'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -115,13 +116,7 @@ async function getCategorias(): Promise<ForumCategoria[]> {
   const supabase = await createClient()
   const { data } = await supabase.from('categorias').select('*').order('nome')
   const categorias = (data as unknown as ForumCategoria[]) || []
-  return [...categorias].sort((a, b) => {
-    const aEhOutros = a.nome.toLowerCase().startsWith('outro')
-    const bEhOutros = b.nome.toLowerCase().startsWith('outro')
-    if (aEhOutros && !bEhOutros) return 1
-    if (!aEhOutros && bEhOutros) return -1
-    return 0
-  })
+  return ordenarCategorias(categorias)
 }
 
 // Materiais do Roteiro de Materiais relacionados com a pesquisa do Mercado

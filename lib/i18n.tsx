@@ -325,7 +325,7 @@ const TRADUCOES: Traducoes = {
   'jeira.historialDe': { pt: 'A ver o historial de', en: 'Viewing the history of' },
   'jeira.limparFiltro': { pt: 'limpar filtro', en: 'clear filter' },
   'jeira.cancelar': { pt: 'Cancelar', en: 'Cancel' },
-  'jeira.criarProjeto': { pt: '+ Criar ajudada', en: '+ Create ajudada' },
+  'jeira.criarProjeto': { pt: 'Criar ajudada', en: 'Create ajudada' },
   'jeira.tituloProjeto': { pt: 'Título da ajudada', en: 'Ajudada title' },
   'jeira.descricao': { pt: 'Descrição', en: 'Description' },
   'jeira.ramo': { pt: 'Ramo', en: 'Branch' },

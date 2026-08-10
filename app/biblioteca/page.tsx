@@ -287,6 +287,10 @@ export default function BibliotecaPage() {
             {t('bib.tituloItem')}
             <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder="Ex: Berbequim Bosch" />
           </label>
+          <label>
+            {t('bib.descricao')}
+            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Estado do item, condições de uso, etc." />
+          </label>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
             <label style={{ flex: '1 1 200px' }}>
               {t('bib.categoria')}
@@ -317,10 +321,6 @@ export default function BibliotecaPage() {
               </select>
             </label>
           </div>
-          <label>
-            {t('bib.descricao')}
-            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Estado do item, condições de uso, etc." />
-          </label>
           <label>
             {t('bib.fotoOpcional')}
             <GestorFotosPublicacao

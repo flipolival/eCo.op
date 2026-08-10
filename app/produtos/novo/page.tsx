@@ -322,30 +322,32 @@ export default function NovoProdutoPage() {
             </select>
           </label>
         </div>
-        <div className="form-row">
-          <label>
-            {t('prod.volumeMin')}
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              placeholder="Ex: 1"
-              value={encomendaMin}
-              onChange={(e) => setEncomendaMin(e.target.value)}
-            />
-          </label>
-          <label>
-            {t('prod.volumeMax')}
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              placeholder="Ex: 20"
-              value={encomendaMax}
-              onChange={(e) => setEncomendaMax(e.target.value)}
-            />
-          </label>
-        </div>
+        {produtorId && (
+          <div className="form-row">
+            <label>
+              {t('prod.volumeMin')}
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                placeholder="Ex: 1"
+                value={encomendaMin}
+                onChange={(e) => setEncomendaMin(e.target.value)}
+              />
+            </label>
+            <label>
+              {t('prod.volumeMax')}
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                placeholder="Ex: 20"
+                value={encomendaMax}
+                onChange={(e) => setEncomendaMax(e.target.value)}
+              />
+            </label>
+          </div>
+        )}
         <label>
           {t('prod.visivelPara')}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
@@ -384,17 +386,19 @@ export default function NovoProdutoPage() {
             </span>
           </label>
         )}
-        <label>
-          {t('prod.frequenciaEsperada')}
-          <select value={frequenciaEncomenda} onChange={(e) => setFrequenciaEncomenda(e.target.value)}>
-            <option value="">{t('prod.naoEspecificada')}</option>
-            <option value="pontual">{t('prod.pontual')}</option>
-            <option value="semanal">{t('prod.semanal')}</option>
-            <option value="quinzenal">{t('prod.quinzenal')}</option>
-            <option value="mensal">{t('prod.mensal')}</option>
-            <option value="sazonal">{t('prod.sazonal')}</option>
-          </select>
-        </label>
+        {produtorId && (
+          <label>
+            {t('prod.frequenciaEsperada')}
+            <select value={frequenciaEncomenda} onChange={(e) => setFrequenciaEncomenda(e.target.value)}>
+              <option value="">{t('prod.naoEspecificada')}</option>
+              <option value="pontual">{t('prod.pontual')}</option>
+              <option value="semanal">{t('prod.semanal')}</option>
+              <option value="quinzenal">{t('prod.quinzenal')}</option>
+              <option value="mensal">{t('prod.mensal')}</option>
+              <option value="sazonal">{t('prod.sazonal')}</option>
+            </select>
+          </label>
+        )}
         <label>
           {t('prod.descricao')}
           <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />

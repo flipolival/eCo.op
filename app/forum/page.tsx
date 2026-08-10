@@ -118,14 +118,16 @@ export default async function ForumPage({
             ))}
           </select>
         </label>
-        <label style={{ flex: '1 1 160px' }}>
-          <T k="forum.de" />
-          <input type="date" name="data_inicio" defaultValue={dataInicio} />
-        </label>
-        <label style={{ flex: '1 1 160px' }}>
-          <T k="forum.ate" />
-          <input type="date" name="data_fim" defaultValue={dataFim} />
-        </label>
+        <div style={{ display: 'flex', gap: '1rem', flex: '1 1 340px' }}>
+          <label style={{ flex: '1 1 160px' }}>
+            <T k="forum.de" />
+            <input type="date" name="data_inicio" defaultValue={dataInicio} />
+          </label>
+          <label style={{ flex: '1 1 160px' }}>
+            <T k="forum.ate" />
+            <input type="date" name="data_fim" defaultValue={dataFim} />
+          </label>
+        </div>
         <div className="botoes-acao-grupo">
           <button type="submit" className="btn btn-primary"><T k="forum.filtrar" /></button>
           {(categoriaId || pesquisa || dataInicio || dataFim) && (

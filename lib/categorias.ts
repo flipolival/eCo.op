@@ -1,10 +1,12 @@
 // Ordena as categorias do Mercado (já alfabéticas, vindas da BD),
-// destacando as duas categorias "coringa": "Serviços" fica sempre
-// no penúltimo lugar, e "Outra" no último.
+// destacando as categorias "coringa": "Serviços" fica sempre logo a
+// seguir às categorias normais, "2ª mão" a seguir a "Serviços", e
+// "Outra" no último lugar.
 export function ordenarCategorias<T extends { nome: string }>(categorias: T[]): T[] {
   function prioridade(nome: string): number {
     const nomeMin = nome.toLowerCase()
-    if (nomeMin.startsWith('outr')) return 2
+    if (nomeMin.startsWith('outr')) return 3
+    if (nomeMin.startsWith('2ª mão') || nomeMin.startsWith('segunda mão') || nomeMin.startsWith('segunda-mão')) return 2
     if (nomeMin.startsWith('serviç') || nomeMin.startsWith('servic')) return 1
     return 0
   }

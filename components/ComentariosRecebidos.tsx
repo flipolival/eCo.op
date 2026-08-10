@@ -33,15 +33,15 @@ export default function ComentariosRecebidos({ userId }: { userId: string }) {
 
   return (
     <div className="produtor-box">
-      <h2>Comentários de produtores sobre ti</h2>
+      <h2>Comentários de produtores/prestadores sobre ti</h2>
       {comentarios.length === 0 ? (
-        <p className="empty-state">Ainda não tens comentários de produtores.</p>
+        <p className="empty-state">Ainda não tens comentários de produtores/prestadores.</p>
       ) : (
         <ul className="forum-lista-respostas">
           {comentarios.map((c) => (
             <li key={c.id} className="forum-resposta">
               <p className="forum-resposta-autor">
-                <a href={`/produtores/${c.autor_produtor_id}`}>{c.produtores?.nome_negocio || c.produtores?.nome || 'Produtor'}</a> ·{' '}
+                <a href={`/produtores/${c.autor_produtor_id}`}>{c.produtores?.nome_negocio || c.produtores?.nome || 'Produtor/Prestador'}</a> ·{' '}
                 {new Date(c.criado_em).toLocaleDateString('pt-PT')}
               </p>
               <p>{c.comentario}</p>

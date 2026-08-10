@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase-server'
-import type { Produto, ForumCategoria, MaterialCircular, ItemBiblioteca, ServicoBoleto } from '@/lib/supabase'
+import type { Produto, ForumCategoria, MaterialCircular, ItemBiblioteca, ServicoBoleto, ProjetoJeira } from '@/lib/supabase'
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
 import BotaoMeuPainel from '@/components/BotaoMeuPainel'
 import FiltroMercado from '@/components/FiltroMercado'
@@ -8,6 +8,7 @@ import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
+import GrelhaProjetosJeira from '@/components/GrelhaProjetosJeira'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
 import { ordenarCategorias, obterTipoProduto, type TipoProduto } from '@/lib/categorias'
 
@@ -197,6 +198,29 @@ async function getServicosBancoRelacionados(pesquisa?: string): Promise<ServicoB
   return servicos
 }
 
+// Ajudadas relacionadas com a pesquisa do Mercado (ou, sem pesquisa, as
+// mais recentes ainda ativas) — mesma lógica que os materiais do Roteiro.
+async function getProjetosAjudadasRelacionados(pesquisa?: string): Promise<ProjetoJeira[]> {
+  const supabase = await createClient()
+  const query = supabase
+    .from('jeira_projetos')
+    .select('*')
+    .in('estado', ['aberto', 'em_curso'])
+    .order('criado_em', { ascending: false })
+    .limit(pesquisa ? 200 : 24)
+
+  const { data, error } = await query
+  if (error) {
+    console.error(error)
+    return []
+  }
+  let projetos = (data as unknown as ProjetoJeira[]) || []
+  if (pesquisa) {
+    projetos = projetos.filter((p) => pesquisaCorresponde(pesquisa, [p.titulo, p.descricao])).slice(0, 24)
+  }
+  return projetos
+}
+
 export default async function ProdutosPage({
   searchParams,
 }: {
@@ -212,12 +236,13 @@ export default async function ProdutosPage({
       ? resolvedSearchParams.tipo
       : 'produtos'
 
-  const [produtos, categorias, materiaisRelacionados, itensBibliotecaRelacionados, servicosBancoRelacionados] = await Promise.all([
+  const [produtos, categorias, materiaisRelacionados, itensBibliotecaRelacionados, servicosBancoRelacionados, projetosAjudadasRelacionados] = await Promise.all([
     getProdutos(categoriaId, localidade, pesquisa, precoMax, tipo),
     getCategorias(),
-    getMateriaisRelacionados(pesquisa),
-    getItensBibliotecaRelacionados(pesquisa),
-    getServicosBancoRelacionados(pesquisa),
+    tipo === 'produtos' ? getMateriaisRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'produtos' ? getItensBibliotecaRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'servicos' ? getServicosBancoRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'servicos' ? getProjetosAjudadasRelacionados(pesquisa) : Promise.resolve([]),
   ])
 
   return (
@@ -293,6 +318,18 @@ export default async function ProdutosPage({
           </p>
           <GrelhaServicosBanco servicos={servicosBancoRelacionados.slice(0, 3)} />
           <a href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</a>
+        </div>
+      )}
+
+      {projetosAjudadasRelacionados.length > 0 && (
+        <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
+          <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
+            {pesquisa
+              ? <>🔄 Também encontrámos nas <span style={{ color: 'var(--verde-oliva)' }}>Ajudadas</span> para &ldquo;{pesquisa}&rdquo;</>
+              : <>🔄 Também nas <span style={{ color: 'var(--verde-oliva)' }}>Ajudadas</span></>}
+          </p>
+          <GrelhaProjetosJeira projetos={projetosAjudadasRelacionados.slice(0, 3)} />
+          <a href="/ajudadas" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo nas Ajudadas →</a>
         </div>
       )}
     </section>

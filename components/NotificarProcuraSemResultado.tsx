@@ -53,7 +53,7 @@ export default function NotificarProcuraSemResultado({ termo }: { termo: string 
   }
 
   if (estado === 'enviado') {
-    return <p className="form-mensagem">Obrigado! Avisámos os produtores interessados desta procura.</p>
+    return <p className="form-mensagem">Obrigado! Avisámos os produtores/prestadores interessados desta procura.</p>
   }
 
   if (estado === 'sem_produtores') {

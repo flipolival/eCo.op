@@ -18,10 +18,6 @@ type Traducoes = Record<string, { pt: string; en: string }>
 const TRADUCOES: Traducoes = {
   // Menu / navegação
   'nav.mercado': { pt: 'Mercado', en: 'Marketplace' },
-  'nav.verProdutos': { pt: 'Ver produtos/serviços', en: 'View products/services' },
-  'nav.encomendasRecebidas': { pt: 'Encomendas recebidas', en: 'Received orders' },
-  'nav.minhasEncomendas': { pt: 'As minhas encomendas', en: 'My orders' },
-  'nav.meusProdutos': { pt: 'Os meus produtos/serviços', en: 'My products/services' },
   'nav.bancoServicos': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'nav.biblioteca': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'nav.roteiro': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
@@ -182,7 +178,7 @@ const TRADUCOES: Traducoes = {
   'home.tinspirar.linkTexto': { pt: 'Rede de Cooperativas Integrais', en: 'Rede de Cooperativas Integrais' },
 
   // Mercado — listagem
-  'produtos.titulo': { pt: 'Produtos/Serviços disponíveis', en: 'Available products/services' },
+  'produtos.titulo': { pt: 'Mercado', en: 'Marketplace' },
   'produtos.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'produtos.pesquisarPlaceholder': { pt: 'Ex: mel, tomate, queijo...', en: 'E.g.: honey, tomato, cheese...' },
   'produtos.maisProcurados': { pt: 'Produtos/Serviços mais procurados', en: 'Most searched products/services' },
@@ -767,6 +763,11 @@ const TRADUCOES: Traducoes = {
   'prod.de': { pt: 'De', en: 'From' },
   'prod.utilizador': { pt: 'Utilizador', en: 'User' },
   'prod.verTodasEncomendas': { pt: 'Ver todas as encomendas →', en: 'See all orders →' },
+  'prod.verTodosProdutos': { pt: 'Ver todos os meus produtos/serviços →', en: 'See all my products/services →' },
+  'prod.verHistoricoEncomendas': { pt: 'Ver histórico das minhas encomendas →', en: 'See my order history →' },
+  'prod.semEncomendasCompra': { pt: 'Não tens encomendas pendentes.', en: "You don't have any pending orders." },
+  'prod.recebida': { pt: 'Recebida', en: 'Received' },
+  'prod.minhasEncomendas': { pt: 'As minhas encomendas', en: 'My orders' },
   'prod.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
   'prod.guardarAlteracoes': { pt: 'Guardar alterações', en: 'Save changes' },
   'prod.ativo': { pt: 'Ativo', en: 'Active' },

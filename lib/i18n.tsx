@@ -182,14 +182,22 @@ const TRADUCOES: Traducoes = {
   'produtos.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'produtos.pesquisarPlaceholder': { pt: 'Ex: mel, tomate, queijo...', en: 'E.g.: honey, tomato, cheese...' },
   'produtos.maisProcurados': { pt: 'Produtos/Serviços mais procurados', en: 'Most searched products/services' },
+  'produtos.abaProdutos': { pt: 'Produtos', en: 'Products' },
+  'produtos.abaServicos': { pt: 'Serviços', en: 'Services' },
+  'produtos.abaSegundaMao': { pt: 'Segunda mão', en: 'Second-hand' },
 
   // Mercado — publicação de um novo produto/serviço (aberta a
   // qualquer utilizador; "segunda mão" é apenas mais uma categoria)
   'novop.titulo': { pt: 'Novo produto/serviço', en: 'New product/service' },
   'novop.subtitulo': {
-    pt: 'Publica um produto, um serviço ou um artigo pessoal em segunda mão no Mercado.',
-    en: 'Publish a product, a service, or a personal second-hand item in the Marketplace.',
+    pt: 'Publica um produto, um serviço ou um artigo em segunda mão no Mercado.',
+    en: 'Publish a product, a service, or a second-hand item in the Marketplace.',
   },
+  'novop.subtituloConsumidor': {
+    pt: 'Como consumidor, podes publicar artigos em segunda mão. Se quiseres publicar um produto ou um serviço, regista-te ',
+    en: 'As a consumer, you can publish second-hand items. If you want to publish a product or a service, register ',
+  },
+  'novop.linkRegistoProdutor': { pt: 'como produtor aqui', en: 'as a producer here' },
 
   // Mercado — artigos pessoais em segunda mão (categoria como outra
   // qualquer, aberta a qualquer utilizador, não só a produtores)

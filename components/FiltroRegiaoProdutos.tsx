@@ -141,7 +141,7 @@ export default function FiltroRegiaoProdutos({ produtos, temFiltros, termoPesqui
       <div className="form-row" style={{ margin: '1rem 0' }}>
         {!aCarregarPerfil && minhaRegiao && !regiaoAtiva && (
           <button type="button" className="btn btn-primary" onClick={usarMinhaRegiao} disabled={aFiltrar}>
-            {aFiltrar ? 'A aplicar filtro...' : 'Ver produtos na minha região'}
+            {aFiltrar ? 'A aplicar filtro...' : 'Ver apenas na minha região'}
           </button>
         )}
         {!aCarregarPerfil && !minhaRegiao && (

@@ -5,16 +5,19 @@ import type { TipoProduto } from '@/lib/categorias'
 
 type Props = {
   tipo: TipoProduto
+  ehProdutor: boolean
   categoriaId: string
   localidade: string
   pesquisa: string
   precoMax: string
 }
 
-// Três abas do Mercado: Produtos, Serviços e Segunda mão. Preserva os
-// restantes filtros ativos (categoria, localidade, pesquisa, preço) ao
-// trocar de aba.
-export default function AbasMercado({ tipo, categoriaId, localidade, pesquisa, precoMax }: Props) {
+// Três separadores do Mercado: Produtos, Serviços e Segunda mão. A ordem
+// muda consoante o utilizador seja produtor (Produtos, Serviços, Segunda
+// mão) ou consumidor (Segunda mão, Produtos, Serviços, já que só pode
+// publicar em segunda mão). Preserva os restantes filtros ativos
+// (categoria, localidade, pesquisa, preço) ao trocar de separador.
+export default function AbasMercado({ tipo, ehProdutor, categoriaId, localidade, pesquisa, precoMax }: Props) {
   const { t } = useLocale()
 
   function href(aba: TipoProduto) {
@@ -28,23 +31,40 @@ export default function AbasMercado({ tipo, categoriaId, localidade, pesquisa, p
     return query ? `/produtos?${query}` : '/produtos'
   }
 
-  const abas: { valor: TipoProduto; rotulo: string }[] = [
-    { valor: 'produtos', rotulo: t('produtos.abaProdutos') },
-    { valor: 'servicos', rotulo: t('produtos.abaServicos') },
-    { valor: 'segunda-mao', rotulo: t('produtos.abaSegundaMao') },
-  ]
+  const abasProduto = { valor: 'produtos' as const, rotulo: t('produtos.abaProdutos') }
+  const abasServico = { valor: 'servicos' as const, rotulo: t('produtos.abaServicos') }
+  const abaSegundaMao = { valor: 'segunda-mao' as const, rotulo: t('produtos.abaSegundaMao') }
+  const abas = ehProdutor ? [abasProduto, abasServico, abaSegundaMao] : [abaSegundaMao, abasProduto, abasServico]
 
   return (
-    <div className="form-row" style={{ margin: '1rem 0 0' }}>
-      {abas.map((aba) => (
-        <a
-          key={aba.valor}
-          href={href(aba.valor)}
-          className={`btn ${tipo === aba.valor ? 'btn-primary' : 'btn-secondary'}`}
-        >
-          {aba.rotulo}
-        </a>
-      ))}
+    <div style={{ marginTop: '1rem' }}>
+      <div style={{ display: 'flex', gap: '1.5rem', borderBottom: '2px solid var(--borda)' }}>
+        {abas.map((aba) => {
+          const ativo = tipo === aba.valor
+          return (
+            <a
+              key={aba.valor}
+              href={href(aba.valor)}
+              style={{
+                padding: '0.5rem 0.1rem',
+                fontWeight: 600,
+                textDecoration: 'none',
+                color: ativo ? 'var(--verde-oliva)' : 'var(--texto-suave)',
+                borderBottom: ativo ? '2px solid var(--verde-oliva)' : '2px solid transparent',
+                marginBottom: '-2px',
+              }}
+            >
+              {aba.rotulo}
+            </a>
+          )
+        })}
+      </div>
+      {!ehProdutor && (tipo === 'produtos' || tipo === 'servicos') && (
+        <p className="form-mensagem" style={{ marginTop: '0.5rem' }}>
+          {t('produtos.mensagemConsumidorAba')}
+          <a href="/produtor/registo">{t('novop.linkRegistoProdutor')}</a>.
+        </p>
+      )}
     </div>
   )
 }

@@ -185,6 +185,10 @@ const TRADUCOES: Traducoes = {
   'produtos.abaProdutos': { pt: 'Produtos', en: 'Products' },
   'produtos.abaServicos': { pt: 'Serviços', en: 'Services' },
   'produtos.abaSegundaMao': { pt: 'Segunda mão', en: 'Second-hand' },
+  'produtos.mensagemConsumidorAba': {
+    pt: 'Se quiseres publicar um produto ou um serviço, regista-te ',
+    en: 'If you want to publish a product or a service, register ',
+  },
 
   // Mercado — publicação de um novo produto/serviço (aberta a
   // qualquer utilizador; "segunda mão" é apenas mais uma categoria)

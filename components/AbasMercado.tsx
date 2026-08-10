@@ -12,11 +12,9 @@ type Props = {
   precoMax: string
 }
 
-// Três separadores do Mercado: Produtos, Serviços e Segunda mão. A ordem
-// muda consoante o utilizador seja produtor (Produtos, Serviços, Segunda
-// mão) ou consumidor (Segunda mão, Produtos, Serviços, já que só pode
-// publicar em segunda mão). Preserva os restantes filtros ativos
-// (categoria, localidade, pesquisa, preço) ao trocar de separador.
+// Três separadores do Mercado: Produtos, Serviços e 2ª mão, sempre pela
+// mesma ordem para todos os utilizadores. Preserva os restantes filtros
+// ativos (categoria, localidade, pesquisa, preço) ao trocar de separador.
 export default function AbasMercado({ tipo, ehProdutor, categoriaId, localidade, pesquisa, precoMax }: Props) {
   const { t } = useLocale()
 
@@ -31,10 +29,11 @@ export default function AbasMercado({ tipo, ehProdutor, categoriaId, localidade,
     return query ? `/produtos?${query}` : '/produtos'
   }
 
-  const abasProduto = { valor: 'produtos' as const, rotulo: t('produtos.abaProdutos') }
-  const abasServico = { valor: 'servicos' as const, rotulo: t('produtos.abaServicos') }
-  const abaSegundaMao = { valor: 'segunda-mao' as const, rotulo: t('produtos.abaSegundaMao') }
-  const abas = ehProdutor ? [abasProduto, abasServico, abaSegundaMao] : [abaSegundaMao, abasProduto, abasServico]
+  const abas = [
+    { valor: 'produtos' as const, rotulo: t('produtos.abaProdutos') },
+    { valor: 'servicos' as const, rotulo: t('produtos.abaServicos') },
+    { valor: 'segunda-mao' as const, rotulo: t('produtos.abaSegundaMao') },
+  ]
 
   return (
     <div style={{ marginTop: '1rem' }}>

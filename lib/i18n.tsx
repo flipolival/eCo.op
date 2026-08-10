@@ -761,7 +761,7 @@ const TRADUCOES: Traducoes = {
   'prod.semEncomendasPendentes': { pt: 'Não tens encomendas por tratar de momento.', en: "You don't have any orders to handle at the moment." },
   'prod.de': { pt: 'De', en: 'From' },
   'prod.utilizador': { pt: 'Utilizador', en: 'User' },
-  'prod.verTodasEncomendas': { pt: 'Histórico de encomendas →', en: 'Order history →' },
+  'prod.verTodasEncomendas': { pt: 'Ver histórico de encomendas →', en: 'See order history →' },
   'prod.verTodosProdutos': { pt: 'Ver todos os meus produtos/serviços →', en: 'See all my products/services →' },
   'prod.verHistoricoEncomendas': { pt: 'Ver histórico das minhas encomendas →', en: 'See my order history →' },
   'prod.semEncomendasCompra': { pt: 'Não tens encomendas pendentes.', en: "You don't have any pending orders." },

@@ -4,13 +4,19 @@ import { useEffect, useState } from 'react'
 import type { Produto, PontoMapa } from '@/lib/supabase'
 import { createClient } from '@/lib/supabase'
 import { geocodificarLocalidade, pontoDentroDoPoligono } from '@/lib/geografia'
+import type { TipoProduto } from '@/lib/categorias'
 import DesenharRegiaoMapa from './DesenharRegiaoMapa'
 import ProdutosGrid from './ProdutosGrid'
+import AbasMercado from './AbasMercado'
 
 type Props = {
   produtos: Produto[]
   temFiltros: boolean
   termoPesquisa?: string
+  tipo?: TipoProduto
+  categoriaId?: string
+  localidade?: string
+  precoMax?: string
 }
 
 // Envolve a grelha de produtos com um filtro opcional por região desenhada
@@ -18,7 +24,15 @@ type Props = {
 // cujo produtor esteja localizado dentro dessa área. O filtro é aplicado
 // no browser (geocodifica a localidade de cada produtor e testa se cai
 // dentro do polígono), por cima dos restantes filtros já aplicados no servidor.
-export default function FiltroRegiaoProdutos({ produtos, temFiltros, termoPesquisa }: Props) {
+export default function FiltroRegiaoProdutos({
+  produtos,
+  temFiltros,
+  termoPesquisa,
+  tipo = 'produtos',
+  categoriaId = '',
+  localidade = '',
+  precoMax = '',
+}: Props) {
   const [mapaAberto, setMapaAberto] = useState(false)
   const [pontos, setPontos] = useState<PontoMapa[]>([])
   const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
@@ -163,6 +177,15 @@ export default function FiltroRegiaoProdutos({ produtos, temFiltros, termoPesqui
           </button>
         )}
       </div>
+
+      <AbasMercado
+        tipo={tipo}
+        ehProdutor={ehProdutor}
+        categoriaId={categoriaId}
+        localidade={localidade}
+        pesquisa={termoPesquisa || ''}
+        precoMax={precoMax}
+      />
 
       {mapaAberto && (
         <div style={{ marginBottom: '1rem' }}>

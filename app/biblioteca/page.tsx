@@ -262,6 +262,13 @@ export default function BibliotecaPage() {
           {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
         </button>
         <div className="produtos-botoes-secundarios">
+          <a
+            href="/biblioteca/pedidos"
+            className="btn btn-secondary"
+            style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+          >
+            {t('qp.pedidos')}
+          </a>
           {userId && (
             <a
               href="/biblioteca/painel"
@@ -271,13 +278,6 @@ export default function BibliotecaPage() {
               {t('prod.painel')}
             </a>
           )}
-          <a
-            href="/biblioteca/pedidos"
-            className="btn btn-secondary"
-            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-          >
-            {t('qp.pedidos')}
-          </a>
         </div>
       </div>
 

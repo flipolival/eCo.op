@@ -266,18 +266,22 @@ export default function ProdutosProdutorPage() {
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                           <input
                             type="checkbox"
-                            checked={!edEhDoacao && edAceitaDinheiro}
-                            disabled={edEhDoacao}
-                            onChange={(e) => setEdAceitaDinheiro(e.target.checked)}
+                            checked={edAceitaDinheiro}
+                            onChange={(e) => {
+                              setEdAceitaDinheiro(e.target.checked)
+                              if (e.target.checked) setEdEhDoacao(false)
+                            }}
                           />
                           {t('prod.dinheiro')}
                         </label>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                           <input
                             type="checkbox"
-                            checked={!edEhDoacao && edAceitaBoletos}
-                            disabled={edEhDoacao}
-                            onChange={(e) => setEdAceitaBoletos(e.target.checked)}
+                            checked={edAceitaBoletos}
+                            onChange={(e) => {
+                              setEdAceitaBoletos(e.target.checked)
+                              if (e.target.checked) setEdEhDoacao(false)
+                            }}
                           />
                           {t('prod.boletosTaxa')}
                         </label>
@@ -285,7 +289,6 @@ export default function ProdutosProdutorPage() {
                           <input
                             type="checkbox"
                             checked={edEhDoacao}
-                            disabled={edAceitaDinheiro || edAceitaBoletos}
                             onChange={(e) => {
                               setEdEhDoacao(e.target.checked)
                               if (e.target.checked) {
@@ -386,7 +389,7 @@ export default function ProdutosProdutorPage() {
                   </label>
                   <label>
                     {t('prod.categorias')}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.75rem', marginTop: '0.4rem' }}>
                       {categorias.map((cat) => (
                         <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                           <input

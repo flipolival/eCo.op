@@ -766,7 +766,7 @@ const TRADUCOES: Traducoes = {
   'prod.verHistoricoEncomendas': { pt: 'Ver histórico das minhas encomendas →', en: 'See my order history →' },
   'prod.semEncomendasCompra': { pt: 'Não tens encomendas pendentes.', en: "You don't have any pending orders." },
   'prod.recebida': { pt: 'Recebida', en: 'Received' },
-  'prod.minhasEncomendas': { pt: 'Encomendas como Consumidor', en: 'Orders as Consumer' },
+  'prod.minhasEncomendas': { pt: 'Encomendas enquanto Consumidor', en: 'Orders as Consumer' },
   'prod.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
   'prod.guardarAlteracoes': { pt: 'Guardar alterações', en: 'Save changes' },
   'prod.ativo': { pt: 'Ativo', en: 'Active' },

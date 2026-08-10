@@ -295,7 +295,7 @@ export default function CadeiaCircularPage() {
           <a
             href="/cadeia-circular/pedidos"
             className="btn btn-secondary"
-            style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
           >
             {t('qp.pedidos')}
           </a>
@@ -303,7 +303,7 @@ export default function CadeiaCircularPage() {
             <a
               href="/cadeia-circular/painel"
               className="btn btn-secondary"
-              style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
+              style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
             >
               {t('prod.painel')}
             </a>

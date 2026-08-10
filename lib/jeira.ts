@@ -54,7 +54,7 @@ export async function listarProjetosJeira(
   let query = supabase.from('jeira_projetos').select('*').order('criado_em', { ascending: false })
 
   if (filtros.ramo) query = query.eq('ramo', filtros.ramo)
-  if (filtros.comunidadeId) query = query.eq('comunidade_id', filtros.comunidadeId)
+  if (filtros.comunidadeId) query = query.contains('partilha_comunidades', [filtros.comunidadeId])
   if (filtros.apenasAtivos) query = query.in('estado', ['aberto', 'em_curso'])
 
   const { data } = await query
@@ -90,14 +90,18 @@ export async function criarProjetoJeira(
     dataFim: string | null
     localizacao: string
     ponto: PontoMapa | null
-    comunidadeId: string | null
+    partilhaMundo: boolean
+    partilhaComunidades: string[]
+    partilhaCooperativa: boolean
   }
 ): Promise<{ projeto?: ProjetoJeira; erro?: string }> {
   const { data, error } = await supabase
     .from('jeira_projetos')
     .insert({
       criado_por: userId,
-      comunidade_id: dados.comunidadeId,
+      partilha_mundo: dados.partilhaMundo,
+      partilha_comunidades: dados.partilhaMundo ? [] : dados.partilhaComunidades,
+      visivel_apenas_cooperativa: dados.partilhaMundo ? false : dados.partilhaCooperativa,
       titulo: dados.titulo.trim(),
       descricao: dados.descricao.trim() || null,
       ramo: dados.ramo,

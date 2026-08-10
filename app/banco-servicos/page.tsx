@@ -338,6 +338,10 @@ export default function BancoServicosPage() {
             {t('banco.tituloServico')}
             <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder="Ex: Explicações de matemática" />
           </label>
+          <label>
+            {t('banco.descricao')}
+            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Explica o que ofereces, experiência, etc." />
+          </label>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
             <label style={{ flex: '1 1 200px' }}>
               {t('banco.categoria')}
@@ -425,10 +429,6 @@ export default function BancoServicosPage() {
               </label>
             </div>
           )}
-          <label>
-            {t('banco.descricao')}
-            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Explica o que ofereces, experiência, etc." />
-          </label>
           <label>
             {t('banco.fotoOpcional')}
             <GestorFotosPublicacao

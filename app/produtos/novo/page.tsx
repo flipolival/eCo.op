@@ -309,18 +309,22 @@ export default function NovoProdutoPage() {
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                 <input
                   type="checkbox"
-                  checked={!ehDoacao && aceitaDinheiro}
-                  disabled={ehDoacao}
-                  onChange={(e) => setAceitaDinheiro(e.target.checked)}
+                  checked={aceitaDinheiro}
+                  onChange={(e) => {
+                    setAceitaDinheiro(e.target.checked)
+                    if (e.target.checked) setEhDoacao(false)
+                  }}
                 />
                 {t('prod.dinheiro')}
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                 <input
                   type="checkbox"
-                  checked={!ehDoacao && aceitaBoletos}
-                  disabled={ehDoacao}
-                  onChange={(e) => setAceitaBoletos(e.target.checked)}
+                  checked={aceitaBoletos}
+                  onChange={(e) => {
+                    setAceitaBoletos(e.target.checked)
+                    if (e.target.checked) setEhDoacao(false)
+                  }}
                 />
                 {t('prod.boletosTaxa')}
               </label>
@@ -328,7 +332,6 @@ export default function NovoProdutoPage() {
                 <input
                   type="checkbox"
                   checked={ehDoacao}
-                  disabled={aceitaDinheiro || aceitaBoletos}
                   onChange={(e) => {
                     setEhDoacao(e.target.checked)
                     if (e.target.checked) {
@@ -405,7 +408,6 @@ export default function NovoProdutoPage() {
               <input
                 type="checkbox"
                 checked={visivelConsumidor}
-                disabled={todoOMundo}
                 onChange={(e) => alternarVisivelConsumidor(e.target.checked)}
               />
               {t('prod.consumidores')}
@@ -414,7 +416,6 @@ export default function NovoProdutoPage() {
               <input
                 type="checkbox"
                 checked={visivelNegocio}
-                disabled={todoOMundo}
                 onChange={(e) => alternarVisivelNegocio(e.target.checked)}
               />
               {t('prod.negocios')}
@@ -438,7 +439,6 @@ export default function NovoProdutoPage() {
                   <input
                     type="checkbox"
                     checked={apenasCooperativa}
-                    disabled={todoOMundo}
                     onChange={(e) => alternarApenasCooperativa(e.target.checked)}
                     style={{ width: 'auto', marginTop: '0.2rem' }}
                   />
@@ -460,7 +460,6 @@ export default function NovoProdutoPage() {
                         <input
                           type="checkbox"
                           checked={comunidadesSelecionadas.includes(c.id)}
-                          disabled={todoOMundo}
                           onChange={(e) => alternarComunidade(c.id, e.target.checked)}
                         />
                         {c.nome}
@@ -487,7 +486,7 @@ export default function NovoProdutoPage() {
         )}
         <label>
           {t('prod.categorias')}
-          <div className="checkbox-grupo" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', marginTop: '0.4rem' }}>
+          <div className="checkbox-grupo" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.75rem', marginTop: '0.4rem' }}>
             {categorias.map((cat) => (
               <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                 <input

@@ -328,6 +328,11 @@ export default function CadeiaCircularPage() {
           </label>
 
           <label>
+            {t('roteiro.descricao')}
+            <textarea rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+          </label>
+
+          <label>
             {t('roteiro.etapaCadeia')}
             <select value={etapa} onChange={(e) => setEtapa(e.target.value)}>
               {ETAPAS.map((e) => (
@@ -459,10 +464,6 @@ export default function CadeiaCircularPage() {
             </label>
           )}
 
-          <label>
-            {t('roteiro.descricao')}
-            <textarea rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
-          </label>
           <label>
             {t('roteiro.fotoOpcional')}
             <GestorFotosPublicacao

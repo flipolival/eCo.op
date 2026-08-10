@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Produto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
-import { IconeInfo } from '@/components/Icones'
 
 export default function DashboardProdutorPage() {
   const { t } = useLocale()
@@ -176,24 +175,23 @@ export default function DashboardProdutorPage() {
         </a>
       </div>
 
-      <div className="dashboard-novo-produto">
-        <h2>{t('prod.notificacoes')}</h2>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
-          <input
-            type="checkbox"
-            checked={notificarProcura}
-            disabled={aGuardarNotificacao}
-            onChange={(e) => handleAlternarNotificarProcura(e.target.checked)}
-          />
-          Avisar-me se alguém procurar um produto que não está disponível
-        </label>
-        <a href="/produtos/pedidos" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
-          Ver lista de produtos pedidos pela comunidade →
-        </a>
-      </div>
-      <p style={{ marginTop: '0.75rem', fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-        <IconeInfo /> {t('prod.editarRegiaoFotoAviso')} <a href="/perfil/editar">{t('prod.editarPerfilLink')}</a>.
-      </p>
+      {produtorId && (
+        <div className="dashboard-novo-produto">
+          <h2>{t('prod.notificacoes')}</h2>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
+            <input
+              type="checkbox"
+              checked={notificarProcura}
+              disabled={aGuardarNotificacao}
+              onChange={(e) => handleAlternarNotificarProcura(e.target.checked)}
+            />
+            Avisar-me se alguém pedir um produto indisponível
+          </label>
+          <a href="/produtos/pedidos" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
+            Ver lista de produtos pedidos pela comunidade →
+          </a>
+        </div>
+      )}
     </section>
   )
 }

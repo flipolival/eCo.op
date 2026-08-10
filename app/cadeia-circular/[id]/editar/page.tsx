@@ -214,6 +214,11 @@ export default function EditarMaterialPage() {
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
         </label>
 
+        <label>
+          {t('rmp.descricao')}
+          <textarea rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+        </label>
+
         <div className="form-row">
           <label>
             {t('rmp.etapaCadeia')}
@@ -332,11 +337,6 @@ export default function EditarMaterialPage() {
             localidade={localidade}
             onLocalidadeChange={setLocalidade}
           />
-        </label>
-
-        <label>
-          {t('rmp.descricao')}
-          <textarea rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
         </label>
 
         <label>

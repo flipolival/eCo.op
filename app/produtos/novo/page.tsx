@@ -6,6 +6,7 @@ import type { Produto, Categoria, Comunidade } from '@/lib/supabase'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { listarMinhasComunidades } from '@/lib/comunidades'
+import { ordenarCategorias } from '@/lib/categorias'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import { useLocale } from '@/lib/i18n'
@@ -71,13 +72,7 @@ export default function NovoProdutoPage() {
     setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
 
     const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-    const categoriasOrdenadas = [...((listaCategorias as Categoria[]) || [])].sort((a, b) => {
-      const aEhOutros = a.nome.toLowerCase().startsWith('outro')
-      const bEhOutros = b.nome.toLowerCase().startsWith('outro')
-      if (aEhOutros && !bEhOutros) return 1
-      if (!aEhOutros && bEhOutros) return -1
-      return 0
-    })
+    const categoriasOrdenadas = ordenarCategorias((listaCategorias as Categoria[]) || [])
     setCategorias(categoriasOrdenadas)
 
     if (!produtor) {
@@ -303,6 +298,10 @@ export default function NovoProdutoPage() {
           {t('prod.tituloProduto')}
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
         </label>
+        <label>
+          {t('prod.descricao')}
+          <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+        </label>
         <div className="form-row">
           <label>
             {t('prod.formasPagamento')}
@@ -487,10 +486,6 @@ export default function NovoProdutoPage() {
           </label>
         )}
         <label>
-          {t('prod.descricao')}
-          <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
-        </label>
-        <label>
           {t('prod.categorias')}
           <div className="checkbox-grupo" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', marginTop: '0.4rem' }}>
             {categorias.map((cat) => (
@@ -511,13 +506,7 @@ export default function NovoProdutoPage() {
                 onCriada={async (categoria) => {
                   const supabase = createClient()
                   const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-                  const categoriasOrdenadas = [...((listaCategorias as Categoria[]) || [])].sort((a, b) => {
-                    const aEhOutros = a.nome.toLowerCase().startsWith('outro')
-                    const bEhOutros = b.nome.toLowerCase().startsWith('outro')
-                    if (aEhOutros && !bEhOutros) return 1
-                    if (!aEhOutros && bEhOutros) return -1
-                    return 0
-                  })
+                  const categoriasOrdenadas = ordenarCategorias((listaCategorias as Categoria[]) || [])
                   setCategorias(categoriasOrdenadas)
                   if (categoria.id) {
                     setCategoriasSelecionadas((atuais) => [...atuais, categoria.id!])

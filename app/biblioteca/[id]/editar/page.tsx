@@ -134,6 +134,10 @@ export default function EditarItemPage() {
           {t('bibe2.tituloItem')}
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />
         </label>
+        <label>
+          {t('bibe2.descricao')}
+          <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+        </label>
         <div className="form-row">
           <label>
             {t('bibe2.categoria')}
@@ -157,10 +161,6 @@ export default function EditarItemPage() {
             </select>
           </label>
         </div>
-        <label>
-          {t('bibe2.descricao')}
-          <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
-        </label>
         <label>
           {t('bib.fotoOpcional')}
           <GestorFotosPublicacao

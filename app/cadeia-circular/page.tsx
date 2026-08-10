@@ -292,6 +292,13 @@ export default function CadeiaCircularPage() {
           {mostrarForm ? t('roteiro.cancelar') : t('roteiro.adicionarMaterial')}
         </button>
         <div className="produtos-botoes-secundarios">
+          <a
+            href="/cadeia-circular/pedidos"
+            className="btn btn-secondary"
+            style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+          >
+            {t('qp.pedidos')}
+          </a>
           {userId && (
             <a
               href="/cadeia-circular/painel"
@@ -301,13 +308,6 @@ export default function CadeiaCircularPage() {
               {t('prod.painel')}
             </a>
           )}
-          <a
-            href="/cadeia-circular/pedidos"
-            className="btn btn-secondary"
-            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-          >
-            {t('qp.pedidos')}
-          </a>
         </div>
         {userId && (
           <a

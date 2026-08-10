@@ -73,7 +73,16 @@ export default function NovoProdutoPage() {
 
     const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
     const categoriasOrdenadas = ordenarCategorias((listaCategorias as Categoria[]) || [])
-    setCategorias(categoriasOrdenadas)
+
+    if (!produtor) {
+      // Consumidores só podem publicar artigos em segunda mão: a única
+      // categoria disponível no formulário é "2ª mão", já pré-selecionada.
+      const categoriaSegundaMao = categoriasOrdenadas.find((c) => c.slug === 'segunda-mao')
+      setCategorias(categoriaSegundaMao ? [categoriaSegundaMao] : [])
+      if (categoriaSegundaMao) setCategoriasSelecionadas([categoriaSegundaMao.id])
+    } else {
+      setCategorias(categoriasOrdenadas)
+    }
 
     if (!produtor) {
       const { data: listaArtigos } = await supabase
@@ -504,22 +513,24 @@ export default function NovoProdutoPage() {
                 {cat.nome}
               </label>
             ))}
-            <div style={{ marginTop: '-0.5rem' }}>
-              <NovaCategoriaGenerica
-                tabela="categorias"
-                colunaValor="slug"
-                pequeno
-                onCriada={async (categoria) => {
-                  const supabase = createClient()
-                  const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-                  const categoriasOrdenadas = ordenarCategorias((listaCategorias as Categoria[]) || [])
-                  setCategorias(categoriasOrdenadas)
-                  if (categoria.id) {
-                    setCategoriasSelecionadas((atuais) => [...atuais, categoria.id!])
-                  }
-                }}
-              />
-            </div>
+            {produtorId && (
+              <div style={{ marginTop: '-0.5rem' }}>
+                <NovaCategoriaGenerica
+                  tabela="categorias"
+                  colunaValor="slug"
+                  pequeno
+                  onCriada={async (categoria) => {
+                    const supabase = createClient()
+                    const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
+                    const categoriasOrdenadas = ordenarCategorias((listaCategorias as Categoria[]) || [])
+                    setCategorias(categoriasOrdenadas)
+                    if (categoria.id) {
+                      setCategoriasSelecionadas((atuais) => [...atuais, categoria.id!])
+                    }
+                  }}
+                />
+              </div>
+            )}
           </div>
           {categorias.length === 0 && <p className="form-mensagem">{t('prod.semCategorias')}</p>}
         </label>

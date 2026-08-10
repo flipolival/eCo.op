@@ -7,12 +7,21 @@ import { useLocale } from '@/lib/i18n'
 export default function BotaoAdicionarProduto() {
   const { t } = useLocale()
   const [autenticado, setAutenticado] = useState(false)
+  const [ehProdutor, setEhProdutor] = useState(false)
 
   useEffect(() => {
     async function verificar() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       setAutenticado(!!userData.user)
+      if (!userData.user) return
+
+      const { data: produtor } = await supabase
+        .from('produtores')
+        .select('id')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+      setEhProdutor(!!produtor)
     }
     verificar()
   }, [])
@@ -21,7 +30,7 @@ export default function BotaoAdicionarProduto() {
 
   return (
     <a href="/produtos/novo" className="btn btn-primary">
-      {t('prod.adicionarProduto')}
+      {ehProdutor ? t('prod.adicionarProduto') : t('prod.adicionarArtigoSegundaMao')}
     </a>
   )
 }

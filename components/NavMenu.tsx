@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
@@ -21,12 +21,9 @@ import {
 export default function NavMenu() {
   const { t } = useLocale()
   const [autenticado, setAutenticado] = useState<boolean | null>(null)
-  const [ehProdutor, setEhProdutor] = useState(false)
   const [ehAdmin, setEhAdmin] = useState(false)
-  const [mercadoAberto, setMercadoAberto] = useState(false)
   const [menuMobileAberto, setMenuMobileAberto] = useState(false)
   const [seccoes, setSeccoes] = useState({ mercado: true, banco_servicos: true, biblioteca: true, cadeia_circular: true, ajudadas: true, forum: true, mensagens: true, notificacoes: true })
-  const menuRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
 
   function ativo(href: string) {
@@ -35,15 +32,6 @@ export default function NavMenu() {
 
   useEffect(() => {
     const supabase = createClient()
-
-    async function verificarProdutor(userId: string) {
-      const { data: produtor } = await supabase
-        .from('produtores')
-        .select('id')
-        .eq('user_id', userId)
-        .maybeSingle()
-      setEhProdutor(!!produtor)
-    }
 
     async function verificarAdmin(userId: string) {
       const { data: perfil } = await supabase
@@ -80,7 +68,6 @@ export default function NavMenu() {
     supabase.auth.getUser().then(({ data }) => {
       setAutenticado(!!data.user)
       if (data.user) {
-        verificarProdutor(data.user.id)
         verificarAdmin(data.user.id)
         carregarSeccoes(data.user.id)
       }
@@ -89,11 +76,9 @@ export default function NavMenu() {
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
       setAutenticado(!!session?.user)
       if (session?.user) {
-        verificarProdutor(session.user.id)
         verificarAdmin(session.user.id)
         carregarSeccoes(session.user.id)
       } else {
-        setEhProdutor(false)
         setEhAdmin(false)
       }
     })
@@ -105,16 +90,8 @@ export default function NavMenu() {
     }
     window.addEventListener('preferencias-seccoes-atualizadas', handlePreferenciasAtualizadas)
 
-    function handleClickFora(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMercadoAberto(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickFora)
-
     function handleTeclaEsc(e: KeyboardEvent) {
       if (e.key === 'Escape') {
-        setMercadoAberto(false)
         setMenuMobileAberto(false)
       }
     }
@@ -122,7 +99,6 @@ export default function NavMenu() {
 
     return () => {
       subscription.subscription.unsubscribe()
-      document.removeEventListener('mousedown', handleClickFora)
       document.removeEventListener('keydown', handleTeclaEsc)
       window.removeEventListener('preferencias-seccoes-atualizadas', handlePreferenciasAtualizadas)
     }
@@ -149,39 +125,7 @@ export default function NavMenu() {
 
       <nav className={menuMobileAberto ? 'aberto' : ''}>
         {seccoes.mercado && (
-          <div ref={menuRef} style={{ position: 'relative' }}>
-            <button
-              onClick={() => setMercadoAberto(!mercadoAberto)}
-              aria-expanded={mercadoAberto}
-              aria-haspopup="true"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'none', border: 'none', font: 'inherit', fontSize: '0.95rem', cursor: 'pointer', color: 'var(--texto)', padding: 0, width: '100%' }}
-            >
-              <IconeCarrinho /> {t('nav.mercado')} ▾
-            </button>
-
-            {mercadoAberto && (
-              <div className="nav-dropdown-menu">
-                <a href="/produtos" onClick={() => setMercadoAberto(false)}>
-                  {t('nav.verProdutos')}
-                </a>
-                {autenticado && ehProdutor && (
-                  <a href="/produtor/encomendas" onClick={() => setMercadoAberto(false)}>
-                    {t('nav.encomendasRecebidas')}
-                  </a>
-                )}
-                {autenticado && (
-                  <a href="/minhas-encomendas" onClick={() => setMercadoAberto(false)}>
-                    {t('nav.minhasEncomendas')}
-                  </a>
-                )}
-                {autenticado && ehProdutor && (
-                  <a href="/produtor/dashboard" onClick={() => setMercadoAberto(false)}>
-                    {t('nav.meusProdutos')}
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
+          <a href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><IconeCarrinho /> {t('nav.mercado')}</a>
         )}
 
         {seccoes.banco_servicos && (

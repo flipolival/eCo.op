@@ -211,7 +211,7 @@ export default function NovoProdutoPage() {
         encomenda_unidade: unidade,
         visivel_consumidor: visivelConsumidor,
         visivel_negocio: visivelNegocio,
-        visivel_apenas_cooperativa: produtorId ? apenasCooperativa : false,
+        visivel_apenas_cooperativa: apenasCooperativa,
         partilha_mundo: todoOMundo,
         partilha_comunidades: todoOMundo ? [] : comunidadesSelecionadas,
         frequencia_encomenda: frequenciaEncomenda || null,
@@ -291,7 +291,14 @@ export default function NovoProdutoPage() {
   return (
     <section className="form-page">
       <h1>{t('novop.titulo')}</h1>
-      <p>{t('novop.subtitulo')}</p>
+      {produtorId ? (
+        <p>{t('novop.subtitulo')}</p>
+      ) : (
+        <p>
+          {t('novop.subtituloConsumidor')}
+          <a href="/produtor/registo">{t('novop.linkRegistoProdutor')}</a>.
+        </p>
+      )}
 
       <form onSubmit={publicar} className="form">
         <label>
@@ -434,7 +441,7 @@ export default function NovoProdutoPage() {
           <label>
             {t('prod.visivelApenas')}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.4rem' }}>
-              {produtorId && minhaCooperativa && (
+              {minhaCooperativa && (
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row', fontWeight: 'normal' }}>
                   <input
                     type="checkbox"

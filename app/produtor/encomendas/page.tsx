@@ -162,7 +162,7 @@ export default function EncomendasProdutorPage() {
   }
 
   if (loading) return <p>{t('encp.aCarregar')}</p>
-  if (naoAutorizado) return <p>Esta página é só para contas de produtor/prestador.</p>
+  if (naoAutorizado) return <p>Esta página é só para contas de produtor / prestador.</p>
 
   const encomendasFiltradas = filtroEstado
     ? encomendas.filter((e) => e.estado === filtroEstado)

@@ -153,7 +153,7 @@ function EditarPerfilConteudo() {
         if (produtosAtivos) avisos.push(`${produtosAtivos} produto(s) publicado(s)`)
         if (encomendasPendentes) avisos.push(`${encomendasPendentes} encomenda(s) por tratar`)
         const confirmar = window.confirm(
-          `Tens ${avisos.join(' e ')}. Ao deixares de ser produtor/prestador, os teus produtos são desativados automaticamente e deixas de conseguir tratar encomendas pendentes. Queres mesmo continuar?`
+          `Tens ${avisos.join(' e ')}. Ao deixares de ser produtor / prestador, os teus produtos são desativados automaticamente e deixas de conseguir tratar encomendas pendentes. Queres mesmo continuar?`
         )
         if (!confirmar) return
       }

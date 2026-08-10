@@ -5,9 +5,14 @@ import { createClient } from '@/lib/supabase'
  * (i.e., desde a última transação que não seja de mera depreciação —
  * um crédito recebido ou um débito pago). Se nunca tiver havido
  * nenhuma transação de uso, devolve null (conta ainda "fresca").
+ *
+ * Aceita opcionalmente um cliente Supabase já criado — necessário
+ * para ser chamada a partir do servidor (ex: verificação periódica
+ * de desvalorização), onde é preciso usar o cliente admin em vez do
+ * cliente de browser, já que não há uma sessão de utilizador.
  */
-export async function obterDiasSemUso(userId: string): Promise<number | null> {
-  const supabase = createClient()
+export async function obterDiasSemUso(userId: string, cliente: any = createClient()): Promise<number | null> {
+  const supabase = cliente
 
   const { data: ultimaTransacao } = await supabase
     .from('boletos_transacoes')
@@ -24,16 +29,19 @@ export async function obterDiasSemUso(userId: string): Promise<number | null> {
   return diasPassados
 }
 
-const TAXA_DEPRECIACAO_DIARIA = 0.01 // 1% ao dia
+export const TAXA_DEPRECIACAO_DIARIA = 0.01 // 1% ao dia
 
 /**
  * Vai buscar o saldo atual de um utilizador, aplicando a depreciação
  * proporcional ao tempo passado desde a última atualização, e persiste
  * o valor já depreciado (para não recalcular sempre desde a mesma base).
  * Se o utilizador ainda não tiver carteira, cria uma com o saldo inicial.
+ *
+ * Aceita opcionalmente um cliente Supabase já criado (ver nota em
+ * obterDiasSemUso).
  */
-export async function obterSaldoAtual(userId: string): Promise<number> {
-  const supabase = createClient()
+export async function obterSaldoAtual(userId: string, cliente: any = createClient()): Promise<number> {
+  const supabase = cliente
 
   let { data: carteira } = await supabase
     .from('boletos_carteiras')
@@ -124,14 +132,16 @@ export async function transferirBoletos(
 
   const novoSaldoDestino = (carteiraDestino?.saldo || 0) + valor
 
+  // "ultimo_limiar_notificado" volta a 0: esta transação conta como uso,
+  // por isso o aviso de desvalorização por falta de uso deve recomeçar.
   await supabase
     .from('boletos_carteiras')
-    .update({ saldo: novoSaldoOrigem, atualizado_em: new Date().toISOString() })
+    .update({ saldo: novoSaldoOrigem, atualizado_em: new Date().toISOString(), ultimo_limiar_notificado: 0 })
     .eq('user_id', deUserId)
 
   await supabase
     .from('boletos_carteiras')
-    .update({ saldo: novoSaldoDestino, atualizado_em: new Date().toISOString() })
+    .update({ saldo: novoSaldoDestino, atualizado_em: new Date().toISOString(), ultimo_limiar_notificado: 0 })
     .eq('user_id', paraUserId)
 
   const { error: erroTransacoes } = await supabase.from('boletos_transacoes').insert([

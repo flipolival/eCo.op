@@ -1194,6 +1194,8 @@ const TRADUCOES: Traducoes = {
   'notif.comentariosDesc': { pt: 'Novos comentários sobre ti, como produtor ou como cliente.', en: 'New reviews about you, as a producer or as a customer.' },
   'notif.mensagensTitulo': { pt: 'Mensagens diretas', en: 'Direct messages' },
   'notif.mensagensDesc': { pt: 'Novas mensagens de outros utilizadores.', en: 'New messages from other users.' },
+  'notif.boletosTitulo': { pt: 'Desvalorização de boletos', en: 'Boletos losing value' },
+  'notif.boletosDesc': { pt: 'Avisos quando os boletos que não usas perderem 10%, 25%, 50%, 75% ou 90% do valor.', en: 'Alerts when boletos you haven\'t used lose 10%, 25%, 50%, 75%, or 90% of their value.' },
   'notif.novidadesComunidade': { pt: 'Novidades da comunidade', en: 'Community updates' },
   'notif.novosProdutosTitulo': { pt: 'Novos produtos no Mercado', en: 'New products in the Marketplace' },
   'notif.novosProdutosDesc': { pt: 'Avisa sempre que um produtor publica um novo produto.', en: 'Notify whenever a producer publishes a new product.' },

@@ -30,7 +30,11 @@ export default function BotaoMeuPainel() {
   if (!autenticado) return null
 
   return (
-    <a href={ehProdutor ? '/produtor/dashboard' : '/minhas-encomendas'} className="btn btn-secondary">
+    <a
+      href={ehProdutor ? '/produtor/dashboard' : '/minhas-encomendas'}
+      className="btn btn-secondary"
+      style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+    >
       {t('prod.painel')}
     </a>
   )

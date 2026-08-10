@@ -179,6 +179,10 @@ const TRADUCOES: Traducoes = {
 
   // Mercado — listagem
   'produtos.titulo': { pt: 'Mercado', en: 'Marketplace' },
+  'produtos.subtitulo': {
+    pt: 'Produtos e serviços de produtores / prestadores locais — sem intermediários — e artigos em segunda mão publicados por qualquer pessoa. Paga em dinheiro, em boletos, ou recebe como doação.',
+    en: 'Products and services from local producers / providers — no middlemen — and second-hand items published by anyone. Pay in cash, in boletos, or receive as a donation.',
+  },
   'produtos.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'produtos.pesquisarPlaceholder': { pt: 'Ex: mel, tomate, queijo...', en: 'E.g.: honey, tomato, cheese...' },
   'produtos.maisProcurados': { pt: 'Produtos/Serviços mais procurados', en: 'Most searched products/services' },

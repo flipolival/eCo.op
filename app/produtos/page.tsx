@@ -10,7 +10,6 @@ import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
 import { ordenarCategorias, obterTipoProduto, type TipoProduto } from '@/lib/categorias'
-import AbasMercado from '@/components/AbasMercado'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -243,14 +242,6 @@ export default async function ProdutosPage({
         </div>
       </div>
 
-      <AbasMercado
-        tipo={tipo}
-        categoriaId={categoriaId}
-        localidade={localidade}
-        pesquisa={pesquisa}
-        precoMax={precoMax}
-      />
-
       <FiltroMercado
         categorias={categorias}
         categoriaId={categoriaId}
@@ -263,6 +254,10 @@ export default async function ProdutosPage({
         produtos={produtos}
         temFiltros={!!(categoriaId || localidade || pesquisa || precoMax || tipo !== 'produtos')}
         termoPesquisa={pesquisa}
+        tipo={tipo}
+        categoriaId={categoriaId}
+        localidade={localidade}
+        precoMax={precoMax}
       />
 
       {materiaisRelacionados.length > 0 && (

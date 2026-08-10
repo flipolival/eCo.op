@@ -2,9 +2,8 @@ import { createClient } from '@/lib/supabase-server'
 import type { Produto, ForumCategoria, MaterialCircular, ItemBiblioteca, ServicoBoleto } from '@/lib/supabase'
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
 import BotaoMeuPainel from '@/components/BotaoMeuPainel'
-import FiltroPrecoNegocio from '@/components/FiltroPrecoNegocio'
+import FiltroMercado from '@/components/FiltroMercado'
 import T from '@/components/T'
-import PesquisaProdutos from '@/components/PesquisaProdutos'
 import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
@@ -239,32 +238,13 @@ export default async function ProdutosPage({
         </div>
       </div>
 
-      <form className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
-        <PesquisaProdutos valorInicial={pesquisa} />
-        <label style={{ flex: '1 1 200px' }}>
-          <T k="produtos.categoria" />
-          <select name="categoria" defaultValue={categoriaId}>
-            <option value=""><T k="produtos.todasCategorias" /></option>
-            {categorias.map((cat) => (
-              <option key={cat.id} value={cat.id}>{cat.nome}</option>
-            ))}
-          </select>
-        </label>
-        <label style={{ flex: '1 1 200px' }}>
-          <T k="produtos.localidade" />
-          <input
-            type="text"
-            name="localidade"
-            defaultValue={localidade}
-            placeholder="Ex: Braga, Sintra..."
-          />
-        </label>
-        <FiltroPrecoNegocio precoMax={precoMax} />
-        <button type="submit" className="btn btn-primary"><T k="produtos.filtrar" /></button>
-        {(categoriaId || localidade || pesquisa || precoMax) && (
-          <a href="/produtos" className="btn btn-secondary"><T k="produtos.limparFiltros" /></a>
-        )}
-      </form>
+      <FiltroMercado
+        categorias={categorias}
+        categoriaId={categoriaId}
+        localidade={localidade}
+        pesquisa={pesquisa}
+        precoMax={precoMax}
+      />
 
       <FiltroRegiaoProdutos
         produtos={produtos}

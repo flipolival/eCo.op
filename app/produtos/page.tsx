@@ -9,7 +9,8 @@ import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
-import { ordenarCategorias } from '@/lib/categorias'
+import { ordenarCategorias, obterTipoProduto, type TipoProduto } from '@/lib/categorias'
+import AbasMercado from '@/components/AbasMercado'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic'
 
 // Esta página corre no servidor. Em produção, troca para o cliente
 // com service role ou usa Server Components com @supabase/ssr no servidor.
-async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?: string, precoMax?: string): Promise<Produto[]> {
+async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?: string, precoMax?: string, tipo?: TipoProduto): Promise<Produto[]> {
   const supabase = await createClient()
 
   // Quando há filtro de categoria, vai primeiro buscar os ids dos produtos
@@ -63,6 +64,11 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
     ...p,
     categorias: (p.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
   }))
+
+  // Separa por aba: Produtos / Serviços / Segunda mão.
+  if (tipo) {
+    produtos = produtos.filter((p) => obterTipoProduto(p) === tipo)
+  }
 
   // Pesquisa por palavra-chave no título ou na descrição do produto,
   // aplicada em JavaScript (em vez de ilike na base de dados) para
@@ -195,16 +201,20 @@ async function getServicosBancoRelacionados(pesquisa?: string): Promise<ServicoB
 export default async function ProdutosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ categoria?: string; localidade?: string; pesquisa?: string; preco_max?: string }>
+  searchParams: Promise<{ categoria?: string; localidade?: string; pesquisa?: string; preco_max?: string; tipo?: string }>
 }) {
   const resolvedSearchParams = await searchParams
   const categoriaId = resolvedSearchParams.categoria || ''
   const localidade = resolvedSearchParams.localidade || ''
   const pesquisa = resolvedSearchParams.pesquisa || ''
   const precoMax = resolvedSearchParams.preco_max || ''
+  const tipo: TipoProduto =
+    resolvedSearchParams.tipo === 'servicos' || resolvedSearchParams.tipo === 'segunda-mao'
+      ? resolvedSearchParams.tipo
+      : 'produtos'
 
   const [produtos, categorias, materiaisRelacionados, itensBibliotecaRelacionados, servicosBancoRelacionados] = await Promise.all([
-    getProdutos(categoriaId, localidade, pesquisa, precoMax),
+    getProdutos(categoriaId, localidade, pesquisa, precoMax, tipo),
     getCategorias(),
     getMateriaisRelacionados(pesquisa),
     getItensBibliotecaRelacionados(pesquisa),
@@ -233,6 +243,14 @@ export default async function ProdutosPage({
         </div>
       </div>
 
+      <AbasMercado
+        tipo={tipo}
+        categoriaId={categoriaId}
+        localidade={localidade}
+        pesquisa={pesquisa}
+        precoMax={precoMax}
+      />
+
       <FiltroMercado
         categorias={categorias}
         categoriaId={categoriaId}
@@ -243,7 +261,7 @@ export default async function ProdutosPage({
 
       <FiltroRegiaoProdutos
         produtos={produtos}
-        temFiltros={!!(categoriaId || localidade || pesquisa || precoMax)}
+        temFiltros={!!(categoriaId || localidade || pesquisa || precoMax || tipo !== 'produtos')}
         termoPesquisa={pesquisa}
       />
 

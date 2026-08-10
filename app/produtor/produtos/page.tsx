@@ -522,7 +522,7 @@ export default function ProdutosProdutorPage() {
             disabled={aGuardarNotificacao}
             onChange={(e) => handleAlternarNotificarProcura(e.target.checked)}
           />
-          Avisar-me se alguém procurar um produto que não está disponível
+          Avisar-me se alguém pedir um produto indisponível
         </label>
         <a href="/produtos/pedidos" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
           Ver lista de produtos pedidos pela comunidade →

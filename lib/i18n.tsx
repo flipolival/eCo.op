@@ -335,12 +335,6 @@ const TRADUCOES: Traducoes = {
   'jeira.localizacao': { pt: 'Localização', en: 'Location' },
   'jeira.placeholderLocalizacao': { pt: 'Ex: Horta comunitária, Vila Nova', en: 'E.g.: Community garden, Vila Nova' },
   'jeira.estado': { pt: 'Estado', en: 'Status' },
-  'jeira.visibilidade': { pt: 'Visibilidade', en: 'Visibility' },
-  'jeira.visivelATodos': { pt: '🌐 Visível a todos (sem comunidade)', en: '🌐 Visible to everyone (no community)' },
-  'jeira.visibilidadeDesc': {
-    pt: 'Se escolheres uma comunidade, só os seus membros confirmados vão ver esta ajudada.',
-    en: "If you choose a community, only its confirmed members will see this ajudada.",
-  },
   'jeira.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
   'jeira.publicar': { pt: 'Publicar ajudada', en: 'Publish ajudada' },
   'jeira.todosRamos': { pt: 'Todos os ramos', en: 'All branches' },

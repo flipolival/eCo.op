@@ -374,6 +374,9 @@ export type ProjetoJeira = {
   id: string
   criado_por: string
   comunidade_id: string | null
+  partilha_mundo?: boolean
+  partilha_comunidades?: string[]
+  visivel_apenas_cooperativa?: boolean
   titulo: string
   descricao: string | null
   ramo: string

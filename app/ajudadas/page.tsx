@@ -7,6 +7,7 @@ import { useLocale } from '@/lib/i18n'
 import type { Comunidade, PontoMapa, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasComunidades } from '@/lib/comunidades'
 import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
+import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
 import {
   ESTADOS_JEIRA,
   RAMOS_JEIRA,
@@ -50,7 +51,10 @@ function JeiraConteudo() {
   const [localizacao, setLocalizacao] = useState('')
   const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
-  const [comunidadeId, setComunidadeId] = useState('')
+  const [partilhaMundo, setPartilhaMundo] = useState(true)
+  const [partilhaComunidades, setPartilhaComunidades] = useState<string[]>([])
+  const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
+  const [partilhaCooperativa, setPartilhaCooperativa] = useState(false)
   const [erroForm, setErroForm] = useState('')
   const [aPublicar, setAPublicar] = useState(false)
 
@@ -61,6 +65,15 @@ function JeiraConteudo() {
     if (userData.user) {
       setUserId(userData.user.id)
       setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
+
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('cooperativa_nome, cooperativa_confirmada')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+      if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
+        setMinhaCooperativa(perfil.cooperativa_nome)
+      }
     }
 
     const lista = await listarProjetosJeira(supabase, {
@@ -87,6 +100,10 @@ function JeiraConteudo() {
       setErroForm('A data de fim não pode ser anterior à data de início.')
       return
     }
+    if (!partilhaMundo && partilhaComunidades.length === 0 && !partilhaCooperativa) {
+      setErroForm('Escolhe pelo menos uma opção de visibilidade.')
+      return
+    }
 
     setAPublicar(true)
     setErroForm('')
@@ -101,7 +118,9 @@ function JeiraConteudo() {
       dataFim: dataFim || null,
       localizacao,
       ponto,
-      comunidadeId: comunidadeId || null,
+      partilhaMundo,
+      partilhaComunidades,
+      partilhaCooperativa,
     })
 
     if (resultado.erro) {
@@ -119,7 +138,9 @@ function JeiraConteudo() {
     setLocalizacao('')
     setPonto(null)
     setEstado(ESTADOS_JEIRA[0].valor)
-    setComunidadeId('')
+    setPartilhaMundo(true)
+    setPartilhaComunidades([])
+    setPartilhaCooperativa(false)
     setMostrarForm(false)
     setAPublicar(false)
     await carregar()
@@ -220,16 +241,16 @@ function JeiraConteudo() {
               </select>
             </label>
           </div>
-          <label>
-            {t('jeira.visibilidade')}
-            <select value={comunidadeId} onChange={(e) => setComunidadeId(e.target.value)}>
-              <option value="">{t('jeira.visivelATodos')}</option>
-              {comunidades.map((c) => (
-                <option key={c.id} value={c.id}>{c.nome}</option>
-              ))}
-            </select>
-            <small style={{ color: 'var(--texto-suave)' }}>{t('jeira.visibilidadeDesc')}</small>
-          </label>
+          <SeletorPartilhaComunidade
+            comunidades={comunidades}
+            partilhaMundo={partilhaMundo}
+            onChangePartilhaMundo={setPartilhaMundo}
+            partilhaComunidades={partilhaComunidades}
+            onChangePartilhaComunidades={setPartilhaComunidades}
+            nomeCooperativa={minhaCooperativa}
+            partilhaCooperativa={partilhaCooperativa}
+            onChangePartilhaCooperativa={setPartilhaCooperativa}
+          />
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
             {aPublicar ? t('jeira.aPublicar') : t('jeira.publicar')}
           </button>

@@ -17,6 +17,7 @@ const CATEGORIA_POR_TIPO: Record<string, string> = {
   comentario_produtor: 'comentarios',
   comentario_cliente: 'comentarios',
   nova_mensagem: 'mensagens',
+  boletos_desvalorizado: 'boletos',
 }
 
 function obterClienteAdmin() {

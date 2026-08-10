@@ -24,19 +24,23 @@ export default function DashboardProdutorPage() {
         return
       }
 
-      const { data: listaMinhasEncomendas } = await supabase
-        .from('encomendas')
-        .select('*, produtos(titulo)')
-        .eq('comprador_id', userData.user.id)
-        .in('estado', ['pendente', 'entregue'])
-        .order('criado_em', { ascending: false })
-      setMinhasEncomendas(listaMinhasEncomendas || [])
-
       const { data: produtor } = await supabase
         .from('produtores')
         .select('id, notificar_procura_sem_resultado')
         .eq('user_id', userData.user.id)
         .single()
+
+      let queryMinhasEncomendas = supabase
+        .from('encomendas')
+        .select('*, produtos(titulo)')
+        .eq('comprador_id', userData.user.id)
+        .in('estado', ['pendente', 'entregue'])
+      if (produtor) {
+        // Só interessam as encomendas feitas a outros produtores, não a si próprio.
+        queryMinhasEncomendas = queryMinhasEncomendas.neq('produtor_id', produtor.id)
+      }
+      const { data: listaMinhasEncomendas } = await queryMinhasEncomendas.order('criado_em', { ascending: false })
+      setMinhasEncomendas(listaMinhasEncomendas || [])
 
       if (produtor) {
         setProdutorId(produtor.id)

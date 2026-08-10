@@ -5,15 +5,12 @@ import { createClient } from '@/lib/supabase'
 import type { Produto, Categoria } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
-import { IconeInfo } from '@/components/Icones'
 
 export default function ProdutosProdutorPage() {
   const { t } = useLocale()
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [produtorId, setProdutorId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
-  const [notificarProcura, setNotificarProcura] = useState(false)
-  const [aGuardarNotificacao, setAGuardarNotificacao] = useState(false)
 
   const [edApenasCooperativa, setEdApenasCooperativa] = useState(false)
   const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
@@ -61,13 +58,12 @@ export default function ProdutosProdutorPage() {
 
       const { data: produtor } = await supabase
         .from('produtores')
-        .select('id, notificar_procura_sem_resultado')
+        .select('id')
         .eq('user_id', userData.user.id)
         .single()
 
       if (produtor) {
         setProdutorId(produtor.id)
-        setNotificarProcura(!!produtor.notificar_procura_sem_resultado)
         const { data: listaProdutos } = await supabase
           .from('produtos')
           .select('*, produto_categorias(categoria_id)')
@@ -244,26 +240,11 @@ export default function ProdutosProdutorPage() {
 
   if (loading) return <p>A carregar...</p>
 
-  async function handleAlternarNotificarProcura(valor: boolean) {
-    if (!produtorId) return
-    setAGuardarNotificacao(true)
-    const supabase = createClient()
-    const { error } = await supabase
-      .from('produtores')
-      .update({ notificar_procura_sem_resultado: valor })
-      .eq('id', produtorId)
-
-    if (!error) {
-      setNotificarProcura(valor)
-    }
-    setAGuardarNotificacao(false)
-  }
-
   return (
     <section className="dashboard">
       <h1>{t('prod.meusProdutos')}</h1>
 
-      <div className="dashboard-lista">
+      <div className="dashboard-novo-produto">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
           <a href="/produtos/novo" className="btn btn-primary">
             + {t('prod.adicionarProduto')}
@@ -512,25 +493,6 @@ export default function ProdutosProdutorPage() {
           ))}
         </ul>
       </div>
-
-      <div className="dashboard-novo-produto">
-        <h2>{t('prod.notificacoes')}</h2>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
-          <input
-            type="checkbox"
-            checked={notificarProcura}
-            disabled={aGuardarNotificacao}
-            onChange={(e) => handleAlternarNotificarProcura(e.target.checked)}
-          />
-          Avisar-me se alguém pedir um produto indisponível
-        </label>
-        <a href="/produtos/pedidos" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
-          Ver lista de produtos pedidos pela comunidade →
-        </a>
-      </div>
-      <p style={{ marginTop: '0.75rem', fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-        <IconeInfo /> {t('prod.editarRegiaoFotoAviso')} <a href="/perfil/editar">{t('prod.editarPerfilLink')}</a>.
-      </p>
     </section>
   )
 }

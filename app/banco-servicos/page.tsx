@@ -313,6 +313,13 @@ export default function BancoServicosPage() {
           {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
         </button>
         <div className="produtos-botoes-secundarios">
+          <a
+            href="/banco-servicos/pedidos"
+            className="btn btn-secondary"
+            style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
+          >
+            {t('qp.pedidos')}
+          </a>
           {userId && (
             <a
               href="/banco-servicos/painel"
@@ -322,13 +329,6 @@ export default function BancoServicosPage() {
               {t('prod.painel')}
             </a>
           )}
-          <a
-            href="/banco-servicos/pedidos"
-            className="btn btn-secondary"
-            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
-          >
-            {t('qp.pedidos')}
-          </a>
         </div>
       </div>
 

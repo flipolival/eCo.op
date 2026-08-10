@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import type { Produto, Categoria } from '@/lib/supabase'
+import type { Produto, Categoria, Comunidade } from '@/lib/supabase'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
+import { listarMinhasComunidades } from '@/lib/comunidades'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import { useLocale } from '@/lib/i18n'
@@ -17,6 +18,7 @@ export default function NovoProdutoPage() {
   const [loading, setLoading] = useState(true)
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [meusArtigos, setMeusArtigos] = useState<Produto[]>([])
+  const [comunidades, setComunidades] = useState<Comunidade[]>([])
 
   const [titulo, setTitulo] = useState('')
   const [preco, setPreco] = useState('')
@@ -30,7 +32,9 @@ export default function NovoProdutoPage() {
   const [encomendaMax, setEncomendaMax] = useState('')
   const [visivelConsumidor, setVisivelConsumidor] = useState(true)
   const [visivelNegocio, setVisivelNegocio] = useState(true)
+  const [todoOMundo, setTodoOMundo] = useState(true)
   const [apenasCooperativa, setApenasCooperativa] = useState(false)
+  const [comunidadesSelecionadas, setComunidadesSelecionadas] = useState<string[]>([])
   const [frequenciaEncomenda, setFrequenciaEncomenda] = useState('')
   const [descricao, setDescricao] = useState('')
   const [fotos, setFotos] = useState<File[]>([])
@@ -64,6 +68,8 @@ export default function NovoProdutoPage() {
       setMinhaCooperativa(perfil.cooperativa_nome)
     }
 
+    setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
+
     const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
     const categoriasOrdenadas = [...((listaCategorias as Categoria[]) || [])].sort((a, b) => {
       const aEhOutros = a.nome.toLowerCase().startsWith('outro')
@@ -96,6 +102,45 @@ export default function NovoProdutoPage() {
         ? atuais.filter((id) => id !== categoriaId)
         : [...atuais, categoriaId]
     )
+  }
+
+  // "Todo o mundo" e as restantes opções de visibilidade anulam-se
+  // mutuamente: marcar "todo o mundo" implica que toda a gente
+  // consegue ver, por isso desliga logo consumidores/negócios
+  // restritos, cooperativa e comunidades; e marcar qualquer uma
+  // dessas desliga sempre "todo o mundo".
+  function alternarTodoOMundo(marcado: boolean) {
+    setTodoOMundo(marcado)
+    if (marcado) {
+      setVisivelConsumidor(true)
+      setVisivelNegocio(true)
+      setApenasCooperativa(false)
+      setComunidadesSelecionadas([])
+    }
+  }
+
+  function alternarVisivelConsumidor(marcado: boolean) {
+    setVisivelConsumidor(marcado)
+    setTodoOMundo(false)
+  }
+
+  function alternarVisivelNegocio(marcado: boolean) {
+    setVisivelNegocio(marcado)
+    setTodoOMundo(false)
+  }
+
+  function alternarApenasCooperativa(marcado: boolean) {
+    setApenasCooperativa(marcado)
+    if (marcado) setTodoOMundo(false)
+  }
+
+  function alternarComunidade(comunidadeId: string, marcado: boolean) {
+    if (marcado) {
+      setComunidadesSelecionadas((atuais) => [...atuais, comunidadeId])
+      setTodoOMundo(false)
+    } else {
+      setComunidadesSelecionadas((atuais) => atuais.filter((id) => id !== comunidadeId))
+    }
   }
 
   async function publicar(e: React.FormEvent) {
@@ -172,6 +217,8 @@ export default function NovoProdutoPage() {
         visivel_consumidor: visivelConsumidor,
         visivel_negocio: visivelNegocio,
         visivel_apenas_cooperativa: produtorId ? apenasCooperativa : false,
+        partilha_mundo: todoOMundo,
+        partilha_comunidades: todoOMundo ? [] : comunidadesSelecionadas,
         frequencia_encomenda: frequenciaEncomenda || null,
         descricao,
         fotos: urlsFotos,
@@ -219,6 +266,9 @@ export default function NovoProdutoPage() {
     setEncomendaMax('')
     setVisivelConsumidor(true)
     setVisivelNegocio(true)
+    setTodoOMundo(true)
+    setApenasCooperativa(false)
+    setComunidadesSelecionadas([])
     setFrequenciaEncomenda('')
     setDescricao('')
     setFotos([])
@@ -279,6 +329,7 @@ export default function NovoProdutoPage() {
                 <input
                   type="checkbox"
                   checked={ehDoacao}
+                  disabled={aceitaDinheiro || aceitaBoletos}
                   onChange={(e) => {
                     setEhDoacao(e.target.checked)
                     if (e.target.checked) {
@@ -322,30 +373,32 @@ export default function NovoProdutoPage() {
             </select>
           </label>
         </div>
-        <div className="form-row">
-          <label>
-            {t('prod.volumeMin')}
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              placeholder="Ex: 1"
-              value={encomendaMin}
-              onChange={(e) => setEncomendaMin(e.target.value)}
-            />
-          </label>
-          <label>
-            {t('prod.volumeMax')}
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              placeholder="Ex: 20"
-              value={encomendaMax}
-              onChange={(e) => setEncomendaMax(e.target.value)}
-            />
-          </label>
-        </div>
+        {produtorId && (
+          <div className="form-row">
+            <label>
+              {t('prod.volumeMin')}
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                placeholder="Ex: 1"
+                value={encomendaMin}
+                onChange={(e) => setEncomendaMin(e.target.value)}
+              />
+            </label>
+            <label>
+              {t('prod.volumeMax')}
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                placeholder="Ex: 20"
+                value={encomendaMax}
+                onChange={(e) => setEncomendaMax(e.target.value)}
+              />
+            </label>
+          </div>
+        )}
         <label>
           {t('prod.visivelPara')}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
@@ -353,7 +406,8 @@ export default function NovoProdutoPage() {
               <input
                 type="checkbox"
                 checked={visivelConsumidor}
-                onChange={(e) => setVisivelConsumidor(e.target.checked)}
+                disabled={todoOMundo}
+                onChange={(e) => alternarVisivelConsumidor(e.target.checked)}
               />
               {t('prod.consumidores')}
             </label>
@@ -361,40 +415,77 @@ export default function NovoProdutoPage() {
               <input
                 type="checkbox"
                 checked={visivelNegocio}
-                onChange={(e) => setVisivelNegocio(e.target.checked)}
+                disabled={todoOMundo}
+                onChange={(e) => alternarVisivelNegocio(e.target.checked)}
               />
               {t('prod.negocios')}
             </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+              <input
+                type="checkbox"
+                checked={todoOMundo}
+                onChange={(e) => alternarTodoOMundo(e.target.checked)}
+              />
+              🌐 {t('prod.todoOMundo')}
+            </label>
           </div>
         </label>
-        {produtorId && minhaCooperativa && (
-          <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
-            <input
-              type="checkbox"
-              checked={apenasCooperativa}
-              onChange={(e) => setApenasCooperativa(e.target.checked)}
-              style={{ width: 'auto', marginTop: '0.2rem' }}
-            />
-            <span>
-              {t('coop.apenasCooperativa')}
-              <br />
-              <small style={{ color: 'var(--texto-suave)' }}>
-                {t('coop.apenasCooperativaDesc')} {minhaCooperativa} {t('coop.apenasCooperativaDesc2')}
-              </small>
-            </span>
+        {(minhaCooperativa || comunidades.length > 0) && (
+          <label>
+            {t('prod.visivelApenas')}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.4rem' }}>
+              {produtorId && minhaCooperativa && (
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row', fontWeight: 'normal' }}>
+                  <input
+                    type="checkbox"
+                    checked={apenasCooperativa}
+                    disabled={todoOMundo}
+                    onChange={(e) => alternarApenasCooperativa(e.target.checked)}
+                    style={{ width: 'auto', marginTop: '0.2rem' }}
+                  />
+                  <span>
+                    {t('coop.apenasCooperativa')}
+                    <br />
+                    <small style={{ color: 'var(--texto-suave)' }}>
+                      {t('coop.apenasCooperativaDesc')} {minhaCooperativa} {t('coop.apenasCooperativaDesc2')}
+                    </small>
+                  </span>
+                </label>
+              )}
+              {comunidades.length > 0 && (
+                <div>
+                  <span style={{ fontWeight: 'normal' }}>{t('prod.comunidades')}</span>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.3rem' }}>
+                    {comunidades.map((c) => (
+                      <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                        <input
+                          type="checkbox"
+                          checked={comunidadesSelecionadas.includes(c.id)}
+                          disabled={todoOMundo}
+                          onChange={(e) => alternarComunidade(c.id, e.target.checked)}
+                        />
+                        {c.nome}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </label>
         )}
-        <label>
-          {t('prod.frequenciaEsperada')}
-          <select value={frequenciaEncomenda} onChange={(e) => setFrequenciaEncomenda(e.target.value)}>
-            <option value="">{t('prod.naoEspecificada')}</option>
-            <option value="pontual">{t('prod.pontual')}</option>
-            <option value="semanal">{t('prod.semanal')}</option>
-            <option value="quinzenal">{t('prod.quinzenal')}</option>
-            <option value="mensal">{t('prod.mensal')}</option>
-            <option value="sazonal">{t('prod.sazonal')}</option>
-          </select>
-        </label>
+        {produtorId && (
+          <label>
+            {t('prod.frequenciaEsperada')}
+            <select value={frequenciaEncomenda} onChange={(e) => setFrequenciaEncomenda(e.target.value)}>
+              <option value="">{t('prod.naoEspecificada')}</option>
+              <option value="pontual">{t('prod.pontual')}</option>
+              <option value="semanal">{t('prod.semanal')}</option>
+              <option value="quinzenal">{t('prod.quinzenal')}</option>
+              <option value="mensal">{t('prod.mensal')}</option>
+              <option value="sazonal">{t('prod.sazonal')}</option>
+            </select>
+          </label>
+        )}
         <label>
           {t('prod.descricao')}
           <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />

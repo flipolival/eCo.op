@@ -286,6 +286,7 @@ export default function ProdutosProdutorPage() {
                           <input
                             type="checkbox"
                             checked={edEhDoacao}
+                            disabled={edAceitaDinheiro || edAceitaBoletos}
                             onChange={(e) => {
                               setEdEhDoacao(e.target.checked)
                               if (e.target.checked) {

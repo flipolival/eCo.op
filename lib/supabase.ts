@@ -58,6 +58,9 @@ export type Produto = {
   encomenda_unidade: string | null
   visivel_consumidor: boolean
   visivel_negocio: boolean
+  visivel_apenas_cooperativa?: boolean
+  partilha_mundo?: boolean
+  partilha_comunidades?: string[]
   frequencia_encomenda: string | null
   fotos: string[] | null
   ativo: boolean

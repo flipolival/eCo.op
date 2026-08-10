@@ -29,7 +29,7 @@ const SECCOES_OMISSAO: PreferenciasSeccoes = {
 
 type PreferenciasNotif = Record<string, boolean>
 
-const CHAVES_PRINCIPAIS = ['encomendas_mercado', 'pedidos_servicos', 'pedidos_biblioteca', 'pedidos_circular', 'forum', 'comentarios', 'mensagens'] as const
+const CHAVES_PRINCIPAIS = ['encomendas_mercado', 'pedidos_servicos', 'pedidos_biblioteca', 'pedidos_circular', 'forum', 'comentarios', 'mensagens', 'boletos'] as const
 const CHAVES_NOVIDADES = ['novos_produtos', 'novos_servicos', 'novos_itens_biblioteca', 'novos_materiais_circulares'] as const
 
 const NOTIF_OMISSAO: PreferenciasNotif = {
@@ -57,6 +57,7 @@ export default function PreferenciasPage() {
     { chave: 'forum' as const, titulo: t('notif.forumTitulo'), descricao: t('notif.forumDesc') },
     { chave: 'comentarios' as const, titulo: t('notif.comentariosTitulo'), descricao: t('notif.comentariosDesc') },
     { chave: 'mensagens' as const, titulo: t('notif.mensagensTitulo'), descricao: t('notif.mensagensDesc') },
+    { chave: 'boletos' as const, titulo: t('notif.boletosTitulo'), descricao: t('notif.boletosDesc') },
   ]
   const CATEGORIAS_NOVIDADES = [
     { chave: 'novos_produtos' as const, titulo: t('notif.novosProdutosTitulo'), descricao: t('notif.novosProdutosDesc') },

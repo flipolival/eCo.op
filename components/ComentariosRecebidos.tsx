@@ -41,7 +41,7 @@ export default function ComentariosRecebidos({ userId }: { userId: string }) {
           {comentarios.map((c) => (
             <li key={c.id} className="forum-resposta">
               <p className="forum-resposta-autor">
-                <a href={`/produtores/${c.autor_produtor_id}`}>{c.produtores?.nome_negocio || c.produtores?.nome || 'Produtor/Prestador'}</a> ·{' '}
+                <a href={`/produtores/${c.autor_produtor_id}`}>{c.produtores?.nome_negocio || c.produtores?.nome || 'Produtor / Prestador'}</a> ·{' '}
                 {new Date(c.criado_em).toLocaleDateString('pt-PT')}
               </p>
               <p>{c.comentario}</p>

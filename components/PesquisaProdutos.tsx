@@ -5,7 +5,13 @@ import { useLocale } from '@/lib/i18n'
 
 type TermoPopular = { termo: string; contagem: number }
 
-export default function PesquisaProdutos({ valorInicial }: { valorInicial: string }) {
+export default function PesquisaProdutos({
+  valorInicial,
+  onAlterar,
+}: {
+  valorInicial: string
+  onAlterar?: () => void
+}) {
   const { t } = useLocale()
   const [valor, setValor] = useState(valorInicial)
   const [sugestoes, setSugestoes] = useState<string[]>([])
@@ -16,6 +22,20 @@ export default function PesquisaProdutos({ valorInicial }: { valorInicial: strin
   const containerRef = useRef<HTMLDivElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const montadoRef = useRef(false)
+
+  // Aplica o filtro automaticamente (com debounce) à medida que o
+  // utilizador escreve, sem precisar de premir Enter ou um botão.
+  useEffect(() => {
+    if (!montadoRef.current) {
+      montadoRef.current = true
+      return
+    }
+    if (!onAlterar) return
+    const temporizador = setTimeout(onAlterar, 500)
+    return () => clearTimeout(temporizador)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valor])
 
   // Carrega os "mais procurados" uma vez (mostrados quando o campo está vazio/focado)
   useEffect(() => {

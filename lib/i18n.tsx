@@ -467,7 +467,6 @@ const TRADUCOES: Traducoes = {
   'produtos.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
   'produtos.localidade': { pt: 'Localidade', en: 'Location' },
   'produtos.localidadePlaceholder': { pt: 'Ex: Braga, Sintra...', en: 'E.g.: Braga, Sintra...' },
-  'produtos.filtrar': { pt: 'Filtrar', en: 'Filter' },
   'produtos.limparFiltros': { pt: 'Limpar filtros', en: 'Clear filters' },
   'produtos.oferta': { pt: 'Oferta (grátis)', en: 'Free (donation)' },
   'produtos.precoCombinar': { pt: 'Preço a combinar', en: 'Price to be arranged' },
@@ -705,7 +704,7 @@ const TRADUCOES: Traducoes = {
   // Painel de produtor
   'prod.painel': { pt: 'O meu painel', en: 'My dashboard' },
   'painel.tituloPagina': { pt: 'O meu painel', en: 'My dashboard' },
-  'prod.notificacoes': { pt: 'Notificações', en: 'Notifications' },
+  'prod.notificacoes': { pt: 'Pedidos de produtos', en: 'Product requests' },
   'prod.adicionarProduto': { pt: 'Adicionar produto/serviço', en: 'Add product/service' },
   'prod.tituloProduto': { pt: 'Título', en: 'Title' },
   'prod.formasPagamento': { pt: 'Formas de pagamento aceites', en: 'Accepted payment methods' },

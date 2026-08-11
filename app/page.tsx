@@ -70,14 +70,18 @@ export default function HomePage() {
               <a
                 className="btn btn-secondary"
                 href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}
-                style={{ color: 'var(--terra)', borderColor: 'var(--terra)', flex: 1, textAlign: 'center' }}
+                style={{ color: 'var(--terra)', borderColor: 'var(--terra)', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}
               >
-                {t('home.hero.venderAqui')}
+                <span>
+                  {t('home.hero.venderAquiLinha1')}
+                  <br />
+                  {t('home.hero.venderAquiLinha2')}
+                </span>
               </a>
               <a
                 className="btn btn-secondary"
                 href={autenticado ? '/perfil/editar?tipo=negocio' : '/negocio/registo'}
-                style={{ color: 'var(--terra)', borderColor: 'var(--terra)', flex: 1, textAlign: 'center' }}
+                style={{ color: 'var(--terra)', borderColor: 'var(--terra)', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}
               >
                 {t('home.hero.tenhoNegocio')}
               </a>

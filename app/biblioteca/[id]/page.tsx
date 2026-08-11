@@ -7,6 +7,7 @@ import { enviarNotificacao } from '@/lib/notificacoes'
 import type { ItemBiblioteca } from '@/lib/supabase'
 import { calcularCustoEmprestimo, obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import { useLocale } from '@/lib/i18n'
+import BotaoPartilhar from '@/components/BotaoPartilhar'
 
 export default function ItemDetalhePage() {
   const { t } = useLocale()
@@ -107,6 +108,7 @@ export default function ItemDetalhePage() {
   return (
     <section className="produto-detalhe-pagina">
       <h1>{item.titulo}</h1>
+      <BotaoPartilhar titulo={item.titulo} />
       {item.foto_url && (
         <img
           src={item.foto_url}

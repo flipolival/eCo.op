@@ -7,6 +7,7 @@ import { enviarNotificacao } from '@/lib/notificacoes'
 import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import type { ServicoBoleto, DisponibilidadeServico } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import BotaoPartilhar from '@/components/BotaoPartilhar'
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
@@ -122,6 +123,7 @@ export default function ServicoDetalhePage() {
   return (
     <section className="produto-detalhe-pagina">
       <h1>{servico.titulo}</h1>
+      <BotaoPartilhar titulo={servico.titulo} />
       {servico.foto_url && (
         <img
           src={servico.foto_url}

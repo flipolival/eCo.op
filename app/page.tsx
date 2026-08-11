@@ -61,23 +61,31 @@ export default function HomePage() {
       <section className="hero">
         <h1>{t('home.hero.titulo')}</h1>
         <p>{t('home.hero.texto')}</p>
-        <div className="cta-group">
+        <div
+          className="cta-group"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: '1rem',
+            width: '100vw',
+            marginLeft: 'calc(50% - 50vw)',
+            marginRight: 'calc(50% - 50vw)',
+            padding: '0 1rem',
+            boxSizing: 'border-box',
+          }}
+        >
           {autenticado === false && (
-            <a className="btn btn-primary" href="/registo">{t('home.hero.criarConta')}</a>
+            <a
+              className="btn btn-primary"
+              href="/registo"
+              style={{ width: 'calc((100% + 1rem) / 2)', textAlign: 'center' }}
+            >
+              {t('home.hero.criarConta')}
+            </a>
           )}
           {(autenticado === false || tipo === 'consumidor') && (
-            <div
-              style={{
-                display: 'flex',
-                gap: '1rem',
-                flexWrap: 'nowrap',
-                width: '100vw',
-                marginLeft: 'calc(50% - 50vw)',
-                marginRight: 'calc(50% - 50vw)',
-                padding: '0 1rem',
-                boxSizing: 'border-box',
-              }}
-            >
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'nowrap', width: '100%' }}>
               <a
                 className="btn btn-secondary"
                 href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}

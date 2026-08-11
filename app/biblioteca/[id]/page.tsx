@@ -109,7 +109,9 @@ export default function ItemDetalhePage() {
     <section className="produto-detalhe-pagina">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
         <h1>{item.titulo}</h1>
-        <BotaoPartilhar titulo={item.titulo} />
+        <div style={{ marginTop: '2.75rem' }}>
+          <BotaoPartilhar titulo={item.titulo} />
+        </div>
       </div>
       {item.foto_url && (
         <img

@@ -123,7 +123,9 @@ export default function ProjetoJeiraDetalhePage() {
     <section className="produto-detalhe-pagina">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
         <h1>{projeto.titulo}</h1>
-        <BotaoPartilhar titulo={projeto.titulo} />
+        <div style={{ marginTop: '2.75rem' }}>
+          <BotaoPartilhar titulo={projeto.titulo} />
+        </div>
       </div>
       <p className="produto-local">
         {t('bsd.por')}: <a href={`/utilizadores/${projeto.criado_por}`}>{projeto.perfis?.nome_exibicao || t('bsd.utilizador')}</a>

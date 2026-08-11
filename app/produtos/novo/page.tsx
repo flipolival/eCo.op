@@ -299,7 +299,7 @@ export default function NovoProdutoPage() {
 
   return (
     <section className="form-page">
-      <h1>{t('novop.titulo')}</h1>
+      <h1>{produtorId ? t('novop.titulo') : t('novop.tituloConsumidor')}</h1>
       {produtorId ? (
         <p>{t('novop.subtitulo')}</p>
       ) : (

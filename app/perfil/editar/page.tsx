@@ -455,7 +455,7 @@ function EditarPerfilConteudo() {
           {tipo === 'produtor' ? t('prod.regiaoAtuacao') : t('edp.minhaRegiao')}
           <DesenharRegiaoMapa valorInicial={regiaoInicial} onChange={setRegiao} />
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row', fontWeight: 'normal' }}>
           <input type="checkbox" checked={souCooperativa} onChange={(e) => setSouCooperativa(e.target.checked)} style={{ width: 'auto' }} />
           {t('coop.souMembro')}
         </label>

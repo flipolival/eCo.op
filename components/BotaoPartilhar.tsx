@@ -37,7 +37,12 @@ export default function BotaoPartilhar({ titulo, caminho }: Props) {
   }
 
   return (
-    <button type="button" className="btn btn-secondary" onClick={partilhar}>
+    <button
+      type="button"
+      className="btn btn-secondary"
+      onClick={partilhar}
+      style={{ padding: '0.3rem 0.7rem', fontSize: '0.8rem' }}
+    >
       {copiado ? t('partilhar.linkCopiado') : `🔗 ${t('partilhar.partilhar')}`}
     </button>
   )

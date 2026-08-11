@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import RecortarFoto from '@/components/RecortarFoto'
 
 export default function EditarCooperativaPage() {
   const { t } = useLocale()
@@ -17,6 +18,10 @@ export default function EditarCooperativaPage() {
   const [emailPublico, setEmailPublico] = useState('')
   const [site, setSite] = useState('')
   const [telefone, setTelefone] = useState('')
+  const [fotoUrl, setFotoUrl] = useState<string | null>(null)
+  const [novaFoto, setNovaFoto] = useState<File | null>(null)
+  const [previaFoto, setPreviaFoto] = useState<string | null>(null)
+  const [ficheiroParaRecortar, setFicheiroParaRecortar] = useState<File | null>(null)
   const [loading, setLoading] = useState(true)
   const [aGuardar, setAGuardar] = useState(false)
   const [erro, setErro] = useState('')
@@ -42,7 +47,7 @@ export default function EditarCooperativaPage() {
 
       const { data: cooperativa } = await supabase
         .from('cooperativas')
-        .select('nome, descricao, localidade, email_publico, site, telefone')
+        .select('nome, descricao, localidade, email_publico, site, telefone, foto_url')
         .eq('id', params.id)
         .maybeSingle()
 
@@ -53,12 +58,23 @@ export default function EditarCooperativaPage() {
         setEmailPublico(cooperativa.email_publico || '')
         setSite(cooperativa.site || '')
         setTelefone(cooperativa.telefone || '')
+        setFotoUrl(cooperativa.foto_url || null)
       }
 
       setLoading(false)
     }
     carregar()
   }, [params.id])
+
+  function aoEscolherFoto(ficheiro: File | null) {
+    if (ficheiro) setFicheiroParaRecortar(ficheiro)
+  }
+
+  function aoConfirmarRecorte(ficheiroFinal: File) {
+    setNovaFoto(ficheiroFinal)
+    setPreviaFoto(URL.createObjectURL(ficheiroFinal))
+    setFicheiroParaRecortar(null)
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -67,6 +83,22 @@ export default function EditarCooperativaPage() {
     setSucesso(false)
 
     const supabase = createClient()
+
+    let novoFotoUrl = fotoUrl
+    if (novaFoto) {
+      const nomeFicheiro = `cooperativas/${params.id}/${Date.now()}.jpg`
+      const { error: erroUploadFoto } = await supabase.storage.from('avatares').upload(nomeFicheiro, novaFoto)
+
+      if (erroUploadFoto) {
+        setErro(t('editcoop.erroEnviarFoto') + erroUploadFoto.message)
+        setAGuardar(false)
+        return
+      }
+
+      const { data: urlPublica } = supabase.storage.from('avatares').getPublicUrl(nomeFicheiro)
+      novoFotoUrl = urlPublica.publicUrl
+    }
+
     const { error } = await supabase.rpc('atualizar_perfil_cooperativa', {
       p_cooperativa_id: params.id,
       p_descricao: descricao,
@@ -74,11 +106,14 @@ export default function EditarCooperativaPage() {
       p_email_publico: emailPublico,
       p_site: site,
       p_telefone: telefone,
+      p_foto_url: novoFotoUrl,
     })
 
     if (error) {
       setErro(error.message)
     } else {
+      setFotoUrl(novoFotoUrl)
+      setNovaFoto(null)
       setSucesso(true)
     }
     setAGuardar(false)
@@ -95,6 +130,26 @@ export default function EditarCooperativaPage() {
       {sucesso && <p className="form-mensagem">{t('editcoop.guardado')}</p>}
 
       <form onSubmit={handleSubmit} className="form">
+        {ficheiroParaRecortar && (
+          <RecortarFoto
+            ficheiro={ficheiroParaRecortar}
+            onConfirmar={aoConfirmarRecorte}
+            onCancelar={() => setFicheiroParaRecortar(null)}
+          />
+        )}
+        {!ficheiroParaRecortar && (previaFoto || fotoUrl) && (
+          <div>
+            <img
+              src={previaFoto || fotoUrl || ''}
+              alt={t('editcoop.foto')}
+              style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%' }}
+            />
+          </div>
+        )}
+        <label>
+          {t('editcoop.foto')}
+          <input type="file" accept="image/*" onChange={(e) => aoEscolherFoto(e.target.files?.[0] || null)} />
+        </label>
         <label>
           {t('editcoop.descricao')}
           <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} rows={4} />

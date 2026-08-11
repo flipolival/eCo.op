@@ -180,7 +180,6 @@ export default function FiltroRegiaoProdutos({
 
       <AbasMercado
         tipo={tipo}
-        ehProdutor={ehProdutor}
         categoriaId={categoriaId}
         localidade={localidade}
         pesquisa={termoPesquisa || ''}

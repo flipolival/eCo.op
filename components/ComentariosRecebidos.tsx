@@ -33,9 +33,9 @@ export default function ComentariosRecebidos({ userId }: { userId: string }) {
 
   return (
     <div className="produtor-box">
-      <h2>Comentários de produtores/prestadores sobre ti</h2>
+      <h2>Comentários de produtores / prestadores sobre ti</h2>
       {comentarios.length === 0 ? (
-        <p className="empty-state">Ainda não tens comentários de produtores/prestadores.</p>
+        <p className="empty-state">Ainda não tens comentários de produtores / prestadores.</p>
       ) : (
         <ul className="forum-lista-respostas">
           {comentarios.map((c) => (

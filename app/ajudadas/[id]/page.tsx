@@ -6,7 +6,6 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { ProjetoJeira, TarefaJeira } from '@/lib/supabase'
 import { candidatarJeira, intervaloDatas, listarTarefasJeira, nomeDoEstado, nomeDoRamo, obterProjetoJeira } from '@/lib/jeira'
-import { baixarICS, gerarConteudoICS, linkGoogleCalendar } from '@/lib/calendario'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
 
 export default function ProjetoJeiraDetalhePage() {
@@ -143,46 +142,11 @@ export default function ProjetoJeiraDetalhePage() {
       {projeto.prazo && (
         <div className="produtor-box">
           <h2>{t('jeira.calendario.titulo')}</h2>
-          <div className="botoes-acao-grupo">
-            <a
-              href={linkGoogleCalendar(
-                projeto.titulo,
-                projeto.descricao || '',
-                projeto.prazo,
-                typeof window !== 'undefined' ? window.location.href : undefined,
-                projeto.data_fim
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-secondary"
-            >
-              {t('jeira.calendario.google')}
-            </a>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() =>
-                baixarICS(
-                  `ajudada-${projeto.id}.ics`,
-                  gerarConteudoICS(
-                    projeto.titulo,
-                    projeto.descricao || '',
-                    projeto.prazo!,
-                    projeto.id,
-                    typeof window !== 'undefined' ? window.location.href : undefined,
-                    projeto.data_fim
-                  )
-                )
-              }
-            >
-              {t('jeira.calendario.ics')}
-            </button>
-          </div>
 
           <form
             onSubmit={enviarConviteCalendario}
             className="form"
-            style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', marginTop: '1rem' }}
+            style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' }}
           >
             <label style={{ flex: '1 1 220px' }}>
               {t('jeira.calendario.emailConvite')}

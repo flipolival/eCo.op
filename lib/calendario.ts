@@ -1,6 +1,7 @@
-// Ajuda a exportar um evento (ex: prazo de uma Ajudada) para calendários
-// pessoais — Google Calendar via link direto, outros (Nextcloud, Outlook,
-// Apple Calendar, etc.) via ficheiro .ics descarregável.
+// Ajuda a gerar o conteúdo do email de convite de calendário de um evento
+// (ex: prazo de uma Ajudada) — link direto para o Google Calendar e
+// ficheiro .ics (Nextcloud, Outlook, Apple Calendar, etc.), usados pela
+// rota /api/enviar-convite-calendario.
 
 function paraDataICS(dataISO: string): string {
   return dataISO.replace(/-/g, '')
@@ -51,16 +52,4 @@ export function gerarConteudoICS(titulo: string, descricao: string, dataISO: str
     'END:VCALENDAR',
   ]
   return linhas.join('\r\n')
-}
-
-export function baixarICS(nomeFicheiro: string, conteudo: string) {
-  const blob = new Blob([conteudo], { type: 'text/calendar;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = nomeFicheiro
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
 }

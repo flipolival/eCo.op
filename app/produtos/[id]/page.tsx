@@ -97,7 +97,9 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
       <div className="produto-detalhe-info">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
           <h1>{produto.titulo}</h1>
-          <BotaoPartilhar titulo={produto.titulo} />
+          <div style={{ marginTop: '2.75rem' }}>
+            <BotaoPartilhar titulo={produto.titulo} />
+          </div>
         </div>
         {produto.categorias && produto.categorias.length > 0 && (
           <div className="forum-categorias" style={{ margin: '0.5rem 0' }}>

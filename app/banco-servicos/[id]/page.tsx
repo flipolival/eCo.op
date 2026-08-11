@@ -124,7 +124,9 @@ export default function ServicoDetalhePage() {
     <section className="produto-detalhe-pagina">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
         <h1>{servico.titulo}</h1>
-        <BotaoPartilhar titulo={servico.titulo} />
+        <div style={{ marginTop: '2.75rem' }}>
+          <BotaoPartilhar titulo={servico.titulo} />
+        </div>
       </div>
       {servico.foto_url && (
         <img

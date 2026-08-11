@@ -95,8 +95,10 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
       </div>
 
       <div className="produto-detalhe-info">
-        <h1>{produto.titulo}</h1>
-        <BotaoPartilhar titulo={produto.titulo} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+          <h1>{produto.titulo}</h1>
+          <BotaoPartilhar titulo={produto.titulo} />
+        </div>
         {produto.categorias && produto.categorias.length > 0 && (
           <div className="forum-categorias" style={{ margin: '0.5rem 0' }}>
             {produto.categorias.map((cat) => (

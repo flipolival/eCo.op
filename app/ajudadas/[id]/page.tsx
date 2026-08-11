@@ -24,7 +24,11 @@ export default function ProjetoJeiraDetalhePage() {
   const [aEnviar, setAEnviar] = useState(false)
   const [enviado, setEnviado] = useState(false)
   const [erro, setErro] = useState('')
-  const [linkCopiado, setLinkCopiado] = useState(false)
+
+  const [emailConviteCalendario, setEmailConviteCalendario] = useState('')
+  const [aEnviarConviteCalendario, setAEnviarConviteCalendario] = useState(false)
+  const [conviteCalendarioEnviado, setConviteCalendarioEnviado] = useState(false)
+  const [erroConviteCalendario, setErroConviteCalendario] = useState('')
 
   useEffect(() => {
     async function carregar() {
@@ -77,11 +81,38 @@ export default function ProjetoJeiraDetalhePage() {
     setAEnviar(false)
   }
 
-  function copiarLinkConvite() {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      setLinkCopiado(true)
-      setTimeout(() => setLinkCopiado(false), 2000)
-    })
+  async function enviarConviteCalendario(e: React.FormEvent) {
+    e.preventDefault()
+    if (!projeto?.prazo) return
+
+    setAEnviarConviteCalendario(true)
+    setErroConviteCalendario('')
+
+    try {
+      const resposta = await fetch('/api/enviar-convite-calendario', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: emailConviteCalendario,
+          titulo: projeto.titulo,
+          descricao: projeto.descricao || '',
+          dataInicio: projeto.prazo,
+          dataFim: projeto.data_fim,
+          link: window.location.href,
+          uid: `ajudada-${projeto.id}`,
+        }),
+      })
+      const dados = await resposta.json()
+      if (!dados.enviado) {
+        setErroConviteCalendario(dados.motivo || t('jeira.calendario.erroConvite'))
+      } else {
+        setConviteCalendarioEnviado(true)
+        setEmailConviteCalendario('')
+      }
+    } catch {
+      setErroConviteCalendario(t('jeira.calendario.erroConvite'))
+    }
+    setAEnviarConviteCalendario(false)
   }
 
   if (loading) return <p>{t('jeira.aCarregar')}</p>
@@ -91,8 +122,10 @@ export default function ProjetoJeiraDetalhePage() {
 
   return (
     <section className="produto-detalhe-pagina">
-      <h1>{projeto.titulo}</h1>
-      <BotaoPartilhar titulo={projeto.titulo} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+        <h1>{projeto.titulo}</h1>
+        <BotaoPartilhar titulo={projeto.titulo} />
+      </div>
       <p className="produto-local">
         {t('bsd.por')}: <a href={`/utilizadores/${projeto.criado_por}`}>{projeto.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
       </p>
@@ -106,14 +139,6 @@ export default function ProjetoJeiraDetalhePage() {
         <p className="produto-local">📍 {projeto.localizacao}</p>
       )}
       {projeto.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{projeto.descricao}</p>}
-
-      <div className="produtor-box">
-        <h2>{t('jeira.convite.titulo')}</h2>
-        <p>{t('jeira.convite.desc')}</p>
-        <button type="button" className="btn btn-secondary" onClick={copiarLinkConvite}>
-          {linkCopiado ? t('jeira.linkCopiado') : t('jeira.copiarLink')}
-        </button>
-      </div>
 
       {projeto.prazo && (
         <div className="produtor-box">
@@ -153,6 +178,27 @@ export default function ProjetoJeiraDetalhePage() {
               {t('jeira.calendario.ics')}
             </button>
           </div>
+
+          <form
+            onSubmit={enviarConviteCalendario}
+            className="form"
+            style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', marginTop: '1rem' }}
+          >
+            <label style={{ flex: '1 1 220px' }}>
+              {t('jeira.calendario.emailConvite')}
+              <input
+                type="email"
+                required
+                value={emailConviteCalendario}
+                onChange={(e) => setEmailConviteCalendario(e.target.value)}
+              />
+            </label>
+            <button type="submit" className="btn btn-secondary" disabled={aEnviarConviteCalendario}>
+              {aEnviarConviteCalendario ? t('jeira.calendario.aEnviarConvite') : t('jeira.calendario.enviarConvite')}
+            </button>
+            {conviteCalendarioEnviado && <p className="form-mensagem" style={{ flexBasis: '100%' }}>{t('jeira.calendario.conviteEnviado')}</p>}
+            {erroConviteCalendario && <p className="form-mensagem form-mensagem--erro" style={{ flexBasis: '100%' }}>{erroConviteCalendario}</p>}
+          </form>
         </div>
       )}
 

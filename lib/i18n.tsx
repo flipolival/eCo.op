@@ -1384,6 +1384,10 @@ const TRADUCOES: Traducoes = {
   'ncf.descricaoOpcional': { pt: 'Descrição (opcional)', en: 'Description (optional)' },
   'ncf.placeholderDescricao': { pt: 'Uma frase curta sobre o que se discute aqui', en: 'A short sentence about what is discussed here' },
 
+  // Botão de partilha genérico (usado nas páginas de detalhe de cada secção)
+  'partilhar.partilhar': { pt: 'Partilhar', en: 'Share' },
+  'partilhar.linkCopiado': { pt: 'Link copiado!', en: 'Link copied!' },
+
   // Biblioteca — editar item
   'bibe2.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'bibe2.naoAutorizado': { pt: 'Não tens permissão para editar este item.', en: "You don't have permission to edit this item." },

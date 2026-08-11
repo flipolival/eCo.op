@@ -47,7 +47,7 @@ const TRADUCOES: Traducoes = {
   },
   'home.hero.criarConta': { pt: 'Criar conta', en: 'Sign up' },
   'home.hero.venderAquiLinha1': { pt: 'Sou produtor', en: "I'm a" },
-  'home.hero.venderAquiLinha2': { pt: '/ prestador', en: 'producer' },
+  'home.hero.venderAquiLinha2': { pt: 'e/ou prestador', en: 'producer and/or provider' },
   'home.hero.tenhoNegocio': { pt: 'Tenho um negócio', en: 'I have a business' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
   'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },

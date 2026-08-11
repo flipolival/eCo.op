@@ -256,7 +256,7 @@ export default function PreferenciasPage() {
       <form onSubmit={handleGuardarNotif} className="form">
         {CATEGORIAS.map((cat) => (
           <div key={cat.chave} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flex: '1 1 220px' }}>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flex: '1 1 220px', fontWeight: 'normal' }}>
               <input
                 type="checkbox"
                 checked={notif[cat.chave]}
@@ -300,7 +300,7 @@ export default function PreferenciasPage() {
         </p>
         {CATEGORIAS_NOVIDADES.map((cat) => (
           <div key={cat.chave} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flex: '1 1 220px' }}>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flex: '1 1 220px', fontWeight: 'normal' }}>
               <input
                 type="checkbox"
                 checked={notif[cat.chave]}

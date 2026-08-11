@@ -395,26 +395,28 @@ export default function ProdutosProdutorPage() {
                   </label>
                   <label>
                     {t('prod.categorias')}
-                    <select value={edCategoriaSelecionada} onChange={(e) => setEdCategoriaSelecionada(e.target.value)}>
-                      <option value="">{t('prod.escolherCategoria')}</option>
-                      {categorias.map((cat) => (
-                        <option key={cat.id} value={cat.id}>{cat.nome}</option>
-                      ))}
-                    </select>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+                      <select value={edCategoriaSelecionada} onChange={(e) => setEdCategoriaSelecionada(e.target.value)} style={{ flex: '1 1 200px' }}>
+                        <option value="">{t('prod.escolherCategoria')}</option>
+                        {categorias.map((cat) => (
+                          <option key={cat.id} value={cat.id}>{cat.nome}</option>
+                        ))}
+                      </select>
+                      <NovaCategoriaGenerica
+                        tabela="categorias"
+                        colunaValor="slug"
+                        pequeno
+                        onCriada={async (categoria) => {
+                          const supabase = createClient()
+                          const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
+                          setCategorias(ordenarCategorias((listaCategorias as Categoria[]) || []))
+                          if (categoria.id) {
+                            setEdCategoriaSelecionada(categoria.id)
+                          }
+                        }}
+                      />
+                    </div>
                   </label>
-                  <NovaCategoriaGenerica
-                    tabela="categorias"
-                    colunaValor="slug"
-                    pequeno
-                    onCriada={async (categoria) => {
-                      const supabase = createClient()
-                      const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-                      setCategorias(ordenarCategorias((listaCategorias as Categoria[]) || []))
-                      if (categoria.id) {
-                        setEdCategoriaSelecionada(categoria.id)
-                      }
-                    }}
-                  />
                   <label>
                     {t('prod.infoEntrega')}
                     <input

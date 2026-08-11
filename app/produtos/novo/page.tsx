@@ -505,14 +505,14 @@ export default function NovoProdutoPage() {
         )}
         <label>
           {t('prod.categorias')}
-          <select value={categoriaSelecionada} onChange={(e) => setCategoriaSelecionada(e.target.value)}>
-            <option value="">{t('prod.escolherCategoria')}</option>
-            {categoriasExibidas.map((cat) => (
-              <option key={cat.id} value={cat.id}>{cat.nome}</option>
-            ))}
-          </select>
-          {publicarComoProdutor && (
-            <div style={{ marginTop: '0.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+            <select value={categoriaSelecionada} onChange={(e) => setCategoriaSelecionada(e.target.value)} style={{ flex: '1 1 200px' }}>
+              <option value="">{t('prod.escolherCategoria')}</option>
+              {categoriasExibidas.map((cat) => (
+                <option key={cat.id} value={cat.id}>{cat.nome}</option>
+              ))}
+            </select>
+            {publicarComoProdutor && (
               <NovaCategoriaGenerica
                 tabela="categorias"
                 colunaValor="slug"
@@ -528,8 +528,8 @@ export default function NovoProdutoPage() {
                   }
                 }}
               />
-            </div>
-          )}
+            )}
+          </div>
           {categoriasExibidas.length === 0 && <p className="form-mensagem">{t('prod.semCategorias')}</p>}
         </label>
         <label>

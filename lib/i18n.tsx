@@ -204,9 +204,13 @@ const TRADUCOES: Traducoes = {
     pt: 'Publica um artigo em segunda mão no Mercado.',
     en: 'Publish a second-hand item in the Marketplace.',
   },
+  'novop.subtituloSegundaMaoConsumidor': {
+    pt: 'Publica um artigo em segunda mão no Mercado. Se quiseres publicar um produto ou um serviço, regista-te ',
+    en: 'Publish a second-hand item in the Marketplace. If you want to publish a product or a service, register ',
+  },
   'novop.subtituloConsumidor': {
-    pt: 'Como consumidor, podes publicar artigos em segunda mão. Se quiseres publicar um produto ou um serviço, regista-te ',
-    en: 'As a consumer, you can publish second-hand items. If you want to publish a product or a service, register ',
+    pt: 'Como consumidor, só podes publicar artigos em segunda mão. Se quiseres publicar um produto ou um serviço, regista-te ',
+    en: 'As a consumer, you can only publish second-hand items. If you want to publish a product or a service, register ',
   },
   'novop.linkRegistoProdutor': { pt: 'como produtor / prestador aqui', en: 'as a producer here' },
 

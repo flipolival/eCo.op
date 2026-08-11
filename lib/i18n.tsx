@@ -399,8 +399,6 @@ const TRADUCOES: Traducoes = {
   'jeira.aindaNaoTeCandidataste': { pt: 'Ainda não te candidataste a nenhuma ajudada.', en: "You haven't applied to any ajudada yet." },
   'jeira.projeto': { pt: 'Ajudada', en: 'Ajudada' },
   'jeira.calendario.titulo': { pt: 'Adicionar ao calendário', en: 'Add to calendar' },
-  'jeira.calendario.google': { pt: 'Google Calendar', en: 'Google Calendar' },
-  'jeira.calendario.ics': { pt: 'Descarregar .ics (Nextcloud, Outlook, Apple Calendar...)', en: 'Download .ics (Nextcloud, Outlook, Apple Calendar...)' },
   'jeira.calendario.emailConvite': { pt: 'Email para enviar convite', en: 'Email to send invite to' },
   'jeira.calendario.enviarConvite': { pt: 'Enviar convite por email', en: 'Send email invite' },
   'jeira.calendario.aEnviarConvite': { pt: 'A enviar...', en: 'Sending...' },

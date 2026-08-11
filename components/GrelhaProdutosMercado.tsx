@@ -8,7 +8,7 @@ function precoDoProduto(produto: Produto): string {
 
 export default function GrelhaProdutosMercado({ produtos }: { produtos: Produto[] }) {
   if (produtos.length === 0) {
-    return <p className="empty-state">Ainda não há produtos/serviços no Mercado para mostrar aqui.</p>
+    return <p className="empty-state">Ainda não há produtos / serviços no Mercado para mostrar aqui.</p>
   }
 
   return (

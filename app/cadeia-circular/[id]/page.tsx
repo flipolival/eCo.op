@@ -130,8 +130,8 @@ export default function MaterialCircularDetalhePage() {
             {NOMES_ETAPA_T[material.etapa] || material.etapa} · {material.categoria}
           </p>
           <h1>{material.titulo}</h1>
-          <BotaoPartilhar titulo={material.titulo} />
         </div>
+        <BotaoPartilhar titulo={material.titulo} />
       </div>
 
       {material.foto_url && (

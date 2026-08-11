@@ -361,18 +361,18 @@ export default function ProdutosProdutorPage() {
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                         <input
                           type="checkbox"
-                          checked={edVisivelConsumidor}
-                          onChange={(e) => setEdVisivelConsumidor(e.target.checked)}
-                        />
-                        {t('prod.consumidores')}
-                      </label>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
-                        <input
-                          type="checkbox"
                           checked={edVisivelNegocio}
                           onChange={(e) => setEdVisivelNegocio(e.target.checked)}
                         />
                         {t('prod.negocios')}
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                        <input
+                          type="checkbox"
+                          checked={edVisivelConsumidor}
+                          onChange={(e) => setEdVisivelConsumidor(e.target.checked)}
+                        />
+                        {t('prod.consumidores')}
                       </label>
                     </div>
                   </label>

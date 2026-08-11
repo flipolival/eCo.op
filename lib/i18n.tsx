@@ -73,8 +73,8 @@ const TRADUCOES: Traducoes = {
   },
   'home.seccoes.biblioteca.titulo': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'home.seccoes.biblioteca.desc': {
-    pt: 'Empresta o que tens parado em casa, ou pede emprestado aquilo de que precisas. Hoje és tu, amanhã serei eu.',
-    en: "Lend what's sitting unused at home, or borrow what you need. Today it's you, tomorrow it'll be me.",
+    pt: 'Empresta o que tens parado em casa — desde ferramentas a um quarto — ou pede emprestado aquilo de que precisas. Hoje és tu, amanhã serei eu.',
+    en: "Lend what's sitting unused at home — from tools to a spare room — or borrow what you need. Today it's you, tomorrow it'll be me.",
   },
   'home.seccoes.roteiro.titulo': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
   'home.seccoes.roteiro.desc': {

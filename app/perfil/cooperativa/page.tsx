@@ -73,39 +73,43 @@ export default function CooperativaPage() {
 
       {confirmada && (
         <>
-          <a
-            href={`/produtos/cooperativa/${encodeURIComponent(cooperativaNome!)}`}
-            className="btn btn-primary"
-            style={{ marginTop: '1rem', display: 'inline-block' }}
-          >
-            {t('coop.verProdutos')}
-          </a>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <a
+                href={`/produtos/cooperativa/${encodeURIComponent(cooperativaNome!)}`}
+                className="btn btn-secondary"
+                style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+              >
+                {t('coop.verProdutos')}
+              </a>
 
-          {cooperativaId && (
+              {cooperativaId && (
+                <a
+                  href={`/cooperativas/${cooperativaId}`}
+                  className="btn btn-secondary"
+                  style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+                >
+                  {t('coop.verPerfil')}
+                </a>
+              )}
+            </div>
+
             <a
-              href={`/cooperativas/${cooperativaId}`}
-              className="btn btn-secondary"
-              style={{ marginTop: '1rem', marginLeft: '0.5rem', display: 'inline-block' }}
+              href="/perfil/cooperativa/mensagens"
+              className="btn btn-primary"
+              style={{ background: 'var(--verde-oliva)', borderColor: 'var(--verde-oliva)', display: 'inline-block', width: 'fit-content' }}
             >
-              {t('coop.verPerfil')}
+              {t('coopmsg.falarComCooperativa')}
             </a>
-          )}
 
-          <a
-            href="/perfil/cooperativa/mensagens"
-            className="btn btn-secondary"
-            style={{ marginTop: '1rem', marginLeft: '0.5rem', display: 'inline-block' }}
-          >
-            {t('coopmsg.falarComCooperativa')}
-          </a>
-
-          <a
-            href="/perfil/cooperativa/produtores"
-            className="btn btn-secondary"
-            style={{ marginTop: '1rem', marginLeft: '0.5rem', display: 'inline-block' }}
-          >
-            {t('coopprod.titulo')}
-          </a>
+            <a
+              href="/perfil/cooperativa/produtores"
+              className="btn btn-secondary"
+              style={{ display: 'inline-block', width: 'fit-content' }}
+            >
+              {t('coopprod.titulo')}
+            </a>
+          </div>
 
           <h2 style={{ marginTop: '2rem' }}>{t('coop.membrosTitulo')}</h2>
           {membros.length === 0 ? (

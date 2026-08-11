@@ -2,17 +2,26 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useLocale } from '@/lib/i18n'
+import type { TipoProduto } from '@/lib/categorias'
 
 type TermoPopular = { termo: string; contagem: number }
 
 export default function PesquisaProdutos({
   valorInicial,
   onAlterar,
+  tipo,
 }: {
   valorInicial: string
   onAlterar?: () => void
+  tipo?: TipoProduto
 }) {
   const { t } = useLocale()
+  const placeholder =
+    tipo === 'servicos'
+      ? t('produtos.pesquisarPlaceholderServicos')
+      : tipo === 'segunda-mao'
+      ? t('produtos.pesquisarPlaceholderSegundaMao')
+      : t('produtos.pesquisarPlaceholder')
   const [valor, setValor] = useState(valorInicial)
   const [sugestoes, setSugestoes] = useState<string[]>([])
   const [populares, setPopulares] = useState<TermoPopular[]>([])
@@ -119,7 +128,7 @@ export default function PesquisaProdutos({
           name="pesquisa"
           autoComplete="off"
           value={valor}
-          placeholder={t('produtos.pesquisarPlaceholder')}
+          placeholder={placeholder}
           style={{ flex: 1 }}
           onChange={(e) => {
             setValor(e.target.value)

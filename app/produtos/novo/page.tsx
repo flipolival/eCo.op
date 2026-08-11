@@ -6,7 +6,7 @@ import type { Categoria, Comunidade } from '@/lib/supabase'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { listarMinhasComunidades } from '@/lib/comunidades'
-import { ordenarCategorias, type TipoProduto } from '@/lib/categorias'
+import { ordenarCategorias, filtrarCategoriasPorTipo, type TipoProduto } from '@/lib/categorias'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import { useLocale } from '@/lib/i18n'
@@ -81,12 +81,7 @@ export default function NovoProdutoPage() {
     setLoading(false)
   }
 
-  // Cada separador (Produtos/Serviços/2ª mão) mostra as categorias com o
-  // "tipo" correspondente; "produtos" é o resto (inclui categorias antigas
-  // sem tipo definido).
-  const categoriasExibidas = todasCategorias.filter((c) =>
-    tipoPublicacao === 'produtos' ? c.tipo !== 'servicos' && c.tipo !== 'segunda-mao' : c.tipo === tipoPublicacao
-  )
+  const categoriasExibidas = filtrarCategoriasPorTipo(todasCategorias, tipoPublicacao)
 
   // Um produtor pode publicar como produtor (produto ou serviço) ou, na aba
   // "2ª mão", como pessoa singular — tal como um consumidor.

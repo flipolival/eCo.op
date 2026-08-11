@@ -3,6 +3,7 @@ import type { Produto } from '@/lib/supabase'
 import FormularioEncomenda from '@/components/FormularioEncomenda'
 import GaleriaFotosProduto from '@/components/GaleriaFotosProduto'
 import T from '@/components/T'
+import BotaoPartilhar from '@/components/BotaoPartilhar'
 import { getCooperativaConfirmada } from '@/lib/cooperativa'
 
 export const dynamic = 'force-dynamic'
@@ -95,6 +96,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
 
       <div className="produto-detalhe-info">
         <h1>{produto.titulo}</h1>
+        <BotaoPartilhar titulo={produto.titulo} />
         {produto.categorias && produto.categorias.length > 0 && (
           <div className="forum-categorias" style={{ margin: '0.5rem 0' }}>
             {produto.categorias.map((cat) => (

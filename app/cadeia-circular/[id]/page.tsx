@@ -7,6 +7,7 @@ import { enviarNotificacao } from '@/lib/notificacoes'
 import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import type { MaterialCircular } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import BotaoPartilhar from '@/components/BotaoPartilhar'
 
 const NOMES_ETAPA: Record<string, string> = {
   materia_prima: 'Matéria-prima',
@@ -129,6 +130,7 @@ export default function MaterialCircularDetalhePage() {
             {NOMES_ETAPA_T[material.etapa] || material.etapa} · {material.categoria}
           </p>
           <h1>{material.titulo}</h1>
+          <BotaoPartilhar titulo={material.titulo} />
         </div>
       </div>
 

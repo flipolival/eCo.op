@@ -131,7 +131,9 @@ export default function MaterialCircularDetalhePage() {
           </p>
           <h1>{material.titulo}</h1>
         </div>
-        <BotaoPartilhar titulo={material.titulo} />
+        <div style={{ marginTop: '2.75rem' }}>
+          <BotaoPartilhar titulo={material.titulo} />
+        </div>
       </div>
 
       {material.foto_url && (

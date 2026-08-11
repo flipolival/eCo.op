@@ -39,7 +39,7 @@ export default function NovoProdutoPage() {
   const [frequenciaEncomenda, setFrequenciaEncomenda] = useState('')
   const [descricao, setDescricao] = useState('')
   const [fotos, setFotos] = useState<File[]>([])
-  const [categoriasSelecionadas, setCategoriasSelecionadas] = useState<string[]>([])
+  const [categoriaSelecionada, setCategoriaSelecionada] = useState<string>('')
   const [aEnviar, setAEnviar] = useState(false)
   const [erro, setErro] = useState('')
 
@@ -94,20 +94,12 @@ export default function NovoProdutoPage() {
 
   function mudarTipoPublicacao(tipo: TipoProduto) {
     setTipoPublicacao(tipo)
-    setCategoriasSelecionadas([])
+    setCategoriaSelecionada('')
   }
 
   useEffect(() => {
     carregar()
   }, [])
-
-  function alternarCategoria(categoriaId: string) {
-    setCategoriasSelecionadas((atuais) =>
-      atuais.includes(categoriaId)
-        ? atuais.filter((id) => id !== categoriaId)
-        : [...atuais, categoriaId]
-    )
-  }
 
   // "Todo o mundo" e as restantes opções de visibilidade anulam-se
   // mutuamente: marcar "todo o mundo" implica que toda a gente
@@ -157,7 +149,7 @@ export default function NovoProdutoPage() {
       return
     }
 
-    if (categoriasSelecionadas.length === 0) {
+    if (!categoriaSelecionada) {
       setErro(t('prod.erroCategoria'))
       return
     }
@@ -227,7 +219,7 @@ export default function NovoProdutoPage() {
         frequencia_encomenda: publicarComoProdutor ? (frequenciaEncomenda || null) : null,
         descricao,
         fotos: urlsFotos,
-        categoria_id: categoriasSelecionadas[0] || null,
+        categoria_id: categoriaSelecionada || null,
       })
       .select()
       .single()
@@ -238,12 +230,8 @@ export default function NovoProdutoPage() {
       return
     }
 
-    if (categoriasSelecionadas.length > 0) {
-      const linhas = categoriasSelecionadas.map((categoriaId) => ({
-        produto_id: data.id,
-        categoria_id: categoriaId,
-      }))
-      await supabase.from('produto_categorias').insert(linhas)
+    if (categoriaSelecionada) {
+      await supabase.from('produto_categorias').insert({ produto_id: data.id, categoria_id: categoriaSelecionada })
     }
 
     await enviarNotificacaoNovidade({
@@ -522,37 +510,31 @@ export default function NovoProdutoPage() {
         )}
         <label>
           {t('prod.categorias')}
-          <div className="checkbox-grupo" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.75rem', marginTop: '0.4rem' }}>
+          <select value={categoriaSelecionada} onChange={(e) => setCategoriaSelecionada(e.target.value)}>
+            <option value="">{t('prod.escolherCategoria')}</option>
             {categoriasExibidas.map((cat) => (
-              <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
-                <input
-                  type="checkbox"
-                  checked={categoriasSelecionadas.includes(cat.id)}
-                  onChange={() => alternarCategoria(cat.id)}
-                />
-                {cat.nome}
-              </label>
+              <option key={cat.id} value={cat.id}>{cat.nome}</option>
             ))}
-            {publicarComoProdutor && (
-              <div style={{ marginTop: '-0.5rem' }}>
-                <NovaCategoriaGenerica
-                  tabela="categorias"
-                  colunaValor="slug"
-                  pequeno
-                  tipo={tipoPublicacao === 'servicos' ? 'servicos' : 'produtos'}
-                  onCriada={async (categoria) => {
-                    const supabase = createClient()
-                    const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
-                    const categoriasOrdenadas = ordenarCategorias((listaCategorias as Categoria[]) || [])
-                    setTodasCategorias(categoriasOrdenadas)
-                    if (categoria.id) {
-                      setCategoriasSelecionadas((atuais) => [...atuais, categoria.id!])
-                    }
-                  }}
-                />
-              </div>
-            )}
-          </div>
+          </select>
+          {publicarComoProdutor && (
+            <div style={{ marginTop: '0.5rem' }}>
+              <NovaCategoriaGenerica
+                tabela="categorias"
+                colunaValor="slug"
+                pequeno
+                tipo={tipoPublicacao === 'servicos' ? 'servicos' : 'produtos'}
+                onCriada={async (categoria) => {
+                  const supabase = createClient()
+                  const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
+                  const categoriasOrdenadas = ordenarCategorias((listaCategorias as Categoria[]) || [])
+                  setTodasCategorias(categoriasOrdenadas)
+                  if (categoria.id) {
+                    setCategoriaSelecionada(categoria.id)
+                  }
+                }}
+              />
+            </div>
+          )}
           {categoriasExibidas.length === 0 && <p className="form-mensagem">{t('prod.semCategorias')}</p>}
         </label>
         <label>

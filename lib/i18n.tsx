@@ -193,7 +193,8 @@ const TRADUCOES: Traducoes = {
   // Mercado — publicação de um novo produto/serviço (aberta a
   // qualquer utilizador; "segunda mão" é apenas mais uma categoria)
   'novop.titulo': { pt: 'Novo produto / serviço', en: 'New product/service' },
-  'novop.tituloConsumidor': { pt: 'Novo artigo em 2ª mão', en: 'New second-hand item' },
+  'novop.tituloConsumidorLinha1': { pt: 'Novo artigo', en: 'New second-hand' },
+  'novop.tituloConsumidorLinha2': { pt: 'em 2ª mão', en: 'item' },
   'novop.subtitulo': {
     pt: 'Publica um produto, um serviço ou um artigo em segunda mão no Mercado.',
     en: 'Publish a product, a service, or a second-hand item in the Marketplace.',
@@ -738,7 +739,7 @@ const TRADUCOES: Traducoes = {
   'prod.volumeMin': { pt: 'Volume de encomenda mínimo', en: 'Minimum order volume' },
   'prod.volumeMax': { pt: 'Volume de encomenda máximo', en: 'Maximum order volume' },
   'prod.visivelPara': { pt: 'Visível para', en: 'Visible to' },
-  'prod.consumidores': { pt: 'Consumidores', en: 'Consumers' },
+  'prod.consumidores': { pt: 'Consumidores / Produtores', en: 'Consumers / Producers' },
   'prod.negocios': { pt: 'Negócios', en: 'Businesses' },
   'prod.todoOMundo': { pt: 'Todo o mundo', en: 'Everyone' },
   'prod.visivelApenas': { pt: 'Visível apenas para:', en: 'Visible only to:' },

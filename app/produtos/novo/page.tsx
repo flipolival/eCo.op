@@ -77,24 +77,16 @@ export default function NovoProdutoPage() {
 
     const tipoInicial: TipoProduto = produtor ? 'produtos' : 'segunda-mao'
     setTipoPublicacao(tipoInicial)
-    if (tipoInicial === 'segunda-mao') {
-      const categoriaSegundaMao = categoriasOrdenadas.find((c) => c.slug === 'segunda-mao')
-      if (categoriaSegundaMao) setCategoriasSelecionadas([categoriaSegundaMao.id])
-    }
 
     setLoading(false)
   }
 
-  const categoriaSegundaMao = todasCategorias.find((c) => c.slug === 'segunda-mao')
-  const categoriaServicos = todasCategorias.find(
-    (c) => c.nome.toLowerCase().startsWith('serviç') || c.nome.toLowerCase().startsWith('servic')
+  // Cada separador (Produtos/Serviços/2ª mão) mostra as categorias com o
+  // "tipo" correspondente; "produtos" é o resto (inclui categorias antigas
+  // sem tipo definido).
+  const categoriasExibidas = todasCategorias.filter((c) =>
+    tipoPublicacao === 'produtos' ? c.tipo !== 'servicos' && c.tipo !== 'segunda-mao' : c.tipo === tipoPublicacao
   )
-  const categoriasExibidas =
-    tipoPublicacao === 'segunda-mao'
-      ? (categoriaSegundaMao ? [categoriaSegundaMao] : [])
-      : tipoPublicacao === 'servicos'
-      ? (categoriaServicos ? [categoriaServicos] : [])
-      : todasCategorias.filter((c) => c.id !== categoriaServicos?.id && c.id !== categoriaSegundaMao?.id)
 
   // Um produtor pode publicar como produtor (produto ou serviço) ou, na aba
   // "2ª mão", como pessoa singular — tal como um consumidor.
@@ -102,13 +94,7 @@ export default function NovoProdutoPage() {
 
   function mudarTipoPublicacao(tipo: TipoProduto) {
     setTipoPublicacao(tipo)
-    if (tipo === 'segunda-mao') {
-      setCategoriasSelecionadas(categoriaSegundaMao ? [categoriaSegundaMao.id] : [])
-    } else if (tipo === 'servicos') {
-      setCategoriasSelecionadas(categoriaServicos ? [categoriaServicos.id] : [])
-    } else {
-      setCategoriasSelecionadas([])
-    }
+    setCategoriasSelecionadas([])
   }
 
   useEffect(() => {
@@ -553,6 +539,7 @@ export default function NovoProdutoPage() {
                   tabela="categorias"
                   colunaValor="slug"
                   pequeno
+                  tipo={tipoPublicacao === 'servicos' ? 'servicos' : 'produtos'}
                   onCriada={async (categoria) => {
                     const supabase = createClient()
                     const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')

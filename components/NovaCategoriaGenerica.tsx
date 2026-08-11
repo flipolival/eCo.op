@@ -23,9 +23,12 @@ type Props = {
   // das tabelas usa "valor", mas a tabela de categorias do Mercado usa
   // "slug".
   colunaValor?: string
+  // Só a tabela categorias (Mercado) tem coluna "tipo", para associar
+  // a nova categoria ao separador ativo (produtos/serviços/2ª mão).
+  tipo?: string
 }
 
-export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = false, colunaValor = 'valor' }: Props) {
+export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = false, colunaValor = 'valor', tipo }: Props) {
   const { t } = useLocale()
   const [aberto, setAberto] = useState(false)
   const [nome, setNome] = useState('')
@@ -56,7 +59,7 @@ export default function NovaCategoriaGenerica({ tabela, onCriada, pequeno = fals
     setAEnviar(true)
     const { data, error } = await supabase
       .from(tabela)
-      .insert({ [colunaValor]: valor, nome: nome.trim() })
+      .insert({ [colunaValor]: valor, nome: nome.trim(), ...(tipo ? { tipo } : {}) })
       .select()
       .single()
     setAEnviar(false)

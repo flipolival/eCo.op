@@ -749,7 +749,7 @@ const TRADUCOES: Traducoes = {
   'prod.visivelPara': { pt: 'Visível para', en: 'Visible to' },
   'prod.consumidores': { pt: 'Consumidores / Produtores', en: 'Consumers / Producers' },
   'prod.negocios': { pt: 'Negócios', en: 'Businesses' },
-  'prod.todoOMundo': { pt: 'Todo o mundo', en: 'Everyone' },
+  'prod.todoOMundo': { pt: 'Todo o mundo (inclui pessoas sem conta)', en: 'Everyone (includes people without an account)' },
   'prod.visivelApenas': { pt: 'Visível apenas para:', en: 'Visible only to:' },
   'prod.comunidades': { pt: 'A(s) comunidade(s):', en: 'Communit(y/ies):' },
   'prod.frequenciaEsperada': { pt: 'Frequência esperada de encomenda', en: 'Expected order frequency' },

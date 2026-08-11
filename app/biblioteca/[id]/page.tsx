@@ -126,6 +126,19 @@ export default function ItemDetalhePage() {
           : t('bibd.gratis')}
       </p>
       {item.descricao && <p>{item.descricao}</p>}
+      {item.categoria === 'casa-quarto' && (
+        <ul style={{ margin: '0 0 1rem', padding: 0, listStyle: 'none', color: 'var(--texto-suave)' }}>
+          {item.localidade && <li>📍 {t('bib.localidade')}: {item.localidade}</li>}
+          {item.capacidade_pessoas != null && <li>👥 {t('bib.capacidadePessoas')}: {item.capacidade_pessoas}</li>}
+          {(item.disponivel_de || item.disponivel_ate) && (
+            <li>
+              🗓️ {t('bib.disponivelDe')}: {item.disponivel_de ? new Date(item.disponivel_de).toLocaleDateString('pt-PT') : '—'}
+              {' · '}
+              {t('bib.disponivelAte')}: {item.disponivel_ate ? new Date(item.disponivel_ate).toLocaleDateString('pt-PT') : '—'}
+            </li>
+          )}
+        </ul>
+      )}
 
       {userId === item.user_id ? (
         <p className="form-mensagem">{t('bibd.proprioItem')}</p>

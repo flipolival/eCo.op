@@ -33,7 +33,7 @@ export default function ProdutosProdutorPage() {
   const [edVisivelNegocio, setEdVisivelNegocio] = useState(true)
   const [edFrequenciaEncomenda, setEdFrequenciaEncomenda] = useState('')
   const [edDescricao, setEdDescricao] = useState('')
-  const [edCategoriasSelecionadas, setEdCategoriasSelecionadas] = useState<string[]>([])
+  const [edCategoriaSelecionada, setEdCategoriaSelecionada] = useState<string>('')
   const [edFotosExistentes, setEdFotosExistentes] = useState<string[]>([])
   const [edFotosNovas, setEdFotosNovas] = useState<File[]>([])
   const [aGuardarEdicao, setAGuardarEdicao] = useState(false)
@@ -127,21 +127,13 @@ export default function ProdutosProdutorPage() {
     setEdFotosNovas([])
     setErroEdicao('')
     // produto_categorias vem da query inicial como [{categoria_id: '...'}, ...]
-    const categoriasAtuais = (produto.produto_categorias || []).map((pc: any) => pc.categoria_id)
-    setEdCategoriasSelecionadas(categoriasAtuais)
+    const categoriaAtual = produto.produto_categorias?.[0]?.categoria_id || produto.categoria_id || ''
+    setEdCategoriaSelecionada(categoriaAtual)
   }
 
   function cancelarEdicao() {
     setIdEmEdicao(null)
     setErroEdicao('')
-  }
-
-  function alternarCategoriaEdicao(categoriaId: string) {
-    setEdCategoriasSelecionadas((atuais) =>
-      atuais.includes(categoriaId)
-        ? atuais.filter((id) => id !== categoriaId)
-        : [...atuais, categoriaId]
-    )
   }
 
   function removerFotoExistente(url: string) {
@@ -208,7 +200,7 @@ export default function ProdutosProdutorPage() {
         frequencia_encomenda: edFrequenciaEncomenda || null,
         descricao: edDescricao,
         fotos: fotosFinais,
-        categoria_id: edCategoriasSelecionadas[0] || null,
+        categoria_id: edCategoriaSelecionada || null,
         atualizado_em: new Date().toISOString(),
       })
       .eq('id', id)
@@ -221,16 +213,14 @@ export default function ProdutosProdutorPage() {
       return
     }
 
-    // 3. Substituir as categorias associadas: apaga as antigas e insere as novas
+    // 3. Substituir a categoria associada: apaga a antiga e insere a nova
     await supabase.from('produto_categorias').delete().eq('produto_id', id)
-    if (edCategoriasSelecionadas.length > 0) {
-      const linhas = edCategoriasSelecionadas.map((categoriaId) => ({
-        produto_id: id,
-        categoria_id: categoriaId,
-      }))
-      const { error: erroCategorias } = await supabase.from('produto_categorias').insert(linhas)
+    if (edCategoriaSelecionada) {
+      const { error: erroCategorias } = await supabase
+        .from('produto_categorias')
+        .insert({ produto_id: id, categoria_id: edCategoriaSelecionada })
       if (erroCategorias) {
-        setErroEdicao('Produto atualizado, mas houve um erro ao guardar as categorias: ' + erroCategorias.message)
+        setErroEdicao('Produto atualizado, mas houve um erro ao guardar a categoria: ' + erroCategorias.message)
       }
     }
 
@@ -240,7 +230,7 @@ export default function ProdutosProdutorPage() {
         p.id === id
           ? ({
               ...(data as Produto),
-              produto_categorias: edCategoriasSelecionadas.map((categoriaId) => ({ categoria_id: categoriaId })),
+              produto_categorias: edCategoriaSelecionada ? [{ categoria_id: edCategoriaSelecionada }] : [],
             } as any)
           : p
       )
@@ -405,18 +395,12 @@ export default function ProdutosProdutorPage() {
                   </label>
                   <label>
                     {t('prod.categorias')}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.75rem', marginTop: '0.4rem' }}>
+                    <select value={edCategoriaSelecionada} onChange={(e) => setEdCategoriaSelecionada(e.target.value)}>
+                      <option value="">{t('prod.escolherCategoria')}</option>
                       {categorias.map((cat) => (
-                        <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
-                          <input
-                            type="checkbox"
-                            checked={edCategoriasSelecionadas.includes(cat.id)}
-                            onChange={() => alternarCategoriaEdicao(cat.id)}
-                          />
-                          {cat.nome}
-                        </label>
+                        <option key={cat.id} value={cat.id}>{cat.nome}</option>
                       ))}
-                    </div>
+                    </select>
                   </label>
                   <NovaCategoriaGenerica
                     tabela="categorias"
@@ -427,7 +411,7 @@ export default function ProdutosProdutorPage() {
                       const { data: listaCategorias } = await supabase.from('categorias').select('*').order('nome')
                       setCategorias(ordenarCategorias((listaCategorias as Categoria[]) || []))
                       if (categoria.id) {
-                        setEdCategoriasSelecionadas((atuais) => [...atuais, categoria.id!])
+                        setEdCategoriaSelecionada(categoria.id)
                       }
                     }}
                   />

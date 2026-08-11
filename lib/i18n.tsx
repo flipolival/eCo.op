@@ -1384,6 +1384,7 @@ const TRADUCOES: Traducoes = {
   // Botão de partilha genérico (usado nas páginas de detalhe de cada secção)
   'partilhar.partilhar': { pt: 'Partilhar', en: 'Share' },
   'partilhar.linkCopiado': { pt: 'Link copiado!', en: 'Link copied!' },
+  'partilhar.copiarLink': { pt: 'Copiar link', en: 'Copy link' },
 
   // Biblioteca — editar item
   'bibe2.aCarregar': { pt: 'A carregar...', en: 'Loading...' },

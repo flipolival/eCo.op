@@ -370,7 +370,7 @@ export default function CadeiaCircularPage() {
             <label>
               Formas de pagamento aceites
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal', flexBasis: '100%' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal', flexBasis: '100%' }}>
                   <input
                     type="checkbox"
                     checked={ehDoacao}
@@ -378,7 +378,7 @@ export default function CadeiaCircularPage() {
                   />
                   É uma doação (grátis)
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal' }}>
                   <input
                     type="checkbox"
                     checked={aceitaBoletos}
@@ -386,7 +386,7 @@ export default function CadeiaCircularPage() {
                   />
                   Boletos (1€ = 1β)
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal' }}>
                   <input
                     type="checkbox"
                     checked={aceitaDinheiro}

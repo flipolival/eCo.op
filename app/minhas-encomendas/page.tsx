@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { transferirBoletos } from '@/lib/boletos'
-import type { Encomenda } from '@/lib/supabase'
+import type { Encomenda, Produto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 
 const NOMES_ESTADO: Record<string, string> = {
@@ -18,6 +18,7 @@ export default function MinhasEncomendasPage() {
   const { t } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = { pendente: t('enc.pendente'), confirmada: t('enc.confirmada'), entregue: t('enc.entregue'), concluida: t('enc.concluida'), cancelada: t('enc.cancelada') }
   const [encomendas, setEncomendas] = useState<Encomenda[]>([])
+  const [meusArtigos, setMeusArtigos] = useState<Produto[]>([])
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
   const [aConfirmar, setAConfirmar] = useState<string | null>(null)
@@ -45,10 +46,32 @@ export default function MinhasEncomendasPage() {
       }
 
       setEncomendas((data as unknown as Encomenda[]) || [])
+
+      const { data: listaArtigos } = await supabase
+        .from('produtos')
+        .select('*')
+        .eq('user_id', userData.user.id)
+        .order('criado_em', { ascending: false })
+      setMeusArtigos((listaArtigos as Produto[]) || [])
+
       setLoading(false)
     }
     carregar()
   }, [])
+
+  async function alternarAtivoArtigo(artigo: Produto) {
+    const supabase = createClient()
+    await supabase.from('produtos').update({ ativo: !artigo.ativo }).eq('id', artigo.id)
+    setMeusArtigos((prev) => prev.map((a) => (a.id === artigo.id ? { ...a, ativo: !a.ativo } : a)))
+  }
+
+  async function eliminarArtigo(id: string) {
+    const confirmar = window.confirm(t('segmao.confirmarEliminar'))
+    if (!confirmar) return
+    const supabase = createClient()
+    await supabase.from('produtos').delete().eq('id', id)
+    setMeusArtigos((prev) => prev.filter((a) => a.id !== id))
+  }
 
   async function cancelar(encomenda: Encomenda) {
     const confirmar = window.confirm('Tens a certeza que queres cancelar esta encomenda?')
@@ -171,6 +194,36 @@ export default function MinhasEncomendasPage() {
           </li>
         ))}
       </ul>
+
+      <div className="dashboard-novo-produto">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <h2 style={{ margin: 0 }}>{t('segmao.meusArtigos')}</h2>
+          <a href="/produtos/novo" className="btn btn-primary">
+            + {t('segmao.adicionarArtigo')}
+          </a>
+        </div>
+        {meusArtigos.length === 0 ? (
+          <p className="empty-state">{t('segmao.semArtigos')}</p>
+        ) : (
+          <ul className="dashboard-produtos-lista">
+            {meusArtigos.map((artigo) => (
+              <li key={artigo.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <a href={`/produtos/${artigo.id}`}>
+                  {artigo.titulo}{!artigo.ativo && ` (${t('segmao.inativo')})`}
+                </a>
+                <div className="botoes-acao-grupo">
+                  <button type="button" className="btn btn-secondary" onClick={() => alternarAtivoArtigo(artigo)}>
+                    {artigo.ativo ? t('segmao.marcarVendido') : t('segmao.reativar')}
+                  </button>
+                  <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: '#c1633b' }} onClick={() => eliminarArtigo(artigo.id)}>
+                    {t('segmao.eliminar')}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   )
 }

@@ -403,7 +403,7 @@ export default function ProdutosProdutorPage() {
                       <option value="sazonal">{t('prod.sazonal')}</option>
                     </select>
                   </label>
-                  <label>
+                  <label style={{ textAlign: 'center' }}>
                     {t('prod.categorias')}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.75rem', marginTop: '0.4rem' }}>
                       {categorias.map((cat) => (

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import type { ForumTopico, ForumCategoria } from '@/lib/supabase'
 import T from '@/components/T'
+import FiltroForum from '@/components/FiltroForum'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
 
 export const dynamic = 'force-dynamic'
@@ -99,56 +100,13 @@ export default async function ForumPage({
         <a className="btn btn-primary" href="/forum/novo">Criar tópico</a>
       </div>
 
-      <form className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem' }}>
-        <label style={{ flex: '2 1 260px' }}>
-          <T k="forum.pesquisar" />
-          <input
-            type="text"
-            name="pesquisa"
-            defaultValue={pesquisa}
-            placeholder="Ex: adubo, PDR, receita..."
-          />
-        </label>
-        <label style={{ flex: '1 1 200px' }}>
-          <T k="forum.categoria" />
-          <select name="categoria" defaultValue={categoriaId}>
-            <option value=""><T k="forum.todasCategorias" /></option>
-            {categorias.map((cat) => (
-              <option key={cat.id} value={cat.id}>{cat.nome}</option>
-            ))}
-          </select>
-        </label>
-        <div style={{ display: 'flex', gap: '1rem', flex: '1 1 340px' }}>
-          <label style={{ flex: '1 1 160px' }}>
-            <T k="forum.de" />
-            <input type="date" name="data_inicio" defaultValue={dataInicio} />
-          </label>
-          <label style={{ flex: '1 1 160px' }}>
-            <T k="forum.ate" />
-            <input type="date" name="data_fim" defaultValue={dataFim} />
-          </label>
-        </div>
-        <div className="botoes-acao-grupo">
-          <button type="submit" className="btn btn-primary"><T k="forum.filtrar" /></button>
-          {(categoriaId || pesquisa || dataInicio || dataFim) && (
-            <a href="/forum" className="btn btn-secondary"><T k="forum.limparFiltros" /></a>
-          )}
-        </div>
-      </form>
-
-      <div className="forum-categorias" style={{ alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-        {categorias.map((cat) => (
-          <a
-            key={cat.id}
-            href={`/forum?categoria=${cat.id}`}
-            className="forum-categoria-badge"
-            title={cat.descricao || ''}
-            style={categoriaId === cat.id ? { fontWeight: 700, textDecoration: 'underline' } : undefined}
-          >
-            {cat.nome}
-          </a>
-        ))}
-      </div>
+      <FiltroForum
+        categorias={categorias}
+        categoriaId={categoriaId}
+        pesquisa={pesquisa}
+        dataInicio={dataInicio}
+        dataFim={dataFim}
+      />
 
       {topicos.length === 0 && (
         <div className="empty-state">

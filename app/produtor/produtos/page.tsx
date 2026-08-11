@@ -65,13 +65,29 @@ export default function ProdutosProdutorPage() {
 
       if (produtor) {
         setProdutorId(produtor.id)
-        const { data: listaProdutos } = await supabase
+      }
+
+      // Junta os produtos/serviços do catálogo do produtor com os seus
+      // artigos pessoais em 2ª mão (publicados com a identidade pessoal),
+      // numa única lista ordenada pela data de publicação.
+      const [{ data: listaProdutos }, { data: listaArtigos }] = await Promise.all([
+        produtor
+          ? supabase
+              .from('produtos')
+              .select('*, produto_categorias(categoria_id)')
+              .eq('produtor_id', produtor.id)
+              .order('criado_em', { ascending: false })
+          : Promise.resolve({ data: [] as Produto[] }),
+        supabase
           .from('produtos')
           .select('*, produto_categorias(categoria_id)')
-          .eq('produtor_id', produtor.id)
-          .order('criado_em', { ascending: false })
-        setProdutos((listaProdutos as Produto[]) || [])
-      }
+          .eq('user_id', userData.user.id)
+          .order('criado_em', { ascending: false }),
+      ])
+      const todosOsMeus = [...((listaProdutos as Produto[]) || []), ...((listaArtigos as Produto[]) || [])].sort(
+        (a: any, b: any) => new Date(b.criado_em).getTime() - new Date(a.criado_em).getTime()
+      )
+      setProdutos(todosOsMeus)
 
       const { data: listaCategorias } = await supabase
         .from('categorias')
@@ -237,7 +253,7 @@ export default function ProdutosProdutorPage() {
 
   return (
     <section className="dashboard">
-      <h1>{t('prod.meusProdutos')}</h1>
+      <h1>{t('prod.meusProdutosCompleto')}</h1>
 
       <div className="dashboard-novo-produto">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>

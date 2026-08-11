@@ -46,7 +46,8 @@ const TRADUCOES: Traducoes = {
     en: 'eCo.op brings together, in one place, a marketplace for local producers and providers, a system for sharing goods and services, a mutual-aid network, and — because "nothing is lost, everything is transformed" — a route for the continuous recycling of materials.',
   },
   'home.hero.criarConta': { pt: 'Criar conta', en: 'Sign up' },
-  'home.hero.venderAqui': { pt: 'Sou produtor / prestador', en: "I'm a producer" },
+  'home.hero.venderAquiLinha1': { pt: 'Sou produtor', en: "I'm a" },
+  'home.hero.venderAquiLinha2': { pt: '/ prestador', en: 'producer' },
   'home.hero.tenhoNegocio': { pt: 'Tenho um negócio', en: 'I have a business' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
   'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },
@@ -193,11 +194,17 @@ const TRADUCOES: Traducoes = {
   // Mercado — publicação de um novo produto/serviço (aberta a
   // qualquer utilizador; "segunda mão" é apenas mais uma categoria)
   'novop.titulo': { pt: 'Novo produto / serviço', en: 'New product/service' },
-  'novop.tituloConsumidorLinha1': { pt: 'Novo artigo', en: 'New second-hand' },
-  'novop.tituloConsumidorLinha2': { pt: 'em 2ª mão', en: 'item' },
+  'novop.tituloSegundaMaoLinha1': { pt: 'Novo artigo', en: 'New second-hand' },
+  'novop.tituloSegundaMaoLinha2': { pt: 'em 2ª mão', en: 'item' },
+  'novop.abaProduto': { pt: 'Produto / Serviço', en: 'Product / Service' },
+  'novop.abaSegundaMao': { pt: 'Artigo em 2ª mão', en: 'Second-hand item' },
   'novop.subtitulo': {
     pt: 'Publica um produto, um serviço ou um artigo em segunda mão no Mercado.',
     en: 'Publish a product, a service, or a second-hand item in the Marketplace.',
+  },
+  'novop.subtituloSegundaMao': {
+    pt: 'Publica um artigo em segunda mão no Mercado.',
+    en: 'Publish a second-hand item in the Marketplace.',
   },
   'novop.subtituloConsumidor': {
     pt: 'Como consumidor, podes publicar artigos em segunda mão. Se quiseres publicar um produto ou um serviço, regista-te ',

@@ -7,6 +7,7 @@ import { useLocale } from '@/lib/i18n'
 import type { ProjetoJeira, TarefaJeira } from '@/lib/supabase'
 import { candidatarJeira, intervaloDatas, listarTarefasJeira, nomeDoEstado, nomeDoRamo, obterProjetoJeira } from '@/lib/jeira'
 import { baixarICS, gerarConteudoICS, linkGoogleCalendar } from '@/lib/calendario'
+import BotaoPartilhar from '@/components/BotaoPartilhar'
 
 export default function ProjetoJeiraDetalhePage() {
   const { t } = useLocale()
@@ -91,6 +92,7 @@ export default function ProjetoJeiraDetalhePage() {
   return (
     <section className="produto-detalhe-pagina">
       <h1>{projeto.titulo}</h1>
+      <BotaoPartilhar titulo={projeto.titulo} />
       <p className="produto-local">
         {t('bsd.por')}: <a href={`/utilizadores/${projeto.criado_por}`}>{projeto.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
       </p>

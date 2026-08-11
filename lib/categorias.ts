@@ -19,6 +19,15 @@ export function ordenarCategorias<T extends { nome: string; tipo?: string | null
 // produtos.
 export type TipoProduto = 'produtos' | 'servicos' | 'segunda-mao'
 
+// Mostra, para cada separador do Mercado (Produtos/Serviços/2ª mão), apenas
+// as categorias com o "tipo" correspondente; "produtos" é o resto (inclui
+// categorias antigas sem tipo definido).
+export function filtrarCategoriasPorTipo<T extends { nome: string; tipo?: string | null }>(categorias: T[], tipo: TipoProduto): T[] {
+  return categorias.filter((c) =>
+    tipo === 'produtos' ? c.tipo !== 'servicos' && c.tipo !== 'segunda-mao' : c.tipo === tipo
+  )
+}
+
 export function obterTipoProduto(produto: {
   segunda_mao?: boolean
   categorias?: { nome: string; tipo?: string | null }[]

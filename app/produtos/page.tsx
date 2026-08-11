@@ -3,6 +3,7 @@ import type { Produto, ForumCategoria, MaterialCircular, ItemBiblioteca, Servico
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
 import BotaoMeuPainel from '@/components/BotaoMeuPainel'
 import FiltroMercado from '@/components/FiltroMercado'
+import AbasMercado from '@/components/AbasMercado'
 import T from '@/components/T'
 import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
@@ -268,22 +269,26 @@ export default async function ProdutosPage({
         </div>
       </div>
 
+      <AbasMercado
+        tipo={tipo}
+        localidade={localidade}
+        pesquisa={pesquisa}
+        precoMax={precoMax}
+      />
+
       <FiltroMercado
         categorias={categorias}
         categoriaId={categoriaId}
         localidade={localidade}
         pesquisa={pesquisa}
         precoMax={precoMax}
+        tipo={tipo}
       />
 
       <FiltroRegiaoProdutos
         produtos={produtos}
         temFiltros={!!(categoriaId || localidade || pesquisa || precoMax || tipo !== 'produtos')}
         termoPesquisa={pesquisa}
-        tipo={tipo}
-        categoriaId={categoriaId}
-        localidade={localidade}
-        precoMax={precoMax}
       />
 
       {materiaisRelacionados.length > 0 && (

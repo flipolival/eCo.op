@@ -269,7 +269,7 @@ export default function ProdutosProdutorPage() {
                     <label>
                       {t('prod.formasPagamento')}
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal' }}>
                           <input
                             type="checkbox"
                             checked={edAceitaDinheiro}
@@ -280,7 +280,7 @@ export default function ProdutosProdutorPage() {
                           />
                           {t('prod.dinheiro')}
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal' }}>
                           <input
                             type="checkbox"
                             checked={edAceitaBoletos}
@@ -291,7 +291,7 @@ export default function ProdutosProdutorPage() {
                           />
                           {t('prod.boletosTaxa')}
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal', flexBasis: '100%' }}>
                           <input
                             type="checkbox"
                             checked={edEhDoacao}

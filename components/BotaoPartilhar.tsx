@@ -18,8 +18,19 @@ export default function BotaoPartilhar({ titulo, caminho }: Props) {
   const { t } = useLocale()
   const [copiado, setCopiado] = useState(false)
 
+  function obterUrl() {
+    return caminho ? `${window.location.origin}${caminho}` : window.location.href
+  }
+
+  function copiarLink() {
+    navigator.clipboard.writeText(obterUrl()).then(() => {
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 2000)
+    })
+  }
+
   async function partilhar() {
-    const url = caminho ? `${window.location.origin}${caminho}` : window.location.href
+    const url = obterUrl()
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
@@ -30,20 +41,19 @@ export default function BotaoPartilhar({ titulo, caminho }: Props) {
       return
     }
 
-    navigator.clipboard.writeText(url).then(() => {
-      setCopiado(true)
-      setTimeout(() => setCopiado(false), 2000)
-    })
+    copiarLink()
   }
 
+  const estiloBotao = { padding: '0.3rem 0.7rem', fontSize: '0.8rem' }
+
   return (
-    <button
-      type="button"
-      className="btn btn-secondary"
-      onClick={partilhar}
-      style={{ padding: '0.3rem 0.7rem', fontSize: '0.8rem' }}
-    >
-      {copiado ? t('partilhar.linkCopiado') : `🔗 ${t('partilhar.partilhar')}`}
-    </button>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.4rem' }}>
+      <button type="button" className="btn btn-secondary" onClick={partilhar} style={estiloBotao}>
+        🔗 {t('partilhar.partilhar')}
+      </button>
+      <button type="button" className="btn btn-secondary" onClick={copiarLink} style={estiloBotao}>
+        {copiado ? t('partilhar.linkCopiado') : `📋 ${t('partilhar.copiarLink')}`}
+      </button>
+    </div>
   )
 }

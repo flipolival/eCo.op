@@ -299,7 +299,17 @@ export default function NovoProdutoPage() {
 
   return (
     <section className="form-page">
-      <h1>{produtorId ? t('novop.titulo') : t('novop.tituloConsumidor')}</h1>
+      <h1>
+        {produtorId ? (
+          t('novop.titulo')
+        ) : (
+          <>
+            {t('novop.tituloConsumidorLinha1')}
+            <br />
+            {t('novop.tituloConsumidorLinha2')}
+          </>
+        )}
+      </h1>
       {produtorId ? (
         <p>{t('novop.subtitulo')}</p>
       ) : (
@@ -423,10 +433,10 @@ export default function NovoProdutoPage() {
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
               <input
                 type="checkbox"
-                checked={visivelConsumidor}
-                onChange={(e) => alternarVisivelConsumidor(e.target.checked)}
+                checked={todoOMundo}
+                onChange={(e) => alternarTodoOMundo(e.target.checked)}
               />
-              {t('prod.consumidores')}
+              🌐 {t('prod.todoOMundo')}
             </label>
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
               <input
@@ -439,10 +449,10 @@ export default function NovoProdutoPage() {
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
               <input
                 type="checkbox"
-                checked={todoOMundo}
-                onChange={(e) => alternarTodoOMundo(e.target.checked)}
+                checked={visivelConsumidor}
+                onChange={(e) => alternarVisivelConsumidor(e.target.checked)}
               />
-              🌐 {t('prod.todoOMundo')}
+              {t('prod.consumidores')}
             </label>
           </div>
         </label>

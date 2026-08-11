@@ -826,7 +826,7 @@ const TRADUCOES: Traducoes = {
 
   // Login
   'login.titulo': { pt: 'Entrar', en: 'Log in' },
-  'login.subtitulo': { pt: 'Entra com a tua conta de consumidor ou de produtor / prestador.', en: 'Log in with your consumer or producer account.' },
+  'login.subtitulo': { pt: 'Entra com a tua conta de consumidor, de produtor / prestador, ou de negócio.', en: 'Log in with your consumer, producer / provider, or business account.' },
   'login.email': { pt: 'Email', en: 'Email' },
   'login.palavraPasse': { pt: 'Palavra-passe', en: 'Password' },
   'login.aEntrar': { pt: 'A entrar...', en: 'Logging in...' },

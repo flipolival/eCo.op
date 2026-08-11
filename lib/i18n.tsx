@@ -186,6 +186,8 @@ const TRADUCOES: Traducoes = {
   },
   'produtos.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'produtos.pesquisarPlaceholder': { pt: 'Ex: mel, tomate, queijo...', en: 'E.g.: honey, tomato, cheese...' },
+  'produtos.pesquisarPlaceholderServicos': { pt: 'Ex: aulas, jardinagem, boleias...', en: 'E.g.: classes, gardening, rides...' },
+  'produtos.pesquisarPlaceholderSegundaMao': { pt: 'Ex: bicicleta, roupa, livros...', en: 'E.g.: bicycle, clothes, books...' },
   'produtos.maisProcurados': { pt: 'Produtos / Serviços mais procurados', en: 'Most searched products/services' },
   'produtos.abaProdutos': { pt: 'Produtos', en: 'Products' },
   'produtos.abaServicos': { pt: 'Serviços', en: 'Services' },

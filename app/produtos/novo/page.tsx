@@ -323,7 +323,7 @@ export default function NovoProdutoPage() {
           <label>
             {t('prod.formasPagamento')}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal' }}>
                 <input
                   type="checkbox"
                   checked={aceitaDinheiro}
@@ -334,7 +334,7 @@ export default function NovoProdutoPage() {
                 />
                 {t('prod.dinheiro')}
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal' }}>
                 <input
                   type="checkbox"
                   checked={aceitaBoletos}
@@ -345,7 +345,7 @@ export default function NovoProdutoPage() {
                 />
                 {t('prod.boletosTaxa')}
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal', flexBasis: '100%' }}>
                 <input
                   type="checkbox"
                   checked={ehDoacao}

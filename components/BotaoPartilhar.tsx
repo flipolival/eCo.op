@@ -44,10 +44,10 @@ export default function BotaoPartilhar({ titulo, caminho }: Props) {
     copiarLink()
   }
 
-  const estiloBotao = { padding: '0.3rem 0.7rem', fontSize: '0.8rem' }
+  const estiloBotao = { padding: '0.3rem 0.7rem', fontSize: '0.8rem', minWidth: '7rem' }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.4rem' }}>
+    <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'nowrap' as const, gap: '0.4rem' }}>
       <button type="button" className="btn btn-secondary" onClick={partilhar} style={estiloBotao}>
         🔗 {t('partilhar.partilhar')}
       </button>

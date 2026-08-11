@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale } from '@/lib/i18n'
 import type { ForumCategoria } from '@/lib/supabase'
+import { filtrarCategoriasPorTipo, type TipoProduto } from '@/lib/categorias'
 import PesquisaProdutos from './PesquisaProdutos'
 
 const DEBOUNCE_MS = 500
@@ -14,13 +15,16 @@ export default function FiltroMercado({
   localidade,
   pesquisa,
   precoMax,
+  tipo,
 }: {
   categorias: ForumCategoria[]
   categoriaId: string
   localidade: string
   pesquisa: string
   precoMax: string
+  tipo: TipoProduto
 }) {
+  const categoriasExibidas = filtrarCategoriasPorTipo(categorias, tipo)
   const { t } = useLocale()
   const router = useRouter()
   const formRef = useRef<HTMLFormElement>(null)
@@ -53,12 +57,12 @@ export default function FiltroMercado({
         aplicarFiltros()
       }}
     >
-      <PesquisaProdutos valorInicial={pesquisa} onAlterar={aplicarComDebounce} />
+      <PesquisaProdutos valorInicial={pesquisa} onAlterar={aplicarComDebounce} tipo={tipo} />
       <label style={{ flex: '1 1 200px' }}>
         {t('produtos.categoria')}
         <select name="categoria" defaultValue={categoriaId} onChange={aplicarFiltros}>
           <option value="">{t('produtos.todasCategorias')}</option>
-          {categorias.map((cat) => (
+          {categoriasExibidas.map((cat) => (
             <option key={cat.id} value={cat.id}>{cat.nome}</option>
           ))}
         </select>

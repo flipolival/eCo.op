@@ -5,22 +5,21 @@ import type { TipoProduto } from '@/lib/categorias'
 
 type Props = {
   tipo: TipoProduto
-  categoriaId: string
   localidade: string
   pesquisa: string
   precoMax: string
 }
 
 // Três separadores do Mercado: Produtos, Serviços e 2ª mão, sempre pela
-// mesma ordem para todos os utilizadores. Preserva os restantes filtros
-// ativos (categoria, localidade, pesquisa, preço) ao trocar de separador.
-export default function AbasMercado({ tipo, categoriaId, localidade, pesquisa, precoMax }: Props) {
+// mesma ordem para todos os utilizadores. Preserva os filtros de
+// localidade, pesquisa e preço ao trocar de separador, mas não a
+// categoria — cada separador tem as suas próprias categorias.
+export default function AbasMercado({ tipo, localidade, pesquisa, precoMax }: Props) {
   const { t } = useLocale()
 
   function href(aba: TipoProduto) {
     const params = new URLSearchParams()
     if (aba !== 'produtos') params.set('tipo', aba)
-    if (categoriaId) params.set('categoria', categoriaId)
     if (localidade) params.set('localidade', localidade)
     if (pesquisa) params.set('pesquisa', pesquisa)
     if (precoMax) params.set('preco_max', precoMax)

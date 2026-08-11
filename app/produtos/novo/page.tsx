@@ -328,7 +328,18 @@ export default function NovoProdutoPage() {
         </p>
       ) : (
         <>
-          <p>{tipoPublicacao !== 'segunda-mao' ? t('novop.subtitulo') : t('novop.subtituloSegundaMao')}</p>
+          <p>
+            {tipoPublicacao !== 'segunda-mao' ? (
+              t('novop.subtitulo')
+            ) : !produtorId ? (
+              <>
+                {t('novop.subtituloSegundaMaoConsumidor')}
+                <a href="/produtor/registo">{t('novop.linkRegistoProdutor')}</a>.
+              </>
+            ) : (
+              t('novop.subtituloSegundaMao')
+            )}
+          </p>
 
           <form onSubmit={publicar} className="form">
         <label>
@@ -441,7 +452,7 @@ export default function NovoProdutoPage() {
         <label>
           {t('prod.visivelPara')}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.4rem' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+            <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
               <input
                 type="checkbox"
                 checked={todoOMundo}
@@ -450,7 +461,7 @@ export default function NovoProdutoPage() {
               🌐 {t('prod.todoOMundo')}
             </label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+              <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                 <input
                   type="checkbox"
                   checked={visivelNegocio}
@@ -458,7 +469,7 @@ export default function NovoProdutoPage() {
                 />
                 {t('prod.negocios')}
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+              <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
                 <input
                   type="checkbox"
                   checked={visivelConsumidor}

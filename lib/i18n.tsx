@@ -760,7 +760,7 @@ const TRADUCOES: Traducoes = {
   'prod.mensal': { pt: 'Mensal', en: 'Monthly' },
   'prod.sazonal': { pt: 'Sazonal', en: 'Seasonal' },
   'prod.descricao': { pt: 'Descrição', en: 'Description' },
-  'prod.categorias': { pt: 'Categorias', en: 'Categories' },
+  'prod.categorias': { pt: 'Categorias:', en: 'Categories:' },
   'prod.semCategorias': { pt: 'Sem categorias disponíveis.', en: 'No categories available.' },
   'prod.infoEntrega': { pt: 'Informação de entrega / recolha / prestação do serviço', en: 'Delivery / pickup / service information' },
   'prod.fotosProduto': { pt: 'Fotos do produto / serviço', en: 'Product/service photos' },

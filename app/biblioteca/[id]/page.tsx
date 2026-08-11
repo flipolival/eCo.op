@@ -107,8 +107,10 @@ export default function ItemDetalhePage() {
 
   return (
     <section className="produto-detalhe-pagina">
-      <h1>{item.titulo}</h1>
-      <BotaoPartilhar titulo={item.titulo} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+        <h1>{item.titulo}</h1>
+        <BotaoPartilhar titulo={item.titulo} />
+      </div>
       {item.foto_url && (
         <img
           src={item.foto_url}

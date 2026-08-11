@@ -66,7 +66,7 @@ export default function HomePage() {
             <a className="btn btn-primary" href="/registo">{t('home.hero.criarConta')}</a>
           )}
           {(autenticado === false || tipo === 'consumidor') && (
-            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'nowrap' }}>
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'nowrap', width: '100%', maxWidth: '420px' }}>
               <a
                 className="btn btn-secondary"
                 href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}

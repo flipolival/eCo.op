@@ -15,6 +15,7 @@ export default function EditarItemPage() {
     { valor: 'cozinha', nome: t('catbib.cozinha') },
     { valor: 'eletronica', nome: t('catbib.eletronica') },
     { valor: 'desporto', nome: t('catbib.desporto') },
+    { valor: 'casa-quarto', nome: t('catbib.casaQuarto') },
     { valor: 'outro', nome: t('catbib.outro') },
   ]
   const params = useParams<{ id: string }>()
@@ -31,6 +32,10 @@ export default function EditarItemPage() {
   const [descricao, setDescricao] = useState('')
   const [taxaDesgaste, setTaxaDesgaste] = useState('0')
   const [tipoTaxa, setTipoTaxa] = useState('total')
+  const [localidade, setLocalidade] = useState('')
+  const [capacidadePessoas, setCapacidadePessoas] = useState('')
+  const [disponivelDe, setDisponivelDe] = useState('')
+  const [disponivelAte, setDisponivelAte] = useState('')
   const [disponivel, setDisponivel] = useState(true)
   const [aGuardar, setAGuardar] = useState(false)
   const [erro, setErro] = useState('')
@@ -64,6 +69,10 @@ export default function EditarItemPage() {
       setDescricao(item.descricao || '')
       setTaxaDesgaste(String(item.taxa_desgaste || 0))
       setTipoTaxa(item.tipo_taxa || 'total')
+      setLocalidade(item.localidade || '')
+      setCapacidadePessoas(item.capacidade_pessoas != null ? String(item.capacidade_pessoas) : '')
+      setDisponivelDe(item.disponivel_de || '')
+      setDisponivelAte(item.disponivel_ate || '')
       setDisponivel(item.disponivel)
       setLoading(false)
     }
@@ -97,6 +106,10 @@ export default function EditarItemPage() {
         descricao,
         taxa_desgaste: parseFloat(taxaDesgaste) || 0,
         tipo_taxa: tipoTaxa,
+        localidade: categoria === 'casa-quarto' ? (localidade || null) : null,
+        capacidade_pessoas: categoria === 'casa-quarto' && capacidadePessoas ? parseInt(capacidadePessoas, 10) : null,
+        disponivel_de: categoria === 'casa-quarto' ? (disponivelDe || null) : null,
+        disponivel_ate: categoria === 'casa-quarto' ? (disponivelAte || null) : null,
         disponivel,
         foto_url: fotosFinais[0] || null,
         fotos_urls: fotosFinais,
@@ -161,6 +174,30 @@ export default function EditarItemPage() {
             </select>
           </label>
         </div>
+        {categoria === 'casa-quarto' && (
+          <div className="form-row">
+            <label>
+              {t('bib.localidade')}
+              <input value={localidade} onChange={(e) => setLocalidade(e.target.value)} placeholder="Ex: Lisboa" />
+            </label>
+            <label>
+              {t('bib.capacidadePessoas')}
+              <input type="number" min="1" step="1" value={capacidadePessoas} onChange={(e) => setCapacidadePessoas(e.target.value)} />
+            </label>
+          </div>
+        )}
+        {categoria === 'casa-quarto' && (
+          <div className="form-row">
+            <label>
+              {t('bib.disponivelDe')}
+              <input type="date" value={disponivelDe} onChange={(e) => setDisponivelDe(e.target.value)} />
+            </label>
+            <label>
+              {t('bib.disponivelAte')}
+              <input type="date" value={disponivelAte} onChange={(e) => setDisponivelAte(e.target.value)} />
+            </label>
+          </div>
+        )}
         <label>
           {t('bib.fotoOpcional')}
           <GestorFotosPublicacao

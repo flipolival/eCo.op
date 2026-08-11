@@ -676,6 +676,8 @@ const TRADUCOES: Traducoes = {
   'editcoop.editar': { pt: 'Editar perfil da cooperativa', en: 'Edit cooperative profile' },
   'editcoop.titulo': { pt: 'Editar perfil da cooperativa', en: 'Edit cooperative profile' },
   'editcoop.semAcesso': { pt: 'Só membros confirmados desta cooperativa podem editar o perfil.', en: 'Only confirmed members of this cooperative can edit the profile.' },
+  'editcoop.foto': { pt: 'Foto da cooperativa', en: 'Cooperative photo' },
+  'editcoop.erroEnviarFoto': { pt: 'Erro ao enviar a foto: ', en: 'Error uploading photo: ' },
   'editcoop.descricao': { pt: 'Descrição', en: 'Description' },
   'editcoop.localidade': { pt: 'Localização', en: 'Location' },
   'editcoop.email': { pt: 'Email', en: 'Email' },

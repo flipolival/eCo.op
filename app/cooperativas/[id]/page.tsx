@@ -12,6 +12,7 @@ type Cooperativa = {
   email_publico: string | null
   site: string | null
   telefone: string | null
+  foto_url: string | null
 }
 type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null; tipo: string }
 
@@ -19,7 +20,7 @@ async function getCooperativa(id: string): Promise<Cooperativa | null> {
   const supabase = createClient()
   const { data } = await supabase
     .from('cooperativas')
-    .select('id, nome, descricao, localidade, email_publico, site, telefone')
+    .select('id, nome, descricao, localidade, email_publico, site, telefone, foto_url')
     .eq('id', id)
     .maybeSingle()
   return data as Cooperativa | null
@@ -60,6 +61,13 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
   return (
     <section className="form-page">
+      {cooperativa.foto_url && (
+        <img
+          src={cooperativa.foto_url}
+          alt={cooperativa.nome}
+          style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%', marginBottom: '0.75rem' }}
+        />
+      )}
       <h1>{cooperativa.nome}</h1>
 
       {cooperativa.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{cooperativa.descricao}</p>}

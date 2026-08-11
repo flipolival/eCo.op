@@ -70,7 +70,7 @@ export default function HomePage() {
               <a
                 className="btn btn-secondary"
                 href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}
-                style={{ color: 'var(--terra)', borderColor: 'var(--terra)', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}
+                style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}
               >
                 <span>
                   {t('home.hero.venderAquiLinha1')}

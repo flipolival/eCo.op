@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import type { Produto, Categoria, Comunidade } from '@/lib/supabase'
+import type { Categoria, Comunidade } from '@/lib/supabase'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { listarMinhasComunidades } from '@/lib/comunidades'
-import { ordenarCategorias } from '@/lib/categorias'
+import { ordenarCategorias, type TipoProduto } from '@/lib/categorias'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import { useLocale } from '@/lib/i18n'
@@ -17,9 +17,8 @@ export default function NovoProdutoPage() {
   const [produtorId, setProdutorId] = useState<string | null>(null)
   const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
-  const [tipoPublicacao, setTipoPublicacao] = useState<'produto' | 'segunda-mao'>('produto')
+  const [tipoPublicacao, setTipoPublicacao] = useState<TipoProduto>('produtos')
   const [todasCategorias, setTodasCategorias] = useState<Categoria[]>([])
-  const [meusArtigos, setMeusArtigos] = useState<Produto[]>([])
   const [comunidades, setComunidades] = useState<Comunidade[]>([])
 
   const [titulo, setTitulo] = useState('')
@@ -76,38 +75,40 @@ export default function NovoProdutoPage() {
     const categoriasOrdenadas = ordenarCategorias((listaCategorias as Categoria[]) || [])
     setTodasCategorias(categoriasOrdenadas)
 
-    const tipoInicial = produtor ? 'produto' : 'segunda-mao'
+    const tipoInicial: TipoProduto = produtor ? 'produtos' : 'segunda-mao'
     setTipoPublicacao(tipoInicial)
     if (tipoInicial === 'segunda-mao') {
       const categoriaSegundaMao = categoriasOrdenadas.find((c) => c.slug === 'segunda-mao')
       if (categoriaSegundaMao) setCategoriasSelecionadas([categoriaSegundaMao.id])
     }
 
-    // "Os meus artigos em segunda mão" mostra publicações feitas com a
-    // identidade pessoal (user_id), quer o utilizador seja produtor ou não —
-    // um produtor também pode publicar artigos pessoais em segunda mão.
-    const { data: listaArtigos } = await supabase
-      .from('produtos')
-      .select('*')
-      .eq('user_id', userData.user.id)
-      .order('criado_em', { ascending: false })
-    setMeusArtigos((listaArtigos as Produto[]) || [])
-
     setLoading(false)
   }
 
   const categoriaSegundaMao = todasCategorias.find((c) => c.slug === 'segunda-mao')
-  const categoriasExibidas = tipoPublicacao === 'segunda-mao'
-    ? (categoriaSegundaMao ? [categoriaSegundaMao] : [])
-    : todasCategorias.filter((c) => c.slug !== 'segunda-mao')
+  const categoriaServicos = todasCategorias.find(
+    (c) => c.nome.toLowerCase().startsWith('serviç') || c.nome.toLowerCase().startsWith('servic')
+  )
+  const categoriasExibidas =
+    tipoPublicacao === 'segunda-mao'
+      ? (categoriaSegundaMao ? [categoriaSegundaMao] : [])
+      : tipoPublicacao === 'servicos'
+      ? (categoriaServicos ? [categoriaServicos] : [])
+      : todasCategorias.filter((c) => c.id !== categoriaServicos?.id && c.id !== categoriaSegundaMao?.id)
 
-  // Um produtor pode publicar como produtor (produto/serviço) ou, na aba
-  // "Artigo em 2ª mão", como pessoa singular — tal como um consumidor.
-  const publicarComoProdutor = !!produtorId && tipoPublicacao === 'produto'
+  // Um produtor pode publicar como produtor (produto ou serviço) ou, na aba
+  // "2ª mão", como pessoa singular — tal como um consumidor.
+  const publicarComoProdutor = !!produtorId && tipoPublicacao !== 'segunda-mao'
 
-  function mudarTipoPublicacao(tipo: 'produto' | 'segunda-mao') {
+  function mudarTipoPublicacao(tipo: TipoProduto) {
     setTipoPublicacao(tipo)
-    setCategoriasSelecionadas(tipo === 'segunda-mao' && categoriaSegundaMao ? [categoriaSegundaMao.id] : [])
+    if (tipo === 'segunda-mao') {
+      setCategoriasSelecionadas(categoriaSegundaMao ? [categoriaSegundaMao.id] : [])
+    } else if (tipo === 'servicos') {
+      setCategoriasSelecionadas(categoriaServicos ? [categoriaServicos.id] : [])
+    } else {
+      setCategoriasSelecionadas([])
+    }
   }
 
   useEffect(() => {
@@ -273,40 +274,9 @@ export default function NovoProdutoPage() {
       return
     }
 
-    setTitulo('')
-    setPreco('')
-    setAceitaDinheiro(true)
-    setAceitaBoletos(false)
-    setEhDoacao(false)
-    setQuantidade('')
-    setInfoEntrega('')
-    setEncomendaMin('')
-    setEncomendaMax('')
-    setVisivelConsumidor(true)
-    setVisivelNegocio(true)
-    setTodoOMundo(true)
-    setApenasCooperativa(false)
-    setComunidadesSelecionadas([])
-    setFrequenciaEncomenda('')
-    setDescricao('')
-    setFotos([])
-    setCategoriasSelecionadas(categoriaSegundaMao ? [categoriaSegundaMao.id] : [])
-    setAEnviar(false)
-    await carregar()
-  }
-
-  async function alternarAtivo(artigo: Produto) {
-    const supabase = createClient()
-    await supabase.from('produtos').update({ ativo: !artigo.ativo }).eq('id', artigo.id)
-    setMeusArtigos((prev) => prev.map((a) => (a.id === artigo.id ? { ...a, ativo: !a.ativo } : a)))
-  }
-
-  async function eliminarArtigo(id: string) {
-    const confirmar = window.confirm(t('segmao.confirmarEliminar'))
-    if (!confirmar) return
-    const supabase = createClient()
-    await supabase.from('produtos').delete().eq('id', id)
-    setMeusArtigos((prev) => prev.filter((a) => a.id !== id))
+    // Artigo pessoal em 2ª mão: um produtor vê-o listado junto com os
+    // seus produtos/serviços, um consumidor no seu painel de encomendas.
+    window.location.href = produtorId ? '/produtor/produtos' : '/minhas-encomendas'
   }
 
   if (loading) return <p>{t('segmao.aCarregar')}</p>
@@ -314,7 +284,7 @@ export default function NovoProdutoPage() {
   return (
     <section className="form-page">
       <h1>
-        {tipoPublicacao === 'produto' ? (
+        {tipoPublicacao !== 'segunda-mao' ? (
           t('novop.titulo')
         ) : (
           <>
@@ -326,7 +296,7 @@ export default function NovoProdutoPage() {
       </h1>
 
       <div style={{ display: 'flex', gap: '1.5rem', borderBottom: '2px solid var(--borda)', marginBottom: '1rem' }}>
-        {(['produto', 'segunda-mao'] as const).map((tipo) => {
+        {(['produtos', 'servicos', 'segunda-mao'] as const).map((tipo) => {
           const ativo = tipoPublicacao === tipo
           return (
             <button
@@ -345,20 +315,20 @@ export default function NovoProdutoPage() {
                 marginBottom: '-2px',
               }}
             >
-              {tipo === 'produto' ? t('novop.abaProduto') : t('novop.abaSegundaMao')}
+              {tipo === 'produtos' ? t('produtos.abaProdutos') : tipo === 'servicos' ? t('produtos.abaServicos') : t('produtos.abaSegundaMao')}
             </button>
           )
         })}
       </div>
 
-      {tipoPublicacao === 'produto' && !produtorId ? (
+      {tipoPublicacao !== 'segunda-mao' && !produtorId ? (
         <p>
           {t('novop.subtituloConsumidor')}
           <a href="/produtor/registo">{t('novop.linkRegistoProdutor')}</a>.
         </p>
       ) : (
         <>
-          <p>{tipoPublicacao === 'produto' ? t('novop.subtitulo') : t('novop.subtituloSegundaMao')}</p>
+          <p>{tipoPublicacao !== 'segunda-mao' ? t('novop.subtitulo') : t('novop.subtituloSegundaMao')}</p>
 
           <form onSubmit={publicar} className="form">
         <label>
@@ -611,29 +581,6 @@ export default function NovoProdutoPage() {
         </button>
           </form>
         </>
-      )}
-
-      <h2 style={{ marginTop: '2rem' }}>{t('segmao.meusArtigos')}</h2>
-      {meusArtigos.length === 0 ? (
-        <p className="empty-state">{t('segmao.semArtigos')}</p>
-      ) : (
-        <ul className="dashboard-produtos-lista">
-          {meusArtigos.map((artigo) => (
-            <li key={artigo.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <a href={`/produtos/${artigo.id}`}>
-                {artigo.titulo}{!artigo.ativo && ` (${t('segmao.inativo')})`}
-              </a>
-              <div className="botoes-acao-grupo">
-                <button type="button" className="btn btn-secondary" onClick={() => alternarAtivo(artigo)}>
-                  {artigo.ativo ? t('segmao.marcarVendido') : t('segmao.reativar')}
-                </button>
-                <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: '#c1633b' }} onClick={() => eliminarArtigo(artigo.id)}>
-                  {t('segmao.eliminar')}
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
       )}
     </section>
   )

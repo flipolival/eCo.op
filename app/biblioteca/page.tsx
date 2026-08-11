@@ -25,6 +25,7 @@ const CATEGORIAS_BASE = [
   { valor: 'cozinha', nome: 'Cozinha' },
   { valor: 'eletronica', nome: 'Eletrónica' },
   { valor: 'desporto', nome: 'Desporto' },
+  { valor: 'casa-quarto', nome: 'Casa / quarto' },
   { valor: 'outro', nome: 'Outro' },
 ]
 
@@ -53,6 +54,10 @@ export default function BibliotecaPage() {
   const [erroForm, setErroForm] = useState('')
   const [taxaDesgaste, setTaxaDesgaste] = useState('0')
   const [tipoTaxa, setTipoTaxa] = useState('total')
+  const [localidade, setLocalidade] = useState('')
+  const [capacidadePessoas, setCapacidadePessoas] = useState('')
+  const [disponivelDe, setDisponivelDe] = useState('')
+  const [disponivelAte, setDisponivelAte] = useState('')
   const [partilhaMundo, setPartilhaMundo] = useState(true)
   const [partilhaComunidades, setPartilhaComunidades] = useState<string[]>([])
   const [aPublicar, setAPublicar] = useState(false)
@@ -181,6 +186,10 @@ export default function BibliotecaPage() {
         visivel_apenas_cooperativa: apenasCooperativa,
         partilha_mundo: partilhaMundo,
         partilha_comunidades: partilhaComunidades,
+        localidade: categoria === 'casa-quarto' ? (localidade || null) : null,
+        capacidade_pessoas: categoria === 'casa-quarto' && capacidadePessoas ? parseInt(capacidadePessoas, 10) : null,
+        disponivel_de: categoria === 'casa-quarto' ? (disponivelDe || null) : null,
+        disponivel_ate: categoria === 'casa-quarto' ? (disponivelAte || null) : null,
       })
       .select('*')
       .single()
@@ -208,6 +217,10 @@ export default function BibliotecaPage() {
       setTipoTaxa('total')
       setPartilhaMundo(true)
       setPartilhaComunidades([])
+      setLocalidade('')
+      setCapacidadePessoas('')
+      setDisponivelDe('')
+      setDisponivelAte('')
       setMostrarForm(false)
       await carregar()
     }
@@ -321,6 +334,30 @@ export default function BibliotecaPage() {
               </select>
             </label>
           </div>
+          {categoria === 'casa-quarto' && (
+            <div className="form-row">
+              <label>
+                {t('bib.localidade')}
+                <input value={localidade} onChange={(e) => setLocalidade(e.target.value)} placeholder="Ex: Lisboa" />
+              </label>
+              <label>
+                {t('bib.capacidadePessoas')}
+                <input type="number" min="1" step="1" value={capacidadePessoas} onChange={(e) => setCapacidadePessoas(e.target.value)} />
+              </label>
+            </div>
+          )}
+          {categoria === 'casa-quarto' && (
+            <div className="form-row">
+              <label>
+                {t('bib.disponivelDe')}
+                <input type="date" value={disponivelDe} onChange={(e) => setDisponivelDe(e.target.value)} />
+              </label>
+              <label>
+                {t('bib.disponivelAte')}
+                <input type="date" value={disponivelAte} onChange={(e) => setDisponivelAte(e.target.value)} />
+              </label>
+            </div>
+          )}
           <label>
             {t('bib.fotoOpcional')}
             <GestorFotosPublicacao
@@ -435,6 +472,9 @@ export default function BibliotecaPage() {
                           ? `${item.taxa_desgaste}β${item.tipo_taxa === 'total' ? ' / empréstimo' : item.tipo_taxa === 'dia' ? ' / dia' : item.tipo_taxa === 'semana' ? ' / semana' : ' / mês'}`
                           : 'Grátis'}
                       </p>
+                      {item.localidade && (
+                        <p className="produto-local">📍 {item.localidade}</p>
+                      )}
                     </div>
                   </a>
                   <p className="produto-local" style={{ padding: '0 1rem 1rem' }}>

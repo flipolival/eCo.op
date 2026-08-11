@@ -13,6 +13,7 @@ const CATEGORIAS: Record<string, string> = {
   cozinha: 'Cozinha',
   eletronica: 'Eletrónica',
   desporto: 'Desporto',
+  'casa-quarto': 'Casa / quarto',
   outro: 'Outro',
 }
 

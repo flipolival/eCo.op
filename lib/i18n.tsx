@@ -546,6 +546,10 @@ const TRADUCOES: Traducoes = {
   'bib.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'bib.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
   'bib.disponiveis': { pt: 'Coisas disponíveis', en: 'Available things' },
+  'bib.localidade': { pt: 'Localidade', en: 'Location' },
+  'bib.capacidadePessoas': { pt: 'Capacidade (pessoas)', en: 'Capacity (people)' },
+  'bib.disponivelDe': { pt: 'Disponível de', en: 'Available from' },
+  'bib.disponivelAte': { pt: 'Disponível até', en: 'Available until' },
 
   // Roteiro de Materiais
   'roteiro.titulo': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
@@ -1301,6 +1305,7 @@ const TRADUCOES: Traducoes = {
   'catbib.cozinha': { pt: 'Cozinha', en: 'Kitchen' },
   'catbib.eletronica': { pt: 'Eletrónica', en: 'Electronics' },
   'catbib.desporto': { pt: 'Desporto', en: 'Sports' },
+  'catbib.casaQuarto': { pt: 'Casa / quarto', en: 'House / room' },
   'catbib.outro': { pt: 'Outro', en: 'Other' },
 
   // Categorias fixas usadas na edição de serviço

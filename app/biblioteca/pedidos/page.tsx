@@ -11,6 +11,7 @@ const CATEGORIAS_BASE = [
   { valor: 'cozinha', nome: 'Cozinha' },
   { valor: 'eletronica', nome: 'Eletrónica' },
   { valor: 'desporto', nome: 'Desporto' },
+  { valor: 'casa-quarto', nome: 'Casa / quarto' },
   { valor: 'outro', nome: 'Outro' },
 ]
 

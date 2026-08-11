@@ -252,7 +252,7 @@ export default function EditarServicoPage() {
           </>
         )}
 
-        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row' }}>
+        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', flexDirection: 'row', fontWeight: 'normal' }}>
           <input
             type="checkbox"
             checked={disponibilidadeFlexivel}

@@ -520,7 +520,7 @@ export default function NovoProdutoPage() {
             </select>
           </label>
         )}
-        <label>
+        <label style={{ textAlign: 'center' }}>
           {t('prod.categorias')}
           <div className="checkbox-grupo" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.75rem', marginTop: '0.4rem' }}>
             {categoriasExibidas.map((cat) => (

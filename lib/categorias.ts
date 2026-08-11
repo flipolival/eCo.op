@@ -21,11 +21,14 @@ export type TipoProduto = 'produtos' | 'servicos' | 'segunda-mao'
 
 // Mostra, para cada separador do Mercado (Produtos/Serviços/2ª mão), apenas
 // as categorias com o "tipo" correspondente; "produtos" é o resto (inclui
-// categorias antigas sem tipo definido).
+// categorias antigas sem tipo definido). A categoria "Outra" é sempre
+// mostrada em todos os separadores, como opção de recurso, e ordenada
+// por último por ordenarCategorias.
 export function filtrarCategoriasPorTipo<T extends { nome: string; tipo?: string | null }>(categorias: T[], tipo: TipoProduto): T[] {
-  return categorias.filter((c) =>
-    tipo === 'produtos' ? c.tipo !== 'servicos' && c.tipo !== 'segunda-mao' : c.tipo === tipo
-  )
+  return categorias.filter((c) => {
+    if (c.nome.toLowerCase().startsWith('outr')) return true
+    return tipo === 'produtos' ? c.tipo !== 'servicos' && c.tipo !== 'segunda-mao' : c.tipo === tipo
+  })
 }
 
 export function obterTipoProduto(produto: {

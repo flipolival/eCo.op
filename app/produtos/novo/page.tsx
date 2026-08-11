@@ -470,7 +470,7 @@ export default function NovoProdutoPage() {
         )}
         <label>
           {t('prod.visivelPara')}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.4rem' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
               <input
                 type="checkbox"
@@ -479,22 +479,24 @@ export default function NovoProdutoPage() {
               />
               🌐 {t('prod.todoOMundo')}
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
-              <input
-                type="checkbox"
-                checked={visivelNegocio}
-                onChange={(e) => alternarVisivelNegocio(e.target.checked)}
-              />
-              {t('prod.negocios')}
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
-              <input
-                type="checkbox"
-                checked={visivelConsumidor}
-                onChange={(e) => alternarVisivelConsumidor(e.target.checked)}
-              />
-              {t('prod.consumidores')}
-            </label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                <input
+                  type="checkbox"
+                  checked={visivelNegocio}
+                  onChange={(e) => alternarVisivelNegocio(e.target.checked)}
+                />
+                {t('prod.negocios')}
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                <input
+                  type="checkbox"
+                  checked={visivelConsumidor}
+                  onChange={(e) => alternarVisivelConsumidor(e.target.checked)}
+                />
+                {t('prod.consumidores')}
+              </label>
+            </div>
           </div>
         </label>
         {(minhaCooperativa || comunidades.length > 0) && (

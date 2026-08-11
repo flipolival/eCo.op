@@ -5,17 +5,21 @@ import { useLocale } from '@/lib/i18n'
 
 type Props = {
   titulo: string
+  // Caminho relativo do item a partilhar (ex: "/ajudadas/123"), para usar
+  // em listas onde cada linha aponta para um item diferente da página
+  // atual. Por omissão, partilha a própria página (window.location.href).
+  caminho?: string
 }
 
-// Partilha o link da página atual: usa a folha de partilha nativa quando
+// Partilha o link do item: usa a folha de partilha nativa quando
 // disponível (Web Share API — funciona também dentro da app Android) e,
 // caso contrário, copia o link para a área de transferência.
-export default function BotaoPartilhar({ titulo }: Props) {
+export default function BotaoPartilhar({ titulo, caminho }: Props) {
   const { t } = useLocale()
   const [copiado, setCopiado] = useState(false)
 
   async function partilhar() {
-    const url = window.location.href
+    const url = caminho ? `${window.location.origin}${caminho}` : window.location.href
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {

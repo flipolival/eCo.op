@@ -578,7 +578,6 @@ const TRADUCOES: Traducoes = {
   'forum.todasCategorias': { pt: 'Todas as categorias', en: 'All categories' },
   'forum.de': { pt: 'De', en: 'From' },
   'forum.ate': { pt: 'Até', en: 'To' },
-  'forum.filtrar': { pt: 'Filtrar', en: 'Filter' },
   'forum.limparFiltros': { pt: 'Limpar filtros', en: 'Clear filters' },
   'forum.nenhumTopico': { pt: 'Nenhum tópico encontrado com estes filtros.', en: 'No topics found with these filters.' },
   'forum.aindaNaoHa': { pt: 'Ainda não há tópicos. Sê o primeiro a partilhar algo com a comunidade.', en: 'There are no topics yet. Be the first to share something with the community.' },

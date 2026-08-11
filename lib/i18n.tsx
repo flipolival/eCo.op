@@ -73,8 +73,8 @@ const TRADUCOES: Traducoes = {
   },
   'home.seccoes.biblioteca.titulo': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'home.seccoes.biblioteca.desc': {
-    pt: 'Empresta o que tens parado em casa — desde ferramentas a um quarto — ou pede emprestado aquilo de que precisas. Hoje és tu, amanhã serei eu.',
-    en: "Lend what's sitting unused at home — from tools to a spare room — or borrow what you need. Today it's you, tomorrow it'll be me.",
+    pt: 'Empresta o que não estás a utilizar — desde ferramentas a quartos — ou pede emprestado aquilo de que precisas. Hoje és tu, amanhã serei eu.',
+    en: "Lend what you're not using — from tools to spare rooms — or borrow what you need. Today it's you, tomorrow it'll be me.",
   },
   'home.seccoes.roteiro.titulo': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
   'home.seccoes.roteiro.desc': {
@@ -123,8 +123,8 @@ const TRADUCOES: Traducoes = {
     en: 'The Service Bank, where you can exchange services for boletos (β), a community currency: 1 hour of work equals 10 β.',
   },
   'home.about.item.biblioteca': {
-    pt: 'A Biblioteca de Coisas, que facilita o empréstimo de todo o tipo de utensílios entre membros. É possível estipular uma taxa (em boletos) para compensar o desgaste.',
-    en: 'The Library of Things, which makes it easy to borrow all kinds of tools between members. A fee (in boletos) can be set to compensate for wear and tear.',
+    pt: 'A Biblioteca de Coisas, que facilita a gestão de empréstimos entre membros. É possível estipular uma taxa (em boletos) para compensar o desgaste.',
+    en: 'The Library of Things, which makes it easy to manage loans between members. A fee (in boletos) can be set to compensate for wear and tear.',
   },
   'home.about.item.roteiro': {
     pt: 'O Roteiro de Materiais, o espaço da economia circular, onde matérias-primas são doadas ou vendidas a baixo custo, outras pessoas transformam-nas em algo novo, e o ciclo continua... Ao indicar a proveniência dos materiais, podemos traçar no mapa o seu percurso pelo território.',

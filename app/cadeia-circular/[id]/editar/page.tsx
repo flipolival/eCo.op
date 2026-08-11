@@ -254,7 +254,7 @@ export default function EditarMaterialPage() {
         <label>
           {t('rmp.formasPagamento')}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal', flexBasis: '100%' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal', flexBasis: '100%' }}>
               <input
                 type="checkbox"
                 checked={ehDoacao}
@@ -262,7 +262,7 @@ export default function EditarMaterialPage() {
               />
               {t('rmp.ehDoacao')}
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal' }}>
               <input
                 type="checkbox"
                 checked={aceitaBoletos}
@@ -270,7 +270,7 @@ export default function EditarMaterialPage() {
               />
               {t('rmp.boletosTaxa')}
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal' }}>
               <input
                 type="checkbox"
                 checked={aceitaDinheiro}

@@ -5,7 +5,6 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { CandidaturaJeira, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasCandidaturasJeira, listarProjetosJeira, nomeDoEstado, nomeDoRamo } from '@/lib/jeira'
-import BotaoPartilhar from '@/components/BotaoPartilhar'
 
 export default function MeusProjetosJeiraPage() {
   const { t } = useLocale()
@@ -50,17 +49,18 @@ export default function MeusProjetosJeiraPage() {
       ) : (
         <ul className="dashboard-produtos-lista">
           {projetos.map((p) => (
-            <li key={p.id}>
-              <div>
-                <strong>{p.titulo}</strong> · {nomeDoRamo(p.ramo)}
-                <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {nomeDoEstado(p.estado)} · {t('jeira.vagas')}: {p.vagas}
-                </p>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <a href={`/ajudadas/${p.id}/editar`} className="btn btn-secondary">{t('jeira.gerir')}</a>
-                <BotaoPartilhar titulo={p.titulo} caminho={`/ajudadas/${p.id}`} />
-              </div>
+            <li key={p.id} style={{ padding: 0 }}>
+              <a
+                href={`/ajudadas/${p.id}`}
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: '1rem 0.5rem', textDecoration: 'none', color: 'inherit' }}
+              >
+                <div>
+                  <strong>{p.titulo}</strong> · {nomeDoRamo(p.ramo)}
+                  <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
+                    {nomeDoEstado(p.estado)} · {t('jeira.vagas')}: {p.vagas}
+                  </p>
+                </div>
+              </a>
             </li>
           ))}
         </ul>
@@ -72,17 +72,18 @@ export default function MeusProjetosJeiraPage() {
       ) : (
         <ul className="dashboard-produtos-lista">
           {candidaturas.map((c) => (
-            <li key={c.id}>
-              <div>
-                <strong>{c.jeira_projetos?.titulo || t('jeira.projeto')}</strong>
-                <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {t('jeira.estadoCandidatura')}: {t(`jeira.estadoCand.${c.estado}`)}
-                </p>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <a href={`/ajudadas/${c.projeto_id}`} className="btn btn-secondary">{t('jeira.verProjeto')}</a>
-                <BotaoPartilhar titulo={c.jeira_projetos?.titulo || t('jeira.projeto')} caminho={`/ajudadas/${c.projeto_id}`} />
-              </div>
+            <li key={c.id} style={{ padding: 0 }}>
+              <a
+                href={`/ajudadas/${c.projeto_id}`}
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: '1rem 0.5rem', textDecoration: 'none', color: 'inherit' }}
+              >
+                <div>
+                  <strong>{c.jeira_projetos?.titulo || t('jeira.projeto')}</strong>
+                  <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
+                    {t('jeira.estadoCandidatura')}: {t(`jeira.estadoCand.${c.estado}`)}
+                  </p>
+                </div>
+              </a>
             </li>
           ))}
         </ul>

@@ -34,6 +34,7 @@ export type Categoria = {
   id: string
   nome: string
   slug: string
+  tipo?: string | null
 }
 
 export type Produto = {
@@ -325,6 +326,10 @@ export type ItemBiblioteca = {
   criado_em: string
   partilha_mundo?: boolean
   partilha_comunidades?: string[]
+  localidade?: string | null
+  capacidade_pessoas?: number | null
+  disponivel_de?: string | null
+  disponivel_ate?: string | null
   perfis?: Perfil
 }
 

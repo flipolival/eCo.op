@@ -5,7 +5,6 @@ import type { TipoProduto } from '@/lib/categorias'
 
 type Props = {
   tipo: TipoProduto
-  ehProdutor: boolean
   categoriaId: string
   localidade: string
   pesquisa: string
@@ -15,7 +14,7 @@ type Props = {
 // Três separadores do Mercado: Produtos, Serviços e 2ª mão, sempre pela
 // mesma ordem para todos os utilizadores. Preserva os restantes filtros
 // ativos (categoria, localidade, pesquisa, preço) ao trocar de separador.
-export default function AbasMercado({ tipo, ehProdutor, categoriaId, localidade, pesquisa, precoMax }: Props) {
+export default function AbasMercado({ tipo, categoriaId, localidade, pesquisa, precoMax }: Props) {
   const { t } = useLocale()
 
   function href(aba: TipoProduto) {
@@ -58,12 +57,6 @@ export default function AbasMercado({ tipo, ehProdutor, categoriaId, localidade,
           )
         })}
       </div>
-      {!ehProdutor && (tipo === 'produtos' || tipo === 'servicos') && (
-        <p className="form-mensagem" style={{ marginTop: '0.5rem' }}>
-          {t('produtos.mensagemConsumidorAba')}
-          <a href="/produtor/registo">{t('novop.linkRegistoProdutor')}</a>.
-        </p>
-      )}
     </div>
   )
 }

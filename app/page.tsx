@@ -79,7 +79,7 @@ export default function HomePage() {
             <a
               className="btn btn-primary"
               href="/registo"
-              style={{ width: 'calc((100% + 1rem) / 2)', textAlign: 'center' }}
+              style={{ width: '100%', textAlign: 'center' }}
             >
               {t('home.hero.criarConta')}
             </a>

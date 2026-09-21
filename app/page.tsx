@@ -5,6 +5,14 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { categorizarPesquisa, type CategoriaPesquisa } from '@/lib/pesquisaGeral'
+import {
+  IconeCarrinho,
+  IconeRelogio,
+  IconeCaixa,
+  IconeReciclagem,
+  IconeConversa,
+  IconeJeira,
+} from '@/components/Icones'
 
 export default function HomePage() {
   const { t } = useLocale()
@@ -30,12 +38,12 @@ export default function HomePage() {
   }, [])
 
   const SECCOES = [
-    { href: '/produtos', titulo: t('home.seccoes.mercado.titulo'), descricao: t('home.seccoes.mercado.desc') },
-    { href: '/banco-servicos', titulo: t('home.seccoes.banco.titulo'), descricao: t('home.seccoes.banco.desc') },
-    { href: '/biblioteca', titulo: t('home.seccoes.biblioteca.titulo'), descricao: t('home.seccoes.biblioteca.desc') },
-    { href: '/cadeia-circular', titulo: t('home.seccoes.roteiro.titulo'), descricao: t('home.seccoes.roteiro.desc') },
-    { href: '/ajudadas', titulo: t('home.seccoes.jeira.titulo'), descricao: t('home.seccoes.jeira.desc') },
-    { href: '/forum', titulo: t('home.forum.titulo'), descricao: t('home.forum.desc') },
+    { href: '/produtos', titulo: t('home.seccoes.mercado.titulo'), descricao: t('home.seccoes.mercado.desc'), icone: <IconeCarrinho /> },
+    { href: '/banco-servicos', titulo: t('home.seccoes.banco.titulo'), descricao: t('home.seccoes.banco.desc'), icone: <IconeRelogio /> },
+    { href: '/biblioteca', titulo: t('home.seccoes.biblioteca.titulo'), descricao: t('home.seccoes.biblioteca.desc'), icone: <IconeCaixa /> },
+    { href: '/cadeia-circular', titulo: t('home.seccoes.roteiro.titulo'), descricao: t('home.seccoes.roteiro.desc'), icone: <IconeReciclagem /> },
+    { href: '/ajudadas', titulo: t('home.seccoes.jeira.titulo'), descricao: t('home.seccoes.jeira.desc'), icone: <IconeJeira /> },
+    { href: '/forum', titulo: t('home.forum.titulo'), descricao: t('home.forum.desc'), icone: <IconeConversa /> },
   ]
 
   function irPara(categoria: CategoriaPesquisa) {
@@ -138,7 +146,10 @@ export default function HomePage() {
         <div className="secoes-grid">
           {SECCOES.map((secao) => (
             <a key={secao.href} href={secao.href} className="secao-card">
-              <h3>{secao.titulo}</h3>
+              <h3>
+                <span className="secao-card-icone">{secao.icone}</span>
+                {secao.titulo}
+              </h3>
               <p>{secao.descricao}</p>
             </a>
           ))}

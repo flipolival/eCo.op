@@ -103,7 +103,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
             width: '100%',
             padding: '0.45rem 0.9rem',
             borderRadius: '999px',
-            background: 'rgba(43, 48, 24, 0.12)',
+            background: 'rgba(77, 95, 79, 0.12)',
             color: 'var(--texto)',
             border: 'none',
             cursor: 'pointer',

@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
   const html = `
     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
-      <h2 style="color: #2b3018;">${escaparHtml(titulo)}</h2>
+      <h2 style="color: #4d5f4f;">${escaparHtml(titulo)}</h2>
       ${mensagem ? `<p>${escaparHtml(mensagem)}</p>` : ''}
       <p><a href="${linkCompleto}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Ver na eCo.op</a></p>
       <p style="font-size: 0.8rem; color: #5a5346; margin-top: 2rem;">

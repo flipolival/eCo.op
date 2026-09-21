@@ -146,7 +146,7 @@ export default function PerfilPage() {
         </div>
       </div>
 
-      <div className="botoes-acao-grupo" style={{ justifyContent: 'center' }}>
+      <div className="botoes-acao-grupo" style={{ justifyContent: 'center', margin: '0 auto' }}>
         <a href="/perfil/editar" className="btn btn-primary" style={{ flex: '1 1 100%' }}>{t('perfil.editarPerfil')}</a>
 
         {tipo === 'negocio' && (
@@ -179,7 +179,7 @@ export default function PerfilPage() {
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
       {(mensalidade || cooperativaNome) && (
-        <div className="produtor-box" style={{ textAlign: 'center' }}>
+        <div className="produtor-box" style={{ textAlign: 'center', maxWidth: 420, margin: '1.5rem auto 0' }}>
           <p style={{ margin: 0, fontWeight: 700 }}>{t('mens.titulo')}</p>
           {cooperativaNome ? (
             <p style={{ margin: 0 }}>{t('mens.teste')}</p>
@@ -203,7 +203,7 @@ export default function PerfilPage() {
         </div>
       )}
 
-      <div className="produtor-box" style={{ textAlign: 'center' }}>
+      <div className="produtor-box" style={{ textAlign: 'center', maxWidth: 420, margin: '1.5rem auto 0' }}>
         <p style={{ margin: 0, color: 'var(--texto-suave)' }}>{t('perfil.cestoBoletos')}</p>
         <p style={{ margin: 0, fontSize: '2rem', fontWeight: 700, color: 'var(--terra)' }}>
           {cestoBoletos !== null ? cestoBoletos.toFixed(2) : '...'} {t('perfil.boletos')}
@@ -212,7 +212,7 @@ export default function PerfilPage() {
         <CestoBoletos diasSemUso={diasSemUso} />
       </div>
 
-      <div className="produtor-box" style={{ textAlign: 'center' }}>
+      <div className="produtor-box" style={{ textAlign: 'center', maxWidth: 420, margin: '1.5rem auto 0' }}>
         <p>{t('perfil.outraConta')}</p>
         <button className="btn btn-secondary" onClick={handleLogout}>
           {t('perfil.mudarConta')}

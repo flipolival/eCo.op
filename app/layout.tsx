@@ -5,6 +5,7 @@ import './globals.css'
 import NavMenu from '@/components/NavMenu'
 import RegistoServiceWorker from '@/components/RegistoServiceWorker'
 import AvisoAtivarPush from '@/components/AvisoAtivarPush'
+import BotaoVoltar from '@/components/BotaoVoltar'
 import RodapeApp from '@/components/RodapeApp'
 import ChatbotAjuda from '@/components/ChatbotAjuda'
 import { LocaleProvider } from '@/lib/i18n'
@@ -50,12 +51,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <LocaleProvider>
           <RegistoServiceWorker />
-          <header className="site-header">
-            <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
-              <img src="/logo.png" alt="Logo eCo.op" style={{ height: '4.8rem', width: 'auto' }} />
-            </a>
-            <NavMenu />
-          </header>
+          <div className="cabecalho-wrapper">
+            <header className="site-header">
+              <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
+                <img src="/logo.png" alt="Logo eCo.op" style={{ height: '4.8rem', width: 'auto' }} />
+              </a>
+              <NavMenu />
+            </header>
+            <BotaoVoltar />
+          </div>
           <AvisoAtivarPush />
           <main>
             {children}

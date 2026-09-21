@@ -48,6 +48,10 @@ h1, h2, h3 {
   letter-spacing: -0.01em;
 }
 
+.cabecalho-wrapper {
+  position: relative;
+}
+
 .site-header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -179,18 +183,11 @@ h1, h2, h3 {
 }
 
 /* Sino de notificações e perfil: os únicos ícones que ficam sempre
-   visíveis no cabeçalho, encostados à direita. A seta de retroceder
-   fica alinhada por baixo, na mesma coluna. */
-.nav-topo-direita-coluna {
+   visíveis no cabeçalho, encostados à direita. */
+.nav-topo-direita {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.4rem;
-}
-.nav-topo-direita {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -211,6 +208,10 @@ h1, h2, h3 {
 main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 
 .botao-voltar {
+  position: absolute;
+  top: 100%;
+  right: 1.5rem;
+  margin-top: 0.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -435,6 +436,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 .produtos-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  justify-content: center;
   gap: 1.5rem;
   margin-top: 1.5rem;
 }
@@ -604,13 +606,16 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 
 .produtos-botoes-topo {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: stretch;
-  gap: 0.5rem;
-  margin-left: auto;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
 }
-.produtos-botoes-topo > .btn { white-space: nowrap; }
-.produtos-botoes-secundarios { display: flex; gap: 0.75rem; }
+.produtos-botoes-topo > .btn { white-space: nowrap; flex: 1 1 100%; }
+.produtos-botoes-secundarios { display: flex; flex: 1 1 100%; gap: 0.75rem; }
 .produtos-botoes-secundarios > a {
   flex: 1;
   white-space: nowrap;
@@ -622,6 +627,19 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 @media (max-width: 480px) {
   .produtos-botoes-secundarios > a { white-space: normal; min-width: 0; }
 }
+
+/* Grupo de botões centrado, para conjuntos de ações que não são um
+   formulário (ex.: filtros de região do mercado). */
+.botoes-linha-centrada {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1rem auto;
+  width: 100%;
+  max-width: 560px;
+}
+.botoes-linha-centrada > .btn { text-align: center; }
 
 .forum-categorias { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0; }
 .forum-categoria-badge {
@@ -758,7 +776,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   }
   .logo { min-width: 0; flex-shrink: 1; }
   .logo img { height: 3.2rem !important; flex-shrink: 0; }
-  .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+  .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; right: 1rem; margin-top: 0.4rem; }
 
   .bottom-nav { display: flex; }
   main { padding-bottom: 5.5rem; padding-top: 0.25rem; }

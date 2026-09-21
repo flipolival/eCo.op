@@ -1,7 +1,7 @@
 :root {
   --verde-oliva: #6b7a3d;
   --verde-escuro: #2b3018;
-  --terra: #c1633b;
+  --terra: #614051;
   --cor-logo: #614051; /* eggplant do logo */
   --terra-suave: rgba(107, 122, 61, 0.16);
   --vermelho-terra: rgba(193, 99, 59, 0.16);
@@ -241,6 +241,42 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 }
 
 .cta-group { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+/* Botões centrais (chamadas para ação principais, ex.: "Criar conta" /
+   "Já tenho um negócio"): têm sempre a mesma largura e a mesma altura
+   entre si. Sozinho, o botão fica centrado. A dois, ficam lado a lado,
+   com o mesmo tamanho, centrados na página. A três, o terceiro fica
+   numa linha acima dos outros dois, centrado, com o mesmo tamanho dos
+   restantes. */
+.botoes-centrais {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+.botoes-centrais-linha {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  justify-content: center;
+}
+.botoes-centrais .btn,
+.botoes-centrais-linha .btn {
+  flex: 1 1 0;
+  height: 3.75rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.botoes-centrais > .btn {
+  width: 100%;
+  max-width: 320px;
+}
 
 .pesquisa-geral {
   text-align: center;

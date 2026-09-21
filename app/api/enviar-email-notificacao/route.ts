@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
       <h2 style="color: #2f3d24;">${escaparHtml(titulo)}</h2>
       ${mensagem ? `<p>${escaparHtml(mensagem)}</p>` : ''}
-      <p><a href="${linkCompleto}" style="background: #b5652a; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Ver na eCo.op</a></p>
+      <p><a href="${linkCompleto}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Ver na eCo.op</a></p>
       <p style="font-size: 0.8rem; color: #5a5346; margin-top: 2rem;">
         Estás a receber isto porque ativaste notificações por email nas preferências da tua conta eCo.op.
         Podes desativar em qualquer momento em Perfil → Preferências de notificações.

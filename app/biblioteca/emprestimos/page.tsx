@@ -156,7 +156,7 @@ export default function EmprestimosPage() {
             {emprestimo.estado === 'pendente' && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button className="btn btn-secondary" onClick={() => atualizarEstado(emprestimo, 'aceite')}>{t('bibe.aceitar')}</button>
-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>{t('bibe.recusar')}</button>
+                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>{t('bibe.recusar')}</button>
               </div>
             )}
             {emprestimo.estado === 'aceite' && (
@@ -196,7 +196,7 @@ export default function EmprestimosPage() {
                     {t('bibe.confirmarRecebi')}
                   </button>
                 )}
-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>
+                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>
                   {t('bibe.cancelar')}
                 </button>
               </div>

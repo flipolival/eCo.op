@@ -160,7 +160,7 @@ export default function ComunidadesPage() {
                     {t('comu.novoCodigo')}
                   </button>
                 )}
-                <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => sair(c.id)}>
+                <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => sair(c.id)}>
                   {t('comu.sair')}
                 </button>
               </div>

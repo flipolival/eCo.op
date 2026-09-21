@@ -357,7 +357,7 @@ export default function EditarMaterialPage() {
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('rmp.aGuardar') : t('rmp.guardarAlteracoes')}
           </button>
-          <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={eliminar}>
+          <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={eliminar}>
             {t('rmp.eliminarPublicacao')}
           </button>
         </div>

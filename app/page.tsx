@@ -62,12 +62,8 @@ export default function HomePage() {
         <h1>{t('home.hero.titulo')}</h1>
         <p>{t('home.hero.texto')}</p>
         <div
-          className="cta-group"
+          className="cta-group botoes-centrais"
           style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            gap: '1rem',
             width: '100vw',
             marginLeft: 'calc(50% - 50vw)',
             marginRight: 'calc(50% - 50vw)',
@@ -76,20 +72,15 @@ export default function HomePage() {
           }}
         >
           {autenticado === false && (
-            <a
-              className="btn btn-primary"
-              href="/registo"
-              style={{ width: '100%', textAlign: 'center' }}
-            >
+            <a className="btn btn-primary" href="/registo">
               {t('home.hero.criarConta')}
             </a>
           )}
           {(autenticado === false || tipo === 'consumidor') && (
-            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'nowrap', width: '100%' }}>
+            <div className="botoes-centrais-linha">
               <a
                 className="btn btn-secondary"
                 href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}
-                style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}
               >
                 <span>
                   {t('home.hero.venderAquiLinha1')}
@@ -100,7 +91,7 @@ export default function HomePage() {
               <a
                 className="btn btn-secondary"
                 href={autenticado ? '/perfil/editar?tipo=negocio' : '/negocio/registo'}
-                style={{ color: 'var(--terra)', borderColor: 'var(--terra)', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}
+                style={{ color: 'var(--cor-logo)', borderColor: 'var(--cor-logo)' }}
               >
                 {t('home.hero.tenhoNegocio')}
               </a>

@@ -1,0 +1,600 @@
+diff --git a/app/admin/cooperativas/page.tsx b/app/admin/cooperativas/page.tsx
+index 63299ee..4737237 100644
+--- a/app/admin/cooperativas/page.tsx
++++ b/app/admin/cooperativas/page.tsx
+@@ -155,7 +155,7 @@ export default function AdminCooperativasPage() {
+                 <button
+                   type="button"
+                   className="btn btn-secondary"
+-                  style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }}
++                  style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
+                   onClick={() => processar(p.user_id, 'rejeitar')}
+                   disabled={aProcessar === p.user_id}
+                 >
+diff --git a/app/ajudadas/[id]/editar/page.tsx b/app/ajudadas/[id]/editar/page.tsx
+index 15e7a65..41d6964 100644
+--- a/app/ajudadas/[id]/editar/page.tsx
++++ b/app/ajudadas/[id]/editar/page.tsx
+@@ -208,7 +208,7 @@ export default function EditarProjetoJeiraPage() {
+           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
+             {aGuardar ? t('jeira.aGuardar') : t('jeira.guardarAlteracoes')}
+           </button>
+-          <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={eliminarProjeto}>
++          <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={eliminarProjeto}>
+             {t('jeira.eliminarProjeto')}
+           </button>
+         </div>
+@@ -256,7 +256,7 @@ export default function EditarProjetoJeiraPage() {
+                   <button type="button" className="btn btn-primary" onClick={() => responderCandidatura(c.id, 'aceite')}>
+                     {t('jeira.aceitar')}
+                   </button>
+-                  <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => responderCandidatura(c.id, 'recusado')}>
++                  <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => responderCandidatura(c.id, 'recusado')}>
+                     {t('jeira.recusar')}
+                   </button>
+                 </div>
+diff --git a/app/api/enviar-convite-calendario/route.ts b/app/api/enviar-convite-calendario/route.ts
+index 1bf306e..3860b63 100644
+--- a/app/api/enviar-convite-calendario/route.ts
++++ b/app/api/enviar-convite-calendario/route.ts
+@@ -36,7 +36,7 @@ export async function POST(request: Request) {
+       <p style="font-size: 0.85rem; color: #5a5346;">
+         Para outros calendários (Nextcloud, Outlook, Apple Calendar, etc.), abre o ficheiro .ics em anexo.
+       </p>
+-      ${link ? `<p><a href="${link}" style="color: #b5652a;">Ver na eCo.op</a></p>` : ''}
++      ${link ? `<p><a href="${link}" style="color: #614051;">Ver na eCo.op</a></p>` : ''}
+     </div>
+   `
+ 
+diff --git a/app/api/enviar-email-notificacao/route.ts b/app/api/enviar-email-notificacao/route.ts
+index 8458c0d..e379202 100644
+--- a/app/api/enviar-email-notificacao/route.ts
++++ b/app/api/enviar-email-notificacao/route.ts
+@@ -40,7 +40,7 @@ export async function POST(request: Request) {
+     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
+       <h2 style="color: #2f3d24;">${escaparHtml(titulo)}</h2>
+       ${mensagem ? `<p>${escaparHtml(mensagem)}</p>` : ''}
+-      <p><a href="${linkCompleto}" style="background: #b5652a; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Ver na eCo.op</a></p>
++      <p><a href="${linkCompleto}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Ver na eCo.op</a></p>
+       <p style="font-size: 0.8rem; color: #5a5346; margin-top: 2rem;">
+         Estás a receber isto porque ativaste notificações por email nas preferências da tua conta eCo.op.
+         Podes desativar em qualquer momento em Perfil → Preferências de notificações.
+diff --git a/app/api/notificar-admin-cooperativa/route.ts b/app/api/notificar-admin-cooperativa/route.ts
+index 6b02ab5..310db30 100644
+--- a/app/api/notificar-admin-cooperativa/route.ts
++++ b/app/api/notificar-admin-cooperativa/route.ts
+@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
+     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
+       <h2 style="color: #2f3d24;">Novo pedido de cooperativa</h2>
+       <p><strong>${escaparHtml(nomePessoa || 'Alguém')}</strong> registou-se a indicar que pertence a <strong>${escaparHtml(cooperativaNome)}</strong>.</p>
+-      <p><a href="${siteUrl}/admin/cooperativas" style="background: #b5652a; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Rever pedidos</a></p>
++      <p><a href="${siteUrl}/admin/cooperativas" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Rever pedidos</a></p>
+     </div>
+   `
+ 
+diff --git a/app/banco-boletos/trocas/page.tsx b/app/banco-boletos/trocas/page.tsx
+index a105b19..6bf17cb 100644
+--- a/app/banco-boletos/trocas/page.tsx
++++ b/app/banco-boletos/trocas/page.tsx
+@@ -134,7 +134,7 @@ export default function TrocasBoletosPage() {
+             {troca.estado === 'pendente' && (
+               <div style={{ display: 'flex', gap: '0.5rem' }}>
+                 <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>Aceitar</button>
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>Recusar</button>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>Recusar</button>
+               </div>
+             )}
+             {troca.estado === 'aceite' && (
+@@ -170,7 +170,7 @@ export default function TrocasBoletosPage() {
+                     Confirmar que recebi o serviço
+                   </button>
+                 )}
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
+                   Cancelar
+                 </button>
+               </div>
+diff --git a/app/banco-servicos/[id]/editar/page.tsx b/app/banco-servicos/[id]/editar/page.tsx
+index 32eeec8..8c07c33 100644
+--- a/app/banco-servicos/[id]/editar/page.tsx
++++ b/app/banco-servicos/[id]/editar/page.tsx
+@@ -298,7 +298,7 @@ export default function EditarServicoPage() {
+           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
+             {aGuardar ? t('bse.aGuardar') : t('bse.guardarAlteracoes')}
+           </button>
+-          <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={eliminarServico}>
++          <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={eliminarServico}>
+             {t('bse.eliminarServico')}
+           </button>
+         </div>
+diff --git a/app/banco-servicos/painel/page.tsx b/app/banco-servicos/painel/page.tsx
+index e420324..bea99ff 100644
+--- a/app/banco-servicos/painel/page.tsx
++++ b/app/banco-servicos/painel/page.tsx
+@@ -140,7 +140,7 @@ export default function PainelBancoServicosPage() {
+             {troca.estado === 'pendente' && (
+               <div style={{ display: 'flex', gap: '0.5rem' }}>
+                 <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>{t('bst.aceitar')}</button>
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('bst.recusar')}</button>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('bst.recusar')}</button>
+               </div>
+             )}
+             {troca.estado === 'aceite' && (
+@@ -176,7 +176,7 @@ export default function PainelBancoServicosPage() {
+                     {t('bst.confirmarRecebi')}
+                   </button>
+                 )}
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
+                   {t('bst.cancelar')}
+                 </button>
+               </div>
+diff --git a/app/banco-servicos/trocas/page.tsx b/app/banco-servicos/trocas/page.tsx
+index 96e9427..6a11589 100644
+--- a/app/banco-servicos/trocas/page.tsx
++++ b/app/banco-servicos/trocas/page.tsx
+@@ -137,7 +137,7 @@ export default function TrocasBoletosPage() {
+             {troca.estado === 'pendente' && (
+               <div style={{ display: 'flex', gap: '0.5rem' }}>
+                 <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>{t('bst.aceitar')}</button>
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('bst.recusar')}</button>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('bst.recusar')}</button>
+               </div>
+             )}
+             {troca.estado === 'aceite' && (
+@@ -173,7 +173,7 @@ export default function TrocasBoletosPage() {
+                     {t('bst.confirmarRecebi')}
+                   </button>
+                 )}
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
+                   {t('bst.cancelar')}
+                 </button>
+               </div>
+diff --git a/app/biblioteca/[id]/editar/page.tsx b/app/biblioteca/[id]/editar/page.tsx
+index 74097ad..1ec4b47 100644
+--- a/app/biblioteca/[id]/editar/page.tsx
++++ b/app/biblioteca/[id]/editar/page.tsx
+@@ -216,7 +216,7 @@ export default function EditarItemPage() {
+           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
+             {aGuardar ? t('bibe2.aGuardar') : t('bibe2.guardarAlteracoes')}
+           </button>
+-          <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={eliminarItem}>
++          <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={eliminarItem}>
+             {t('bibe2.eliminarItem')}
+           </button>
+         </div>
+diff --git a/app/biblioteca/emprestimos/page.tsx b/app/biblioteca/emprestimos/page.tsx
+index 727bd8c..26d7fec 100644
+--- a/app/biblioteca/emprestimos/page.tsx
++++ b/app/biblioteca/emprestimos/page.tsx
+@@ -156,7 +156,7 @@ export default function EmprestimosPage() {
+             {emprestimo.estado === 'pendente' && (
+               <div style={{ display: 'flex', gap: '0.5rem' }}>
+                 <button className="btn btn-secondary" onClick={() => atualizarEstado(emprestimo, 'aceite')}>{t('bibe.aceitar')}</button>
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>{t('bibe.recusar')}</button>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>{t('bibe.recusar')}</button>
+               </div>
+             )}
+             {emprestimo.estado === 'aceite' && (
+@@ -196,7 +196,7 @@ export default function EmprestimosPage() {
+                     {t('bibe.confirmarRecebi')}
+                   </button>
+                 )}
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>
+                   {t('bibe.cancelar')}
+                 </button>
+               </div>
+diff --git a/app/biblioteca/painel/page.tsx b/app/biblioteca/painel/page.tsx
+index 373e475..0843341 100644
+--- a/app/biblioteca/painel/page.tsx
++++ b/app/biblioteca/painel/page.tsx
+@@ -161,7 +161,7 @@ export default function PainelBibliotecaPage() {
+             {emprestimo.estado === 'pendente' && (
+               <div style={{ display: 'flex', gap: '0.5rem' }}>
+                 <button className="btn btn-secondary" onClick={() => atualizarEstado(emprestimo, 'aceite')}>{t('bibe.aceitar')}</button>
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>{t('bibe.recusar')}</button>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>{t('bibe.recusar')}</button>
+               </div>
+             )}
+             {emprestimo.estado === 'aceite' && (
+@@ -201,7 +201,7 @@ export default function PainelBibliotecaPage() {
+                     {t('bibe.confirmarRecebi')}
+                   </button>
+                 )}
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(emprestimo, 'cancelada')}>
+                   {t('bibe.cancelar')}
+                 </button>
+               </div>
+diff --git a/app/cadeia-circular/[id]/editar/page.tsx b/app/cadeia-circular/[id]/editar/page.tsx
+index fbbbfee..72d65b5 100644
+--- a/app/cadeia-circular/[id]/editar/page.tsx
++++ b/app/cadeia-circular/[id]/editar/page.tsx
+@@ -357,7 +357,7 @@ export default function EditarMaterialPage() {
+           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
+             {aGuardar ? t('rmp.aGuardar') : t('rmp.guardarAlteracoes')}
+           </button>
+-          <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={eliminar}>
++          <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={eliminar}>
+             {t('rmp.eliminarPublicacao')}
+           </button>
+         </div>
+diff --git a/app/cadeia-circular/mapa/page.tsx b/app/cadeia-circular/mapa/page.tsx
+index 0859a38..8d31fc9 100644
+--- a/app/cadeia-circular/mapa/page.tsx
++++ b/app/cadeia-circular/mapa/page.tsx
+@@ -37,7 +37,7 @@ const NOMES_ETAPA: Record<string, string> = {
+ const CORES_ETAPA: Record<string, string> = {
+   materia_prima: '#8a6d3b',
+   transformacao: '#6b7a3d',
+-  reutilizacao: '#c1633b',
++  reutilizacao: '#614051',
+ }
+ 
+ // Centro aproximado de um polígono (média simples dos vértices) — usado
+diff --git a/app/cadeia-circular/painel/page.tsx b/app/cadeia-circular/painel/page.tsx
+index 9cdfe96..23c5265 100644
+--- a/app/cadeia-circular/painel/page.tsx
++++ b/app/cadeia-circular/painel/page.tsx
+@@ -147,7 +147,7 @@ export default function PainelCadeiaCircularPage() {
+             {troca.estado === 'pendente' && (
+               <div style={{ display: 'flex', gap: '0.5rem' }}>
+                 <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>{t('rmt.aceitar')}</button>
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('rmt.recusar')}</button>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('rmt.recusar')}</button>
+               </div>
+             )}
+             {troca.estado === 'aceite' && (
+@@ -185,7 +185,7 @@ export default function PainelCadeiaCircularPage() {
+                     {t('rmt.confirmarRecebi')}
+                   </button>
+                 )}
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
+                   {t('rmt.cancelar')}
+                 </button>
+               </div>
+diff --git a/app/cadeia-circular/trocas/page.tsx b/app/cadeia-circular/trocas/page.tsx
+index d5968b7..4713509 100644
+--- a/app/cadeia-circular/trocas/page.tsx
++++ b/app/cadeia-circular/trocas/page.tsx
+@@ -148,7 +148,7 @@ export default function TrocasCadeiaCircularPage() {
+             {troca.estado === 'pendente' && (
+               <div style={{ display: 'flex', gap: '0.5rem' }}>
+                 <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>{t('rmt.aceitar')}</button>
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('rmt.recusar')}</button>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('rmt.recusar')}</button>
+               </div>
+             )}
+             {troca.estado === 'aceite' && (
+@@ -186,7 +186,7 @@ export default function TrocasCadeiaCircularPage() {
+                     {t('rmt.confirmarRecebi')}
+                   </button>
+                 )}
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
+                   {t('rmt.cancelar')}
+                 </button>
+               </div>
+diff --git a/app/comunidades/page.tsx b/app/comunidades/page.tsx
+index 539c9e2..8ed09d1 100644
+--- a/app/comunidades/page.tsx
++++ b/app/comunidades/page.tsx
+@@ -160,7 +160,7 @@ export default function ComunidadesPage() {
+                     {t('comu.novoCodigo')}
+                   </button>
+                 )}
+-                <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => sair(c.id)}>
++                <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => sair(c.id)}>
+                   {t('comu.sair')}
+                 </button>
+               </div>
+diff --git a/app/forum/[id]/page.tsx b/app/forum/[id]/page.tsx
+index bb644aa..070bc6f 100644
+--- a/app/forum/[id]/page.tsx
++++ b/app/forum/[id]/page.tsx
+@@ -267,7 +267,7 @@ export default function TopicoPage() {
+           {souAutorDoTopico && (
+             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+               <button className="btn btn-secondary" onClick={() => setAEditarTopico(true)}>{t('forum.editarTopico')}</button>
+-              <button className="btn btn-secondary" style={{ borderColor: 'var(--cor-logo)', color: '#c1633b' }} onClick={handleEliminarTopico}>
++              <button className="btn btn-secondary" style={{ borderColor: 'var(--cor-logo)', color: '#614051' }} onClick={handleEliminarTopico}>
+                 {t('forum.eliminarTopico')}
+               </button>
+             </div>
+@@ -317,7 +317,7 @@ export default function TopicoPage() {
+                       </button>
+                       <button
+                         className="btn btn-secondary"
+-                        style={{ borderColor: 'var(--cor-logo)', color: '#c1633b' }}
++                        style={{ borderColor: 'var(--cor-logo)', color: '#614051' }}
+                         onClick={() => handleEliminarResposta(resposta.id)}
+                       >
+                         {t('forum.eliminar')}
+diff --git a/app/globals.css b/app/globals.css
+index d89c70b..9530d9c 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -1,7 +1,7 @@
+ :root {
+   --verde-oliva: #6b7a3d;
+   --verde-escuro: #2b3018;
+-  --terra: #c1633b;
++  --terra: #614051;
+   --cor-logo: #614051; /* eggplant do logo */
+   --terra-suave: rgba(107, 122, 61, 0.16);
+   --vermelho-terra: rgba(193, 99, 59, 0.16);
+@@ -242,6 +242,42 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
+ 
+ .cta-group { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+ 
++/* Botões centrais (chamadas para ação principais, ex.: "Criar conta" /
++   "Já tenho um negócio"): têm sempre a mesma largura e a mesma altura
++   entre si. Sozinho, o botão fica centrado. A dois, ficam lado a lado,
++   com o mesmo tamanho, centrados na página. A três, o terceiro fica
++   numa linha acima dos outros dois, centrado, com o mesmo tamanho dos
++   restantes. */
++.botoes-centrais {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  gap: 1rem;
++  width: 100%;
++}
++.botoes-centrais-linha {
++  display: flex;
++  gap: 1rem;
++  width: 100%;
++  max-width: 480px;
++  margin: 0 auto;
++  justify-content: center;
++}
++.botoes-centrais .btn,
++.botoes-centrais-linha .btn {
++  flex: 1 1 0;
++  height: 3.75rem;
++  min-width: 0;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  text-align: center;
++}
++.botoes-centrais > .btn {
++  width: 100%;
++  max-width: 320px;
++}
++
+ .pesquisa-geral {
+   text-align: center;
+   width: 100vw;
+diff --git a/app/minhas-encomendas/page.tsx b/app/minhas-encomendas/page.tsx
+index d247818..d927d70 100644
+--- a/app/minhas-encomendas/page.tsx
++++ b/app/minhas-encomendas/page.tsx
+@@ -169,7 +169,7 @@ export default function MinhasEncomendasPage() {
+                   background:
+                     encomenda.estado === 'concluida' ? '#6b7a3d' :
+                     encomenda.estado === 'entregue' ? '#8a8a4a' :
+-                    encomenda.estado === 'cancelada' ? '#c1633b' :
++                    encomenda.estado === 'cancelada' ? '#614051' :
+                     encomenda.estado === 'confirmada' ? '#333a1f' : undefined,
+                   color: encomenda.estado !== 'pendente' ? 'white' : undefined,
+                 }}
+@@ -178,7 +178,7 @@ export default function MinhasEncomendasPage() {
+               </span>
+             </div>
+             {(encomenda.estado === 'pendente' || encomenda.estado === 'confirmada') && (
+-              <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => cancelar(encomenda)}>
++              <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => cancelar(encomenda)}>
+                 {t('enc.cancelarEncomenda')}
+               </button>
+             )}
+@@ -215,7 +215,7 @@ export default function MinhasEncomendasPage() {
+                   <button type="button" className="btn btn-secondary" onClick={() => alternarAtivoArtigo(artigo)}>
+                     {artigo.ativo ? t('segmao.marcarVendido') : t('segmao.reativar')}
+                   </button>
+-                  <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => eliminarArtigo(artigo.id)}>
++                  <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => eliminarArtigo(artigo.id)}>
+                     {t('segmao.eliminar')}
+                   </button>
+                 </div>
+diff --git a/app/page.tsx b/app/page.tsx
+index 7ce3d04..a86ec1a 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -62,12 +62,8 @@ export default function HomePage() {
+         <h1>{t('home.hero.titulo')}</h1>
+         <p>{t('home.hero.texto')}</p>
+         <div
+-          className="cta-group"
++          className="cta-group botoes-centrais"
+           style={{
+-            display: 'flex',
+-            flexDirection: 'column',
+-            alignItems: 'flex-start',
+-            gap: '1rem',
+             width: '100vw',
+             marginLeft: 'calc(50% - 50vw)',
+             marginRight: 'calc(50% - 50vw)',
+@@ -76,20 +72,15 @@ export default function HomePage() {
+           }}
+         >
+           {autenticado === false && (
+-            <a
+-              className="btn btn-primary"
+-              href="/registo"
+-              style={{ width: '100%', textAlign: 'center' }}
+-            >
++            <a className="btn btn-primary" href="/registo">
+               {t('home.hero.criarConta')}
+             </a>
+           )}
+           {(autenticado === false || tipo === 'consumidor') && (
+-            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'nowrap', width: '100%' }}>
++            <div className="botoes-centrais-linha">
+               <a
+                 className="btn btn-secondary"
+                 href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}
+-                style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}
+               >
+                 <span>
+                   {t('home.hero.venderAquiLinha1')}
+@@ -100,7 +91,7 @@ export default function HomePage() {
+               <a
+                 className="btn btn-secondary"
+                 href={autenticado ? '/perfil/editar?tipo=negocio' : '/negocio/registo'}
+-                style={{ color: 'var(--terra)', borderColor: 'var(--terra)', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}
++                style={{ color: 'var(--cor-logo)', borderColor: 'var(--cor-logo)' }}
+               >
+                 {t('home.hero.tenhoNegocio')}
+               </a>
+diff --git a/app/perfil/comentarios/page.tsx b/app/perfil/comentarios/page.tsx
+index a17d01e..13f3aa2 100644
+--- a/app/perfil/comentarios/page.tsx
++++ b/app/perfil/comentarios/page.tsx
+@@ -237,7 +237,7 @@ export default function ComentariosPage() {
+                         <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={() => iniciarEdicao(c.id, c.comentario)}>
+                           {t('com.editar')}
+                         </button>
+-                        <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => eliminarClientes(c.id)}>
++                        <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => eliminarClientes(c.id)}>
+                           {t('com.eliminar')}
+                         </button>
+                       </div>
+@@ -280,7 +280,7 @@ export default function ComentariosPage() {
+                       <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={() => iniciarEdicao(c.id, c.comentario)}>
+                         {t('com.editar')}
+                       </button>
+-                      <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => eliminarProdutores(c.id)}>
++                      <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => eliminarProdutores(c.id)}>
+                         {t('com.eliminar')}
+                       </button>
+                     </div>
+diff --git a/app/perfil/editar/page.tsx b/app/perfil/editar/page.tsx
+index 62e8f9a..8b9dde2 100644
+--- a/app/perfil/editar/page.tsx
++++ b/app/perfil/editar/page.tsx
+@@ -521,7 +521,7 @@ function EditarPerfilConteudo() {
+         <p>{t('edp.eliminarContaAviso')}</p>
+         <button
+           className="btn btn-secondary"
+-          style={{ borderColor: 'var(--cor-logo)', color: '#c1633b' }}
++          style={{ borderColor: 'var(--cor-logo)', color: '#614051' }}
+           onClick={handleEliminarConta}
+           disabled={aEliminar}
+         >
+diff --git a/app/produtor/encomendas/page.tsx b/app/produtor/encomendas/page.tsx
+index c5aef2f..4f01032 100644
+--- a/app/produtor/encomendas/page.tsx
++++ b/app/produtor/encomendas/page.tsx
+@@ -223,7 +223,7 @@ export default function EncomendasProdutorPage() {
+                   background:
+                     encomenda.estado === 'concluida' ? '#6b7a3d' :
+                     encomenda.estado === 'entregue' ? '#8a8a4a' :
+-                    encomenda.estado === 'cancelada' ? '#c1633b' :
++                    encomenda.estado === 'cancelada' ? '#614051' :
+                     encomenda.estado === 'confirmada' ? '#333a1f' : undefined,
+                   color: encomenda.estado !== 'pendente' ? 'white' : undefined,
+                 }}
+@@ -243,7 +243,7 @@ export default function EncomendasProdutorPage() {
+                     {t('encp.marcarEntregue')}
+                   </button>
+                 )}
+-                <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(encomenda, 'cancelada')}>
++                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(encomenda, 'cancelada')}>
+                   {t('encp.cancelar')}
+                 </button>
+               </div>
+diff --git a/components/AvaliacoesProdutor.tsx b/components/AvaliacoesProdutor.tsx
+index a3ef48a..1daa219 100644
+--- a/components/AvaliacoesProdutor.tsx
++++ b/components/AvaliacoesProdutor.tsx
+@@ -190,7 +190,7 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
+                 <button className="btn btn-secondary" onClick={iniciarEdicao}>{t('avp.editar')}</button>
+                 <button
+                   className="btn btn-secondary"
+-                  style={{ borderColor: 'var(--cor-logo)', color: '#c1633b' }}
++                  style={{ borderColor: 'var(--cor-logo)', color: '#614051' }}
+                   onClick={eliminarComentario}
+                 >
+                   {t('avp.eliminar')}
+diff --git a/components/ComentarioCliente.tsx b/components/ComentarioCliente.tsx
+index 504554b..4bf8955 100644
+--- a/components/ComentarioCliente.tsx
++++ b/components/ComentarioCliente.tsx
+@@ -139,7 +139,7 @@ export default function ComentarioCliente({
+           </button>
+           <button
+             className="btn btn-secondary"
+-            style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#c1633b', borderColor: 'var(--cor-logo)' }}
++            style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#614051', borderColor: 'var(--cor-logo)' }}
+             onClick={eliminar}
+           >
+             {t('comc.eliminar')}
+diff --git a/components/DesenharRegiaoMapa.tsx b/components/DesenharRegiaoMapa.tsx
+index 2fb92cc..3226871 100644
+--- a/components/DesenharRegiaoMapa.tsx
++++ b/components/DesenharRegiaoMapa.tsx
+@@ -189,8 +189,8 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
+         } else {
+           candidatoMarkerRef.current = L.circleMarker([resultado.lat, resultado.lon], {
+             radius: 9,
+-            color: '#c1633b',
+-            fillColor: '#c1633b',
++            color: '#614051',
++            fillColor: '#614051',
+             fillOpacity: 0.5,
+             dashArray: '4 4',
+           }).addTo(mapaInstancia.current)
+diff --git a/components/GerirComentariosClientes.tsx b/components/GerirComentariosClientes.tsx
+index e94b745..2d80e02 100644
+--- a/components/GerirComentariosClientes.tsx
++++ b/components/GerirComentariosClientes.tsx
+@@ -116,7 +116,7 @@ export default function GerirComentariosClientes({ produtorId }: { produtorId: s
+                     </button>
+                     <button
+                       className="btn btn-secondary"
+-                      style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#c1633b', borderColor: 'var(--cor-logo)' }}
++                      style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', color: '#614051', borderColor: 'var(--cor-logo)' }}
+                       onClick={() => eliminar(c.id)}
+                     >
+                       Eliminar
+diff --git a/components/SelecionarPontoMapa.tsx b/components/SelecionarPontoMapa.tsx
+index 689354a..d004a50 100644
+--- a/components/SelecionarPontoMapa.tsx
++++ b/components/SelecionarPontoMapa.tsx
+@@ -170,8 +170,8 @@ export default function SelecionarPontoMapa({ valorInicial, onChange, localidade
+         } else {
+           candidatoMarkerRef.current = L.circleMarker([resultado.lat, resultado.lon], {
+             radius: 9,
+-            color: '#c1633b',
+-            fillColor: '#c1633b',
++            color: '#614051',
++            fillColor: '#614051',
+             fillOpacity: 0.5,
+             dashArray: '4 4',
+           }).addTo(mapaInstancia.current)
+diff --git a/components/SinoNotificacoes.tsx b/components/SinoNotificacoes.tsx
+index 16e6370..e953331 100644
+--- a/components/SinoNotificacoes.tsx
++++ b/components/SinoNotificacoes.tsx
+@@ -117,7 +117,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
+           {naoLidas > 0 && (
+             <span
+               style={{
+-                background: '#c1633b',
++                background: '#614051',
+                 color: 'white',
+                 borderRadius: '999px',
+                 fontSize: '0.7rem',
+@@ -149,7 +149,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
+                 position: 'absolute',
+                 top: 0,
+                 right: 0,
+-                background: '#c1633b',
++                background: '#614051',
+                 color: 'white',
+                 borderRadius: '999px',
+                 fontSize: '0.65rem',

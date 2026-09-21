@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#333a1f',
+  themeColor: '#2b3018',
   width: 'device-width',
   initialScale: 1,
 }
@@ -52,12 +52,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LocaleProvider>
           <RegistoServiceWorker />
           <header className="site-header">
-            <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', alignSelf: 'center' }}>
-              <img src="/logo.png" alt="Logo eCo.op" style={{ height: '2.6rem', width: 'auto' }} />
-              <span style={{ lineHeight: 1.15, textAlign: 'left' }}>
-                <span style={{ display: 'block', fontSize: '1.15rem', fontWeight: 700 }}>eCo.op</span>
-                <span style={{ display: 'block', fontSize: '0.8rem' }}>Economia Cooperativa</span>
-              </span>
+            <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
+              <img src="/logo.png" alt="Logo eCo.op" style={{ height: '3.6rem', width: 'auto' }} />
             </a>
             <NavMenu />
           </header>

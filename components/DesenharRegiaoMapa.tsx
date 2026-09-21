@@ -82,7 +82,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
         maxZoom: 18,
       }).addTo(mapa)
 
-      poligonoLayer.current = L.polygon([], { color: '#3f7d3f', fillOpacity: 0.25 }).addTo(mapa)
+      poligonoLayer.current = L.polygon([], { color: '#2b3018', fillOpacity: 0.25 }).addTo(mapa)
       marcadoresLayer.current = L.layerGroup().addTo(mapa)
 
       mapa.on('click', (e: any) => {
@@ -113,7 +113,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
 
       marcadoresLayer.current.clearLayers()
       pontosRef.current.forEach((p) => {
-        L.circleMarker([p.lat, p.lng], { radius: 5, color: '#2d5f2d', fillOpacity: 1 }).addTo(
+        L.circleMarker([p.lat, p.lng], { radius: 5, color: '#2b3018', fillOpacity: 1 }).addTo(
           marcadoresLayer.current
         )
       })
@@ -147,7 +147,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
     poligonoLayer.current.setLatLngs(pontosRef.current.map((p) => [p.lat, p.lng]))
     marcadoresLayer.current.clearLayers()
     pontosRef.current.forEach((p) => {
-      L.circleMarker([p.lat, p.lng], { radius: 5, color: '#2d5f2d', fillOpacity: 1 }).addTo(
+      L.circleMarker([p.lat, p.lng], { radius: 5, color: '#2b3018', fillOpacity: 1 }).addTo(
         marcadoresLayer.current
       )
     })
@@ -209,7 +209,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
     if (!candidato) return
     const L = (window as any).L
     if (candidatoMarkerRef.current) {
-      candidatoMarkerRef.current.setStyle({ color: '#2d5f2d', fillColor: '#2d5f2d', fillOpacity: 0.9, dashArray: undefined })
+      candidatoMarkerRef.current.setStyle({ color: '#2b3018', fillColor: '#2b3018', fillOpacity: 0.9, dashArray: undefined })
     }
     if (L && mapaInstancia.current) {
       mapaInstancia.current.setView([candidato.lat, candidato.lon], 13)
@@ -250,7 +250,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
           fillOpacity: 0.9,
         }).addTo(mapaInstancia.current)
       }
-      candidatoMarkerRef.current.setStyle({ color: '#2d5f2d', fillColor: '#2d5f2d', fillOpacity: 0.9, dashArray: undefined })
+      candidatoMarkerRef.current.setStyle({ color: '#2b3018', fillColor: '#2b3018', fillOpacity: 0.9, dashArray: undefined })
     }
 
     setCandidato(null)

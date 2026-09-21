@@ -18,7 +18,7 @@ export default function DiagramaEconomiaComunitaria({ contagem, comunidadeId }: 
     const opacidade = (0.12 + intensidade * 0.88).toFixed(2)
     const inicio = (i * anguloPorSegmento).toFixed(2)
     const fim = ((i + 1) * anguloPorSegmento).toFixed(2)
-    return `rgba(107, 122, 61, ${opacidade}) ${inicio}deg ${fim}deg`
+    return `rgba(43, 48, 24, ${opacidade}) ${inicio}deg ${fim}deg`
   })
 
   return (

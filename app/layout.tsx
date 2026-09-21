@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#2b3018',
+  themeColor: '#4d5f4f',
   width: 'device-width',
   initialScale: 1,
 }
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <RegistoServiceWorker />
           <header className="site-header">
             <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
-              <img src="/logo.png" alt="Logo eCo.op" style={{ height: '3.6rem', width: 'auto' }} />
+              <img src="/logo.png" alt="Logo eCo.op" style={{ height: '4.8rem', width: 'auto' }} />
             </a>
             <NavMenu />
           </header>

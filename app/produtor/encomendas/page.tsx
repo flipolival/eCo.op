@@ -221,10 +221,10 @@ export default function EncomendasProdutorPage() {
                 style={{
                   height: 'fit-content',
                   background:
-                    encomenda.estado === 'concluida' ? '#5a5e4b' :
-                    encomenda.estado === 'entregue' ? '#808374' :
+                    encomenda.estado === 'concluida' ? '#748276' :
+                    encomenda.estado === 'entregue' ? '#949f95' :
                     encomenda.estado === 'cancelada' ? '#614051' :
-                    encomenda.estado === 'confirmada' ? '#2b3018' : undefined,
+                    encomenda.estado === 'confirmada' ? '#4d5f4f' : undefined,
                   color: encomenda.estado !== 'pendente' ? 'white' : undefined,
                 }}
               >

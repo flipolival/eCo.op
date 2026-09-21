@@ -25,11 +25,11 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'eCo.op — Uma economia ao serviço da comunidade.',
-  description: 'Uma economia ao serviço da comunidade.',
+  title: 'eCo.op — produtos locais, pela mão de quem produz',
+  description: 'Plataforma que liga produtores e consumidores da região.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/logo.svg',
+    icon: '/icons/icon-192.png',
     apple: '/icons/icon-192.png',
   },
   appleWebApp: {
@@ -52,11 +52,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LocaleProvider>
           <RegistoServiceWorker />
           <header className="site-header">
-            <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', alignSelf: 'center' }}>
-              <img src="/logo.svg" alt="Logo eCo.op" style={{ height: '2.6rem', width: 'auto' }} />
-              <span style={{ lineHeight: 1.15, textAlign: 'left' }}>
-                <span style={{ display: 'block', fontSize: '1.15rem', fontWeight: 700 }}>eCo.op</span>
-                <span style={{ display: 'block', fontSize: '0.8rem' }}>Economia Cooperativa</span>
+            <a href="/" className="logo" aria-label="eCo.op — Economia Cooperativa" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', alignSelf: 'center' }}>
+              <img src="/logo.png" alt="eCo.op" style={{ height: '4.5rem', width: 'auto' }} />
+              <span style={{ lineHeight: 1.15 }}>
+                <span style={{ display: 'block', fontSize: '0.95rem' }}>Economia Cooperativa</span>
               </span>
             </a>
             <NavMenu />

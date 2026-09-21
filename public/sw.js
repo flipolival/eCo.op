@@ -3,12 +3,12 @@
 // da app, para a app abrir mais depressa e sobreviver a perdas de rede
 // muito curtas. Os dados em si vêm sempre da rede.
 
-const CACHE_NAME = 'ecoop-shell-v1'
+const CACHE_NAME = 'ecoop-shell-v3'
 
 const FICHEIROS_PARA_CACHE = [
   '/',
   '/manifest.json',
-  '/logo.svg',
+  '/logo.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
 ]

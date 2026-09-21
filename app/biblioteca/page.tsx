@@ -279,7 +279,7 @@ export default function BibliotecaPage() {
           <a
             href="/biblioteca/pedidos"
             className="btn btn-secondary"
-            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+            style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
           >
             {t('qp.pedidos')}
           </a>
@@ -424,7 +424,7 @@ export default function BibliotecaPage() {
                   {!mostrarPedido ? (
                     <button
                       className="btn btn-secondary"
-                      style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+                      style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
                       onClick={() => setMostrarPedido(true)}
                     >
                       {t('qp.pedirIstoComunidade')}

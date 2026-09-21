@@ -316,7 +316,7 @@ export default function BancoServicosPage() {
           <a
             href="/banco-servicos/pedidos"
             className="btn btn-secondary"
-            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+            style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
           >
             {t('qp.pedidos')}
           </a>
@@ -496,7 +496,7 @@ export default function BancoServicosPage() {
                   {!mostrarPedido ? (
                     <button
                       className="btn btn-secondary"
-                      style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+                      style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
                       onClick={() => setMostrarPedido(true)}
                     >
                       {t('qp.pedirIstoComunidade')}

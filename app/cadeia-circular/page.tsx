@@ -295,7 +295,7 @@ export default function CadeiaCircularPage() {
           <a
             href="/cadeia-circular/pedidos"
             className="btn btn-secondary"
-            style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+            style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
           >
             {t('qp.pedidos')}
           </a>
@@ -538,7 +538,7 @@ export default function CadeiaCircularPage() {
                   {!mostrarPedido ? (
                     <button
                       className="btn btn-secondary"
-                      style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+                      style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
                       onClick={() => setMostrarPedido(true)}
                     >
                       {t('qp.pedirIstoComunidade')}

@@ -178,7 +178,7 @@ export default function MinhasEncomendasPage() {
               </span>
             </div>
             {(encomenda.estado === 'pendente' || encomenda.estado === 'confirmada') && (
-              <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: '#c1633b' }} onClick={() => cancelar(encomenda)}>
+              <button className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => cancelar(encomenda)}>
                 {t('enc.cancelarEncomenda')}
               </button>
             )}
@@ -215,7 +215,7 @@ export default function MinhasEncomendasPage() {
                   <button type="button" className="btn btn-secondary" onClick={() => alternarAtivoArtigo(artigo)}>
                     {artigo.ativo ? t('segmao.marcarVendido') : t('segmao.reativar')}
                   </button>
-                  <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: '#c1633b' }} onClick={() => eliminarArtigo(artigo.id)}>
+                  <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => eliminarArtigo(artigo.id)}>
                     {t('segmao.eliminar')}
                   </button>
                 </div>

@@ -208,7 +208,7 @@ export default function EditarProjetoJeiraPage() {
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('jeira.aGuardar') : t('jeira.guardarAlteracoes')}
           </button>
-          <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: '#c1633b' }} onClick={eliminarProjeto}>
+          <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={eliminarProjeto}>
             {t('jeira.eliminarProjeto')}
           </button>
         </div>
@@ -256,7 +256,7 @@ export default function EditarProjetoJeiraPage() {
                   <button type="button" className="btn btn-primary" onClick={() => responderCandidatura(c.id, 'aceite')}>
                     {t('jeira.aceitar')}
                   </button>
-                  <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: '#c1633b' }} onClick={() => responderCandidatura(c.id, 'recusado')}>
+                  <button type="button" className="btn btn-secondary" style={{ color: '#c1633b', borderColor: 'var(--cor-logo)' }} onClick={() => responderCandidatura(c.id, 'recusado')}>
                     {t('jeira.recusar')}
                   </button>
                 </div>

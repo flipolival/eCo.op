@@ -253,19 +253,17 @@ export default async function ProdutosPage({
       </div>
       <p><T k="produtos.subtitulo" /></p>
 
-      <div className="form-row">
-        <div className="produtos-botoes-topo" style={{ gridColumn: 'span 2', marginLeft: 0 }}>
-          <BotaoAdicionarProduto />
-          <div className="produtos-botoes-secundarios">
-            <a
-              href="/produtos/pedidos"
-              className="btn btn-secondary"
-              style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
-            >
-              <T k="qp.pedidos" />
-            </a>
-            <BotaoMeuPainel />
-          </div>
+      <div className="produtos-botoes-topo">
+        <BotaoAdicionarProduto />
+        <div className="produtos-botoes-secundarios">
+          <a
+            href="/produtos/pedidos"
+            className="btn btn-secondary"
+            style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
+          >
+            <T k="qp.pedidos" />
+          </a>
+          <BotaoMeuPainel />
         </div>
       </div>
 

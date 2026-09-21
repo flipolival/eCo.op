@@ -142,7 +142,7 @@ export default function FiltroRegiaoProdutos({
 
   return (
     <div>
-      <div className="form-row" style={{ margin: '1rem 0' }}>
+      <div className="botoes-linha-centrada">
         {!aCarregarPerfil && minhaRegiao && !regiaoAtiva && (
           <button type="button" className="btn btn-primary" onClick={usarMinhaRegiao} disabled={aFiltrar}>
             {aFiltrar ? 'A aplicar filtro...' : 'Ver apenas na minha região'}
@@ -171,7 +171,7 @@ export default function FiltroRegiaoProdutos({
       {mapaAberto && (
         <div style={{ marginBottom: '1rem' }}>
           <DesenharRegiaoMapa valorInicial={pontos} onChange={setPontos} />
-          <div className="form-row" style={{ marginTop: '0.5rem' }}>
+          <div className="botoes-linha-centrada" style={{ margin: '0.5rem auto 0' }}>
             <button type="button" className="btn btn-primary" onClick={() => aplicarFiltroRegiao()} disabled={aFiltrar}>
               {aFiltrar ? 'A aplicar filtro...' : 'Aplicar filtro de região'}
             </button>

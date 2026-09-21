@@ -1,0 +1,270 @@
+diff --git a/app/api/enviar-convite-calendario/route.ts b/app/api/enviar-convite-calendario/route.ts
+index 3860b63..53e5081 100644
+--- a/app/api/enviar-convite-calendario/route.ts
++++ b/app/api/enviar-convite-calendario/route.ts
+@@ -28,10 +28,10 @@ export async function POST(request: Request) {
+ 
+   const html = `
+     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
+-      <h2 style="color: #2f3d24;">${escaparHtml(titulo)}</h2>
++      <h2 style="color: #163a3a;">${escaparHtml(titulo)}</h2>
+       ${descricao ? `<p>${escaparHtml(descricao)}</p>` : ''}
+       <p>
+-        <a href="${linkGoogle}" style="background: #4a5d3a; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Adicionar ao Google Calendar</a>
++        <a href="${linkGoogle}" style="background: #1a5c54; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Adicionar ao Google Calendar</a>
+       </p>
+       <p style="font-size: 0.85rem; color: #5a5346;">
+         Para outros calendários (Nextcloud, Outlook, Apple Calendar, etc.), abre o ficheiro .ics em anexo.
+diff --git a/app/api/enviar-email-notificacao/route.ts b/app/api/enviar-email-notificacao/route.ts
+index e379202..7a51a8d 100644
+--- a/app/api/enviar-email-notificacao/route.ts
++++ b/app/api/enviar-email-notificacao/route.ts
+@@ -38,7 +38,7 @@ export async function POST(request: Request) {
+ 
+   const html = `
+     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
+-      <h2 style="color: #2f3d24;">${escaparHtml(titulo)}</h2>
++      <h2 style="color: #163a3a;">${escaparHtml(titulo)}</h2>
+       ${mensagem ? `<p>${escaparHtml(mensagem)}</p>` : ''}
+       <p><a href="${linkCompleto}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Ver na eCo.op</a></p>
+       <p style="font-size: 0.8rem; color: #5a5346; margin-top: 2rem;">
+diff --git a/app/api/notificar-admin-cooperativa/route.ts b/app/api/notificar-admin-cooperativa/route.ts
+index 310db30..b070dcb 100644
+--- a/app/api/notificar-admin-cooperativa/route.ts
++++ b/app/api/notificar-admin-cooperativa/route.ts
+@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
+ 
+   const html = `
+     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
+-      <h2 style="color: #2f3d24;">Novo pedido de cooperativa</h2>
++      <h2 style="color: #163a3a;">Novo pedido de cooperativa</h2>
+       <p><strong>${escaparHtml(nomePessoa || 'Alguém')}</strong> registou-se a indicar que pertence a <strong>${escaparHtml(cooperativaNome)}</strong>.</p>
+       <p><a href="${siteUrl}/admin/cooperativas" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Rever pedidos</a></p>
+     </div>
+diff --git a/app/cadeia-circular/mapa/page.tsx b/app/cadeia-circular/mapa/page.tsx
+index 8d31fc9..1dee7e8 100644
+--- a/app/cadeia-circular/mapa/page.tsx
++++ b/app/cadeia-circular/mapa/page.tsx
+@@ -36,7 +36,7 @@ const NOMES_ETAPA: Record<string, string> = {
+ 
+ const CORES_ETAPA: Record<string, string> = {
+   materia_prima: '#8a6d3b',
+-  transformacao: '#6b7a3d',
++  transformacao: '#1f7a70',
+   reutilizacao: '#614051',
+ }
+ 
+diff --git a/app/globals.css b/app/globals.css
+index 9530d9c..436405f 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -1,16 +1,16 @@
+ :root {
+-  --verde-oliva: #6b7a3d;
+-  --verde-escuro: #2b3018;
++  --verde-oliva: #1f7a70;
++  --verde-escuro: #142f2f;
+   --terra: #614051;
+   --cor-logo: #614051; /* eggplant do logo */
+-  --terra-suave: rgba(107, 122, 61, 0.16);
++  --terra-suave: rgba(31, 122, 112, 0.16);
+   --vermelho-terra: rgba(193, 99, 59, 0.16);
+-  --creme: rgba(107, 122, 61, 0.1);
+-  --creme-escuro: rgba(107, 122, 61, 0.2);
++  --creme: rgba(31, 122, 112, 0.1);
++  --creme-escuro: rgba(31, 122, 112, 0.2);
+   --texto: #1c1b17;
+   --texto-suave: #56554a;
+   --borda: #d3cdb4;
+-  --sucesso: #3d6b3d;
++  --sucesso: #1f7a70;
+   --sucesso-bg: #e9f2e6;
+   --aviso: #8a6d1f;
+   --aviso-bg: #faf1d9;
+@@ -303,7 +303,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
+ .pesquisa-geral input[type="text"]:focus {
+   outline: none;
+   border-color: var(--verde-oliva);
+-  box-shadow: 0 0 0 3px rgba(74,93,58,0.15);
++  box-shadow: 0 0 0 3px rgba(26, 92, 84,0.15);
+ }
+ .pesquisa-geral button[type="submit"] { padding: 0.9rem 1.8rem; }
+ 
+@@ -418,7 +418,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
+   color: inherit;
+   transition: box-shadow 0.15s ease, transform 0.15s ease;
+ }
+-.secao-card:hover { box-shadow: 0 4px 16px rgba(47,61,36,0.1); transform: translateY(-2px); }
++.secao-card:hover { box-shadow: 0 4px 16px rgba(22, 58, 58,0.1); transform: translateY(-2px); }
+ .secao-card h3 { margin: 0; }
+ .secao-card p { margin: 0; color: var(--texto-suave); font-size: 0.92rem; }
+ 
+@@ -440,7 +440,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
+ }
+ .produto-card:hover {
+   border-color: var(--terra);
+-  box-shadow: 0 4px 12px rgba(47,61,36,0.08);
++  box-shadow: 0 4px 12px rgba(22, 58, 58,0.08);
+   transform: translateY(-2px);
+ }
+ .produto-imagem { aspect-ratio: 4/3; background: var(--creme-escuro); position: relative; }
+@@ -456,7 +456,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
+   padding: 0 1rem;
+   background:
+     radial-gradient(circle at center, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.85) 34%, transparent 36%),
+-    linear-gradient(135deg, rgba(107,122,61,0.22), rgba(193,99,59,0.16));
++    linear-gradient(135deg, rgba(31, 122, 112,0.22), rgba(193,99,59,0.16));
+ }
+ .produto-imagem-placeholder:not([aria-hidden]) {
+   font-size: 0.95rem;
+@@ -521,7 +521,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
+ .form input:focus, .form select:focus, .form textarea:focus {
+   outline: none;
+   border-color: var(--verde-oliva);
+-  box-shadow: 0 0 0 3px rgba(74,93,58,0.15);
++  box-shadow: 0 0 0 3px rgba(26, 92, 84,0.15);
+ }
+ .form input:disabled, .form select:disabled, .form textarea:disabled {
+   background: var(--creme-escuro);
+@@ -543,7 +543,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
+ .editor-forum-imagens:focus {
+   outline: none;
+   border-color: var(--verde-oliva);
+-  box-shadow: 0 0 0 3px rgba(74,93,58,0.15);
++  box-shadow: 0 0 0 3px rgba(26, 92, 84,0.15);
+ }
+ .editor-forum-imagens:empty::before {
+   content: attr(data-placeholder);
+@@ -565,7 +565,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
+   color: var(--sucesso);
+   border-radius: var(--radius-sm);
+   font-size: 0.9rem;
+-  border: 1px solid rgba(61,107,61,0.25);
++  border: 1px solid rgba(31, 122, 112,0.25);
+ }
+ .form-mensagem--erro {
+   background: var(--erro-bg);
+diff --git a/app/layout.tsx b/app/layout.tsx
+index cc2d4b2..6e14b42 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -40,7 +40,7 @@ export const metadata: Metadata = {
+ }
+ 
+ export const viewport: Viewport = {
+-  themeColor: '#333a1f',
++  themeColor: '#1a3d3a',
+   width: 'device-width',
+   initialScale: 1,
+ }
+diff --git a/app/minhas-encomendas/page.tsx b/app/minhas-encomendas/page.tsx
+index d927d70..9bdcbbd 100644
+--- a/app/minhas-encomendas/page.tsx
++++ b/app/minhas-encomendas/page.tsx
+@@ -167,10 +167,10 @@ export default function MinhasEncomendasPage() {
+                 style={{
+                   height: 'fit-content',
+                   background:
+-                    encomenda.estado === 'concluida' ? '#6b7a3d' :
+-                    encomenda.estado === 'entregue' ? '#8a8a4a' :
++                    encomenda.estado === 'concluida' ? '#1f7a70' :
++                    encomenda.estado === 'entregue' ? '#4a9a8f' :
+                     encomenda.estado === 'cancelada' ? '#614051' :
+-                    encomenda.estado === 'confirmada' ? '#333a1f' : undefined,
++                    encomenda.estado === 'confirmada' ? '#1a3d3a' : undefined,
+                   color: encomenda.estado !== 'pendente' ? 'white' : undefined,
+                 }}
+               >
+diff --git a/app/produtor/encomendas/page.tsx b/app/produtor/encomendas/page.tsx
+index 4f01032..e67fc75 100644
+--- a/app/produtor/encomendas/page.tsx
++++ b/app/produtor/encomendas/page.tsx
+@@ -221,10 +221,10 @@ export default function EncomendasProdutorPage() {
+                 style={{
+                   height: 'fit-content',
+                   background:
+-                    encomenda.estado === 'concluida' ? '#6b7a3d' :
+-                    encomenda.estado === 'entregue' ? '#8a8a4a' :
++                    encomenda.estado === 'concluida' ? '#1f7a70' :
++                    encomenda.estado === 'entregue' ? '#4a9a8f' :
+                     encomenda.estado === 'cancelada' ? '#614051' :
+-                    encomenda.estado === 'confirmada' ? '#333a1f' : undefined,
++                    encomenda.estado === 'confirmada' ? '#1a3d3a' : undefined,
+                   color: encomenda.estado !== 'pendente' ? 'white' : undefined,
+                 }}
+               >
+diff --git a/components/DesenharRegiaoMapa.tsx b/components/DesenharRegiaoMapa.tsx
+index 3226871..1e7e733 100644
+--- a/components/DesenharRegiaoMapa.tsx
++++ b/components/DesenharRegiaoMapa.tsx
+@@ -82,7 +82,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
+         maxZoom: 18,
+       }).addTo(mapa)
+ 
+-      poligonoLayer.current = L.polygon([], { color: '#3f7d3f', fillOpacity: 0.25 }).addTo(mapa)
++      poligonoLayer.current = L.polygon([], { color: '#2f8577', fillOpacity: 0.25 }).addTo(mapa)
+       marcadoresLayer.current = L.layerGroup().addTo(mapa)
+ 
+       mapa.on('click', (e: any) => {
+@@ -113,7 +113,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
+ 
+       marcadoresLayer.current.clearLayers()
+       pontosRef.current.forEach((p) => {
+-        L.circleMarker([p.lat, p.lng], { radius: 5, color: '#2d5f2d', fillOpacity: 1 }).addTo(
++        L.circleMarker([p.lat, p.lng], { radius: 5, color: '#1d6b60', fillOpacity: 1 }).addTo(
+           marcadoresLayer.current
+         )
+       })
+@@ -147,7 +147,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
+     poligonoLayer.current.setLatLngs(pontosRef.current.map((p) => [p.lat, p.lng]))
+     marcadoresLayer.current.clearLayers()
+     pontosRef.current.forEach((p) => {
+-      L.circleMarker([p.lat, p.lng], { radius: 5, color: '#2d5f2d', fillOpacity: 1 }).addTo(
++      L.circleMarker([p.lat, p.lng], { radius: 5, color: '#1d6b60', fillOpacity: 1 }).addTo(
+         marcadoresLayer.current
+       )
+     })
+@@ -209,7 +209,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
+     if (!candidato) return
+     const L = (window as any).L
+     if (candidatoMarkerRef.current) {
+-      candidatoMarkerRef.current.setStyle({ color: '#2d5f2d', fillColor: '#2d5f2d', fillOpacity: 0.9, dashArray: undefined })
++      candidatoMarkerRef.current.setStyle({ color: '#1d6b60', fillColor: '#1d6b60', fillOpacity: 0.9, dashArray: undefined })
+     }
+     if (L && mapaInstancia.current) {
+       mapaInstancia.current.setView([candidato.lat, candidato.lon], 13)
+@@ -250,7 +250,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
+           fillOpacity: 0.9,
+         }).addTo(mapaInstancia.current)
+       }
+-      candidatoMarkerRef.current.setStyle({ color: '#2d5f2d', fillColor: '#2d5f2d', fillOpacity: 0.9, dashArray: undefined })
++      candidatoMarkerRef.current.setStyle({ color: '#1d6b60', fillColor: '#1d6b60', fillOpacity: 0.9, dashArray: undefined })
+     }
+ 
+     setCandidato(null)
+diff --git a/components/DiagramaEconomiaComunitaria.tsx b/components/DiagramaEconomiaComunitaria.tsx
+index 2080a14..20e8039 100644
+--- a/components/DiagramaEconomiaComunitaria.tsx
++++ b/components/DiagramaEconomiaComunitaria.tsx
+@@ -18,7 +18,7 @@ export default function DiagramaEconomiaComunitaria({ contagem, comunidadeId }:
+     const opacidade = (0.12 + intensidade * 0.88).toFixed(2)
+     const inicio = (i * anguloPorSegmento).toFixed(2)
+     const fim = ((i + 1) * anguloPorSegmento).toFixed(2)
+-    return `rgba(107, 122, 61, ${opacidade}) ${inicio}deg ${fim}deg`
++    return `rgba(31, 122, 112, ${opacidade}) ${inicio}deg ${fim}deg`
+   })
+ 
+   return (
+diff --git a/components/SinoNotificacoes.tsx b/components/SinoNotificacoes.tsx
+index e953331..2fa68c8 100644
+--- a/components/SinoNotificacoes.tsx
++++ b/components/SinoNotificacoes.tsx
+@@ -103,7 +103,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
+             width: '100%',
+             padding: '0.45rem 0.9rem',
+             borderRadius: '999px',
+-            background: 'rgba(47, 61, 36, 0.12)',
++            background: 'rgba(22, 58, 58, 0.12)',
+             color: 'var(--texto)',
+             border: 'none',
+             cursor: 'pointer',

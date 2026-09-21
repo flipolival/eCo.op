@@ -78,7 +78,7 @@ export default function CooperativaPage() {
               <a
                 href={`/produtos/cooperativa/${encodeURIComponent(cooperativaNome!)}`}
                 className="btn btn-secondary"
-                style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+                style={{ color: 'var(--terra)', borderColor: 'var(--cor-logo)' }}
               >
                 {t('coop.verProdutos')}
               </a>
@@ -87,7 +87,7 @@ export default function CooperativaPage() {
                 <a
                   href={`/cooperativas/${cooperativaId}`}
                   className="btn btn-secondary"
-                  style={{ color: 'var(--terra)', borderColor: 'var(--terra)' }}
+                  style={{ color: 'var(--terra)', borderColor: 'var(--cor-logo)' }}
                 >
                   {t('coop.verPerfil')}
                 </a>

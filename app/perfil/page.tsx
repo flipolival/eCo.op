@@ -163,11 +163,11 @@ export default function PerfilPage() {
           {t('perfil.preferencias')}
         </a>
 
-        <a href="/perfil/cooperativa" className="btn btn-secondary" style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}>
+        <a href="/perfil/cooperativa" className="btn btn-secondary" style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}>
           {t('coop.titulo')}
         </a>
 
-        <a href="/comunidades" className="btn btn-secondary" style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}>
+        <a href="/comunidades" className="btn btn-secondary" style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}>
           {t('comu.titulo')}
         </a>
 

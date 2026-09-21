@@ -2,6 +2,7 @@
   --verde-oliva: #6b7a3d;
   --verde-escuro: #2b3018;
   --terra: #c1633b;
+  --cor-logo: #614051; /* eggplant do logo */
   --terra-suave: rgba(107, 122, 61, 0.16);
   --vermelho-terra: rgba(193, 99, 59, 0.16);
   --creme: rgba(107, 122, 61, 0.1);
@@ -284,8 +285,10 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   cursor: pointer;
   transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
-.btn-primary { background: var(--terra); color: white; }
-.btn-primary:hover { background: #a34f2c; }
+.btn-primary { background: var(--cor-logo); color: white; }
+.btn-primary:hover { background: #4c3340; }
+.btn-logo { background: var(--cor-logo); color: white; }
+.btn-logo:hover { background: #4c3340; }
 .btn-secondary { background: transparent; border-color: var(--verde-oliva); color: var(--verde-oliva); }
 .btn-secondary:hover { background: var(--creme-escuro); }
 .btn:disabled {

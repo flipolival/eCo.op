@@ -260,7 +260,7 @@ export default async function ProdutosPage({
             <a
               href="/produtos/pedidos"
               className="btn btn-secondary"
-              style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+              style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
             >
               <T k="qp.pedidos" />
             </a>

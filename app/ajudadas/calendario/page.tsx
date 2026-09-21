@@ -122,7 +122,7 @@ export default function CalendarioAjudadasPage() {
         <a
           href="/ajudadas/meus-projetos"
           className="btn btn-secondary"
-          style={{ borderColor: 'var(--terra)', color: 'var(--terra)' }}
+          style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
         >
           {t('jeira.calendarioPessoal')}
         </a>

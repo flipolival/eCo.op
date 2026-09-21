@@ -1,6 +1,6 @@
 :root {
   --verde-oliva: #4d5f4f;
-  --verde-escuro: #4d5f4f;
+  --verde-escuro: #2b3018;
   --terra: #614051;
   --cor-logo: #614051; /* eggplant do logo */
   --terra-suave: rgba(77, 95, 79, 0.16);
@@ -68,26 +68,6 @@ h1, h2, h3 {
   grid-row: 1;
   justify-self: center;
 }
-
-.botao-voltar {
-  position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: 1px solid var(--borda);
-  border-radius: var(--radius-sm);
-  width: 2.2rem;
-  height: 2.2rem;
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-  color: var(--verde-escuro);
-  z-index: 5;
-}
-.botao-voltar:hover { background: var(--creme-escuro); }
 
 .seletor-idioma-botao {
   background: none;
@@ -199,11 +179,18 @@ h1, h2, h3 {
 }
 
 /* Sino de notificações e perfil: os únicos ícones que ficam sempre
-   visíveis no cabeçalho, encostados à direita. */
-.nav-topo-direita {
+   visíveis no cabeçalho, encostados à direita. A seta de retroceder
+   fica alinhada por baixo, na mesma coluna. */
+.nav-topo-direita-coluna {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+.nav-topo-direita {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -222,6 +209,23 @@ h1, h2, h3 {
 .nav-topo-direita a:hover { background: var(--creme-escuro); }
 
 main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
+
+.botao-voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-sm);
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--verde-escuro);
+  z-index: 5;
+}
+.botao-voltar:hover { background: var(--creme-escuro); }
 
 .hero {
   text-align: center;
@@ -424,7 +428,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 .secao-card:hover { box-shadow: 0 4px 16px rgba(77,95,79,0.1); transform: translateY(-2px); }
-.secao-card h3 { margin: 0; }
+.secao-card h3 { margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+.secao-card-icone { display: inline-flex; color: var(--terra); font-size: 1.3rem; flex-shrink: 0; }
 .secao-card p { margin: 0; color: var(--texto-suave); font-size: 0.92rem; }
 
 .produtos-grid {
@@ -753,7 +758,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   }
   .logo { min-width: 0; flex-shrink: 1; }
   .logo img { height: 3.2rem !important; flex-shrink: 0; }
-  .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; top: 0.75rem; right: 1rem; }
+  .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
 
   .bottom-nav { display: flex; }
   main { padding-bottom: 5.5rem; padding-top: 0.25rem; }

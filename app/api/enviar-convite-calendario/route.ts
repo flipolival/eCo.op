@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   const html = `
     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
-      <h2 style="color: #4d5f4f;">${escaparHtml(titulo)}</h2>
+      <h2 style="color: #2b3018;">${escaparHtml(titulo)}</h2>
       ${descricao ? `<p>${escaparHtml(descricao)}</p>` : ''}
       <p>
         <a href="${linkGoogle}" style="background: #4d5f4f; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Adicionar ao Google Calendar</a>

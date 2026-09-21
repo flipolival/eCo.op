@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
 
   const html = `
     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
-      <h2 style="color: #4d5f4f;">Novo pedido de cooperativa</h2>
+      <h2 style="color: #2b3018;">Novo pedido de cooperativa</h2>
       <p><strong>${escaparHtml(nomePessoa || 'Alguém')}</strong> registou-se a indicar que pertence a <strong>${escaparHtml(cooperativaNome)}</strong>.</p>
       <p><a href="${siteUrl}/admin/cooperativas" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Rever pedidos</a></p>
     </div>

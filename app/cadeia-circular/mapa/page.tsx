@@ -37,7 +37,7 @@ const NOMES_ETAPA: Record<string, string> = {
 const CORES_ETAPA: Record<string, string> = {
   materia_prima: '#8a6d3b',
   transformacao: '#6b7a3d',
-  reutilizacao: '#c1633b',
+  reutilizacao: '#614051',
 }
 
 // Centro aproximado de um polígono (média simples dos vértices) — usado

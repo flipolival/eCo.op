@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       <p style="font-size: 0.85rem; color: #5a5346;">
         Para outros calendários (Nextcloud, Outlook, Apple Calendar, etc.), abre o ficheiro .ics em anexo.
       </p>
-      ${link ? `<p><a href="${link}" style="color: #b5652a;">Ver na eCo.op</a></p>` : ''}
+      ${link ? `<p><a href="${link}" style="color: #614051;">Ver na eCo.op</a></p>` : ''}
     </div>
   `
 

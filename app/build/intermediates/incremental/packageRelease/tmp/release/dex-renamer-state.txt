@@ -1,4 +1,0 @@
-#Fri Jul 17 12:57:38 WEST 2026
-base.0=C\:\\Users\\filip\\Desktop\\APP eCo.op\\eCo.op\\app\\build\\intermediates\\dex\\release\\minifyReleaseWithR8\\classes.dex
-renamed.0=classes.dex
-path.0=classes.dex

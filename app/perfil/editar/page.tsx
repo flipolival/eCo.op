@@ -521,7 +521,7 @@ function EditarPerfilConteudo() {
         <p>{t('edp.eliminarContaAviso')}</p>
         <button
           className="btn btn-secondary"
-          style={{ borderColor: 'var(--cor-logo)', color: '#c1633b' }}
+          style={{ borderColor: 'var(--cor-logo)', color: '#614051' }}
           onClick={handleEliminarConta}
           disabled={aEliminar}
         >

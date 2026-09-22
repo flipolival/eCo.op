@@ -751,15 +751,16 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 .site-footer-logo {
   display: block;
   text-align: center;
-  margin-top: 1.5rem;
 }
 .site-footer-logo img {
-  height: 7rem;
+  height: 4.5rem;
   width: auto;
 }
+.site-footer-logo--fim { display: none; }
 .site-footer-colunas {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: 2rem;
   max-width: 1100px;
   margin: 0 auto 1.5rem;
@@ -792,6 +793,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 @media (max-width: 700px) {
   .steps-grid, .secoes-grid, .produto-detalhe, .form-row { grid-template-columns: 1fr; }
   .site-footer-colunas { grid-template-columns: 1fr; }
+  .site-footer-colunas .site-footer-logo--meio { display: none; }
+  .site-footer-logo--fim { display: block; margin-top: 1.5rem; }
 
   .site-header {
     padding: 0.5rem 1rem;

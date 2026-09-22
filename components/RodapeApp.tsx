@@ -8,9 +8,6 @@ export default function RodapeApp() {
 
   return (
     <footer className="site-footer">
-      <a href="/" className="site-footer-logo">
-        <img src="/logo.png" alt="Logo eCo.op" />
-      </a>
       <div className="site-footer-colunas">
         <div>
           <strong>{t('footer.explorar')}</strong>
@@ -20,6 +17,9 @@ export default function RodapeApp() {
           <a href="/cadeia-circular">{t('nav.roteiro')}</a>
           <a href="/ajudadas">{t('nav.jeira')}</a>
         </div>
+        <a href="/" className="site-footer-logo site-footer-logo--meio">
+          <img src="/logo.png" alt="Logo eCo.op" />
+        </a>
         <div>
           <strong>{t('footer.comunidade')}</strong>
           <a href="/forum">{t('nav.forum')}</a>
@@ -31,6 +31,9 @@ export default function RodapeApp() {
         <p className="site-footer-linha">{t('footer.linha')}</p>
         <SeletorIdioma className="seletor-idioma-destaque" />
       </div>
+      <a href="/" className="site-footer-logo site-footer-logo--fim">
+        <img src="/logo.png" alt="Logo eCo.op" />
+      </a>
     </footer>
   )
 }

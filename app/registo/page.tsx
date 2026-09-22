@@ -149,7 +149,7 @@ export default function RegistoConsumidorPage() {
           <select value={tipo} onChange={(e) => setTipo(e.target.value as 'consumidor' | 'negocio' | 'produtor')}>
             <option value="consumidor">{t('reg.consumidorTipo')}</option>
             <option value="produtor">{t('reg.produtorTipo')}</option>
-            <option value="negocio">{t('reg.negocioTipo')}</option>
+            <option value="negocio" disabled>{t('reg.negocioTipoBrevemente')}</option>
           </select>
         </label>
         {tipo === 'produtor' && (

@@ -883,6 +883,7 @@ const TRADUCOES: Traducoes = {
   'reg.tipoConta': { pt: 'Tipo de conta', en: 'Account type' },
   'reg.consumidorTipo': { pt: 'Consumidor (compras pessoais)', en: 'Consumer (personal purchases)' },
   'reg.negocioTipo': { pt: 'Negócio (compras para revenda/restauração)', en: 'Business (purchases for resale/catering)' },
+  'reg.negocioTipoBrevemente': { pt: 'Negócio (brevemente)', en: 'Business (coming soon)' },
   'reg.produtorTipo': { pt: 'Produtor / Prestador (vende produtos ou serviços)', en: 'Producer/Provider (sells products or services)' },
   'reg.email': { pt: 'Email', en: 'Email' },
   'reg.zonaInteresse': { pt: 'Zona de interesse (opcional)', en: 'Area of interest (optional)' },

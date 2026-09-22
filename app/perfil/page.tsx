@@ -172,10 +172,6 @@ export default function PerfilPage() {
         <Link href="/comunidades" className="btn btn-secondary" style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}>
           {t('comu.titulo')}
         </Link>
-
-        <a href="/perfil/convites" className="btn btn-secondary">
-          {t('conv.titulo')}
-        </a>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

@@ -1,0 +1,25 @@
+ATUALIZAÇÃO: remover sistema de códigos de convite para se inscrever
+======================================================================
+
+FICHEIROS ALTERADOS (substituir pelos que estão aqui):
+- app/registo/page.tsx
+- app/produtor/registo/page.tsx
+- app/negocio/registo/page.tsx
+- app/perfil/page.tsx
+- components/ChatbotAjuda.tsx
+- lib/i18n.tsx
+
+FICHEIRO NOVO (adicionar):
+- supabase/migration_remover_convites.sql
+  -> correr no SQL Editor do Supabase para apagar a tabela "convites",
+     que deixou de ser usada.
+
+FICHEIROS/PASTAS A APAGAR do projeto:
+- app/api/validar-convite/   (pasta inteira)
+- app/api/usar-convite/      (pasta inteira)
+- app/perfil/convites/       (pasta inteira, página de gestão de códigos)
+
+NOTA: o sistema de "código de convite para entrar numa comunidade/
+cooperativa" (em app/comunidades/page.tsx e lib/comunidades.ts) é uma
+funcionalidade diferente e não foi tocado -- só o código de acesso
+obrigatório para CRIAR CONTA foi removido.

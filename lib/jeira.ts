@@ -20,7 +20,11 @@ export const ESTADOS_JEIRA = [
   { valor: 'cancelado', nome: 'Cancelado' },
 ] as const
 
-export function nomeDoRamo(valor: string): string {
+// t() é o tradutor de lib/i18n.tsx (obtido via useLocale()). Passar t()
+// permite mostrar o nome do ramo/estado no idioma atual; sem t(), cai
+// para o nome em português por omissão (comportamento anterior).
+export function nomeDoRamo(valor: string, t?: (chave: string) => string): string {
+  if (t) return t(`ramo.${valor}`)
   return RAMOS_JEIRA.find((r) => r.valor === valor)?.nome || valor
 }
 
@@ -28,7 +32,8 @@ export function emojiDoRamo(valor: string): string {
   return RAMOS_JEIRA.find((r) => r.valor === valor)?.emoji || '✳️'
 }
 
-export function nomeDoEstado(valor: string): string {
+export function nomeDoEstado(valor: string, t?: (chave: string) => string): string {
+  if (t) return t(`estadojeira.${valor}`)
   return ESTADOS_JEIRA.find((e) => e.valor === valor)?.nome || valor
 }
 

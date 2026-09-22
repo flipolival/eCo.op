@@ -21,7 +21,7 @@ const TRADUCOES: Traducoes = {
   'nav.bancoServicos': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'nav.biblioteca': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'nav.roteiro': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
-  'nav.jeira': { pt: 'Ajudadas', en: 'Ajudadas' },
+  'nav.jeira': { pt: 'Ajudadas', en: 'Mingas' },
   'nav.forum': { pt: 'Fórum', en: 'Forum' },
   'nav.mensagens': { pt: 'Mensagens', en: 'Messages' },
   'nav.criarConta': { pt: 'Criar conta', en: 'Sign up' },
@@ -81,7 +81,7 @@ const TRADUCOES: Traducoes = {
     pt: 'Liga matérias-primas doadas ou a baixo custo a quem as transforma ou reaproveita. Das sementes ao composto, da madeira às aparas, nada é desperdiçado!',
     en: 'Connects donated or low-cost raw materials to those who transform or repurpose them. From seeds to compost, from wood to shavings, nothing goes to waste!',
   },
-  'home.seccoes.jeira.titulo': { pt: 'Ajudadas', en: 'Ajudadas' },
+  'home.seccoes.jeira.titulo': { pt: 'Ajudadas', en: 'Mingas' },
   'home.seccoes.jeira.desc': {
     pt: 'Jornadas de entreajuda. Procura voluntários ou voluntaria-te para ajudar.',
     en: 'Days of mutual help. Look for volunteers or volunteer to help.',
@@ -132,7 +132,7 @@ const TRADUCOES: Traducoes = {
   },
   'home.about.item.ajudadas': {
     pt: 'As Ajudadas, o centro de apoio mútuo, onde podes organizar ou voluntariar-te para participar em sessões de trabalho coletivo. São oportunidade para aprender, conhecer pessoas e solidificar redes de entreajuda.',
-    en: 'Ajudadas, the mutual-help centre, where you can organize or volunteer to take part in collective work sessions. They\'re an opportunity to learn, meet people, and strengthen mutual-support networks.',
+    en: 'Mingas, the mutual-help centre, where you can organize or volunteer to take part in collective work sessions. They\'re an opportunity to learn, meet people, and strengthen mutual-support networks.',
   },
   'home.about.item.forum': {
     pt: 'O Fórum, onde os membros trocam ideias, experiências, conhecimentos e imagens.',
@@ -343,16 +343,16 @@ const TRADUCOES: Traducoes = {
 
   // Ajudadas — projetos de voluntariado (antigo "Jeira")
   'jeira.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
-  'jeira.titulo': { pt: 'Ajudadas', en: 'Ajudadas' },
+  'jeira.titulo': { pt: 'Ajudadas', en: 'Mingas' },
   'jeira.subtitulo': {
     pt: 'Ajudadas são jornadas de entreajuda — o que em algumas aldeias do norte de Portugal se chamava "jeiras". Aqui podes pedir ajuda para a tua ajudada ou oferecer ajuda para concretizar a ajudada de outra pessoa.',
-    en: 'Ajudadas are days of mutual help — what some villages in northern Portugal called "jeiras". Here you can ask for help with your ajudada, or offer to help make someone else\'s ajudada happen.',
+    en: 'Mingas are days of mutual help — what some villages in northern Portugal called "jeiras". Here you can ask for help with your minga, or offer to help make someone else\'s minga happen.',
   },
   'jeira.historialDe': { pt: 'A ver o historial de', en: 'Viewing the history of' },
   'jeira.limparFiltro': { pt: 'limpar filtro', en: 'clear filter' },
   'jeira.cancelar': { pt: 'Cancelar', en: 'Cancel' },
-  'jeira.criarProjeto': { pt: 'Criar ajudada', en: 'Create ajudada' },
-  'jeira.tituloProjeto': { pt: 'Título da ajudada', en: 'Ajudada title' },
+  'jeira.criarProjeto': { pt: 'Criar ajudada', en: 'Create minga' },
+  'jeira.tituloProjeto': { pt: 'Título da ajudada', en: 'Minga title' },
   'jeira.descricao': { pt: 'Descrição', en: 'Description' },
   'jeira.ramo': { pt: 'Ramo', en: 'Branch' },
   'jeira.vagas': { pt: 'Vagas', en: 'Volunteers needed' },
@@ -363,26 +363,26 @@ const TRADUCOES: Traducoes = {
   'jeira.placeholderLocalizacao': { pt: 'Ex: Horta comunitária, Vila Nova', en: 'E.g.: Community garden, Vila Nova' },
   'jeira.estado': { pt: 'Estado', en: 'Status' },
   'jeira.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
-  'jeira.publicar': { pt: 'Publicar ajudada', en: 'Publish ajudada' },
+  'jeira.publicar': { pt: 'Publicar ajudada', en: 'Publish minga' },
   'jeira.todosRamos': { pt: 'Todos os ramos', en: 'All branches' },
   'jeira.pesquisar': { pt: 'Pesquisar', en: 'Search' },
   'jeira.pesquisarPlaceholder': { pt: 'Ex: horta comunitária, apoio escolar...', en: 'E.g.: community garden, school support...' },
   'jeira.periodoDe': { pt: 'Data de', en: 'Date from' },
   'jeira.periodoAte': { pt: 'Data até', en: 'Date until' },
-  'jeira.semProjetos': { pt: 'Ainda não há ajudadas nesta seleção.', en: 'No ajudadas in this selection yet.' },
-  'jeira.naoEncontrado': { pt: 'Ajudada não encontrada, ou não tens acesso a ela.', en: "Ajudada not found, or you don't have access to it." },
+  'jeira.semProjetos': { pt: 'Ainda não há ajudadas nesta seleção.', en: 'No mingas in this selection yet.' },
+  'jeira.naoEncontrado': { pt: 'Ajudada não encontrada, ou não tens acesso a ela.', en: "Minga not found, or you don't have access to it." },
   'jeira.tarefas': { pt: 'Tarefas', en: 'Tasks' },
   'jeira.gerir': { pt: 'Gerir', en: 'Manage' },
-  'jeira.candidaturaEnviada': { pt: 'Já te candidataste a esta ajudada.', en: "You've already applied to this ajudada." },
+  'jeira.candidaturaEnviada': { pt: 'Já te candidataste a esta ajudada.', en: "You've already applied to this minga." },
   'jeira.candidatar': { pt: 'Candidatar-me', en: 'Apply' },
   'jeira.mensagemOpcional': { pt: 'Mensagem (opcional)', en: 'Message (optional)' },
   'jeira.placeholderMensagem': { pt: 'Diz porque queres ajudar, disponibilidade, experiência, etc.', en: 'Say why you want to help, availability, experience, etc.' },
   'jeira.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
-  'jeira.semAcesso': { pt: 'Só quem criou esta ajudada pode geri-la.', en: 'Only the creator of this ajudada can manage it.' },
+  'jeira.semAcesso': { pt: 'Só quem criou esta ajudada pode geri-la.', en: 'Only the creator of this minga can manage it.' },
   'jeira.guardarAlteracoes': { pt: 'Guardar alterações', en: 'Save changes' },
   'jeira.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
-  'jeira.eliminarProjeto': { pt: 'Eliminar ajudada', en: 'Delete ajudada' },
-  'jeira.confirmarEliminar': { pt: 'Eliminar esta ajudada? Esta ação não pode ser desfeita.', en: 'Delete this ajudada? This action cannot be undone.' },
+  'jeira.eliminarProjeto': { pt: 'Eliminar ajudada', en: 'Delete minga' },
+  'jeira.confirmarEliminar': { pt: 'Eliminar esta ajudada? Esta ação não pode ser desfeita.', en: 'Delete this minga? This action cannot be undone.' },
   'jeira.eliminarTarefa': { pt: 'Eliminar', en: 'Delete' },
   'jeira.novaTarefa': { pt: 'Nova tarefa', en: 'New task' },
   'jeira.placeholderTarefa': { pt: 'Ex: Contactar voluntários', en: 'E.g.: Contact volunteers' },
@@ -396,11 +396,11 @@ const TRADUCOES: Traducoes = {
   'jeira.aceitar': { pt: 'Aceitar', en: 'Accept' },
   'jeira.recusar': { pt: 'Recusar', en: 'Decline' },
   'jeira.verProjeto': { pt: 'Ver', en: 'View' },
-  'jeira.projetosQueCriei': { pt: 'Ajudadas que criei', en: 'Ajudadas I created' },
-  'jeira.aindaNaoCriaste': { pt: 'Ainda não criaste nenhuma ajudada.', en: "You haven't created any ajudada yet." },
+  'jeira.projetosQueCriei': { pt: 'Ajudadas que criei', en: 'Mingas I created' },
+  'jeira.aindaNaoCriaste': { pt: 'Ainda não criaste nenhuma ajudada.', en: "You haven't created any minga yet." },
   'jeira.candidaturasQueFiz': { pt: 'Candidatura que enviei', en: 'Application I sent' },
-  'jeira.aindaNaoTeCandidataste': { pt: 'Ainda não te candidataste a nenhuma ajudada.', en: "You haven't applied to any ajudada yet." },
-  'jeira.projeto': { pt: 'Ajudada', en: 'Ajudada' },
+  'jeira.aindaNaoTeCandidataste': { pt: 'Ainda não te candidataste a nenhuma ajudada.', en: "You haven't applied to any minga yet." },
+  'jeira.projeto': { pt: 'Ajudada', en: 'Minga' },
   'jeira.calendario.titulo': { pt: 'Adicionar ao calendário', en: 'Add to calendar' },
   'jeira.calendario.emailConvite': { pt: 'Email para enviar convite', en: 'Email to send invite to' },
   'jeira.calendario.enviarConvite': { pt: 'Enviar convite por email', en: 'Send email invite' },
@@ -411,30 +411,30 @@ const TRADUCOES: Traducoes = {
   'jeira.convidado.email': { pt: 'O teu email', en: 'Your email' },
   'jeira.convidado.aviso': {
     pt: 'Estás a candidatar-te sem ter sessão iniciada. Guardamos o teu nome e email para o criador da ajudada poder contactar-te.',
-    en: "You're applying without being signed in. We'll keep your name and email so the ajudada's creator can contact you.",
+    en: "You're applying without being signed in. We'll keep your name and email so the minga's creator can contact you.",
   },
   'jeira.precisaLoginComunidade': {
     pt: 'Esta ajudada pertence a uma comunidade — precisas de iniciar sessão para te candidatares.',
-    en: "This ajudada belongs to a community — you need to sign in to apply.",
+    en: "This minga belongs to a community — you need to sign in to apply.",
   },
   'jeira.iniciarSessao': { pt: 'Iniciar sessão', en: 'Sign in' },
   'jeira.candidatoConvidado': { pt: 'Convidado', en: 'Guest' },
-  'jeira.calendarioPessoal': { pt: 'As minhas ajudadas', en: 'My Ajudadas' },
+  'jeira.calendarioPessoal': { pt: 'As minhas ajudadas', en: 'My Mingas' },
   'jeira.verCalendario': { pt: 'Ver calendário', en: 'View calendar' },
-  'jeira.calendario.tituloPagina': { pt: 'Calendário de Ajudadas', en: 'Ajudadas calendar' },
+  'jeira.calendario.tituloPagina': { pt: 'Calendário de Ajudadas', en: 'Mingas calendar' },
   'jeira.calendario.mesAnterior': { pt: '← Mês anterior', en: '← Previous month' },
   'jeira.calendario.mesSeguinte': { pt: 'Mês seguinte →', en: 'Next month →' },
   'jeira.calendario.hoje': { pt: 'Hoje', en: 'Today' },
-  'jeira.calendario.semData': { pt: 'Ajudadas sem data definida', en: 'Ajudadas without a set date' },
+  'jeira.calendario.semData': { pt: 'Ajudadas sem data definida', en: 'Mingas without a set date' },
 
   // Economia Comunitária
   'econ.titulo': { pt: 'Economia Comunitária', en: 'Community Economy' },
   'econ.subtitulo': {
     pt: 'Como as ajudadas desta comunidade se distribuem pelos 8 ramos. Clica num ramo para ver o seu historial.',
-    en: 'How this community\'s ajudadas are distributed across the 8 branches. Click a branch to see its history.',
+    en: 'How this community\'s mingas are distributed across the 8 branches. Click a branch to see its history.',
   },
-  'econ.projeto': { pt: 'ajudada', en: 'ajudada' },
-  'econ.projetos': { pt: 'ajudadas', en: 'ajudadas' },
+  'econ.projeto': { pt: 'ajudada', en: 'minga' },
+  'econ.projetos': { pt: 'ajudadas', en: 'mingas' },
 
   // Disponibilidade flexível (Banco de Serviços)
   'flex.disponibilidadeFlexivel': { pt: 'Disponibilidade flexível (a combinar)', en: 'Flexible availability (to arrange)' },
@@ -1195,7 +1195,7 @@ const TRADUCOES: Traducoes = {
   'secc.bancoTitulo': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'secc.bibliotecaTitulo': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
   'secc.roteiroTitulo': { pt: 'Roteiro de Materiais', en: 'Materials Route' },
-  'secc.ajudadasTitulo': { pt: 'Ajudadas', en: 'Ajudadas' },
+  'secc.ajudadasTitulo': { pt: 'Ajudadas', en: 'Mingas' },
   'secc.forumTitulo': { pt: 'Fórum', en: 'Forum' },
   'secc.mensagensTitulo': { pt: 'Mensagens', en: 'Messages' },
   'secc.notificacoesTitulo': { pt: 'Notificações', en: 'Notifications' },
@@ -1664,6 +1664,36 @@ const TRADUCOES: Traducoes = {
   'qp.naoEncontramos': { pt: 'Não encontrámos nada para', en: "We didn't find anything for" },
   'qp.pedirIstoComunidade': { pt: 'Pedir isto à comunidade', en: 'Ask the community for this' },
   'resc.cancelar': { pt: 'Cancelar', en: 'Cancel' },
+
+  // Ramos das Mingas
+  'ramo.alimentacao': { pt: 'Alimentação', en: 'Food' },
+  'ramo.agua': { pt: 'Água', en: 'Water' },
+  'ramo.habitacao': { pt: 'Construção e Habitação', en: 'Construction & Housing' },
+  'ramo.saude': { pt: 'Saúde', en: 'Health' },
+  'ramo.educacao': { pt: 'Educação', en: 'Education' },
+  'ramo.energia': { pt: 'Energia', en: 'Energy' },
+  'ramo.transporte': { pt: 'Transporte', en: 'Transport' },
+  'ramo.comunicacao': { pt: 'Comunicação', en: 'Communication' },
+  'ramo.outro': { pt: 'Outro', en: 'Other' },
+
+  // Estados das Mingas
+  'estadojeira.aberto': { pt: 'Aberto a candidaturas', en: 'Open for applications' },
+  'estadojeira.em_curso': { pt: 'Em curso', en: 'In progress' },
+  'estadojeira.concluido': { pt: 'Concluído', en: 'Completed' },
+  'estadojeira.cancelado': { pt: 'Cancelado', en: 'Cancelled' },
+
+  // Mensagens de validação do formulário de Mingas
+  'jeira.erroDataFim': {
+    pt: 'A data de fim não pode ser anterior à data de início.',
+    en: 'The end date cannot be earlier than the start date.',
+  },
+  'jeira.erroVisibilidade': { pt: 'Escolhe pelo menos uma opção de visibilidade.', en: 'Choose at least one visibility option.' },
+  'jeira.semProjetosGrelha': { pt: 'Ainda não há ajudadas para mostrar aqui.', en: 'No mingas to show here yet.' },
+
+  // Ligações cruzadas — Mercado / Ajudadas
+  'produtos.tambemEncontramosAjudadas': { pt: 'Também encontrámos nas', en: 'We also found this in' },
+  'produtos.tambemAjudadas': { pt: 'Também nas', en: 'Also in' },
+  'produtos.verTudoAjudadas': { pt: 'Ver tudo nas Ajudadas →', en: 'See everything in Mingas →' },
 }
 
 type LocaleContextType = {
@@ -1684,7 +1714,6 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const guardado = window.localStorage.getItem(CHAVE_IDIOMA)
     if (guardado === 'pt' || guardado === 'en') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs initial state from localStorage on mount
       setIdiomaState(guardado)
     }
   }, [])

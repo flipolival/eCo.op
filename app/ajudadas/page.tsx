@@ -88,7 +88,6 @@ function JeiraConteudo() {
   }
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroRamo, comunidadeParam])
@@ -100,11 +99,11 @@ function JeiraConteudo() {
       return
     }
     if (dataFim && prazo && dataFim < prazo) {
-      setErroForm('A data de fim não pode ser anterior à data de início.')
+      setErroForm(t('jeira.erroDataFim'))
       return
     }
     if (!partilhaMundo && partilhaComunidades.length === 0 && !partilhaCooperativa) {
-      setErroForm('Escolhe pelo menos uma opção de visibilidade.')
+      setErroForm(t('jeira.erroVisibilidade'))
       return
     }
 
@@ -176,7 +175,7 @@ function JeiraConteudo() {
           {comunidadeAtiva && (
             <p style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
               {t('jeira.historialDe')} <strong>{comunidadeAtiva.nome}</strong>
-              {filtroRamo && <> — {nomeDoRamo(filtroRamo)}</>}
+              {filtroRamo && <> — {nomeDoRamo(filtroRamo, t)}</>}
               {' · '}<Link href="/ajudadas">{t('jeira.limparFiltro')}</Link>
             </p>
           )}
@@ -207,7 +206,7 @@ function JeiraConteudo() {
               {t('jeira.ramo')}
               <select value={ramo} onChange={(e) => setRamo(e.target.value)}>
                 {RAMOS_JEIRA.map((r) => (
-                  <option key={r.valor} value={r.valor}>{r.emoji} {r.nome}</option>
+                  <option key={r.valor} value={r.valor}>{r.emoji} {nomeDoRamo(r.valor, t)}</option>
                 ))}
               </select>
             </label>
@@ -240,7 +239,7 @@ function JeiraConteudo() {
               {t('jeira.estado')}
               <select value={estado} onChange={(e) => setEstado(e.target.value)}>
                 {ESTADOS_JEIRA.map((es) => (
-                  <option key={es.valor} value={es.valor}>{es.nome}</option>
+                  <option key={es.valor} value={es.valor}>{nomeDoEstado(es.valor, t)}</option>
                 ))}
               </select>
             </label>
@@ -277,7 +276,7 @@ function JeiraConteudo() {
           <select value={filtroRamo} onChange={(e) => setFiltroRamo(e.target.value)}>
             <option value="">{t('jeira.todosRamos')}</option>
             {RAMOS_JEIRA.map((r) => (
-              <option key={r.valor} value={r.valor}>{r.emoji} {r.nome}</option>
+              <option key={r.valor} value={r.valor}>{r.emoji} {nomeDoRamo(r.valor, t)}</option>
             ))}
           </select>
         </label>
@@ -306,12 +305,12 @@ function JeiraConteudo() {
                 <a key={p.id} href={`/ajudadas/${p.id}`} className="produto-card" style={{ display: 'block' }}>
                   <div className="produto-imagem">
                     <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>
-                    <span className="produto-badge">{nomeDoRamo(p.ramo)}</span>
+                    <span className="produto-badge">{nomeDoRamo(p.ramo, t)}</span>
                   </div>
                   <div className="produto-info">
                     <h3>{p.titulo}</h3>
                     <p className="produto-quantidade">{t('jeira.vagas')}: {p.vagas}</p>
-                    <p className="produto-local">{nomeDoEstado(p.estado)}</p>
+                    <p className="produto-local">{nomeDoEstado(p.estado, t)}</p>
                     {p.prazo && <p className="produto-local">{t('jeira.prazo')}: {intervaloDatas(p.prazo, p.data_fim)}</p>}
                     {p.localizacao && <p className="produto-local">📍 {p.localizacao}</p>}
                   </div>

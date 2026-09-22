@@ -56,9 +56,9 @@ export default function MeusProjetosJeiraPage() {
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: '1rem 0.5rem', textDecoration: 'none', color: 'inherit' }}
               >
                 <div>
-                  <strong>{p.titulo}</strong> · {nomeDoRamo(p.ramo)}
+                  <strong>{p.titulo}</strong> · {nomeDoRamo(p.ramo, t)}
                   <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                    {nomeDoEstado(p.estado)} · {t('jeira.vagas')}: {p.vagas}
+                    {nomeDoEstado(p.estado, t)} · {t('jeira.vagas')}: {p.vagas}
                   </p>
                 </div>
               </a>

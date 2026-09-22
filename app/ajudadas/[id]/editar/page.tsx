@@ -9,6 +9,8 @@ import {
   ESTADOS_JEIRA,
   RAMOS_JEIRA,
   alternarTarefaJeira,
+  nomeDoEstado,
+  nomeDoRamo,
   atualizarEstadoCandidaturaJeira,
   atualizarProjetoJeira,
   criarTarefaJeira,
@@ -77,7 +79,6 @@ export default function EditarProjetoJeiraPage() {
   }
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id])
@@ -87,7 +88,7 @@ export default function EditarProjetoJeiraPage() {
     setErro('')
 
     if (dataFim && prazo && dataFim < prazo) {
-      setErro('A data de fim não pode ser anterior à data de início.')
+      setErro(t('jeira.erroDataFim'))
       return
     }
 
@@ -167,7 +168,7 @@ export default function EditarProjetoJeiraPage() {
             {t('jeira.ramo')}
             <select value={ramo} onChange={(e) => setRamo(e.target.value)}>
               {RAMOS_JEIRA.map((r) => (
-                <option key={r.valor} value={r.valor}>{r.emoji} {r.nome}</option>
+                <option key={r.valor} value={r.valor}>{r.emoji} {nomeDoRamo(r.valor, t)}</option>
               ))}
             </select>
           </label>
@@ -200,7 +201,7 @@ export default function EditarProjetoJeiraPage() {
             {t('jeira.estado')}
             <select value={estado} onChange={(e) => setEstado(e.target.value)}>
               {ESTADOS_JEIRA.map((es) => (
-                <option key={es.valor} value={es.valor}>{es.nome}</option>
+                <option key={es.valor} value={es.valor}>{nomeDoEstado(es.valor, t)}</option>
               ))}
             </select>
           </label>

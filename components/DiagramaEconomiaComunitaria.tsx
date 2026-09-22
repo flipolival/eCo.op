@@ -1,6 +1,6 @@
 'use client'
 
-import { RAMOS_JEIRA } from '@/lib/jeira'
+import { RAMOS_JEIRA, nomeDoRamo } from '@/lib/jeira'
 import { useLocale } from '@/lib/i18n'
 
 type Props = {
@@ -45,7 +45,7 @@ export default function DiagramaEconomiaComunitaria({ contagem, comunidadeId }: 
               style={{ textAlign: 'center', textDecoration: 'none', display: 'block' }}
             >
               <div style={{ fontSize: '1.5rem' }}>{r.emoji}</div>
-              <div style={{ fontWeight: 600 }}>{r.nome}</div>
+              <div style={{ fontWeight: 600 }}>{nomeDoRamo(r.valor, t)}</div>
               <div style={{ color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                 {n} {n === 1 ? t('econ.projeto') : t('econ.projetos')}
               </div>

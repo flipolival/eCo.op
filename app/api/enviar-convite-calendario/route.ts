@@ -3,9 +3,11 @@ import { gerarConteudoICS, linkGoogleCalendar } from '@/lib/calendario'
 
 /**
  * Envia por email um convite de calendário para um evento (ex: prazo de
- * uma Ajudada) — com um link direto para o Google Calendar e um ficheiro
- * .ics em anexo, que a maioria dos clientes de email/calendário reconhece
- * automaticamente (Nextcloud, Outlook, Apple Calendar, etc.). Usa o mesmo
+ * uma Ajudada) — com um link direto para o Google Calendar, um botão
+ * "Adicionar ao Nextcloud" (que entrega o .ics via link, já que o Nextcloud
+ * não tem um endereço universal de "criar evento" como o Google) e um
+ * ficheiro .ics em anexo, que a maioria dos clientes de email/calendário
+ * reconhece automaticamente (Outlook, Apple Calendar, etc.). Usa o mesmo
  * Resend já configurado para os emails de notificação.
  */
 export async function POST(request: Request) {
@@ -26,15 +28,27 @@ export async function POST(request: Request) {
   const conteudoIcs = gerarConteudoICS(titulo, descricao || '', dataInicio, uid || titulo, link, dataFim)
   const icsBase64 = Buffer.from(conteudoIcs, 'utf-8').toString('base64')
 
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ecoop-app.com'
+  const paramsIcs = new URLSearchParams({
+    titulo,
+    dataInicio,
+    ...(descricao ? { descricao } : {}),
+    ...(dataFim ? { dataFim } : {}),
+    ...(link ? { link } : {}),
+    ...(uid ? { uid } : {}),
+  })
+  const linkNextcloud = `${baseUrl}/api/convite-ics?${paramsIcs.toString()}`
+
   const html = `
     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
       <h2 style="color: #2b3018;">${escaparHtml(titulo)}</h2>
       ${descricao ? `<p>${escaparHtml(descricao)}</p>` : ''}
       <p>
-        <a href="${linkGoogle}" style="background: #4d5f4f; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Adicionar ao Google Calendar</a>
+        <a href="${linkGoogle}" style="background: #4d5f4f; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-right: 0.5rem;">Adicionar ao Google Calendar</a>
+        <a href="${linkNextcloud}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 0.5rem;">Adicionar ao Nextcloud</a>
       </p>
       <p style="font-size: 0.85rem; color: #5a5346;">
-        Para outros calendários (Nextcloud, Outlook, Apple Calendar, etc.), abre o ficheiro .ics em anexo.
+        Para outros calendários (Outlook, Apple Calendar, etc.), abre o ficheiro .ics em anexo.
       </p>
       ${link ? `<p><a href="${link}" style="color: #614051;">Ver na eCo.op</a></p>` : ''}
     </div>

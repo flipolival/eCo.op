@@ -356,6 +356,7 @@ const TRADUCOES: Traducoes = {
   'jeira.descricao': { pt: 'Descrição', en: 'Description' },
   'jeira.ramo': { pt: 'Ramo', en: 'Branch' },
   'jeira.vagas': { pt: 'Vagas', en: 'Volunteers needed' },
+  'jeira.vagasLabel': { pt: 'Vagas (opcional)', en: 'Volunteers needed (optional)' },
   'jeira.prazo': { pt: 'Data', en: 'Date' },
   'jeira.dataAte': { pt: 'Até (opcional, se durar vários dias)', en: 'Until (optional, if it lasts several days)' },
   'jeira.localizacao': { pt: 'Localização', en: 'Location' },

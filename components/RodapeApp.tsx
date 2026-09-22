@@ -27,13 +27,13 @@ export default function RodapeApp() {
           <a href="https://tinspirar.org" target="_blank" rel="noopener noreferrer">T'inspirar</a>
         </div>
       </div>
+      <a href="/" className="site-footer-logo site-footer-logo--fim">
+        <img src="/logo.png" alt="Logo eCo.op" />
+      </a>
       <div className="site-footer-linha-wrapper">
         <p className="site-footer-linha">{t('footer.linha')}</p>
         <SeletorIdioma className="seletor-idioma-destaque" />
       </div>
-      <a href="/" className="site-footer-logo site-footer-logo--fim">
-        <img src="/logo.png" alt="Logo eCo.op" />
-      </a>
     </footer>
   )
 }

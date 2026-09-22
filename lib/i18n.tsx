@@ -1319,25 +1319,6 @@ const TRADUCOES: Traducoes = {
   'catbs.outro': { pt: 'Outro', en: 'Other' },
   'catbs.boleias': { pt: 'Boleias', en: 'Carpooling' },
 
-  // Convites
-  'reg.codigoConvite': { pt: 'Código de convite', en: 'Invite code' },
-  'reg.placeholderConvite': { pt: 'Ex: AB12CD34', en: 'E.g.: AB12CD34' },
-  'reg.convitInvalido': { pt: 'Código de convite inválido.', en: 'Invalid invite code.' },
-  'conv.titulo': { pt: 'Convites', en: 'Invites' },
-  'conv.subtitulo': {
-    pt: 'Nesta fase de testes, só é possível criar conta na eCo.op com um código de convite. Gera um código e partilha-o com quem quiseres convidar — cada código só pode ser usado uma vez.',
-    en: 'During this testing phase, an eCo.op account can only be created with an invite code. Generate a code and share it with whoever you want to invite — each code can only be used once.',
-  },
-  'conv.gerarNovo': { pt: 'Gerar novo código', en: 'Generate new code' },
-  'conv.aGerar': { pt: 'A gerar...', en: 'Generating...' },
-  'conv.osTeusCodigos': { pt: 'Os teus códigos', en: 'Your codes' },
-  'conv.aindaNaoGeraste': { pt: 'Ainda não geraste nenhum código de convite.', en: "You haven't generated any invite codes yet." },
-  'conv.disponivel': { pt: 'Disponível', en: 'Available' },
-  'conv.usadoPor': { pt: 'Usado por', en: 'Used by' },
-  'conv.copiar': { pt: 'Copiar', en: 'Copy' },
-  'conv.copiado': { pt: 'Copiado!', en: 'Copied!' },
-  'conv.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
-
   // Meus Serviços
   'ms.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'ms.titulo': { pt: 'Os meus serviços', en: 'My services' },

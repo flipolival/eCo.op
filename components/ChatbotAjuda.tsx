@@ -56,12 +56,6 @@ const TOPICOS: Topico[] = [
     respostaEn: 'You can choose exactly what you want to be notified about (by email and/or push) in Profile → Notification preferences.',
   },
   {
-    chavesPt: ['convite', 'registar', 'conta nova'],
-    chavesEn: ['invite', 'sign up', 'new account'],
-    respostaPt: 'Nesta fase de testes, só é possível criar conta com um código de convite. Se já tens conta, gera um em Perfil → Convites.',
-    respostaEn: "During this testing phase, an account can only be created with an invite code. If you already have an account, generate one in Profile → Invites.",
-  },
-  {
     chavesPt: ['cooperativa'],
     chavesEn: ['cooperative'],
     respostaPt: 'Podes identificar-te como membro de uma cooperativa em Editar Perfil. Um administrador confirma o pedido — acompanha o estado em Perfil → A minha cooperativa.',

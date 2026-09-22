@@ -751,7 +751,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 .site-footer-logo {
   display: block;
   text-align: center;
-  margin-bottom: 1.5rem;
+  margin-top: 1.5rem;
 }
 .site-footer-logo img {
   height: 7rem;

@@ -64,7 +64,7 @@ const TRADUCOES: Traducoes = {
   'negocio.emConstrucao.erro': { pt: 'Não foi possível guardar o teu email. Tenta outra vez.', en: 'Could not save your email. Please try again.' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
   'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },
-  'home.pesquisa.placeholder': { pt: 'Ex: roçadora, mel, massagem, etc.', en: 'E.g.: brush cutter, honey, massage, etc.' },
+  'home.pesquisa.placeholder': { pt: 'Ex: roçadora, mel, aulas, etc.', en: 'E.g.: brush cutter, honey, classes, etc.' },
   'home.pesquisa.botao': { pt: 'Procurar', en: 'Search' },
   'home.pesquisa.semResultado': {
     pt: 'Não encontrámos uma correspondência clara — explora as secções abaixo.',

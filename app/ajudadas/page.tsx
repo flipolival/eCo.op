@@ -8,6 +8,7 @@ import type { Comunidade, PontoMapa, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasComunidades } from '@/lib/comunidades'
 import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
 import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
+import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
 import {
   ESTADOS_JEIRA,
   RAMOS_JEIRA,
@@ -290,27 +291,34 @@ function JeiraConteudo() {
         </div>
       </div>
 
-      {projetosFiltrados.length === 0 ? (
-        <p className="empty-state">{t('jeira.semProjetos')}</p>
-      ) : (
-        <div className="produtos-grid">
-          {projetosFiltrados.map((p) => (
-            <a key={p.id} href={`/ajudadas/${p.id}`} className="produto-card" style={{ display: 'block' }}>
-              <div className="produto-imagem">
-                <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>
-                <span className="produto-badge">{nomeDoRamo(p.ramo)}</span>
-              </div>
-              <div className="produto-info">
-                <h3>{p.titulo}</h3>
-                <p className="produto-quantidade">{t('jeira.vagas')}: {p.vagas}</p>
-                <p className="produto-local">{nomeDoEstado(p.estado)}</p>
-                {p.prazo && <p className="produto-local">{t('jeira.prazo')}: {intervaloDatas(p.prazo, p.data_fim)}</p>}
-                {p.localizacao && <p className="produto-local">📍 {p.localizacao}</p>}
-              </div>
-            </a>
-          ))}
-        </div>
-      )}
+      <FiltroRegiaoGenerico
+        itens={projetosFiltrados}
+        obterRegiaoDoItem={(p) => p.regiao}
+        obterUserIdDoItem={(p) => p.criado_por}
+        renderLista={(lista) =>
+          lista.length === 0 ? (
+            <p className="empty-state">{t('jeira.semProjetos')}</p>
+          ) : (
+            <div className="produtos-grid">
+              {lista.map((p) => (
+                <a key={p.id} href={`/ajudadas/${p.id}`} className="produto-card" style={{ display: 'block' }}>
+                  <div className="produto-imagem">
+                    <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>
+                    <span className="produto-badge">{nomeDoRamo(p.ramo)}</span>
+                  </div>
+                  <div className="produto-info">
+                    <h3>{p.titulo}</h3>
+                    <p className="produto-quantidade">{t('jeira.vagas')}: {p.vagas}</p>
+                    <p className="produto-local">{nomeDoEstado(p.estado)}</p>
+                    {p.prazo && <p className="produto-local">{t('jeira.prazo')}: {intervaloDatas(p.prazo, p.data_fim)}</p>}
+                    {p.localizacao && <p className="produto-local">📍 {p.localizacao}</p>}
+                  </div>
+                </a>
+              ))}
+            </div>
+          )
+        }
+      />
     </section>
   )
 }

@@ -144,6 +144,7 @@ export default function BibliotecaPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
   }, [])
 
@@ -459,6 +460,7 @@ export default function BibliotecaPage() {
                   <a href={`/biblioteca/${item.id}`} style={{ display: 'block' }}>
                     <div className="produto-imagem">
                       {item.foto_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                         <img src={item.foto_url} alt={item.titulo} />
                       ) : (
                         <div className="produto-imagem-placeholder" aria-hidden="true">📦</div>

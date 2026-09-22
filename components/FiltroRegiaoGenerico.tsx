@@ -141,12 +141,17 @@ export default function FiltroRegiaoGenerico<T>({
   const listaAMostrar = regiaoAtiva ? itensFiltrados || [] : itens
 
   const totalPaginas = Math.max(1, Math.ceil(listaAMostrar.length / ITENS_POR_PAGINA))
-  const paginaSegura = Math.min(paginaAtual, totalPaginas)
 
-  useEffect(() => {
+  // Volta à página 1 sempre que o tamanho da lista muda (ex: novo filtro
+  // aplicado). Ajustado durante o render, em vez de num efeito, para
+  // evitar um render extra desnecessário.
+  const [tamanhoAnterior, setTamanhoAnterior] = useState(listaAMostrar.length)
+  if (listaAMostrar.length !== tamanhoAnterior) {
+    setTamanhoAnterior(listaAMostrar.length)
     setPaginaAtual(1)
-     
-  }, [listaAMostrar.length])
+  }
+
+  const paginaSegura = Math.min(paginaAtual, totalPaginas)
 
   const listaPaginada = listaAMostrar.slice((paginaSegura - 1) * ITENS_POR_PAGINA, paginaSegura * ITENS_POR_PAGINA)
 

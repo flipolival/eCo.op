@@ -12,6 +12,7 @@ export default function AnexoForum({ url, nome, tipo }: Props) {
   if (ehImagem) {
     return (
       <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '0.6rem' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
         <img
           src={url}
           alt={nome || 'Imagem anexada'}

@@ -10,6 +10,7 @@ import RodapeApp from '@/components/RodapeApp'
 import ChatbotAjuda from '@/components/ChatbotAjuda'
 import { LocaleProvider } from '@/lib/i18n'
 import Link from 'next/link'
+import Image from 'next/image'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="cabecalho-wrapper">
             <header className="site-header">
               <Link href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
-                <img src="/logo.png" alt="Logo eCo.op" style={{ height: '5.6rem', width: 'auto' }} />
+                <Image src="/logo.png" alt="Logo eCo.op" width={521} height={470} style={{ height: '5.6rem', width: 'auto' }} />
               </Link>
               <NavMenu />
             </header>

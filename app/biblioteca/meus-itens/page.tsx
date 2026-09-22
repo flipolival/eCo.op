@@ -59,6 +59,7 @@ export default function MeusItensPage() {
           <li key={item.id}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               {item.foto_url && (
+                // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                 <img
                   src={item.foto_url}
                   alt=""

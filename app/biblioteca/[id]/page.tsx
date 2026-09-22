@@ -114,6 +114,7 @@ export default function ItemDetalhePage() {
         </div>
       </div>
       {item.foto_url && (
+        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
         <img
           src={item.foto_url}
           alt={item.titulo}

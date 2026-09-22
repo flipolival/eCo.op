@@ -146,6 +146,7 @@ export default function CadeiaCircularPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
   }, [])
 
@@ -593,6 +594,7 @@ export default function CadeiaCircularPage() {
                   <a href={`/cadeia-circular/${material.id}`} style={{ display: 'block' }}>
                     <div className="produto-imagem">
                       {material.foto_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                         <img src={material.foto_url} alt={material.titulo} />
                       ) : (
                         <div className="produto-imagem-placeholder" aria-hidden="true">

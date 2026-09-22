@@ -438,6 +438,7 @@ export default function ProdutosProdutorPage() {
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.4rem' }}>
                       {edFotosExistentes.map((url) => (
                         <div key={url} style={{ position: 'relative' }}>
+                          {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
                           <img src={url} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 4 }} />
                           <button
                             type="button"
@@ -475,6 +476,7 @@ export default function ProdutosProdutorPage() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     {produto.fotos && produto.fotos.length > 0 && (
+                      // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                       <img
                         src={produto.fotos[0]}
                         alt={produto.titulo}

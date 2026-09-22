@@ -53,6 +53,7 @@ export default function MeusServicosPage() {
           <li key={servico.id}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               {servico.foto_url && (
+                // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                 <img
                   src={servico.foto_url}
                   alt=""

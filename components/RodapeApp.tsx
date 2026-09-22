@@ -3,6 +3,7 @@
 import { useLocale } from '@/lib/i18n'
 import SeletorIdioma from './SeletorIdioma'
 import Link from 'next/link'
+import Image from 'next/image'
 
 export default function RodapeApp() {
   const { t } = useLocale()
@@ -19,7 +20,7 @@ export default function RodapeApp() {
           <Link href="/ajudadas">{t('nav.jeira')}</Link>
         </div>
         <Link href="/" className="site-footer-logo site-footer-logo--meio">
-          <img src="/logo.png" alt="Logo eCo.op" />
+          <Image src="/logo.png" alt="Logo eCo.op" width={521} height={470} />
         </Link>
         <div>
           <strong>{t('footer.comunidade')}</strong>
@@ -29,7 +30,7 @@ export default function RodapeApp() {
         </div>
       </div>
       <Link href="/" className="site-footer-logo site-footer-logo--fim">
-        <img src="/logo.png" alt="Logo eCo.op" />
+        <Image src="/logo.png" alt="Logo eCo.op" width={521} height={470} />
       </Link>
       <div className="site-footer-linha-wrapper">
         <p className="site-footer-linha">{t('footer.linha')}</p>

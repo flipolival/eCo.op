@@ -45,6 +45,7 @@ export default function CestoBoletos({ diasSemUso, compacto = false, mostrarLege
 
   return (
     <div style={{ textAlign: 'center', margin: compacto ? 0 : '1rem 0' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
       <img
         src={nivel.src}
         alt={nivel.alt}

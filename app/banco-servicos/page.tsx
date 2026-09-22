@@ -156,6 +156,7 @@ export default function BancoServicosPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
   }, [])
 
@@ -531,6 +532,7 @@ export default function BancoServicosPage() {
                   <a href={`/banco-servicos/${servico.id}`} style={{ display: 'block' }}>
                     <div className="produto-imagem">
                       {servico.foto_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                         <img src={servico.foto_url} alt={servico.titulo} />
                       ) : (
                         <div className="produto-imagem-placeholder" aria-hidden="true">

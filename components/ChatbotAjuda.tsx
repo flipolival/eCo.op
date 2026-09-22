@@ -95,12 +95,6 @@ export default function ChatbotAjuda() {
   const fimRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (aberto && mensagens.length === 0) {
-      setMensagens([{ autor: 'bot', texto: t('chat.boasVindas') }])
-    }
-  }, [aberto]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
     fimRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [mensagens])
 
@@ -129,7 +123,17 @@ export default function ChatbotAjuda() {
     <>
       <button
         type="button"
-        onClick={() => setAberto((a) => !a)}
+        onClick={() =>
+          setAberto((a) => {
+            const proximo = !a
+            if (proximo) {
+              setMensagens((atual) =>
+                atual.length === 0 ? [{ autor: 'bot', texto: t('chat.boasVindas') }] : atual
+              )
+            }
+            return proximo
+          })
+        }
         aria-label={t('chat.abrir')}
         style={{
           position: 'fixed',

@@ -78,6 +78,7 @@ export default function PainelBibliotecaPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
   }, [])
 
@@ -219,6 +220,7 @@ export default function PainelBibliotecaPage() {
           <li key={item.id}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               {item.foto_url && (
+                // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                 <img
                   src={item.foto_url}
                   alt=""

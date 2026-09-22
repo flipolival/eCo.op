@@ -53,6 +53,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
           <li key={material.id}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               {material.foto_url && (
+                // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                 <img
                   src={material.foto_url}
                   alt=""

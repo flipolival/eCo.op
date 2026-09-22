@@ -62,6 +62,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
   return (
     <section className="form-page">
       {cooperativa.foto_url && (
+        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
         <img
           src={cooperativa.foto_url}
           alt={cooperativa.nome}
@@ -105,6 +106,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
           {membros.map((m) => (
             <li key={m.user_id} className="forum-resposta" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               {m.foto_url ? (
+                // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                 <img src={m.foto_url} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: '50%' }} />
               ) : (
                 <div

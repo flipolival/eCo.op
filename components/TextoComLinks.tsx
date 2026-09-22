@@ -28,6 +28,7 @@ export default function TextoComLinks({ texto, className }: { texto: string; cla
     if (match[2]) {
       // ![nome](url) — imagem embutida
       nos.push(
+        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
         <img
           key={chave++}
           src={match[2]}

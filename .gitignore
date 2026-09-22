@@ -10,3 +10,4 @@ android_sdk/
 build/
 .gradle/
 *.cxx/
+*.keystore

@@ -17,8 +17,10 @@ export default function TextoComLinks({ texto, className }: { texto: string; cla
   let chave = 0
   let match: RegExpExecArray | null
 
-  REGEX_IMAGEM_OU_URL.lastIndex = 0
-  while ((match = REGEX_IMAGEM_OU_URL.exec(texto)) !== null) {
+  // Instância própria por render: evita mutar o regex partilhado a nível
+  // de módulo (lastIndex), que não é seguro entre renders concorrentes.
+  const regexImagemOuUrl = new RegExp(REGEX_IMAGEM_OU_URL)
+  while ((match = regexImagemOuUrl.exec(texto)) !== null) {
     if (match.index > ultimoIndex) {
       nos.push(<span key={chave++}>{texto.slice(ultimoIndex, match.index)}</span>)
     }

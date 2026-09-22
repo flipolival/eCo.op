@@ -219,7 +219,7 @@ function FormListener({
   useEffect(() => {
     const form = document.querySelector('form.form') as HTMLFormElement | null
     if (form) {
-      ;(formRef as any).current = form
+      formRef.current = form
       const handler = () => onSubmit()
       form.addEventListener('submit', handler)
       return () => form.removeEventListener('submit', handler)

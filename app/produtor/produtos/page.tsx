@@ -8,6 +8,14 @@ import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import { ordenarCategorias } from '@/lib/categorias'
 import Link from 'next/link'
 
+// Fora do componente: gera um nome de ficheiro único para o upload de uma foto.
+// Mantido fora do corpo do componente porque usa Date.now()/Math.random(),
+// que são impuras e não devem ser chamadas durante a renderização.
+function gerarNomeFicheiroFoto(produtorId: string, nomeOriginal: string) {
+  const extensao = nomeOriginal.split('.').pop()
+  return `${produtorId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extensao}`
+}
+
 export default function ProdutosProdutorPage() {
   const { t } = useLocale()
   const [produtos, setProdutos] = useState<Produto[]>([])
@@ -157,8 +165,7 @@ export default function ProdutosProdutorPage() {
     // 1. Fazer upload das fotos novas escolhidas
     const urlsNovas: string[] = []
     for (const ficheiro of edFotosNovas) {
-      const extensao = ficheiro.name.split('.').pop()
-      const nomeFicheiro = `${produtorId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extensao}`
+      const nomeFicheiro = gerarNomeFicheiroFoto(produtorId, ficheiro.name)
 
       const { error: erroUploadFoto } = await supabase.storage
         .from('produtos-fotos')

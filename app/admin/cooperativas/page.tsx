@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 
 type Pendente = { user_id: string; nome_exibicao: string; tipo: string; cooperativa_nome: string }
+type Interessado = { email: string; criado_em: string }
 type Cooperativa = {
   id: string
   nome: string
@@ -23,6 +24,10 @@ export default function AdminCooperativasPage() {
   const [loading, setLoading] = useState(true)
   const [aProcessar, setAProcessar] = useState<string | null>(null)
   const [erro, setErro] = useState('')
+  const [interessados, setInteressados] = useState<Interessado[]>([])
+  const [mensagemNegocio, setMensagemNegocio] = useState('')
+  const [aImportar, setAImportar] = useState(false)
+  const inputFicheiroRef = useRef<HTMLInputElement>(null)
 
   async function carregar() {
     const supabase = createClient()
@@ -48,6 +53,12 @@ export default function AdminCooperativasPage() {
       .select('id, nome, estado, stripe_subscription_id, email_faturacao')
       .order('nome')
     setCooperativas(coops || [])
+
+    const respostaInteressados = await fetch(`/api/admin/listar-interessados-negocio?adminUserId=${userData.user.id}`)
+    if (respostaInteressados.ok) {
+      const dadosInteressados = await respostaInteressados.json()
+      setInteressados(dadosInteressados.interessados || [])
+    }
 
     setLoading(false)
   }
@@ -106,6 +117,68 @@ export default function AdminCooperativasPage() {
       setErro(e?.message || 'Erro.')
     } finally {
       setAProcessar(null)
+    }
+  }
+
+  function exportarCsvInteressados() {
+    const linhas = ['email,criado_em']
+    for (const i of interessados) {
+      const emailEscapado = i.email.includes(',') ? `"${i.email}"` : i.email
+      linhas.push(`${emailEscapado},${i.criado_em}`)
+    }
+    const csv = linhas.join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `interessados-negocio-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
+  function extrairEmailsDoCsv(texto: string): string[] {
+    const linhas = texto.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+    const emails: string[] = []
+    for (let idx = 0; idx < linhas.length; idx++) {
+      const linha = linhas[idx]
+      const primeiraColuna = linha.split(',')[0].replace(/^"|"$/g, '').trim()
+      if (idx === 0 && primeiraColuna.toLowerCase() === 'email') continue
+      if (primeiraColuna) emails.push(primeiraColuna)
+    }
+    return emails
+  }
+
+  async function importarFicheiroInteressados(ficheiro: File) {
+    if (!adminUserId) return
+    setErro('')
+    setMensagemNegocio('')
+    setAImportar(true)
+    try {
+      const texto = await ficheiro.text()
+      const emails = extrairEmailsDoCsv(texto)
+      if (emails.length === 0) {
+        setErro(t('adminneg.csvVazio'))
+        return
+      }
+      const resposta = await fetch('/api/admin/importar-interessados-negocio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminUserId, emails }),
+      })
+      const dados = await resposta.json()
+      if (!resposta.ok) {
+        setErro(dados.error || t('adminneg.erroGenerico'))
+      } else {
+        setMensagemNegocio(t('adminneg.importSucesso').replace('{n}', String(dados.importados)))
+        await carregar()
+      }
+    } catch (e: any) {
+      setErro(e?.message || t('adminneg.erroGenerico'))
+    } finally {
+      setAImportar(false)
+      if (inputFicheiroRef.current) inputFicheiroRef.current.value = ''
     }
   }
 
@@ -203,6 +276,57 @@ export default function AdminCooperativasPage() {
           </li>
         ))}
       </ul>
+
+      <h2 style={{ marginTop: '2rem' }}>{t('adminneg.titulo')}</h2>
+      <p>{t('adminneg.subtitulo')}</p>
+
+      {mensagemNegocio && <p className="form-mensagem form-mensagem--sucesso">{mensagemNegocio}</p>}
+
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '1rem 0' }}>
+        <button type="button" className="btn btn-primary" onClick={exportarCsvInteressados} disabled={interessados.length === 0}>
+          {t('adminneg.exportarCsv')}
+        </button>
+
+        <input
+          ref={inputFicheiroRef}
+          type="file"
+          accept=".csv,text/csv"
+          style={{ display: 'none' }}
+          onChange={(e) => {
+            const ficheiro = e.target.files?.[0]
+            if (ficheiro) importarFicheiroInteressados(ficheiro)
+          }}
+        />
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => inputFicheiroRef.current?.click()}
+          disabled={aImportar}
+        >
+          {aImportar ? t('adminneg.aImportar') : t('adminneg.importarCsv')}
+        </button>
+      </div>
+
+      <p style={{ fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
+        {t('adminneg.total').replace('{n}', String(interessados.length))}
+      </p>
+
+      {interessados.length === 0 ? (
+        <p className="empty-state">{t('adminneg.semInteressados')}</p>
+      ) : (
+        <ul className="forum-lista-respostas">
+          {interessados.map((i) => (
+            <li key={i.email} className="forum-resposta">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <strong>{i.email}</strong>
+                <span style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                  {new Date(i.criado_em).toLocaleDateString()}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
     </section>
   )

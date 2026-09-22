@@ -20,6 +20,7 @@ export default function PedidosBibliotecaPage() {
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [categorias, setCategorias] = useState(CATEGORIAS_BASE)
+  const [mostrarForm, setMostrarForm] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -45,16 +46,19 @@ export default function PedidosBibliotecaPage() {
           <h1>{t('qp.pedidosComunidade')}</h1>
           <p>Coisas que a comunidade precisa emprestadas — se tiveres o que procuram, responde diretamente.</p>
         </div>
-        <Link href="/biblioteca" className="btn btn-secondary">{t('bib.titulo')}</Link>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button className="btn btn-primary" onClick={() => setMostrarForm(true)}>{t('qp.criarPedido')}</button>
+          <Link href="/biblioteca" className="btn btn-secondary">{t('bib.titulo')}</Link>
+        </div>
       </div>
 
       <QuadroPedidos
-        variant="lista"
+        variant="ambos"
         tabela="pedidos_biblioteca"
         categorias={categorias}
         userId={userId}
-        aberto={false}
-        onFecharForm={() => {}}
+        aberto={mostrarForm}
+        onFecharForm={() => setMostrarForm(false)}
         tipoNotificacao="resposta_pedido_biblioteca"
         linkNotificacao="/biblioteca"
         placeholderTitulo={t('qp.placeholderPedidoBiblioteca')}

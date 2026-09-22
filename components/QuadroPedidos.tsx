@@ -106,6 +106,8 @@ export default function QuadroPedidos({
   const [aPublicar, setAPublicar] = useState(false)
   const [erro, setErro] = useState('')
 
+  const [aRemover, setARemover] = useState<string | null>(null)
+
   const [pedidoAResponder, setPedidoAResponder] = useState<string | null>(null)
   const [mensagemResposta, setMensagemResposta] = useState('')
   const [aResponder, setAResponder] = useState(false)
@@ -215,6 +217,16 @@ export default function QuadroPedidos({
     const supabase = createClient()
     await supabase.from(tabela).update({ ativo: false }).eq('id', id)
     await carregarPedidos()
+  }
+
+  async function handleRemoverPedido(id: string) {
+    if (!userId) return
+    if (!window.confirm(t('qp.confirmarRemover'))) return
+    setARemover(id)
+    const supabase = createClient()
+    await supabase.from(tabela).delete().eq('id', id).eq('user_id', userId)
+    await carregarPedidos()
+    setARemover(null)
   }
 
   function iniciarResposta(pedido: Pedido) {
@@ -422,6 +434,44 @@ export default function QuadroPedidos({
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         </form>
       )}
+
+      {variant !== 'formulario' && !loading && userId && (() => {
+        const meusPedidos = pedidos.filter((p) => p.user_id === userId)
+        if (meusPedidos.length === 0) return null
+
+        return (
+          <div style={{ margin: '1.5rem 0' }}>
+            <h2>{t('qp.osMeusPedidos')}</h2>
+            <div className="produtos-grid">
+              {meusPedidos.map((pedido) => (
+                <div key={pedido.id} className="produto-card">
+                  <div className="produto-info">
+                    <p style={{ margin: 0, fontWeight: 600 }}>{pedido.titulo}</p>
+                    <p className="forum-topico-categoria">
+                      {categorias.find((c) => c.valor === pedido.categoria)?.nome || pedido.categoria}
+                    </p>
+                    {pedido.descricao && (
+                      <p style={{ margin: '0.3rem 0', fontSize: '0.9rem' }}>{pedido.descricao}</p>
+                    )}
+                    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
+                      <button className="btn btn-secondary" onClick={() => handleMarcarResolvido(pedido.id)}>
+                        {t('qp.marcarResolvido')}
+                      </button>
+                      <button
+                        className="btn btn-secondary"
+                        onClick={() => handleRemoverPedido(pedido.id)}
+                        disabled={aRemover === pedido.id}
+                      >
+                        {aRemover === pedido.id ? t('qp.aRemover') : t('qp.remover')}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      })()}
 
       {variant !== 'formulario' && (() => {
         const pedidosFiltrados = pedidos

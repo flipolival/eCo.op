@@ -20,8 +20,8 @@
     "path": "C:\\Users\\filip\\Documents\\GitHub\\eCo.op\\android\\android.keystore",
     "alias": "android"
   },
-  "appVersionName": "eCo.op_26.07",
-  "appVersionCode": 11,
+  "appVersionName": "eCo.op logo",
+  "appVersionCode": 12,
   "shortcuts": [
     {
       "name": "Mercado",
@@ -62,5 +62,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "eCo.op_26.07"
+  "appVersion": "eCo.op logo"
 }

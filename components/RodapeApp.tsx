@@ -8,6 +8,9 @@ export default function RodapeApp() {
 
   return (
     <footer className="site-footer">
+      <a href="/" className="site-footer-logo">
+        <img src="/logo.png" alt="Logo eCo.op" />
+      </a>
       <div className="site-footer-colunas">
         <div>
           <strong>{t('footer.explorar')}</strong>

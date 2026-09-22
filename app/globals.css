@@ -748,6 +748,15 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   border-top: 1px solid var(--borda);
   background: var(--creme-escuro);
 }
+.site-footer-logo {
+  display: block;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.site-footer-logo img {
+  height: 7rem;
+  width: auto;
+}
 .site-footer-colunas {
   display: grid;
   grid-template-columns: 1fr 1fr;

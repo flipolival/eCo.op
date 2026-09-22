@@ -180,14 +180,12 @@ function JeiraConteudo() {
         </div>
       </div>
 
-      <div className="produtos-botoes-topo">
+      <div className="produtos-botoes-topo produtos-botoes-topo--lado-a-lado">
         <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
           {mostrarForm ? t('jeira.cancelar') : t('jeira.criarProjeto')}
         </button>
         {userId && (
-          <div className="produtos-botoes-secundarios">
-            <a href="/ajudadas/meus-projetos" className="btn btn-secondary">{t('jeira.calendarioPessoal')}</a>
-          </div>
+          <a href="/ajudadas/meus-projetos" className="btn btn-secondary">{t('jeira.calendarioPessoal')}</a>
         )}
       </div>
 

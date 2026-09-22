@@ -154,6 +154,9 @@ export default function NavMenu() {
         {autenticado && ehAdmin && (
           <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined}><IconeFerramentas /> {t('nav.admin')}</a>
         )}
+        {autenticado && ehAdmin && (
+          <Link href="/admin/negocio-interessados" aria-current={ativo('/admin/negocio-interessados') ? 'page' : undefined}><IconeFerramentas /> {t('adminneg.titulo')}</Link>
+        )}
         {!autenticado && (
           <>
             <a href="/login">{t('nav.entrar')}</a>

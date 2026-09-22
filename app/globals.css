@@ -753,9 +753,10 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   text-align: center;
 }
 .site-footer-logo img {
-  height: 4.5rem;
   width: auto;
 }
+.site-footer-logo--meio img { height: 9rem; }
+.site-footer-logo--fim img { height: 5.5rem; }
 .site-footer-logo--fim { display: none; }
 .site-footer-colunas {
   display: grid;

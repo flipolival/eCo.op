@@ -21,6 +21,10 @@ export default function ProdutosPedidosPage() {
   const [avisos, setAvisos] = useState<AvisoProduto[]>([])
   const [loading, setLoading] = useState(true)
   const [aMarcar, setAMarcar] = useState<string | null>(null)
+  const [novoTermo, setNovoTermo] = useState('')
+  const [aCriar, setACriar] = useState(false)
+  const [erroCriar, setErroCriar] = useState('')
+  const [aRemover, setARemover] = useState<string | null>(null)
 
   async function carregar() {
     const supabase = createClient()
@@ -85,6 +89,66 @@ export default function ProdutosPedidosPage() {
     setAMarcar(null)
   }
 
+  async function handleCriarPedido(e: React.FormEvent) {
+    e.preventDefault()
+    setErroCriar('')
+
+    if (!userId) {
+      setErroCriar(t('qp.precisaSessaoPedir'))
+      return
+    }
+
+    const termo = novoTermo.trim().toLowerCase()
+    if (!termo) return
+
+    const jaTem = avisos.some((a) => a.user_id === userId && a.termo === termo && a.estado === 'pendente')
+    if (jaTem) {
+      setErroCriar(t('pp.jaPediste'))
+      return
+    }
+
+    setACriar(true)
+    const supabase = createClient()
+    const { error } = await supabase.from('avisos_produtos').insert({ termo, user_id: userId })
+
+    if (error) {
+      setErroCriar('Não foi possível publicar o pedido: ' + error.message)
+      setACriar(false)
+      return
+    }
+
+    const { data: produtoresInteressados } = await supabase
+      .from('produtores')
+      .select('user_id')
+      .eq('aprovado', true)
+      .eq('notificar_procura_sem_resultado', true)
+
+    if (produtoresInteressados && produtoresInteressados.length > 0) {
+      const notificacoes = produtoresInteressados.map((p: any) => ({
+        user_id: p.user_id,
+        tipo: 'procura_sem_resultado',
+        titulo: 'Um cliente procurou um produto que não está disponível',
+        mensagem: `Alguém pesquisou por "${termo}" e não encontrou nenhum produto correspondente.`,
+        link: '/produtor/dashboard',
+      }))
+      await supabase.from('notificacoes').insert(notificacoes)
+    }
+
+    setNovoTermo('')
+    setACriar(false)
+    await carregar()
+  }
+
+  async function handleRemoverPedido(id: string) {
+    if (!userId) return
+    if (!window.confirm(t('qp.confirmarRemover'))) return
+    setARemover(id)
+    const supabase = createClient()
+    await supabase.from('avisos_produtos').delete().eq('id', id).eq('user_id', userId)
+    await carregar()
+    setARemover(null)
+  }
+
   if (loading) return <p>{t('pp.aCarregar')}</p>
 
   // Agrupa por termo: um grupo "pendente" (ainda ninguém marcou disponível)
@@ -118,6 +182,26 @@ export default function ProdutosPedidosPage() {
         </div>
       </div>
 
+      {userId ? (
+        <form onSubmit={handleCriarPedido} className="form dashboard-novo-produto" style={{ marginBottom: '1.5rem' }}>
+          <label>
+            {t('pp.novoPedidoLabel')}
+            <input
+              value={novoTermo}
+              onChange={(e) => setNovoTermo(e.target.value)}
+              placeholder={t('pp.novoPedidoPlaceholder')}
+              required
+            />
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={aCriar}>
+            {aCriar ? t('qp.aPublicar') : t('qp.criarPedido')}
+          </button>
+          {erroCriar && <p className="form-mensagem form-mensagem--erro">{erroCriar}</p>}
+        </form>
+      ) : (
+        <p className="empty-state">{t('qp.precisaSessaoPedir')}</p>
+      )}
+
       <h2>{t('pp.aindaPorEncontrar')}</h2>
       {pendentes.length === 0 && <p className="empty-state">{t('pp.naoHaPendentes')}</p>}
       <ul className="forum-lista-respostas">
@@ -130,15 +214,30 @@ export default function ProdutosPedidosPage() {
                   {t('pp.pedidoVez')} {grupo.pendentes.length} {grupo.pendentes.length === 1 ? t('pp.vez') : t('pp.vezes')}
                 </p>
               </div>
-              {produtorId && (
-                <button
-                  className="btn btn-primary"
-                  onClick={() => marcarDisponivel(grupo.termo)}
-                  disabled={aMarcar === grupo.termo}
-                >
-                  {aMarcar === grupo.termo ? t('pp.aMarcar') : t('pp.marcarDisponivel')}
-                </button>
-              )}
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                {produtorId && (
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => marcarDisponivel(grupo.termo)}
+                    disabled={aMarcar === grupo.termo}
+                  >
+                    {aMarcar === grupo.termo ? t('pp.aMarcar') : t('pp.marcarDisponivel')}
+                  </button>
+                )}
+                {(() => {
+                  const meuPedido = grupo.pendentes.find((a) => a.user_id === userId)
+                  if (!meuPedido) return null
+                  return (
+                    <button
+                      className="btn btn-secondary"
+                      onClick={() => handleRemoverPedido(meuPedido.id)}
+                      disabled={aRemover === meuPedido.id}
+                    >
+                      {aRemover === meuPedido.id ? t('qp.aRemover') : t('qp.remover')}
+                    </button>
+                  )
+                })()}
+              </div>
             </div>
           </li>
         ))}

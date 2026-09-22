@@ -14,6 +14,7 @@ const CATEGORIAS_PEDIDOS = CATEGORIAS.map((c) => ({ valor: c, nome: c }))
 export default function PedidosRoteiroPage() {
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
+  const [mostrarForm, setMostrarForm] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -31,15 +32,16 @@ export default function PedidosRoteiroPage() {
           <h1>{t('qp.pedidosComunidade')}</h1>
           <p>Materiais que a comunidade precisa — se tiveres o que procuram, responde diretamente.</p>
         </div>
+        <button className="btn btn-primary" onClick={() => setMostrarForm(true)}>{t('qp.criarPedido')}</button>
       </div>
 
       <QuadroPedidos
-        variant="lista"
+        variant="ambos"
         tabela="pedidos_circular"
         categorias={CATEGORIAS_PEDIDOS}
         userId={userId}
-        aberto={false}
-        onFecharForm={() => {}}
+        aberto={mostrarForm}
+        onFecharForm={() => setMostrarForm(false)}
         tipoNotificacao="resposta_pedido_circular"
         linkNotificacao="/cadeia-circular"
         placeholderTitulo={t('qp.placeholderPedidoCircular')}

@@ -1510,6 +1510,9 @@ const TRADUCOES: Traducoes = {
   'pp.marcarDisponivel': { pt: 'Marcar como disponível', en: 'Mark as available' },
   'pp.recentementeDisponiveis': { pt: 'Recentemente disponíveis', en: 'Recently available' },
   'pp.disponivel': { pt: 'Disponível', en: 'Available' },
+  'pp.novoPedidoLabel': { pt: 'O que procuras?', en: 'What are you looking for?' },
+  'pp.novoPedidoPlaceholder': { pt: 'Ex: azeite biológico', en: 'E.g.: organic olive oil' },
+  'pp.jaPediste': { pt: 'Já tens um pedido pendente para este produto.', en: 'You already have a pending request for this product.' },
 
   // Preferências de negócio
   'negp.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
@@ -1664,6 +1667,11 @@ const TRADUCOES: Traducoes = {
   'qp.verMaisPedidos': { pt: 'Ver mais em Pedidos da comunidade →', en: 'See more in Community requests →' },
   'qp.naoEncontramos': { pt: 'Não encontrámos nada para', en: "We didn't find anything for" },
   'qp.pedirIstoComunidade': { pt: 'Pedir isto à comunidade', en: 'Ask the community for this' },
+  'qp.criarPedido': { pt: 'Criar pedido', en: 'Create request' },
+  'qp.osMeusPedidos': { pt: 'Os meus pedidos', en: 'My requests' },
+  'qp.remover': { pt: 'Remover', en: 'Remove' },
+  'qp.aRemover': { pt: 'A remover...', en: 'Removing...' },
+  'qp.confirmarRemover': { pt: 'Tens a certeza que queres remover este pedido?', en: 'Are you sure you want to remove this request?' },
   'resc.cancelar': { pt: 'Cancelar', en: 'Cancel' },
 
   // Ramos das Mingas

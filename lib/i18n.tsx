@@ -53,8 +53,8 @@ const TRADUCOES: Traducoes = {
   // Página "Em construção" — modalidade Negócio
   'negocio.emConstrucao.titulo': { pt: 'Em construção', en: 'Under construction' },
   'negocio.emConstrucao.texto': {
-    pt: "Estamos a desenvolver um sistema de gestão de encomendas diretas e recorrentes entre negócios (restaurantes, bares, cantinas, etc.) e produtores, sem intermediários. Em breve traremos boas notícias.",
-    en: "We're developing a system for direct, recurring orders between businesses (restaurants, bars, canteens, etc.) and producers, without intermediaries. Good news coming soon.",
+    pt: "Estamos a desenvolver um sistema de gestão de encomendas recorrentes, de médio e grande volume, entre negócios (restaurantes, bares, cantinas, etc.) e produtores — sem intermediários. Em breve traremos boas notícias.",
+    en: "We're developing a system for recurring, medium-to-large volume orders between businesses (restaurants, bars, canteens, etc.) and producers — without intermediaries. Good news coming soon.",
   },
   'negocio.emConstrucao.emailLabel': { pt: 'Deixa o teu email se quiseres ser notificado/a', en: 'Leave your email if you want to be notified' },
   'negocio.emConstrucao.emailPlaceholder': { pt: 'o-teu-email@exemplo.com', en: 'your-email@example.com' },

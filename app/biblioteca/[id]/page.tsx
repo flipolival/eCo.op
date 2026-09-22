@@ -8,6 +8,7 @@ import type { ItemBiblioteca } from '@/lib/supabase'
 import { calcularCustoEmprestimo, obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import { useLocale } from '@/lib/i18n'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
+import { formatarData } from '@/lib/formatarData'
 
 export default function ItemDetalhePage() {
   const { t } = useLocale()
@@ -139,9 +140,9 @@ export default function ItemDetalhePage() {
           {item.capacidade_pessoas != null && <li>👥 {t('bib.capacidadePessoas')}: {item.capacidade_pessoas}</li>}
           {(item.disponivel_de || item.disponivel_ate) && (
             <li>
-              🗓️ {t('bib.disponivelDe')}: {item.disponivel_de ? new Date(item.disponivel_de).toLocaleDateString('pt-PT') : '—'}
+              🗓️ {t('bib.disponivelDe')}: {item.disponivel_de ? formatarData(item.disponivel_de) : '—'}
               {' · '}
-              {t('bib.disponivelAte')}: {item.disponivel_ate ? new Date(item.disponivel_ate).toLocaleDateString('pt-PT') : '—'}
+              {t('bib.disponivelAte')}: {item.disponivel_ate ? formatarData(item.disponivel_ate) : '—'}
             </li>
           )}
         </ul>

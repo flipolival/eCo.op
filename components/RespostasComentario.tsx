@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { RespostaComentario, Perfil } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { formatarData } from '@/lib/formatarData'
 
 type Tabela = 'utilizador' | 'produtor'
 
@@ -124,7 +125,7 @@ export default function RespostasComentario({
           <div key={r.id} style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
             <p className="forum-resposta-autor" style={{ margin: 0 }}>
               {href ? <a href={href}>{nome}</a> : nome} ·{' '}
-              {new Date(r.criado_em).toLocaleDateString('pt-PT')}
+              {formatarData(r.criado_em)}
             </p>
             <p style={{ margin: '0.15rem 0' }}>{r.conteudo}</p>
             {userId === r.autor_id && (

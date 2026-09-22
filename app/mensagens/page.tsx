@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Mensagem } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { formatarDataHora } from '@/lib/formatarData'
 
 type Conversa = {
   outroUserId: string
@@ -14,7 +15,7 @@ type Conversa = {
 }
 
 export default function MensagensPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const [conversas, setConversas] = useState<Conversa[]>([])
   const [membroCooperativa, setMembroCooperativa] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -109,7 +110,7 @@ export default function MensagensPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <strong>{conversa.outroNome}</strong>
                 <span style={{ fontSize: '0.8rem', color: 'var(--texto-suave)' }}>
-                  {new Date(conversa.ultimaData).toLocaleString('pt-PT')}
+                  {formatarDataHora(conversa.ultimaData, idioma)}
                 </span>
               </div>
               <p style={{ margin: '0.2rem 0 0', color: 'var(--texto-suave)' }}>

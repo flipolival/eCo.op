@@ -6,6 +6,7 @@ import { enviarNotificacao } from '@/lib/notificacoes'
 import type { Encomenda } from '@/lib/supabase'
 import ComentarioCliente from '@/components/ComentarioCliente'
 import { useLocale } from '@/lib/i18n'
+import { formatarDataHora } from '@/lib/formatarData'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -16,7 +17,7 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function EncomendasProdutorPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = {
     pendente: t('encp.pendente'),
     confirmada: t('encp.confirmada'),
@@ -208,7 +209,7 @@ export default function EncomendasProdutorPage() {
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   {t('encp.de')}: <a href={`/utilizadores/${encomenda.comprador_id}`}>{encomenda.perfis?.nome_exibicao || t('encp.utilizador')}</a>
                   {encomenda.perfis?.localidade && <> · {encomenda.perfis.localidade}</>}
-                  {' · '}{new Date(encomenda.criado_em).toLocaleString('pt-PT')}
+                  {' · '}{formatarDataHora(encomenda.criado_em, idioma)}
                 </p>
                 {encomenda.mensagem && (
                   <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>&quot;{encomenda.mensagem}&quot;</p>

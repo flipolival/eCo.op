@@ -7,6 +7,7 @@ import { enviarNotificacao } from '@/lib/notificacoes'
 import TextoComLinks from '@/components/TextoComLinks'
 import { useLocale } from '@/lib/i18n'
 import { listarMembrosComunidade, obterComunidade } from '@/lib/comunidades'
+import { formatarDataHora } from '@/lib/formatarData'
 
 type MensagemComunidade = {
   id: string
@@ -16,7 +17,7 @@ type MensagemComunidade = {
 }
 
 export default function MensagensComunidadePage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const params = useParams<{ id: string }>()
   const [userId, setUserId] = useState<string | null>(null)
   const [comunidadeNome, setComunidadeNome] = useState<string | null>(null)
@@ -136,7 +137,7 @@ export default function MensagensComunidadePage() {
                   </p>
                   <TextoComLinks texto={m.conteudo} />
                   <p style={{ margin: '0.4rem 0 0', fontSize: '0.75rem', color: 'var(--texto-suave)' }}>
-                    {new Date(m.criado_em).toLocaleString('pt-PT')}
+                    {formatarDataHora(m.criado_em, idioma)}
                   </p>
                 </li>
               )

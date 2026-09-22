@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { ComentarioProdutor, ComentarioUtilizador, Perfil } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { formatarData } from '@/lib/formatarData'
 
 export default function ComentariosPage() {
   const { t } = useLocale()
@@ -176,7 +177,7 @@ export default function ComentariosPage() {
                 <li key={c.id} className="forum-resposta">
                   <p className="forum-resposta-autor">
                     <a href={`/utilizadores/${c.user_id}`}>{c.perfis?.nome_exibicao || t('com.cliente')}</a> ·{' '}
-                    {new Date(c.criado_em).toLocaleDateString('pt-PT')}
+                    {formatarData(c.criado_em)}
                   </p>
                   <p>{c.comentario}</p>
                 </li>
@@ -193,7 +194,7 @@ export default function ComentariosPage() {
                   <a href={`/produtores/${c.autor_produtor_id}`}>
                     {c.produtores?.nome_negocio || c.produtores?.nome || t('com.produtor')}
                   </a>{' '}
-                  · {new Date(c.criado_em).toLocaleDateString('pt-PT')}
+                  · {formatarData(c.criado_em)}
                 </p>
                 <p>{c.comentario}</p>
               </li>
@@ -217,7 +218,7 @@ export default function ComentariosPage() {
                 <li key={c.id} className="forum-resposta">
                   <p className="forum-resposta-autor">
                     <a href={`/utilizadores/${c.utilizador_id}`}>{c.perfilCliente?.nome_exibicao || t('com.cliente')}</a> ·{' '}
-                    {new Date(c.criado_em).toLocaleDateString('pt-PT')}
+                    {formatarData(c.criado_em)}
                   </p>
                   {aEditarId === c.id ? (
                     <div className="form">
@@ -260,7 +261,7 @@ export default function ComentariosPage() {
                   <a href={`/produtores/${c.produtor_id}`}>
                     {c.produtores?.nome_negocio || c.produtores?.nome || t('com.produtor')}
                   </a>{' '}
-                  · {new Date(c.criado_em).toLocaleDateString('pt-PT')}
+                  · {formatarData(c.criado_em)}
                 </p>
                 {aEditarId === c.id ? (
                   <div className="form">

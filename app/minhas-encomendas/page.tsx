@@ -6,6 +6,7 @@ import { transferirBoletos } from '@/lib/boletos'
 import type { Encomenda, Produto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import Link from 'next/link'
+import { formatarDataHora } from '@/lib/formatarData'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -16,7 +17,7 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function MinhasEncomendasPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = { pendente: t('enc.pendente'), confirmada: t('enc.confirmada'), entregue: t('enc.entregue'), concluida: t('enc.concluida'), cancelada: t('enc.cancelada') }
   const [encomendas, setEncomendas] = useState<Encomenda[]>([])
   const [meusArtigos, setMeusArtigos] = useState<Produto[]>([])
@@ -160,7 +161,7 @@ export default function MinhasEncomendasPage() {
                   </span></>
                 )}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {t('enc.de')}: <a href={`/produtores/${encomenda.produtor_id}`}>{encomenda.produtores?.nome_negocio || encomenda.produtores?.nome}</a> · {new Date(encomenda.criado_em).toLocaleString('pt-PT')}
+                  {t('enc.de')}: <a href={`/produtores/${encomenda.produtor_id}`}>{encomenda.produtores?.nome_negocio || encomenda.produtores?.nome}</a> · {formatarDataHora(encomenda.criado_em, idioma)}
                 </p>
               </div>
               <span

@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import type { Notificacao } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { formatarDataHora } from '@/lib/formatarData'
 
 export default function NotificacoesPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const [notificacoes, setNotificacoes] = useState<Notificacao[]>([])
   const [loading, setLoading] = useState(true)
   const router = useRouter()
@@ -108,7 +109,7 @@ export default function NotificacoesPage() {
                   </p>
                 )}
                 <p style={{ margin: '0.3rem 0 0', color: 'var(--texto-suave)', fontSize: '0.75rem' }}>
-                  {new Date(n.criado_em).toLocaleString('pt-PT')}
+                  {formatarDataHora(n.criado_em, idioma)}
                 </p>
               </div>
               <button

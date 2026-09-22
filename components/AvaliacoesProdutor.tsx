@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import type { ComentarioProdutor } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { formatarData } from '@/lib/formatarData'
 
 export default function ComentariosProdutor({ produtorId }: { produtorId: string }) {
   const { t } = useLocale()
@@ -217,7 +218,7 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
         {outrosComentarios.map((c) => (
           <li key={c.id} className="forum-resposta">
             <p className="forum-resposta-autor">
-              {c.perfis?.nome_exibicao || t('avp.utilizador')} · {new Date(c.criado_em).toLocaleDateString('pt-PT')}
+              {c.perfis?.nome_exibicao || t('avp.utilizador')} · {formatarData(c.criado_em)}
             </p>
             <p>{c.comentario}</p>
           </li>

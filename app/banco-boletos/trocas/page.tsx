@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { transferirBoletos } from '@/lib/boletos'
 import type { TrocaBoleto } from '@/lib/supabase'
+import { formatarDataHora } from '@/lib/formatarData'
+import { useLocale } from '@/lib/i18n'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -15,6 +17,7 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function TrocasBoletosPage() {
+  const { idioma } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [recebidas, setRecebidas] = useState<TrocaBoleto[]>([])
   const [enviadas, setEnviadas] = useState<TrocaBoleto[]>([])
@@ -126,7 +129,7 @@ export default function TrocasBoletosPage() {
               <div>
                 <strong>{troca.boletos_servicos?.titulo}</strong> — {troca.horas}h
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || 'Utilizador'}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  De: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || 'Utilizador'}</a> · {formatarDataHora(troca.criado_em, idioma)}
                 </p>
                 {troca.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>&quot;{troca.mensagem}&quot;</p>}
               </div>
@@ -159,7 +162,7 @@ export default function TrocasBoletosPage() {
               <div>
                 <strong>{troca.boletos_servicos?.titulo}</strong> — {troca.horas}h
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  De: <a href={`/utilizadores/${troca.prestador_id}`}>{troca.perfilPrestador?.nome_exibicao || 'Utilizador'}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  De: <a href={`/utilizadores/${troca.prestador_id}`}>{troca.perfilPrestador?.nome_exibicao || 'Utilizador'}</a> · {formatarDataHora(troca.criado_em, idioma)}
                 </p>
               </div>
               <span className="forum-categoria-badge">{NOMES_ESTADO[troca.estado] || troca.estado}</span>

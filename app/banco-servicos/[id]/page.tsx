@@ -8,6 +8,7 @@ import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import type { ServicoBoleto, DisponibilidadeServico } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
+import { formatarData } from '@/lib/formatarData'
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
@@ -149,7 +150,7 @@ export default function ServicoDetalhePage() {
       )}
       {servico.categoria === 'boleias' && (servico.data_viagem || servico.hora_partida || servico.hora_chegada) && (
         <p className="produto-quantidade">
-          {servico.data_viagem ? new Date(servico.data_viagem).toLocaleDateString('pt-PT') : ''}
+          {servico.data_viagem ? formatarData(servico.data_viagem) : ''}
           {servico.data_viagem && servico.hora_partida ? ' · ' : ''}
           {servico.hora_partida ? servico.hora_partida.slice(0, 5) : ''}
           {servico.hora_chegada ? ` → ${servico.hora_chegada.slice(0, 5)}` : ''}

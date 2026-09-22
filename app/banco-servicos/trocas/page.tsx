@@ -6,6 +6,7 @@ import { enviarNotificacao } from '@/lib/notificacoes'
 import { transferirBoletos } from '@/lib/boletos'
 import type { TrocaBoleto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { formatarDataHora } from '@/lib/formatarData'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -16,7 +17,7 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function TrocasBoletosPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = { pendente: t('bst.pendente'), aceite: t('bst.aceite'), aguarda_confirmacao: t('bst.aguardaConfirmacao'), concluida: t('bst.concluida'), cancelada: t('bst.cancelada') }
   const [userId, setUserId] = useState<string | null>(null)
   const [recebidas, setRecebidas] = useState<TrocaBoleto[]>([])
@@ -129,7 +130,7 @@ export default function TrocasBoletosPage() {
               <div>
                 <strong>{troca.boletos_servicos?.titulo}</strong>{troca.boletos_servicos?.categoria !== 'boleias' && <> — {troca.horas}h</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {t('bst.de')}: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || t('bst.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  {t('bst.de')}: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || t('bst.utilizador')}</a> · {formatarDataHora(troca.criado_em, idioma)}
                 </p>
                 {troca.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>&quot;{troca.mensagem}&quot;</p>}
               </div>
@@ -162,7 +163,7 @@ export default function TrocasBoletosPage() {
               <div>
                 <strong>{troca.boletos_servicos?.titulo}</strong>{troca.boletos_servicos?.categoria !== 'boleias' && <> — {troca.horas}h</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {t('bst.de')}: <a href={`/utilizadores/${troca.prestador_id}`}>{troca.perfilPrestador?.nome_exibicao || t('bst.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  {t('bst.de')}: <a href={`/utilizadores/${troca.prestador_id}`}>{troca.perfilPrestador?.nome_exibicao || t('bst.utilizador')}</a> · {formatarDataHora(troca.criado_em, idioma)}
                 </p>
               </div>
               <span className="forum-categoria-badge" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>

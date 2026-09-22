@@ -6,6 +6,7 @@ import { enviarNotificacao } from '@/lib/notificacoes'
 import { transferirBoletos } from '@/lib/boletos'
 import type { EmprestimoBiblioteca } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { formatarDataHora } from '@/lib/formatarData'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -17,7 +18,7 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function EmprestimosPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = { pendente: t('bibe.pendente'), aceite: t('bibe.aceite'), aguarda_confirmacao: t('bibe.aguardaConfirmacao'), emprestado: t('bibe.emprestado'), devolvido: t('bibe.devolvido'), cancelada: t('bibe.cancelada') }
   const [userId, setUserId] = useState<string | null>(null)
   const [recebidos, setRecebidos] = useState<EmprestimoBiblioteca[]>([])
@@ -147,7 +148,7 @@ export default function EmprestimosPage() {
                 <strong>{emprestimo.biblioteca_itens?.titulo}</strong>
                 {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}β</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {t('bibe.de')}: <a href={`/utilizadores/${emprestimo.requisitante_id}`}>{emprestimo.perfilRequisitante?.nome_exibicao || t('bibe.utilizador')}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
+                  {t('bibe.de')}: <a href={`/utilizadores/${emprestimo.requisitante_id}`}>{emprestimo.perfilRequisitante?.nome_exibicao || t('bibe.utilizador')}</a> · {formatarDataHora(emprestimo.criado_em, idioma)}
                   {emprestimo.data_prevista_devolucao && <> · {t('bibe.devolucaoPrevista')}: {emprestimo.data_prevista_devolucao}</>}
                 </p>
                 {emprestimo.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>&quot;{emprestimo.mensagem}&quot;</p>}
@@ -185,7 +186,7 @@ export default function EmprestimosPage() {
                 <strong>{emprestimo.biblioteca_itens?.titulo}</strong>
                 {emprestimo.taxa_desgaste > 0 && <> — {emprestimo.taxa_desgaste}β</>}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {t('bibe.de')}: <a href={`/utilizadores/${emprestimo.dono_id}`}>{emprestimo.perfilDono?.nome_exibicao || t('bibe.utilizador')}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
+                  {t('bibe.de')}: <a href={`/utilizadores/${emprestimo.dono_id}`}>{emprestimo.perfilDono?.nome_exibicao || t('bibe.utilizador')}</a> · {formatarDataHora(emprestimo.criado_em, idioma)}
                 </p>
               </div>
               <span className="forum-categoria-badge">{NOMES_ESTADO_T[emprestimo.estado] || emprestimo.estado}</span>

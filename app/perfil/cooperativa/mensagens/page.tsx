@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import TextoComLinks from '@/components/TextoComLinks'
 import { useLocale } from '@/lib/i18n'
+import { formatarDataHora } from '@/lib/formatarData'
 
 type MensagemCooperativa = {
   id: string
@@ -14,7 +15,7 @@ type MensagemCooperativa = {
 }
 
 export default function MensagensCooperativaPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [cooperativaId, setCooperativaId] = useState<string | null>(null)
   const [cooperativaNome, setCooperativaNome] = useState<string | null>(null)
@@ -145,7 +146,7 @@ export default function MensagensCooperativaPage() {
                   </p>
                   <TextoComLinks texto={m.conteudo} />
                   <p style={{ margin: '0.4rem 0 0', fontSize: '0.75rem', color: 'var(--texto-suave)' }}>
-                    {new Date(m.criado_em).toLocaleString('pt-PT')}
+                    {formatarDataHora(m.criado_em, idioma)}
                   </p>
                 </li>
               )

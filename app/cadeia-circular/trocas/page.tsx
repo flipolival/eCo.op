@@ -6,6 +6,7 @@ import { enviarNotificacao } from '@/lib/notificacoes'
 import { transferirBoletos } from '@/lib/boletos'
 import type { TrocaCircular } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { formatarDataHora } from '@/lib/formatarData'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -22,7 +23,7 @@ const NOMES_METODO: Record<string, string> = {
 }
 
 export default function TrocasCadeiaCircularPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = { pendente: t('rmt.pendente'), aceite: t('rmt.aceite'), aguarda_confirmacao: t('rmt.aguardaConfirmacao'), concluida: t('rmt.concluida'), cancelada: t('rmt.cancelada') }
   const NOMES_METODO_T: Record<string, string> = { dinheiro: t('rmt.dinheiro'), boletos: t('rmt.boletos'), doacao: t('rmt.doacao') }
   const [userId, setUserId] = useState<string | null>(null)
@@ -140,7 +141,7 @@ export default function TrocasCadeiaCircularPage() {
                 {troca.quantidade != null && <> — {troca.quantidade} {troca.materiais_circulares?.unidade}</>}
                 {' '}· {NOMES_METODO_T[troca.metodo_pagamento] || troca.metodo_pagamento}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {t('rmt.de')}: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || t('rmt.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  {t('rmt.de')}: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || t('rmt.utilizador')}</a> · {formatarDataHora(troca.criado_em, idioma)}
                 </p>
                 {troca.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>&quot;{troca.mensagem}&quot;</p>}
               </div>
@@ -175,7 +176,7 @@ export default function TrocasCadeiaCircularPage() {
                 {troca.quantidade != null && <> — {troca.quantidade} {troca.materiais_circulares?.unidade}</>}
                 {' '}· {NOMES_METODO_T[troca.metodo_pagamento] || troca.metodo_pagamento}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
-                  {t('rmt.de')}: <a href={`/utilizadores/${troca.publicador_id}`}>{troca.perfilPublicador?.nome_exibicao || t('rmt.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
+                  {t('rmt.de')}: <a href={`/utilizadores/${troca.publicador_id}`}>{troca.perfilPublicador?.nome_exibicao || t('rmt.utilizador')}</a> · {formatarDataHora(troca.criado_em, idioma)}
                 </p>
               </div>
               <span className="forum-categoria-badge">{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>

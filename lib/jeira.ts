@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { CandidaturaJeira, PontoMapa, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
+import { formatarData } from '@/lib/formatarData'
 
 export const RAMOS_JEIRA = [
   { valor: 'alimentacao', nome: 'Alimentação', emoji: '🌾' },
@@ -40,9 +41,9 @@ export function nomeDoEstado(valor: string, t?: (chave: string) => string): stri
 // Mostra a data de uma ajudada, com o intervalo completo quando dura
 // vários dias (prazo = data de início, data_fim = data de fim opcional).
 export function intervaloDatas(prazo: string, dataFim: string | null): string {
-  const inicio = new Date(prazo).toLocaleDateString('pt-PT')
+  const inicio = formatarData(prazo)
   if (!dataFim || dataFim === prazo) return inicio
-  const fim = new Date(dataFim).toLocaleDateString('pt-PT')
+  const fim = formatarData(dataFim)
   return `${inicio} — ${fim}`
 }
 

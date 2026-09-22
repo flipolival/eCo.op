@@ -183,7 +183,7 @@ export default function ProdutosPedidosPage() {
       </div>
 
       {userId ? (
-        <form onSubmit={handleCriarPedido} className="form dashboard-novo-produto" style={{ marginBottom: '1.5rem' }}>
+        <form onSubmit={handleCriarPedido} className="form dashboard-novo-produto form-pedido-produto" style={{ marginBottom: '1.5rem' }}>
           <label>
             {t('pp.novoPedidoLabel')}
             <input

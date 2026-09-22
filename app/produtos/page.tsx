@@ -357,11 +357,11 @@ export default async function ProdutosPage({
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {pesquisa
-              ? <>🔄 Também encontrámos nas <span style={{ color: 'var(--verde-oliva)' }}>Ajudadas</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também nas <span style={{ color: 'var(--verde-oliva)' }}>Ajudadas</span></>}
+              ? <>🔄 <T k="produtos.tambemEncontramosAjudadas" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="jeira.titulo" /></span> para &ldquo;{pesquisa}&rdquo;</>
+              : <>🔄 <T k="produtos.tambemAjudadas" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="jeira.titulo" /></span></>}
           </p>
           <GrelhaProjetosJeira projetos={projetosAjudadasRelacionados.slice(0, 3)} />
-          <Link href="/ajudadas" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo nas Ajudadas →</Link>
+          <Link href="/ajudadas" style={{ display: 'inline-block', marginTop: '0.75rem' }}><T k="produtos.verTudoAjudadas" /></Link>
         </div>
       )}
     </section>

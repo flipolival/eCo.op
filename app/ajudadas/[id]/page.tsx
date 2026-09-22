@@ -130,8 +130,8 @@ export default function ProjetoJeiraDetalhePage() {
       <p className="produto-local">
         {t('bsd.por')}: <a href={`/utilizadores/${projeto.criado_por}`}>{projeto.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
       </p>
-      <p className="produto-preco">{nomeDoRamo(projeto.ramo)}</p>
-      <p className="produto-quantidade">{t('jeira.estado')}: {nomeDoEstado(projeto.estado)}</p>
+      <p className="produto-preco">{nomeDoRamo(projeto.ramo, t)}</p>
+      <p className="produto-quantidade">{t('jeira.estado')}: {nomeDoEstado(projeto.estado, t)}</p>
       <p className="produto-quantidade">{t('jeira.vagas')}: {projeto.vagas}</p>
       {projeto.prazo && (
         <p className="produto-quantidade">{t('jeira.prazo')}: {intervaloDatas(projeto.prazo, projeto.data_fim)}</p>

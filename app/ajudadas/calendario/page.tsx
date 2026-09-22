@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasCandidaturasJeira } from '@/lib/jeira'
+import Link from 'next/link'
 
 const DIAS_SEMANA_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const DIAS_SEMANA_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -119,13 +120,13 @@ export default function CalendarioAjudadasPage() {
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '1rem 0' }}>
-        <a
+        <Link
           href="/ajudadas/meus-projetos"
           className="btn btn-secondary"
           style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
         >
           {t('jeira.calendarioPessoal')}
-        </a>
+        </Link>
       </div>
 
       {eventosSemData.length > 0 && (

@@ -9,6 +9,7 @@ import BotaoVoltar from '@/components/BotaoVoltar'
 import RodapeApp from '@/components/RodapeApp'
 import ChatbotAjuda from '@/components/ChatbotAjuda'
 import { LocaleProvider } from '@/lib/i18n'
+import Link from 'next/link'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -53,9 +54,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <RegistoServiceWorker />
           <div className="cabecalho-wrapper">
             <header className="site-header">
-              <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
+              <Link href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
                 <img src="/logo.png" alt="Logo eCo.op" style={{ height: '5.6rem', width: 'auto' }} />
-              </a>
+              </Link>
               <NavMenu />
             </header>
             <BotaoVoltar />

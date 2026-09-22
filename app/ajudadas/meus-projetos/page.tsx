@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { CandidaturaJeira, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasCandidaturasJeira, listarProjetosJeira, nomeDoEstado, nomeDoRamo } from '@/lib/jeira'
+import Link from 'next/link'
 
 export default function MeusProjetosJeiraPage() {
   const { t } = useLocale()
@@ -40,7 +41,7 @@ export default function MeusProjetosJeiraPage() {
     <section className="dashboard">
       <div className="forum-header">
         <h1>{t('jeira.calendarioPessoal')}</h1>
-        <a href="/ajudadas/calendario" className="btn btn-secondary">{t('jeira.verCalendario')}</a>
+        <Link href="/ajudadas/calendario" className="btn btn-secondary">{t('jeira.verCalendario')}</Link>
       </div>
 
       <h2>{t('jeira.projetosQueCriei')}</h2>

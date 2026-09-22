@@ -106,7 +106,7 @@ export default function ComentariosPage() {
 
   useEffect(() => {
     carregar()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [])
 
   function iniciarEdicao(id: string, comentarioAtual: string) {

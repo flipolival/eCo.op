@@ -54,7 +54,7 @@ export default function AdminCooperativasPage() {
 
   useEffect(() => {
     carregar()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [])
 
   async function processar(targetUserId: string, acao: 'confirmar' | 'rejeitar') {

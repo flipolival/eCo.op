@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import Link from 'next/link'
 
 export default function BotaoAdicionarProduto() {
   const { t } = useLocale()
@@ -29,8 +30,8 @@ export default function BotaoAdicionarProduto() {
   if (!autenticado) return null
 
   return (
-    <a href="/produtos/novo" className="btn btn-primary">
+    <Link href="/produtos/novo" className="btn btn-primary">
       {ehProdutor ? t('prod.adicionarProduto') : t('prod.adicionarArtigoSegundaMao')}
-    </a>
+    </Link>
   )
 }

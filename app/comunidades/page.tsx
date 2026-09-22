@@ -45,7 +45,7 @@ export default function ComunidadesPage() {
 
   useEffect(() => {
     carregar()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [])
 
   async function submeterCriar(e: React.FormEvent) {

@@ -22,6 +22,7 @@ import { pesquisaCorresponde } from '@/lib/pesquisa'
 import GrelhaProdutosMercado from '@/components/GrelhaProdutosMercado'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
+import Link from 'next/link'
 
 const CATEGORIAS_BASE = [
   { valor: 'criancas', nome: 'Cuidar de crianças' },
@@ -302,7 +303,7 @@ export default function BancoServicosPage() {
               <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
                 {saldo?.toFixed(2)} boletos
               </p>
-              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</a>
+              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</Link>
             </div>
           </div>
         )}
@@ -313,21 +314,21 @@ export default function BancoServicosPage() {
           {mostrarForm ? t('banco.cancelar') : t('banco.oferecerServico')}
         </button>
         <div className="produtos-botoes-secundarios">
-          <a
+          <Link
             href="/banco-servicos/pedidos"
             className="btn btn-secondary"
             style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
           >
             {t('qp.pedidos')}
-          </a>
+          </Link>
           {userId && (
-            <a
+            <Link
               href="/banco-servicos/painel"
               className="btn btn-secondary"
               style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
             >
               {t('prod.painel')}
-            </a>
+            </Link>
           )}
         </div>
       </div>
@@ -620,7 +621,7 @@ export default function BancoServicosPage() {
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span></>}
           </p>
           <GrelhaProdutosMercado produtos={produtosParaMostrar} />
-          <a href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</a>
+          <Link href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</Link>
         </div>
       )}
 
@@ -632,7 +633,7 @@ export default function BancoServicosPage() {
               : <>🔄 Também na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span></>}
           </p>
           <GrelhaItensBiblioteca itens={itensParaMostrar} />
-          <a href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</a>
+          <Link href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</Link>
         </div>
       )}
 
@@ -644,7 +645,7 @@ export default function BancoServicosPage() {
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span></>}
           </p>
           <GrelhaMateriaisRoteiro materiais={materiaisParaMostrar} />
-          <a href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</a>
+          <Link href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</Link>
         </div>
       )}
     </section>

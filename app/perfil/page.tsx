@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import CestoBoletos from '@/components/CestoBoletos'
 import { useLocale } from '@/lib/i18n'
+import Link from 'next/link'
 
 export default function PerfilPage() {
   const { t } = useLocale()
@@ -167,9 +168,9 @@ export default function PerfilPage() {
           {t('coop.titulo')}
         </a>
 
-        <a href="/comunidades" className="btn btn-secondary" style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}>
+        <Link href="/comunidades" className="btn btn-secondary" style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}>
           {t('comu.titulo')}
-        </a>
+        </Link>
 
         <a href="/perfil/convites" className="btn btn-secondary">
           {t('conv.titulo')}
@@ -208,7 +209,7 @@ export default function PerfilPage() {
         <p style={{ margin: 0, fontSize: '2rem', fontWeight: 700, color: 'var(--terra)' }}>
           {cestoBoletos !== null ? cestoBoletos.toFixed(2) : '...'} {t('perfil.boletos')}
         </p>
-        <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>{t('perfil.verHistorico')}</a>
+        <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>{t('perfil.verHistorico')}</Link>
         <CestoBoletos diasSemUso={diasSemUso} />
       </div>
 

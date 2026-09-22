@@ -62,7 +62,7 @@ export default function ProdutoresCooperativaPage() {
 
   useEffect(() => {
     carregar()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [])
 
   async function alternarCobertura(targetUserId: string, coberto: boolean) {

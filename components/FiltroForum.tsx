@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useLocale } from '@/lib/i18n'
 import T from '@/components/T'
 import type { ForumCategoria } from '@/lib/supabase'
+import Link from 'next/link'
 
 const DEBOUNCE_MS = 500
 
@@ -80,7 +81,7 @@ export default function FiltroForum({
         </label>
       </div>
       {(categoriaId || pesquisa || dataInicio || dataFim) && (
-        <a href="/forum" className="btn btn-secondary"><T k="forum.limparFiltros" /></a>
+        <Link href="/forum" className="btn btn-secondary"><T k="forum.limparFiltros" /></Link>
       )}
     </form>
   )

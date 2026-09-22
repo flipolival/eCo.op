@@ -14,6 +14,7 @@ import CestoBoletos from '@/components/CestoBoletos'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
 import { ordenarCategorias, obterTipoProduto, type TipoProduto } from '@/lib/categorias'
+import Link from 'next/link'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -274,7 +275,7 @@ export default async function ProdutosPage({
               <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
                 {saldo?.toFixed(2)} boletos
               </p>
-              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</a>
+              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</Link>
             </div>
           </div>
         )}
@@ -283,13 +284,13 @@ export default async function ProdutosPage({
       <div className="produtos-botoes-topo">
         <BotaoAdicionarProduto />
         <div className="produtos-botoes-secundarios">
-          <a
+          <Link
             href="/produtos/pedidos"
             className="btn btn-secondary"
             style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
           >
             <T k="qp.pedidos" />
-          </a>
+          </Link>
           <BotaoMeuPainel />
         </div>
       </div>
@@ -324,7 +325,7 @@ export default async function ProdutosPage({
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span></>}
           </p>
           <GrelhaMateriaisRoteiro materiais={materiaisRelacionados.slice(0, 3)} />
-          <a href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</a>
+          <Link href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</Link>
         </div>
       )}
 
@@ -336,7 +337,7 @@ export default async function ProdutosPage({
               : <>🔄 Também na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span></>}
           </p>
           <GrelhaItensBiblioteca itens={itensBibliotecaRelacionados.slice(0, 3)} />
-          <a href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</a>
+          <Link href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</Link>
         </div>
       )}
 
@@ -348,7 +349,7 @@ export default async function ProdutosPage({
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span></>}
           </p>
           <GrelhaServicosBanco servicos={servicosBancoRelacionados.slice(0, 3)} />
-          <a href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</a>
+          <Link href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</Link>
         </div>
       )}
 
@@ -360,7 +361,7 @@ export default async function ProdutosPage({
               : <>🔄 Também nas <span style={{ color: 'var(--verde-oliva)' }}>Ajudadas</span></>}
           </p>
           <GrelhaProjetosJeira projetos={projetosAjudadasRelacionados.slice(0, 3)} />
-          <a href="/ajudadas" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo nas Ajudadas →</a>
+          <Link href="/ajudadas" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo nas Ajudadas →</Link>
         </div>
       )}
     </section>

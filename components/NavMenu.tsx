@@ -17,6 +17,7 @@ import {
   IconeFerramentas,
   IconeJeira,
 } from './Icones'
+import Link from 'next/link'
 
 export default function NavMenu() {
   const { t } = useLocale()
@@ -125,26 +126,26 @@ export default function NavMenu() {
 
       <nav className={menuMobileAberto ? 'aberto' : ''}>
         {seccoes.mercado && (
-          <a href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><IconeCarrinho /> {t('nav.mercado')}</a>
+          <Link href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><IconeCarrinho /> {t('nav.mercado')}</Link>
         )}
 
         {seccoes.banco_servicos && (
-          <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined}><IconeRelogio /> {t('nav.bancoServicos')}</a>
+          <Link href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined}><IconeRelogio /> {t('nav.bancoServicos')}</Link>
         )}
         {seccoes.biblioteca && (
-          <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined}><IconeCaixa /> {t('nav.biblioteca')}</a>
+          <Link href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined}><IconeCaixa /> {t('nav.biblioteca')}</Link>
         )}
         {seccoes.cadeia_circular && (
-          <a href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined}><IconeReciclagem /> {t('nav.roteiro')}</a>
+          <Link href="/cadeia-circular" aria-current={ativo('/cadeia-circular') ? 'page' : undefined}><IconeReciclagem /> {t('nav.roteiro')}</Link>
         )}
         {seccoes.ajudadas && (
-          <a href="/ajudadas" aria-current={ativo('/ajudadas') ? 'page' : undefined}><IconeJeira /> {t('nav.jeira')}</a>
+          <Link href="/ajudadas" aria-current={ativo('/ajudadas') ? 'page' : undefined}><IconeJeira /> {t('nav.jeira')}</Link>
         )}
         {seccoes.forum && (
-          <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><IconeConversa /> {t('nav.forum')}</a>
+          <Link href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><IconeConversa /> {t('nav.forum')}</Link>
         )}
         {autenticado && seccoes.mensagens && (
-          <a href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</a>
+          <Link href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</Link>
         )}
         {autenticado && ehAdmin && (
           <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined}><IconeFerramentas /> {t('nav.admin')}</a>
@@ -177,10 +178,10 @@ export default function NavMenu() {
       </div>
 
       <div className="bottom-nav">
-        <a href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><span><IconeCarrinho /></span>{t('bottomnav.mercado')}</a>
-        <a href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined}><span><IconeRelogio /></span>{t('bottomnav.servicos')}</a>
-        <a href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined}><span><IconeCaixa /></span>{t('bottomnav.coisas')}</a>
-        <a href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><span><IconeConversa /></span>{t('bottomnav.forum')}</a>
+        <Link href="/produtos" aria-current={ativo('/produtos') ? 'page' : undefined}><span><IconeCarrinho /></span>{t('bottomnav.mercado')}</Link>
+        <Link href="/banco-servicos" aria-current={ativo('/banco-servicos') ? 'page' : undefined}><span><IconeRelogio /></span>{t('bottomnav.servicos')}</Link>
+        <Link href="/biblioteca" aria-current={ativo('/biblioteca') ? 'page' : undefined}><span><IconeCaixa /></span>{t('bottomnav.coisas')}</Link>
+        <Link href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><span><IconeConversa /></span>{t('bottomnav.forum')}</Link>
         <a href={autenticado ? '/perfil' : '/login'} aria-current={ativo('/perfil') ? 'page' : undefined}><span><IconePessoa /></span>{t('bottomnav.perfil')}</a>
       </div>
     </>

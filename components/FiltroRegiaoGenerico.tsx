@@ -145,7 +145,7 @@ export default function FiltroRegiaoGenerico<T>({
 
   useEffect(() => {
     setPaginaAtual(1)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [listaAMostrar.length])
 
   const listaPaginada = listaAMostrar.slice((paginaSegura - 1) * ITENS_POR_PAGINA, paginaSegura * ITENS_POR_PAGINA)

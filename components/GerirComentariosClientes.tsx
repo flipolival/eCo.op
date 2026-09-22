@@ -80,7 +80,7 @@ export default function GerirComentariosClientes({ produtorId }: { produtorId: s
       <h2>Comentários que fizeste sobre clientes</h2>
       {comentarios.length === 0 ? (
         <p className="empty-state">
-          Ainda não comentaste nenhum cliente. Podes fazê-lo em "Encomendas recebidas", depois de uma encomenda ser marcada como entregue.
+          Ainda não comentaste nenhum cliente. Podes fazê-lo em &quot;Encomendas recebidas&quot;, depois de uma encomenda ser marcada como entregue.
         </p>
       ) : (
         <ul className="forum-lista-respostas">

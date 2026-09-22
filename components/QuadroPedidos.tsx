@@ -95,7 +95,7 @@ export default function QuadroPedidos({
   const [titulo, setTitulo] = useState('')
   useEffect(() => {
     if (aberto && tituloInicial) setTitulo(tituloInicial)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [aberto, tituloInicial])
 
   const [categoria, setCategoria] = useState('')

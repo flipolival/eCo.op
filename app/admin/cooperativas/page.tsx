@@ -99,7 +99,7 @@ export default function AdminCooperativasPage() {
       if (!resposta.ok) {
         setErro(dados.error || 'Erro.')
       } else if (dados.url) {
-        window.location.href = dados.url
+        window.location.assign(dados.url)
       }
     } catch (e: any) {
       setErro(e?.message || 'Erro.')

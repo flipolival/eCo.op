@@ -42,11 +42,6 @@ export default function RecortarFoto({ ficheiro, onConfirmar, onCancelar }: Prop
     return TAMANHO_CAIXA / Math.min(img.width, img.height)
   }
 
-  useEffect(() => {
-    desenhar()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [imagem, zoom, posicao])
-
   function desenhar() {
     const canvas = canvasRef.current
     if (!canvas || !imagem) return
@@ -66,6 +61,11 @@ export default function RecortarFoto({ ficheiro, onConfirmar, onCancelar }: Prop
 
     ctx.drawImage(imagem, x, y, larguraDesenhada, alturaDesenhada)
   }
+
+  useEffect(() => {
+    desenhar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imagem, zoom, posicao])
 
   function limitarPosicao(nova: { x: number; y: number }, zoomAtual: number) {
     if (!imagem) return nova

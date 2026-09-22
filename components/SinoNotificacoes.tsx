@@ -76,7 +76,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
       )
     }
     if (notificacao.link) {
-      window.location.href = notificacao.link
+      window.location.assign(notificacao.link)
     }
   }
 

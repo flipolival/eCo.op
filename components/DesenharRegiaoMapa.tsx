@@ -50,10 +50,11 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
   const mapaInstancia = useRef<any>(null)
   const poligonoLayer = useRef<any>(null)
   const marcadoresLayer = useRef<any>(null)
-  const pontosRef = useRef<PontoMapa[]>(valorInicial && valorInicial.length >= 3 ? valorInicial : [])
+  const pontosIniciais = valorInicial && valorInicial.length >= 3 ? valorInicial : []
+  const pontosRef = useRef<PontoMapa[]>(pontosIniciais)
 
   const [pronto, setPronto] = useState(false)
-  const [pontos, setPontos] = useState<PontoMapa[]>(pontosRef.current)
+  const [pontos, setPontos] = useState<PontoMapa[]>(pontosIniciais)
   const [termoBuscaInterno, setTermoBuscaInterno] = useState(localidade ?? '')
   const [aProcurar, setAProcurar] = useState(false)
   const [erroBusca, setErroBusca] = useState('')

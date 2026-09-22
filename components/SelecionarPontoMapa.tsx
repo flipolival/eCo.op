@@ -49,10 +49,11 @@ export default function SelecionarPontoMapa({ valorInicial, onChange, localidade
   const mapaRef = useRef<HTMLDivElement>(null)
   const mapaInstancia = useRef<any>(null)
   const marcadorRef = useRef<any>(null)
-  const pontoRef = useRef<PontoMapa | null>(valorInicial || null)
+  const pontoInicial = valorInicial || null
+  const pontoRef = useRef<PontoMapa | null>(pontoInicial)
 
   const [pronto, setPronto] = useState(false)
-  const [ponto, setPonto] = useState<PontoMapa | null>(pontoRef.current)
+  const [ponto, setPonto] = useState<PontoMapa | null>(pontoInicial)
   const [termoBuscaInterno, setTermoBuscaInterno] = useState(localidade ?? '')
   const [aProcurar, setAProcurar] = useState(false)
   const [erroBusca, setErroBusca] = useState('')

@@ -18,6 +18,7 @@ import {
   nomeDoEstado,
   nomeDoRamo,
 } from '@/lib/jeira'
+import Link from 'next/link'
 
 export default function JeiraPage() {
   return (
@@ -175,7 +176,7 @@ function JeiraConteudo() {
             <p style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
               {t('jeira.historialDe')} <strong>{comunidadeAtiva.nome}</strong>
               {filtroRamo && <> — {nomeDoRamo(filtroRamo)}</>}
-              {' · '}<a href="/ajudadas">{t('jeira.limparFiltro')}</a>
+              {' · '}<Link href="/ajudadas">{t('jeira.limparFiltro')}</Link>
             </p>
           )}
         </div>
@@ -186,7 +187,7 @@ function JeiraConteudo() {
           {mostrarForm ? t('jeira.cancelar') : t('jeira.criarProjeto')}
         </button>
         {userId && (
-          <a href="/ajudadas/meus-projetos" className="btn btn-secondary">{t('jeira.calendarioPessoal')}</a>
+          <Link href="/ajudadas/meus-projetos" className="btn btn-secondary">{t('jeira.calendarioPessoal')}</Link>
         )}
       </div>
 

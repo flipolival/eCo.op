@@ -18,6 +18,7 @@ import { pesquisaCorresponde } from '@/lib/pesquisa'
 import GrelhaProdutosMercado from '@/components/GrelhaProdutosMercado'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
+import Link from 'next/link'
 
 const CATEGORIAS_BASE = [
   { valor: 'ferramentas', nome: 'Ferramentas' },
@@ -265,7 +266,7 @@ export default function BibliotecaPage() {
               <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
                 {saldo?.toFixed(2)} boletos
               </p>
-              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</a>
+              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</Link>
             </div>
           </div>
         )}
@@ -276,21 +277,21 @@ export default function BibliotecaPage() {
           {mostrarForm ? t('bib.cancelar') : t('bib.emprestarAlgo')}
         </button>
         <div className="produtos-botoes-secundarios">
-          <a
+          <Link
             href="/biblioteca/pedidos"
             className="btn btn-secondary"
             style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
           >
             {t('qp.pedidos')}
-          </a>
+          </Link>
           {userId && (
-            <a
+            <Link
               href="/biblioteca/painel"
               className="btn btn-secondary"
               style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
             >
               {t('prod.painel')}
-            </a>
+            </Link>
           )}
         </div>
       </div>
@@ -529,7 +530,7 @@ export default function BibliotecaPage() {
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span></>}
           </p>
           <GrelhaProdutosMercado produtos={produtosParaMostrar} />
-          <a href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</a>
+          <Link href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</Link>
         </div>
       )}
 
@@ -541,7 +542,7 @@ export default function BibliotecaPage() {
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span></>}
           </p>
           <GrelhaServicosBanco servicos={servicosParaMostrar} />
-          <a href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</a>
+          <Link href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</Link>
         </div>
       )}
 
@@ -553,7 +554,7 @@ export default function BibliotecaPage() {
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span></>}
           </p>
           <GrelhaMateriaisRoteiro materiais={materiaisParaMostrar} />
-          <a href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</a>
+          <Link href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</Link>
         </div>
       )}
     </section>

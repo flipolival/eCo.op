@@ -149,7 +149,7 @@ export default function EmprestimosPage() {
                   {t('bibe.de')}: <a href={`/utilizadores/${emprestimo.requisitante_id}`}>{emprestimo.perfilRequisitante?.nome_exibicao || t('bibe.utilizador')}</a> · {new Date(emprestimo.criado_em).toLocaleString('pt-PT')}
                   {emprestimo.data_prevista_devolucao && <> · {t('bibe.devolucaoPrevista')}: {emprestimo.data_prevista_devolucao}</>}
                 </p>
-                {emprestimo.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{emprestimo.mensagem}"</p>}
+                {emprestimo.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>&quot;{emprestimo.mensagem}&quot;</p>}
               </div>
               <span className="forum-categoria-badge">{NOMES_ESTADO_T[emprestimo.estado] || emprestimo.estado}</span>
             </div>

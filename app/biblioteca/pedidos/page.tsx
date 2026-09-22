@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import QuadroPedidos from '@/components/QuadroPedidos'
+import Link from 'next/link'
 
 const CATEGORIAS_BASE = [
   { valor: 'ferramentas', nome: 'Ferramentas' },
@@ -44,7 +45,7 @@ export default function PedidosBibliotecaPage() {
           <h1>{t('qp.pedidosComunidade')}</h1>
           <p>Coisas que a comunidade precisa emprestadas — se tiveres o que procuram, responde diretamente.</p>
         </div>
-        <a href="/biblioteca" className="btn btn-secondary">{t('bib.titulo')}</a>
+        <Link href="/biblioteca" className="btn btn-secondary">{t('bib.titulo')}</Link>
       </div>
 
       <QuadroPedidos

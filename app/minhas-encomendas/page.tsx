@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { transferirBoletos } from '@/lib/boletos'
 import type { Encomenda, Produto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import Link from 'next/link'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -140,7 +141,7 @@ export default function MinhasEncomendasPage() {
       {encomendas.length === 0 && (
         <div className="empty-state">
           <p style={{ margin: '0 0 1rem' }}>{t('enc.aindaNao')}</p>
-          <a href="/produtos" className="btn btn-primary">{t('enc.explorarProdutos')}</a>
+          <Link href="/produtos" className="btn btn-primary">{t('enc.explorarProdutos')}</Link>
         </div>
       )}
 
@@ -198,9 +199,9 @@ export default function MinhasEncomendasPage() {
       <div className="dashboard-novo-produto">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
           <h2 style={{ margin: 0 }}>{t('segmao.meusArtigos')}</h2>
-          <a href="/produtos/novo" className="btn btn-primary">
+          <Link href="/produtos/novo" className="btn btn-primary">
             + {t('segmao.adicionarArtigo')}
-          </a>
+          </Link>
         </div>
         {meusArtigos.length === 0 ? (
           <p className="empty-state">{t('segmao.semArtigos')}</p>

@@ -141,7 +141,7 @@ export default function TrocasCadeiaCircularPage() {
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   {t('rmt.de')}: <a href={`/utilizadores/${troca.solicitante_id}`}>{troca.perfilSolicitante?.nome_exibicao || t('rmt.utilizador')}</a> · {new Date(troca.criado_em).toLocaleString('pt-PT')}
                 </p>
-                {troca.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{troca.mensagem}"</p>}
+                {troca.mensagem && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>&quot;{troca.mensagem}&quot;</p>}
               </div>
               <span className="forum-categoria-badge">{NOMES_ESTADO_T[troca.estado] || troca.estado}</span>
             </div>

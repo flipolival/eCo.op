@@ -3,6 +3,7 @@ import type { ForumTopico, ForumCategoria } from '@/lib/supabase'
 import T from '@/components/T'
 import FiltroForum from '@/components/FiltroForum'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
+import Link from 'next/link'
 
 export const dynamic = 'force-dynamic'
 
@@ -97,7 +98,7 @@ export default async function ForumPage({
             sobre a aplicação.
           </p>
         </div>
-        <a className="btn btn-primary" href="/forum/novo">Criar tópico</a>
+        <Link className="btn btn-primary" href="/forum/novo">Criar tópico</Link>
       </div>
 
       <FiltroForum
@@ -115,7 +116,7 @@ export default async function ForumPage({
               ? <T k="forum.nenhumTopico" />
               : <T k="forum.aindaNaoHa" />}
           </p>
-          <a href="/forum/novo" className="btn btn-primary"><T k="forum.criarTopico" /></a>
+          <Link href="/forum/novo" className="btn btn-primary"><T k="forum.criarTopico" /></Link>
         </div>
       )}
 

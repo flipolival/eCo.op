@@ -6,6 +6,7 @@ import { useLocale } from '@/lib/i18n'
 import type { ForumCategoria } from '@/lib/supabase'
 import { filtrarCategoriasPorTipo, type TipoProduto } from '@/lib/categorias'
 import PesquisaProdutos from './PesquisaProdutos'
+import Link from 'next/link'
 
 const DEBOUNCE_MS = 500
 
@@ -83,7 +84,7 @@ export default function FiltroMercado({
         <input type="number" step="0.01" min="0" name="preco_max" defaultValue={precoMax} onChange={aplicarComDebounce} />
       </label>
       {(categoriaId || localidade || pesquisa || precoMax) && (
-        <a href="/produtos" className="btn btn-secondary">{t('produtos.limparFiltros')}</a>
+        <Link href="/produtos" className="btn btn-secondary">{t('produtos.limparFiltros')}</Link>
       )}
     </form>
   )

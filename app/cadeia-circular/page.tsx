@@ -18,6 +18,7 @@ import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
 import QuadroPedidos from '@/components/QuadroPedidos'
 import CestoBoletos from '@/components/CestoBoletos'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
+import Link from 'next/link'
 
 const ETAPAS = [
   { valor: 'materia_prima', nome: 'Matéria-prima', descricao: 'Materiais em bruto, sobras ou excedentes — doados ou vendidos a valores baixos.' },
@@ -303,7 +304,7 @@ export default function CadeiaCircularPage() {
               <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
                 {saldo?.toFixed(2)} boletos
               </p>
-              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</a>
+              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</Link>
             </div>
           </div>
         )}
@@ -314,31 +315,31 @@ export default function CadeiaCircularPage() {
           {mostrarForm ? t('roteiro.cancelar') : t('roteiro.adicionarMaterial')}
         </button>
         <div className="produtos-botoes-secundarios">
-          <a
+          <Link
             href="/cadeia-circular/pedidos"
             className="btn btn-secondary"
             style={{ borderColor: 'var(--cor-logo)', color: 'var(--terra)' }}
           >
             {t('qp.pedidos')}
-          </a>
+          </Link>
           {userId && (
-            <a
+            <Link
               href="/cadeia-circular/painel"
               className="btn btn-secondary"
               style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
             >
               {t('prod.painel')}
-            </a>
+            </Link>
           )}
         </div>
         {userId && (
-          <a
+          <Link
             href="/cadeia-circular/mapa"
             className="btn btn-secondary"
             style={{ borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
           >
             {t('roteiro.verMapaRotas')}
-          </a>
+          </Link>
         )}
       </div>
 
@@ -660,7 +661,7 @@ export default function CadeiaCircularPage() {
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span></>}
           </p>
           <GrelhaProdutosMercado produtos={produtosParaMostrar} />
-          <a href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</a>
+          <Link href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</Link>
         </div>
       )}
 
@@ -672,7 +673,7 @@ export default function CadeiaCircularPage() {
               : <>🔄 Também na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span></>}
           </p>
           <GrelhaItensBiblioteca itens={itensParaMostrar} />
-          <a href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</a>
+          <Link href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</Link>
         </div>
       )}
 
@@ -684,7 +685,7 @@ export default function CadeiaCircularPage() {
               : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span></>}
           </p>
           <GrelhaServicosBanco servicos={servicosParaMostrar} />
-          <a href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</a>
+          <Link href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</Link>
         </div>
       )}
     </section>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Produto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import Link from 'next/link'
 
 export default function DashboardProdutorPage() {
   const { t } = useLocale()
@@ -191,9 +192,9 @@ export default function DashboardProdutorPage() {
             />
             Avisar-me se alguém pedir um produto indisponível
           </label>
-          <a href="/produtos/pedidos" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
+          <Link href="/produtos/pedidos" style={{ display: 'inline-block', marginTop: '0.5rem', fontSize: '0.9rem' }}>
             Ver lista de produtos pedidos pela comunidade →
-          </a>
+          </Link>
         </div>
       )}
     </section>

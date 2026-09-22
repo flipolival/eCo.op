@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual } from '@/lib/boletos'
 import type { ServicoBoleto } from '@/lib/supabase'
+import Link from 'next/link'
 
 const CATEGORIAS = [
   { valor: 'criancas', nome: 'Cuidar de crianças' },
@@ -109,7 +110,7 @@ export default function BancoBoletosPage() {
             <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
               {saldo?.toFixed(2)} boletos
             </p>
-            <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver carteira e histórico</a>
+            <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver carteira e histórico</Link>
           </div>
         )}
       </div>
@@ -127,13 +128,13 @@ export default function BancoBoletosPage() {
         <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
           {mostrarForm ? 'Cancelar' : 'Oferecer um serviço'}
         </button>
-        <a
+        <Link
           href="/banco-boletos/trocas"
           className="btn btn-secondary"
           style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
         >
           As minhas trocas
-        </a>
+        </Link>
       </div>
 
       {mostrarForm && (

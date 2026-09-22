@@ -210,7 +210,7 @@ export default function EncomendasProdutorPage() {
                   {' · '}{new Date(encomenda.criado_em).toLocaleString('pt-PT')}
                 </p>
                 {encomenda.mensagem && (
-                  <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>"{encomenda.mensagem}"</p>
+                  <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>&quot;{encomenda.mensagem}&quot;</p>
                 )}
                 <a href={`/mensagens/${encomenda.comprador_id}`} className="btn btn-secondary" style={{ display: 'inline-block', padding: '0.3rem 0.7rem', fontSize: '0.8rem', marginTop: '0.2rem' }}>
                   {t('encp.enviarMensagem')}

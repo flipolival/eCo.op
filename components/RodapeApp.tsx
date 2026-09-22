@@ -2,6 +2,7 @@
 
 import { useLocale } from '@/lib/i18n'
 import SeletorIdioma from './SeletorIdioma'
+import Link from 'next/link'
 
 export default function RodapeApp() {
   const { t } = useLocale()
@@ -11,25 +12,25 @@ export default function RodapeApp() {
       <div className="site-footer-colunas">
         <div>
           <strong>{t('footer.explorar')}</strong>
-          <a href="/produtos">{t('nav.mercado')}</a>
-          <a href="/banco-servicos">{t('nav.bancoServicos')}</a>
-          <a href="/biblioteca">{t('nav.biblioteca')}</a>
-          <a href="/cadeia-circular">{t('nav.roteiro')}</a>
-          <a href="/ajudadas">{t('nav.jeira')}</a>
+          <Link href="/produtos">{t('nav.mercado')}</Link>
+          <Link href="/banco-servicos">{t('nav.bancoServicos')}</Link>
+          <Link href="/biblioteca">{t('nav.biblioteca')}</Link>
+          <Link href="/cadeia-circular">{t('nav.roteiro')}</Link>
+          <Link href="/ajudadas">{t('nav.jeira')}</Link>
         </div>
-        <a href="/" className="site-footer-logo site-footer-logo--meio">
+        <Link href="/" className="site-footer-logo site-footer-logo--meio">
           <img src="/logo.png" alt="Logo eCo.op" />
-        </a>
+        </Link>
         <div>
           <strong>{t('footer.comunidade')}</strong>
-          <a href="/forum">{t('nav.forum')}</a>
-          <a href="/#como-funciona">{t('footer.comoFunciona')}</a>
-          <a href="https://tinspirar.org" target="_blank" rel="noopener noreferrer">T'inspirar</a>
+          <Link href="/forum">{t('nav.forum')}</Link>
+          <Link href="/#como-funciona">{t('footer.comoFunciona')}</Link>
+          <a href="https://tinspirar.org" target="_blank" rel="noopener noreferrer">T&apos;inspirar</a>
         </div>
       </div>
-      <a href="/" className="site-footer-logo site-footer-logo--fim">
+      <Link href="/" className="site-footer-logo site-footer-logo--fim">
         <img src="/logo.png" alt="Logo eCo.op" />
-      </a>
+      </Link>
       <div className="site-footer-linha-wrapper">
         <p className="site-footer-linha">{t('footer.linha')}</p>
         <SeletorIdioma className="seletor-idioma-destaque" />

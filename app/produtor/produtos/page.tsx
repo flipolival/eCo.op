@@ -6,6 +6,7 @@ import type { Produto, Categoria } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import { ordenarCategorias } from '@/lib/categorias'
+import Link from 'next/link'
 
 export default function ProdutosProdutorPage() {
   const { t } = useLocale()
@@ -247,9 +248,9 @@ export default function ProdutosProdutorPage() {
 
       <div className="dashboard-novo-produto">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <a href="/produtos/novo" className="btn btn-primary">
+          <Link href="/produtos/novo" className="btn btn-primary">
             + {t('prod.adicionarProduto')}
-          </a>
+          </Link>
         </div>
         {produtos.length === 0 && <p>{t('prod.aindaNaoTens')}</p>}
         <ul className="dashboard-produtos-lista">

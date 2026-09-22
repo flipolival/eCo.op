@@ -2,6 +2,7 @@
 
 import type { Comunidade } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import Link from 'next/link'
 
 type Props = {
   comunidades: Comunidade[]
@@ -88,7 +89,7 @@ export default function SeletorPartilhaComunidade({
       ))}
       {comunidades.length === 0 && (
         <p style={{ fontSize: '0.8rem', color: 'var(--texto-suave)', margin: '0 0 0.4rem' }}>
-          {t('comu.semComunidadesForm')} <a href="/comunidades">{t('comu.criarOuEntrar')}</a>
+          {t('comu.semComunidadesForm')} <Link href="/comunidades">{t('comu.criarOuEntrar')}</Link>
         </p>
       )}
       {!partilhaMundo && !partilhaCooperativa && partilhaComunidades.length === 0 && (

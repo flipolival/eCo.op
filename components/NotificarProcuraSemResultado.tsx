@@ -66,7 +66,7 @@ export default function NotificarProcuraSemResultado({ termo }: { termo: string 
 
   return (
     <div className="empty-state">
-      <p>Não encontrámos nenhum produto para "{termo}".</p>
+      <p>Não encontrámos nenhum produto para &quot;{termo}&quot;.</p>
       <button className="btn btn-secondary" onClick={handleNotificar} disabled={estado === 'a_enviar'}>
         {estado === 'a_enviar' ? 'A avisar...' : 'Avisar produtores desta procura'}
       </button>

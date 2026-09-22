@@ -16,6 +16,8 @@ import GrelhaProdutosMercado from '@/components/GrelhaProdutosMercado'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
 import QuadroPedidos from '@/components/QuadroPedidos'
+import CestoBoletos from '@/components/CestoBoletos'
+import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 
 const ETAPAS = [
   { valor: 'materia_prima', nome: 'Matéria-prima', descricao: 'Materiais em bruto, sobras ou excedentes — doados ou vendidos a valores baixos.' },
@@ -34,6 +36,8 @@ export default function CadeiaCircularPage() {
   const ETAPA_NOME: Record<string, string> = { materia_prima: t('roteiro.materiaPrima'), transformacao: t('roteiro.transformacao'), reutilizacao: t('roteiro.reutilizacao') }
   const ETAPA_DESC: Record<string, string> = { materia_prima: t('roteiro.materiaPrimaDesc'), transformacao: t('roteiro.transformacaoDesc'), reutilizacao: t('roteiro.reutilizacaoDesc') }
   const [userId, setUserId] = useState<string | null>(null)
+  const [saldo, setSaldo] = useState<number | null>(null)
+  const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
   const [materiais, setMateriais] = useState<MaterialCircular[]>([])
   const [loading, setLoading] = useState(true)
   const [filtroEtapa, setFiltroEtapa] = useState('')
@@ -75,6 +79,12 @@ export default function CadeiaCircularPage() {
     setUserId(userData.user?.id || null)
 
     if (userData.user) {
+      const s = await obterSaldoAtual(userData.user.id)
+      setSaldo(s)
+
+      const d = await obterDiasSemUso(userData.user.id)
+      setDiasSemUso(d)
+
       const { data: perfil } = await supabase
         .from('perfis')
         .select('cooperativa_nome, cooperativa_confirmada')
@@ -276,7 +286,7 @@ export default function CadeiaCircularPage() {
 
   return (
     <section className="produtos-page">
-      <div className="forum-header">
+      <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('roteiro.titulo')}</h1>
           <p>
@@ -285,6 +295,18 @@ export default function CadeiaCircularPage() {
             a fechar o ciclo da economia circular.
           </p>
         </div>
+        {userId && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', width: '380px' }}>
+            <CestoBoletos diasSemUso={diasSemUso} compacto mostrarLegenda={false} />
+            <div style={{ textAlign: 'left' }}>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>O teu Cesto de Boletos</p>
+              <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
+                {saldo?.toFixed(2)} boletos
+              </p>
+              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</a>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="produtos-botoes-topo">

@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       ${descricao ? `<p>${escaparHtml(descricao)}</p>` : ''}
       <p>
         <a href="${linkGoogle}" style="background: #4d5f4f; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-right: 0.5rem;">Adicionar ao Google Calendar</a>
-        <a href="${linkNextcloud}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 0.5rem;">Adicionar ao Nextcloud</a>
+        <a href="${linkNextcloud}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 0.5rem;">Outro calendário</a>
       </p>
       <p style="font-size: 0.85rem; color: #5a5346;">
         Para outros calendários (Outlook, Apple Calendar, etc.), abre o ficheiro .ics em anexo.

@@ -10,6 +10,8 @@ import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
 import GrelhaProjetosJeira from '@/components/GrelhaProjetosJeira'
+import CestoBoletos from '@/components/CestoBoletos'
+import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
 import { ordenarCategorias, obterTipoProduto, type TipoProduto } from '@/lib/categorias'
 
@@ -222,6 +224,16 @@ async function getProjetosAjudadasRelacionados(pesquisa?: string): Promise<Proje
   return projetos
 }
 
+async function getSaldoUtilizador(): Promise<{ userId: string | null; saldo: number | null; diasSemUso: number | null }> {
+  const supabase = await createClient()
+  const { data: userData } = await supabase.auth.getUser()
+  if (!userData.user) return { userId: null, saldo: null, diasSemUso: null }
+
+  const saldo = await obterSaldoAtual(userData.user.id, supabase)
+  const diasSemUso = await obterDiasSemUso(userData.user.id, supabase)
+  return { userId: userData.user.id, saldo, diasSemUso }
+}
+
 export default async function ProdutosPage({
   searchParams,
 }: {
@@ -237,21 +249,36 @@ export default async function ProdutosPage({
       ? resolvedSearchParams.tipo
       : 'produtos'
 
-  const [produtos, categorias, materiaisRelacionados, itensBibliotecaRelacionados, servicosBancoRelacionados, projetosAjudadasRelacionados] = await Promise.all([
+  const [produtos, categorias, materiaisRelacionados, itensBibliotecaRelacionados, servicosBancoRelacionados, projetosAjudadasRelacionados, { userId, saldo, diasSemUso }] = await Promise.all([
     getProdutos(categoriaId, localidade, pesquisa, precoMax, tipo),
     getCategorias(),
     tipo === 'produtos' ? getMateriaisRelacionados(pesquisa) : Promise.resolve([]),
     tipo === 'produtos' ? getItensBibliotecaRelacionados(pesquisa) : Promise.resolve([]),
     tipo === 'servicos' ? getServicosBancoRelacionados(pesquisa) : Promise.resolve([]),
     tipo === 'servicos' ? getProjetosAjudadasRelacionados(pesquisa) : Promise.resolve([]),
+    getSaldoUtilizador(),
   ])
 
   return (
     <section className="produtos-page">
-      <div className="forum-header">
-        <h1><T k="produtos.titulo" /></h1>
+      <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
+        <div>
+          <h1><T k="produtos.titulo" /></h1>
+          <p><T k="produtos.subtitulo" /></p>
+        </div>
+        {userId && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', width: '380px' }}>
+            <CestoBoletos diasSemUso={diasSemUso} compacto mostrarLegenda={false} />
+            <div style={{ textAlign: 'left' }}>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>O teu Cesto de Boletos</p>
+              <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
+                {saldo?.toFixed(2)} boletos
+              </p>
+              <a href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</a>
+            </div>
+          </div>
+        )}
       </div>
-      <p><T k="produtos.subtitulo" /></p>
 
       <div className="produtos-botoes-topo">
         <BotaoAdicionarProduto />

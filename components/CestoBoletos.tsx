@@ -41,7 +41,7 @@ function escolherNivel(diasSemUso: number | null) {
 
 export default function CestoBoletos({ diasSemUso, compacto = false, mostrarLegenda = true }: Props) {
   const nivel = escolherNivel(diasSemUso)
-  const tamanho = compacto ? 64 : 220
+  const tamanho = compacto ? 88 : 220
 
   return (
     <div style={{ textAlign: 'center', margin: compacto ? 0 : '1rem 0' }}>

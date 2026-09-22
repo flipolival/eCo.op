@@ -5,7 +5,6 @@ android_sdk/
 *.apk
 *.aab
 .env.local
-android/ *.zip *.apk *.aab
 
 # Ficheiros gerados pelo Gradle/Android Studio — nunca devem ir para o git
 build/

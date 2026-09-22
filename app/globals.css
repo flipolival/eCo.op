@@ -586,6 +586,14 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 }
 
 .dashboard-novo-produto { background: white; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--borda); margin-bottom: 2rem; }
+.form-pedido-produto { max-width: 50%; }
+.form-pedido-produto input { max-width: 50%; }
+.form-pedido-produto .btn { width: 50%; }
+@media (max-width: 640px) {
+  .form-pedido-produto { max-width: 100%; }
+  .form-pedido-produto input { max-width: 100%; }
+  .form-pedido-produto .btn { width: 100%; }
+}
 .dashboard-produtos-lista { list-style: none; padding: 0; }
 .dashboard-produtos-lista li {
   display: flex; justify-content: space-between; align-items: center;

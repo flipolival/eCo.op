@@ -106,8 +106,6 @@ export default function QuadroPedidos({
   const [aPublicar, setAPublicar] = useState(false)
   const [erro, setErro] = useState('')
 
-  const [aRemover, setARemover] = useState<string | null>(null)
-
   const [pedidoAResponder, setPedidoAResponder] = useState<string | null>(null)
   const [mensagemResposta, setMensagemResposta] = useState('')
   const [aResponder, setAResponder] = useState(false)
@@ -217,16 +215,6 @@ export default function QuadroPedidos({
     const supabase = createClient()
     await supabase.from(tabela).update({ ativo: false }).eq('id', id)
     await carregarPedidos()
-  }
-
-  async function handleRemoverPedido(id: string) {
-    if (!userId) return
-    if (!window.confirm(t('qp.confirmarRemover'))) return
-    setARemover(id)
-    const supabase = createClient()
-    await supabase.from(tabela).delete().eq('id', id).eq('user_id', userId)
-    await carregarPedidos()
-    setARemover(null)
   }
 
   function iniciarResposta(pedido: Pedido) {
@@ -456,13 +444,6 @@ export default function QuadroPedidos({
                     <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
                       <button className="btn btn-secondary" onClick={() => handleMarcarResolvido(pedido.id)}>
                         {t('qp.marcarResolvido')}
-                      </button>
-                      <button
-                        className="btn btn-secondary"
-                        onClick={() => handleRemoverPedido(pedido.id)}
-                        disabled={aRemover === pedido.id}
-                      >
-                        {aRemover === pedido.id ? t('qp.aRemover') : t('qp.remover')}
                       </button>
                     </div>
                   </div>

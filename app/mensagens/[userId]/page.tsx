@@ -11,9 +11,10 @@ import AnexoForum from '@/components/AnexoForum'
 import TextoComLinks from '@/components/TextoComLinks'
 import type { Mensagem } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { formatarDataHora } from '@/lib/formatarData'
 
 export default function ConversaPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const params = useParams<{ userId: string }>()
   const [userId, setUserId] = useState<string | null>(null)
   const [outroNome, setOutroNome] = useState('Utilizador')
@@ -163,7 +164,7 @@ export default function ConversaPage() {
               {m.conteudo && <TextoComLinks texto={m.conteudo} />}
               <AnexoForum url={m.anexo_url} nome={m.anexo_nome} tipo={m.anexo_tipo} />
               <p style={{ margin: '0.4rem 0 0', fontSize: '0.75rem', color: 'var(--texto-suave)' }}>
-                {new Date(m.criado_em).toLocaleString('pt-PT')}
+                {formatarDataHora(m.criado_em, idioma)}
               </p>
             </li>
           )

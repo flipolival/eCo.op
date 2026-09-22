@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import CestoBoletos from '@/components/CestoBoletos'
 import { useLocale } from '@/lib/i18n'
+import { formatarDataHora } from '@/lib/formatarData'
 
 const NOMES_TIPO: Record<string, string> = {
   credito: 'Recebido',
@@ -14,7 +15,7 @@ const NOMES_TIPO: Record<string, string> = {
 }
 
 export default function CarteiraBoletosPage() {
-  const { t } = useLocale()
+  const { t, idioma } = useLocale()
   const NOMES_TIPO_T: Record<string, string> = { credito: t('cart.recebido'), debito: t('cart.pago'), bonus_inicial: t('cart.bonusInicial'), depreciacao: t('cart.depreciacao') }
   const [saldo, setSaldo] = useState<number | null>(null)
   const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
@@ -155,7 +156,7 @@ export default function CarteiraBoletosPage() {
                 <p style={{ margin: 0, fontWeight: 600 }}>{NOMES_TIPO_T[tx.tipo] || tx.tipo}</p>
                 {tx.descricao && <p style={{ margin: '0.1rem 0', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>{tx.descricao}</p>}
                 <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--texto-suave)' }}>
-                  {new Date(tx.criado_em).toLocaleString('pt-PT')}
+                  {formatarDataHora(tx.criado_em, idioma)}
                   {tx.saldo_antes != null && <> · {t('cart.saldoAntes')} {tx.saldo_antes.toFixed(2)} {t('cart.boletos')}</>}
                 </p>
               </div>

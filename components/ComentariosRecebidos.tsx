@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { ComentarioUtilizador } from '@/lib/supabase'
+import { formatarData } from '@/lib/formatarData'
 
 export default function ComentariosRecebidos({ userId }: { userId: string }) {
   const [comentarios, setComentarios] = useState<ComentarioUtilizador[]>([])
@@ -42,7 +43,7 @@ export default function ComentariosRecebidos({ userId }: { userId: string }) {
             <li key={c.id} className="forum-resposta">
               <p className="forum-resposta-autor">
                 <a href={`/produtores/${c.autor_produtor_id}`}>{c.produtores?.nome_negocio || c.produtores?.nome || 'Produtor / Prestador'}</a> ·{' '}
-                {new Date(c.criado_em).toLocaleDateString('pt-PT')}
+                {formatarData(c.criado_em)}
               </p>
               <p>{c.comentario}</p>
             </li>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { ComentarioUtilizador, Perfil } from '@/lib/supabase'
+import { formatarData } from '@/lib/formatarData'
 
 export default function GerirComentariosClientes({ produtorId }: { produtorId: string }) {
   const [comentarios, setComentarios] = useState<(ComentarioUtilizador & { perfilCliente?: Perfil })[]>([])
@@ -89,7 +90,7 @@ export default function GerirComentariosClientes({ produtorId }: { produtorId: s
             <li key={c.id} className="forum-resposta">
               <p className="forum-resposta-autor">
                 {c.perfilCliente?.nome_exibicao || 'Cliente'} ·{' '}
-                {new Date(c.criado_em).toLocaleDateString('pt-PT')}
+                {formatarData(c.criado_em)}
               </p>
 
               {aEditarId === c.id ? (

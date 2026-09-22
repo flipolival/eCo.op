@@ -1,25 +1,33 @@
-ATUALIZAÇÃO: remover sistema de códigos de convite para se inscrever
-======================================================================
+ATUALIZAÇÃO: botão "Tenho um negócio" -> página "Em construção" + mailing list
+================================================================================
 
 FICHEIROS ALTERADOS (substituir pelos que estão aqui):
-- app/registo/page.tsx
-- app/produtor/registo/page.tsx
-- app/negocio/registo/page.tsx
-- app/perfil/page.tsx
-- components/ChatbotAjuda.tsx
+- app/page.tsx
+  -> o botão "Tenho um negócio" na página inicial passa sempre a
+     apontar para /negocio (antes ia para o registo de conta de
+     negócio, ou para a edição de perfil se já estivesses autenticado).
 - lib/i18n.tsx
+  -> novas traduções (pt/en) para a página "Em construção".
 
-FICHEIRO NOVO (adicionar):
-- supabase/migration_remover_convites.sql
-  -> correr no SQL Editor do Supabase para apagar a tabela "convites",
-     que deixou de ser usada.
+FICHEIROS NOVOS (adicionar):
+- app/negocio/page.tsx
+  -> a nova página "Em construção", com o texto pedido e um formulário
+     de email.
+- app/api/interessados-negocio/route.ts
+  -> API que recebe o email do formulário e grava-o na tabela
+     "interessados_negocio" (evita duplicados).
+- supabase/migration_interessados_negocio.sql
+  -> cria a tabela "interessados_negocio" no Supabase. Corre-a no SQL
+     Editor antes de testar o formulário, senão os pedidos falham.
 
-FICHEIROS/PASTAS A APAGAR do projeto:
-- app/api/validar-convite/   (pasta inteira)
-- app/api/usar-convite/      (pasta inteira)
-- app/perfil/convites/       (pasta inteira, página de gestão de códigos)
+COMO VER A MAILING LIST
+Não criei uma página de administração para isto (não foi pedido) —
+para já, para veres/exportares quem se inscreveu, vai ao Supabase:
+Table Editor -> interessados_negocio (colunas: email, criado_em).
+Se quiseres mais tarde uma página dentro da app para consultar/exportar
+esta lista (ex. em /admin), ou exportação para CSV/Mailchimp/etc.,
+é só pedires.
 
-NOTA: o sistema de "código de convite para entrar numa comunidade/
-cooperativa" (em app/comunidades/page.tsx e lib/comunidades.ts) é uma
-funcionalidade diferente e não foi tocado -- só o código de acesso
-obrigatório para CRIAR CONTA foi removido.
+NOTA: não toquei em app/negocio/registo/ nem em
+app/perfil/editar?tipo=negocio — continuam a existir no projeto,
+só deixaram de estar acessíveis a partir deste botão da página inicial.

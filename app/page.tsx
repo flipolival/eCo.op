@@ -98,7 +98,7 @@ export default function HomePage() {
               </a>
               <a
                 className="btn btn-secondary"
-                href={autenticado ? '/perfil/editar?tipo=negocio' : '/negocio/registo'}
+                href="/negocio"
                 style={{ color: 'var(--cor-logo)', borderColor: 'var(--cor-logo)' }}
               >
                 {t('home.hero.tenhoNegocio')}

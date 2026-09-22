@@ -49,6 +49,19 @@ const TRADUCOES: Traducoes = {
   'home.hero.venderAquiLinha1': { pt: 'Sou produtor', en: "I'm a" },
   'home.hero.venderAquiLinha2': { pt: 'e/ou prestador', en: 'producer and/or provider' },
   'home.hero.tenhoNegocio': { pt: 'Tenho um negócio', en: 'I have a business' },
+
+  // Página "Em construção" — modalidade Negócio
+  'negocio.emConstrucao.titulo': { pt: 'Em construção', en: 'Under construction' },
+  'negocio.emConstrucao.texto': {
+    pt: "Estamos a desenvolver um sistema de gestão de encomendas diretas e recorrentes entre negócios (restaurantes, bares, cantinas, etc.) e produtores, sem intermediários. Em breve traremos boas notícias.",
+    en: "We're developing a system for direct, recurring orders between businesses (restaurants, bars, canteens, etc.) and producers, without intermediaries. Good news coming soon.",
+  },
+  'negocio.emConstrucao.emailLabel': { pt: 'Deixa o teu email se quiseres ser notificado/a', en: 'Leave your email if you want to be notified' },
+  'negocio.emConstrucao.emailPlaceholder': { pt: 'o-teu-email@exemplo.com', en: 'your-email@example.com' },
+  'negocio.emConstrucao.quero': { pt: 'Quero ser notificado/a', en: 'Notify me' },
+  'negocio.emConstrucao.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
+  'negocio.emConstrucao.obrigado': { pt: 'Obrigado! Já estás na lista — avisamos-te assim que estiver disponível.', en: "Thanks! You're on the list — we'll let you know as soon as it's available." },
+  'negocio.emConstrucao.erro': { pt: 'Não foi possível guardar o teu email. Tenta outra vez.', en: 'Could not save your email. Please try again.' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
   'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },
   'home.pesquisa.placeholder': { pt: 'Ex: roçadora, mel, massagem, etc.', en: 'E.g.: brush cutter, honey, massage, etc.' },

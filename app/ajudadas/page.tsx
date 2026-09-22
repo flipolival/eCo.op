@@ -208,8 +208,8 @@ function JeiraConteudo() {
               </select>
             </label>
             <label>
-              {t('jeira.vagas')}
-              <input type="number" min="1" value={vagas} onChange={(e) => setVagas(e.target.value)} />
+              {t('jeira.vagasLabel')}
+              <input type="number" min="1" placeholder="1" value={vagas} onChange={(e) => setVagas(e.target.value)} />
             </label>
           </div>
           <div className="form-row">

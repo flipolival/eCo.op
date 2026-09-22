@@ -54,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="cabecalho-wrapper">
             <header className="site-header">
               <a href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
-                <img src="/logo.png" alt="Logo eCo.op" style={{ height: '4.8rem', width: 'auto' }} />
+                <img src="/logo.png" alt="Logo eCo.op" style={{ height: '5.6rem', width: 'auto' }} />
               </a>
               <NavMenu />
             </header>

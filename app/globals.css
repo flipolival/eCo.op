@@ -741,6 +741,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   gap: 2rem;
   max-width: 1100px;
   margin: 0 auto 1.5rem;
+  text-align: center;
 }
 .site-footer-colunas strong { display: block; color: var(--verde-escuro); margin-bottom: 0.6rem; }
 .site-footer-colunas a { display: block; color: var(--texto-suave); text-decoration: none; margin-bottom: 0.4rem; }
@@ -775,7 +776,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
     gap: 0.5rem;
   }
   .logo { min-width: 0; flex-shrink: 1; }
-  .logo img { height: 3.2rem !important; flex-shrink: 0; }
+  .logo img { height: 3.6rem !important; flex-shrink: 0; }
   .botao-voltar { width: 1.9rem; height: 1.9rem; font-size: 1rem; right: 1rem; margin-top: 0.4rem; }
 
   .bottom-nav { display: flex; }

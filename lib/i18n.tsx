@@ -479,6 +479,23 @@ const TRADUCOES: Traducoes = {
   'admincoop.estadoAtrasada': { pt: 'Atrasada', en: 'Overdue' },
   'admincoop.estadoCancelada': { pt: 'Cancelada', en: 'Cancelled' },
 
+  // Admin — mailing list "Negócio"
+  'adminneg.titulo': { pt: 'Interessados em "Negócio"', en: '"Business" mailing list' },
+  'adminneg.subtitulo': {
+    pt: 'Emails de quem se inscreveu para ser avisado quando a modalidade de encomendas diretas entre negócios e produtores estiver disponível.',
+    en: 'Emails of people who signed up to be notified when direct business-to-producer ordering becomes available.',
+  },
+  'adminneg.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'adminneg.semAcesso': { pt: 'Não tens permissões de administrador.', en: "You don't have administrator permissions." },
+  'adminneg.exportarCsv': { pt: 'Exportar CSV', en: 'Export CSV' },
+  'adminneg.importarCsv': { pt: 'Importar CSV', en: 'Import CSV' },
+  'adminneg.aImportar': { pt: 'A importar...', en: 'Importing...' },
+  'adminneg.total': { pt: '{n} email(s) na lista.', en: '{n} email(s) on the list.' },
+  'adminneg.semInteressados': { pt: 'Ainda não há ninguém inscrito.', en: 'No one has signed up yet.' },
+  'adminneg.csvVazio': { pt: 'Não encontrei nenhum email no ficheiro.', en: "Couldn't find any email in the file." },
+  'adminneg.importSucesso': { pt: '{n} email(s) importado(s) com sucesso.', en: '{n} email(s) imported successfully.' },
+  'adminneg.erroGenerico': { pt: 'Ocorreu um erro. Tenta outra vez.', en: 'Something went wrong. Try again.' },
+
   // Chatbot de ajuda
   'chat.titulo': { pt: 'Ajuda eCo.op', en: 'eCo.op Help' },
   'chat.abrir': { pt: 'Abrir ajuda', en: 'Open help' },

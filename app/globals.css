@@ -628,6 +628,19 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   .produtos-botoes-secundarios > a { white-space: normal; min-width: 0; }
 }
 
+/* Variante do .produtos-botoes-topo em que o botão principal e o(s)
+   secundário(s) ficam lado a lado em vez de empilhados (ex.: Ajudadas,
+   onde só há dois botões e não há necessidade de o principal ocupar
+   sempre a linha toda). */
+.produtos-botoes-topo--lado-a-lado > .btn,
+.produtos-botoes-topo--lado-a-lado > .produtos-botoes-secundarios {
+  flex: 1 1 0;
+}
+@media (max-width: 480px) {
+  .produtos-botoes-topo--lado-a-lado > .btn,
+  .produtos-botoes-topo--lado-a-lado > .produtos-botoes-secundarios { white-space: normal; min-width: 0; }
+}
+
 /* Grupo de botões centrado, para conjuntos de ações que não são um
    formulário (ex.: filtros de região do mercado). */
 .botoes-linha-centrada {

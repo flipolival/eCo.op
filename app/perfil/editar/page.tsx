@@ -121,6 +121,7 @@ function EditarPerfilConteudo() {
       setLoading(false)
     }
     carregar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   async function handleSubmit(e: React.FormEvent) {
@@ -386,6 +387,7 @@ function EditarPerfilConteudo() {
         )}
         {!ficheiroParaRecortar && (previaFoto || fotoUrl) && (
           <div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
             <img
               src={previaFoto || fotoUrl || ''}
               alt="Foto de perfil"

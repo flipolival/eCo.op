@@ -49,6 +49,7 @@ export default function ProdutosPedidosPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
   }, [])
 

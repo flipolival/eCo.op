@@ -1684,6 +1684,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const guardado = window.localStorage.getItem(CHAVE_IDIOMA)
     if (guardado === 'pt' || guardado === 'en') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs initial state from localStorage on mount
       setIdiomaState(guardado)
     }
   }, [])

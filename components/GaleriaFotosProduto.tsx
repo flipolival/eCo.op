@@ -18,6 +18,7 @@ export default function GaleriaFotosProduto({ fotos, titulo }: { fotos: string[]
   return (
     <div>
       <div className="produto-detalhe-imagem-foto">
+        {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
         <img src={fotos[ativa]} alt={titulo} />
       </div>
       {fotos.length > 1 && (
@@ -39,6 +40,7 @@ export default function GaleriaFotosProduto({ fotos, titulo }: { fotos: string[]
                 flexShrink: 0,
               }}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
               <img src={foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             </button>
           ))}

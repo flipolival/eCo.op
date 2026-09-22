@@ -74,6 +74,7 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
     <section className="produto-detalhe">
       <div className="produto-detalhe-imagem">
         {produtor.foto_url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
           <img src={produtor.foto_url} alt={produtor.nome_negocio || produtor.nome} />
         ) : (
           <div className="produto-imagem-placeholder"><T k="pubp.semFoto" /></div>
@@ -119,6 +120,7 @@ export default async function PerfilProdutorPage({ params }: { params: Promise<{
             <a key={produto.id} href={`/produtos/${produto.id}`} className="produto-card">
               <div className="produto-imagem">
                 {produto.fotos?.[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                   <img src={produto.fotos[0]} alt={produto.titulo} />
                 ) : (
                   <div className="produto-imagem-placeholder"><T k="pubp.semFoto" /></div>

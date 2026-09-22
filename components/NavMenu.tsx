@@ -105,9 +105,13 @@ export default function NavMenu() {
     }
   }, [])
 
-  useEffect(() => {
+  // Fecha o menu móvel sempre que a rota muda. Ajustado durante o render,
+  // em vez de num efeito, para evitar um render extra desnecessário.
+  const [pathnameAnterior, setPathnameAnterior] = useState(pathname)
+  if (pathname !== pathnameAnterior) {
+    setPathnameAnterior(pathname)
     setMenuMobileAberto(false)
-  }, [pathname])
+  }
 
   return (
     <>

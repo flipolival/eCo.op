@@ -93,10 +93,13 @@ export default function QuadroPedidos({
   const [loading, setLoading] = useState(true)
 
   const [titulo, setTitulo] = useState('')
-  useEffect(() => {
+  // Pré-preenche o título quando o formulário abre. Ajustado durante o
+  // render, em vez de num efeito, para evitar um render extra desnecessário.
+  const [abertoAnterior, setAbertoAnterior] = useState(aberto)
+  if (aberto !== abertoAnterior) {
+    setAbertoAnterior(aberto)
     if (aberto && tituloInicial) setTitulo(tituloInicial)
-     
-  }, [aberto, tituloInicial])
+  }
 
   const [categoria, setCategoria] = useState('')
   const [descricao, setDescricao] = useState('')
@@ -139,22 +142,24 @@ export default function QuadroPedidos({
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregarPedidos()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
     if (refreshKey !== undefined) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
       carregarPedidos()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshKey])
 
-  useEffect(() => {
-    if (categoria === '' && categorias.length > 0) {
-      setCategoria(categorias[0].valor)
-    }
-  }, [categorias, categoria])
+  // Escolhe a primeira categoria por omissão. Ajustado durante o render,
+  // em vez de num efeito, para evitar um render extra desnecessário.
+  if (categoria === '' && categorias.length > 0) {
+    setCategoria(categorias[0].valor)
+  }
 
   async function handleCriarPedido(e: React.FormEvent) {
     e.preventDefault()

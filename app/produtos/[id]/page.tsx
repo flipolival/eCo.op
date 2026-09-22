@@ -153,6 +153,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
             <h2><T k="segmao.vendidoPor" /></h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               {vendedor?.foto_url && (
+                // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                 <img
                   src={vendedor.foto_url}
                   alt={vendedor.nome_exibicao || ''}
@@ -181,6 +182,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
             <h2><T k="produtos.produtor" /></h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               {produtor?.foto_url && (
+                // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                 <img
                   src={produtor.foto_url}
                   alt={produtor?.nome_negocio || produtor?.nome || ''}

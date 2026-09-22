@@ -46,11 +46,17 @@ export default function ProdutosGrid({
   )
 
   const totalPaginas = Math.max(1, Math.ceil(produtosVisiveis.length / ITENS_POR_PAGINA))
-  const paginaSegura = Math.min(paginaAtual, totalPaginas)
 
-  useEffect(() => {
+  // Volta à página 1 sempre que o número de produtos visíveis muda.
+  // Ajustado durante o render, em vez de num efeito, para evitar um
+  // render extra desnecessário.
+  const [tamanhoAnterior, setTamanhoAnterior] = useState(produtosVisiveis.length)
+  if (produtosVisiveis.length !== tamanhoAnterior) {
+    setTamanhoAnterior(produtosVisiveis.length)
     setPaginaAtual(1)
-  }, [produtosVisiveis.length])
+  }
+
+  const paginaSegura = Math.min(paginaAtual, totalPaginas)
 
   if (produtosVisiveis.length === 0) {
     if (termoPesquisa) {
@@ -74,6 +80,7 @@ export default function ProdutosGrid({
         <a key={produto.id} href={`/produtos/${produto.id}`} className="produto-card">
           <div className="produto-imagem">
             {produto.fotos?.[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
               <img src={produto.fotos[0]} alt={produto.titulo} />
             ) : (
               <div className="produto-imagem-placeholder" aria-hidden="true">🌿</div>
@@ -87,6 +94,7 @@ export default function ProdutosGrid({
             {produto.produtores ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', margin: '0.2rem 0' }}>
                 {produto.produtores.foto_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                   <img
                     src={produto.produtores.foto_url}
                     alt=""
@@ -102,6 +110,7 @@ export default function ProdutosGrid({
             ) : produto.perfis && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', margin: '0.2rem 0' }}>
                 {produto.perfis.foto_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                   <img
                     src={produto.perfis.foto_url}
                     alt=""

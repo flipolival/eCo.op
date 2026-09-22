@@ -70,6 +70,7 @@ export default function PesquisaProdutos({
     if (debounceRef.current) clearTimeout(debounceRef.current)
 
     if (!valor.trim()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clears stale suggestions when the field becomes empty
       setSugestoes([])
       return
     }

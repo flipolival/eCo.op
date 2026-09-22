@@ -146,6 +146,7 @@ export default function SelecionarPontoMapa({ valorInicial, onChange, localidade
     if (debounceRef.current) clearTimeout(debounceRef.current)
 
     if (!termoBusca.trim() || termoBusca.trim().length < 3 || !pronto) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clears a stale search candidate when the query becomes invalid
       setCandidato(null)
       return
     }

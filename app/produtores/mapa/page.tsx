@@ -77,6 +77,7 @@ export default function MapaProdutoresPage() {
       setLoading(false)
     }
     carregar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {

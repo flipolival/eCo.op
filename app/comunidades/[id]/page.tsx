@@ -50,6 +50,7 @@ export default function PerfilComunidadePage() {
     <section className="form-page">
       <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', margin: '0 0 1.5rem' }}>
         {comunidade.foto_url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
           <img
             src={comunidade.foto_url}
             alt={comunidade.nome}
@@ -104,6 +105,7 @@ export default function PerfilComunidadePage() {
           {membros.map((m) => (
             <li key={m.user_id} className="forum-resposta" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               {m.foto_url ? (
+                // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                 <img src={m.foto_url} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: '50%' }} />
               ) : (
                 <div

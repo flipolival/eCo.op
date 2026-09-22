@@ -118,6 +118,7 @@ export default function PerfilPage() {
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.25rem', margin: '1.5rem 0' }}>
         {fotoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
           <img
             src={fotoUrl}
             alt="Foto de perfil"

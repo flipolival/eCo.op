@@ -11,6 +11,7 @@ export default function GrelhaServicosBanco({ servicos }: { servicos: ServicoBol
         <a key={servico.id} href={`/banco-servicos/${servico.id}`} className="produto-card" style={{ display: 'block', position: 'relative' }}>
           <div className="produto-imagem">
             {servico.foto_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
               <img src={servico.foto_url} alt={servico.titulo} />
             ) : (
               <div className="produto-imagem-placeholder" aria-hidden="true">

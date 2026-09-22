@@ -33,6 +33,7 @@ export default function GestorFotosPublicacao({
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.6rem' }}>
           {fotosExistentes.map((url) => (
             <div key={url} style={{ position: 'relative', width: 80, height: 80 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
               <img src={url} alt="" style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
               <button
                 type="button"
@@ -58,6 +59,7 @@ export default function GestorFotosPublicacao({
           ))}
           {ficheirosNovos.map((ficheiro, i) => (
             <div key={i} style={{ position: 'relative', width: 80, height: 80 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
               <img
                 src={URL.createObjectURL(ficheiro)}
                 alt=""

@@ -11,6 +11,7 @@ export default function GrelhaItensBiblioteca({ itens }: { itens: ItemBiblioteca
         <a key={item.id} href={`/biblioteca/${item.id}`} className="produto-card" style={{ display: 'block', position: 'relative' }}>
           <div className="produto-imagem">
             {item.foto_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
               <img src={item.foto_url} alt={item.titulo} />
             ) : (
               <div className="produto-imagem-placeholder" aria-hidden="true">📦</div>

@@ -130,6 +130,7 @@ export default function DashboardProdutorPage() {
             <li key={produto.id}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 {produto.fotos && produto.fotos.length > 0 && (
+                  // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
                   <img
                     src={produto.fotos[0]}
                     alt={produto.titulo}

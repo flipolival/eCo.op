@@ -25,6 +25,7 @@ export default function GrelhaMateriaisRoteiro({ materiais }: { materiais: Mater
         <a key={material.id} href={`/cadeia-circular/${material.id}`} className="produto-card" style={{ display: 'block', position: 'relative' }}>
           <div className="produto-imagem">
             {material.foto_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
               <img src={material.foto_url} alt={material.titulo} />
             ) : (
               <div className="produto-imagem-placeholder" aria-hidden="true">♻️</div>

@@ -129,6 +129,7 @@ export default function ServicoDetalhePage() {
         </div>
       </div>
       {servico.foto_url && (
+        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
         <img
           src={servico.foto_url}
           alt={servico.titulo}

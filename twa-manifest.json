@@ -1,0 +1,66 @@
+{
+  "packageId": "app.vercel.ecooppwabubblewrap.twa",
+  "host": "ecoop-app.com",
+  "name": "eCo.op - Economia Cooperativa",
+  "launcherName": "eCo.op",
+  "display": "standalone",
+  "themeColor": "#2F3D24",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#FAF6EE",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://ecoop-app.com/icons/icon-512.png",
+  "maskableIconUrl": "https://ecoop-app.com/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "C:\\Users\\filip\\Documents\\GitHub\\eCo.op\\android\\android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "eCo.op logo",
+  "appVersionCode": 12,
+  "shortcuts": [
+    {
+      "name": "Mercado",
+      "shortName": "Mercado",
+      "url": "https://ecoop-app.com/produtos",
+      "chosenIconUrl": "https://ecoop-app.com/icons/icon-192.png"
+    },
+    {
+      "name": "Banco de Serviços",
+      "shortName": "Banco de Ser",
+      "url": "https://ecoop-app.com/banco-servicos",
+      "chosenIconUrl": "https://ecoop-app.com/icons/icon-192.png"
+    },
+    {
+      "name": "Mensagens",
+      "shortName": "Mensagens",
+      "url": "https://ecoop-app.com/mensagens",
+      "chosenIconUrl": "https://ecoop-app.com/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ecoop-app.com/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ecoop-app.com/",
+  "minSdkVersion": 21,
+  "orientation": "portrait-primary",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "eCo.op logo"
+}

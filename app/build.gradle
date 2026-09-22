@@ -58,7 +58,7 @@ android {
         minSdkVersion 21
         targetSdkVersion 36
         versionCode 12
-        versionName "22.09.2026 eCo.op"
+        versionName "eCo.op logo"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name

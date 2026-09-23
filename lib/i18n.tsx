@@ -53,8 +53,8 @@ const TRADUCOES: Traducoes = {
   // Página "Em construção" — modalidade Negócio
   'negocio.emConstrucao.titulo': { pt: 'Em construção', en: 'Under construction' },
   'negocio.emConstrucao.texto': {
-    pt: "Estamos a desenvolver um sistema de gestão de encomendas recorrentes, de médio e grande volume, entre negócios (restaurantes, bares, cantinas, etc.) e produtores — sem intermediários. Em breve traremos boas notícias.",
-    en: "We're developing a system for recurring, medium-to-large volume orders between businesses (restaurants, bars, canteens, etc.) and producers — without intermediaries. Good news coming soon.",
+    pt: "Estamos a desenvolver um sistema de gestão de encomendas diretas e recorrentes entre negócios (restaurantes, bares, cantinas, etc.) e produtores, sem intermediários. Em breve traremos boas notícias.",
+    en: "We're developing a system for direct, recurring orders between businesses (restaurants, bars, canteens, etc.) and producers, without intermediaries. Good news coming soon.",
   },
   'negocio.emConstrucao.emailLabel': { pt: 'Deixa o teu email se quiseres ser notificado/a', en: 'Leave your email if you want to be notified' },
   'negocio.emConstrucao.emailPlaceholder': { pt: 'o-teu-email@exemplo.com', en: 'your-email@example.com' },
@@ -64,7 +64,7 @@ const TRADUCOES: Traducoes = {
   'negocio.emConstrucao.erro': { pt: 'Não foi possível guardar o teu email. Tenta outra vez.', en: 'Could not save your email. Please try again.' },
   'home.saberMais': { pt: 'Saber mais', en: 'Learn more' },
   'home.pesquisa.titulo': { pt: 'De que precisas?', en: 'What do you need?' },
-  'home.pesquisa.placeholder': { pt: 'Ex: roçadora, mel, aulas, etc.', en: 'E.g.: brush cutter, honey, classes, etc.' },
+  'home.pesquisa.placeholder': { pt: 'Ex: roçadora, mel, massagem, etc.', en: 'E.g.: brush cutter, honey, massage, etc.' },
   'home.pesquisa.botao': { pt: 'Procurar', en: 'Search' },
   'home.pesquisa.semResultado': {
     pt: 'Não encontrámos uma correspondência clara — explora as secções abaixo.',
@@ -109,6 +109,19 @@ const TRADUCOES: Traducoes = {
   'footer.explorar': { pt: 'Explorar', en: 'Explore' },
   'footer.comunidade': { pt: 'Comunidade', en: 'Community' },
   'footer.comoFunciona': { pt: 'Como funciona', en: 'How it works' },
+  'footer.contacto': { pt: 'Contacto', en: 'Contact' },
+  'contacto.titulo': { pt: 'Contacto', en: 'Contact' },
+  'contacto.texto': {
+    pt: 'Se precisares de apoio, podes contactar-nos em:',
+    en: 'If you need support, you can contact us at:',
+  },
+  'contacto.feedback': {
+    pt: 'Se tiveres comentários ou sugestões de melhoria, podes criar um tópico no {forum}, sob a categoria "Feedback sobre a eCo.op". Iremos responder antes que seja tarde demais.',
+    en: 'If you have comments or suggestions for improvement, you can create a topic on the {forum}, under the "Feedback sobre a eCo.op" category. We will reply before it\'s too late.',
+  },
+  'contacto.forumLink': { pt: 'Fórum', en: 'Forum' },
+  'contacto.despedida': { pt: 'Abraços solidários,', en: 'Solidarity hugs,' },
+  'contacto.equipa': { pt: 'Equipa eCo.op', en: 'The eCo.op Team' },
   'footer.linha': {
     pt: 'eCo.op — A economia ao serviço da comunidade',
     en: 'eCo.op — The economy at the service of the community',
@@ -479,23 +492,6 @@ const TRADUCOES: Traducoes = {
   'admincoop.estadoAtrasada': { pt: 'Atrasada', en: 'Overdue' },
   'admincoop.estadoCancelada': { pt: 'Cancelada', en: 'Cancelled' },
 
-  // Admin — mailing list "Negócio"
-  'adminneg.titulo': { pt: 'Interessados em "Negócio"', en: '"Business" mailing list' },
-  'adminneg.subtitulo': {
-    pt: 'Emails de quem se inscreveu para ser avisado quando a modalidade de encomendas diretas entre negócios e produtores estiver disponível.',
-    en: 'Emails of people who signed up to be notified when direct business-to-producer ordering becomes available.',
-  },
-  'adminneg.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
-  'adminneg.semAcesso': { pt: 'Não tens permissões de administrador.', en: "You don't have administrator permissions." },
-  'adminneg.exportarCsv': { pt: 'Exportar CSV', en: 'Export CSV' },
-  'adminneg.importarCsv': { pt: 'Importar CSV', en: 'Import CSV' },
-  'adminneg.aImportar': { pt: 'A importar...', en: 'Importing...' },
-  'adminneg.total': { pt: '{n} email(s) na lista.', en: '{n} email(s) on the list.' },
-  'adminneg.semInteressados': { pt: 'Ainda não há ninguém inscrito.', en: 'No one has signed up yet.' },
-  'adminneg.csvVazio': { pt: 'Não encontrei nenhum email no ficheiro.', en: "Couldn't find any email in the file." },
-  'adminneg.importSucesso': { pt: '{n} email(s) importado(s) com sucesso.', en: '{n} email(s) imported successfully.' },
-  'adminneg.erroGenerico': { pt: 'Ocorreu um erro. Tenta outra vez.', en: 'Something went wrong. Try again.' },
-
   // Chatbot de ajuda
   'chat.titulo': { pt: 'Ajuda eCo.op', en: 'eCo.op Help' },
   'chat.abrir': { pt: 'Abrir ajuda', en: 'Open help' },
@@ -755,7 +751,6 @@ const TRADUCOES: Traducoes = {
   'prod.painel': { pt: 'O meu painel', en: 'My dashboard' },
   'painel.tituloPagina': { pt: 'O meu painel', en: 'My dashboard' },
   'prod.notificacoes': { pt: 'Pedidos de produtos', en: 'Product requests' },
-  'prod.avisarProcuraIndisponivel': { pt: 'Avisar-me se alguém pedir um produto indisponível', en: "Notify me if someone requests a product that's unavailable" },
   'prod.adicionarProduto': { pt: 'Adicionar produto / serviço', en: 'Add product/service' },
   'prod.adicionarArtigoSegundaMao': { pt: 'Adicionar artigo em 2ª mão', en: 'Add second-hand item' },
   'prod.tituloProduto': { pt: 'Título', en: 'Title' },

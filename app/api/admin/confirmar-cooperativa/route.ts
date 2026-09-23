@@ -14,6 +14,19 @@ async function verificarEhAdmin(supabase: ReturnType<typeof obterClienteAdmin>, 
   return !!data?.eh_admin
 }
 
+async function notificar(baseUrl: string, userId: string, tipo: string, titulo: string, mensagem: string, link: string) {
+  try {
+    await fetch(`${baseUrl}/api/notificar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, tipo, titulo, mensagem, link }),
+    })
+  } catch {
+    // Falha silenciosa: não deve bloquear a ação de administração por
+    // causa da notificação.
+  }
+}
+
 /**
  * Confirma ou rejeita (remove) o pedido de cooperativa de alguém.
  * Só pode ser usada por uma conta marcada como administradora
@@ -27,6 +40,7 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = obterClienteAdmin()
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
 
   const ehAdmin = await verificarEhAdmin(supabase, adminUserId)
   if (!ehAdmin) {
@@ -40,6 +54,8 @@ export async function POST(request: NextRequest) {
     .maybeSingle()
 
   if (acao === 'rejeitar') {
+    const nomeCooperativa = perfilAlvo?.cooperativa_nome
+
     const { error } = await supabase
       .from('perfis')
       .update({ cooperativa_nome: null, cooperativa_confirmada: false, cooperativa_id: null, cooperativa_coberto: false })
@@ -48,6 +64,18 @@ export async function POST(request: NextRequest) {
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
     if (perfilAlvo?.cooperativa_id) await recalcularSubscricaoCooperativa(perfilAlvo.cooperativa_id)
+
+    await notificar(
+      baseUrl,
+      targetUserId,
+      'cooperativa_rejeitada',
+      'O teu pedido de cooperativa não foi confirmado',
+      nomeCooperativa
+        ? `A tua pertença à cooperativa "${nomeCooperativa}" não foi confirmada por um administrador. Se achas que isto é um engano, contacta-nos ou tenta de novo em Perfil.`
+        : 'O teu pedido de cooperativa não foi confirmado por um administrador. Se achas que isto é um engano, contacta-nos ou tenta de novo em Perfil.',
+      '/perfil'
+    )
+
     return NextResponse.json({ ok: true })
   }
 
@@ -81,6 +109,15 @@ export async function POST(request: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   await recalcularSubscricaoCooperativa(cooperativaId)
+
+  await notificar(
+    baseUrl,
+    targetUserId,
+    'cooperativa_confirmada',
+    'A tua pertença à cooperativa foi confirmada!',
+    `Um administrador confirmou a tua pertença à cooperativa "${perfilAlvo.cooperativa_nome}". Já tens acesso às vantagens associadas.`,
+    '/perfil'
+  )
 
   return NextResponse.json({ ok: true })
 }

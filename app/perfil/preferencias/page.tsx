@@ -67,6 +67,9 @@ export default function PreferenciasPage() {
   ]
 
   const [userId, setUserId] = useState<string | null>(null)
+  const [produtorId, setProdutorId] = useState<string | null>(null)
+  const [notificarProcura, setNotificarProcura] = useState(false)
+  const [aGuardarNotificarProcura, setAGuardarNotificarProcura] = useState(false)
   const [seccoes, setSeccoes] = useState<PreferenciasSeccoes>(SECCOES_OMISSAO)
   const [notif, setNotif] = useState<PreferenciasNotif>(NOTIF_OMISSAO)
   const [loading, setLoading] = useState(true)
@@ -89,6 +92,16 @@ export default function PreferenciasPage() {
         return
       }
       setUserId(userData.user.id)
+
+      const { data: produtor } = await supabase
+        .from('produtores')
+        .select('id, notificar_procura_sem_resultado')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+      if (produtor) {
+        setProdutorId(produtor.id)
+        setNotificarProcura(!!produtor.notificar_procura_sem_resultado)
+      }
 
       const { data: dataSeccoes } = await supabase
         .from('preferencias_secoes')
@@ -129,6 +142,21 @@ export default function PreferenciasPage() {
     }
     carregar()
   }, [])
+
+  async function handleAlternarNotificarProcura(valor: boolean) {
+    if (!produtorId) return
+    setAGuardarNotificarProcura(true)
+    const supabase = createClient()
+    const { error } = await supabase
+      .from('produtores')
+      .update({ notificar_procura_sem_resultado: valor })
+      .eq('id', produtorId)
+
+    if (!error) {
+      setNotificarProcura(valor)
+    }
+    setAGuardarNotificarProcura(false)
+  }
 
   async function handleGuardarSeccoes(e: React.FormEvent) {
     e.preventDefault()
@@ -221,6 +249,23 @@ export default function PreferenciasPage() {
   return (
     <section className="form-page">
       <h1>{t('perfil.preferencias')}</h1>
+
+      {produtorId && (
+        <>
+          <h2>{t('prod.notificacoes')}</h2>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
+            <input
+              type="checkbox"
+              checked={notificarProcura}
+              disabled={aGuardarNotificarProcura}
+              onChange={(e) => handleAlternarNotificarProcura(e.target.checked)}
+            />
+            {t('prod.avisarProcuraIndisponivel')}
+          </label>
+
+          <hr style={{ border: 'none', borderTop: '1px solid var(--borda)', margin: '2rem 0' }} />
+        </>
+      )}
 
       <h2>{t('secc.titulo')}</h2>
       <p>{t('secc.subtitulo')}</p>

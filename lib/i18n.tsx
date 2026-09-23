@@ -755,6 +755,7 @@ const TRADUCOES: Traducoes = {
   'prod.painel': { pt: 'O meu painel', en: 'My dashboard' },
   'painel.tituloPagina': { pt: 'O meu painel', en: 'My dashboard' },
   'prod.notificacoes': { pt: 'Pedidos de produtos', en: 'Product requests' },
+  'prod.avisarProcuraIndisponivel': { pt: 'Avisar-me se alguém pedir um produto indisponível', en: "Notify me if someone requests a product that's unavailable" },
   'prod.adicionarProduto': { pt: 'Adicionar produto / serviço', en: 'Add product/service' },
   'prod.adicionarArtigoSegundaMao': { pt: 'Adicionar artigo em 2ª mão', en: 'Add second-hand item' },
   'prod.tituloProduto': { pt: 'Título', en: 'Title' },

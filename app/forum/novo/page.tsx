@@ -90,6 +90,12 @@ export default function NovoTopicoPage() {
       return
     }
 
+    fetch('/api/notificar-feedback-forum', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topicoId: data.id }),
+    }).catch(() => {})
+
     router.push(`/forum/${data.id}`)
   }
 

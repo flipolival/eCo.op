@@ -48,11 +48,11 @@ export default function PesquisaProdutos({
 
   // Carrega os "mais procurados" uma vez (mostrados quando o campo está vazio/focado)
   useEffect(() => {
-    fetch('/api/pesquisas')
+    fetch(`/api/pesquisas?tipo=${tipo ?? 'produtos'}`)
       .then((r) => r.json())
       .then((d) => setPopulares(d.populares || []))
       .catch(() => setPopulares([]))
-  }, [])
+  }, [tipo])
 
   // Fecha o dropdown ao clicar fora
   useEffect(() => {
@@ -76,7 +76,7 @@ export default function PesquisaProdutos({
     }
 
     debounceRef.current = setTimeout(() => {
-      fetch(`/api/pesquisas?q=${encodeURIComponent(valor.trim())}&limit=8`)
+      fetch(`/api/pesquisas?q=${encodeURIComponent(valor.trim())}&limit=8&tipo=${tipo ?? 'produtos'}`)
         .then((r) => r.json())
         .then((d) => setSugestoes(d.sugestoes || []))
         .catch(() => setSugestoes([]))
@@ -85,7 +85,7 @@ export default function PesquisaProdutos({
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current)
     }
-  }, [valor])
+  }, [valor, tipo])
 
   function registarPesquisa(termo: string) {
     if (!termo.trim()) return
@@ -95,7 +95,7 @@ export default function PesquisaProdutos({
     fetch('/api/pesquisas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ termo }),
+      body: JSON.stringify({ termo, tipo: tipo ?? 'produtos' }),
       keepalive: true,
     })
       .then((r) => {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { obterTipoProduto, type TipoProduto } from '@/lib/categorias'
 
 function getSupabase() {
   return createClient(
@@ -8,21 +9,29 @@ function getSupabase() {
   )
 }
 
-// GET /api/pesquisas?q=tom&limit=6
-// Sem "q": devolve os termos mais procurados (para a lista de "mais procurados").
+function lerTipo(valor: string | null | undefined): TipoProduto {
+  return valor === 'servicos' || valor === 'segunda-mao' ? valor : 'produtos'
+}
+
+// GET /api/pesquisas?q=tom&limit=6&tipo=produtos|servicos|segunda-mao
+// Cada separador do Mercado tem a sua própria pesquisa, por isso tanto os
+// "mais procurados" como as sugestões só incluem resultados do mesmo tipo.
+// Sem "q": devolve os termos mais procurados nesse tipo.
 // Com "q": devolve sugestões de autocompletar, combinando:
-//   - títulos de produtos ativos que começam/contêm o termo escrito
-//   - termos populares já pesquisados por outros utilizadores
+//   - títulos de produtos ativos desse tipo que contêm o termo escrito
+//   - termos populares desse tipo já pesquisados por outros utilizadores
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const termo = (searchParams.get('q') || '').trim()
   const limite = Math.min(parseInt(searchParams.get('limit') || '8', 10) || 8, 20)
+  const tipo = lerTipo(searchParams.get('tipo'))
   const supabase = getSupabase()
 
   if (!termo) {
     const { data, error } = await supabase
       .from('pesquisas_populares')
       .select('termo, contagem')
+      .eq('tipo', tipo)
       .order('contagem', { ascending: false })
       .limit(limite)
 
@@ -36,26 +45,36 @@ export async function GET(request: NextRequest) {
   const termoEscapado = termo.replace(/[%,]/g, ' ').trim()
 
   const [{ data: produtos }, { data: populares }] = await Promise.all([
+    // Vai buscar mais linhas do que o limite porque o tipo (produtos /
+    // serviços / 2ª mão) é determinado em JavaScript, depois de carregar.
     supabase
       .from('produtos')
-      .select('titulo')
+      .select('titulo, segunda_mao, produto_categorias(categorias(nome, tipo))')
       .eq('ativo', true)
       .ilike('titulo', `%${termoEscapado}%`)
-      .limit(limite),
+      .limit(100),
     supabase
       .from('pesquisas_populares')
       .select('termo, contagem')
+      .eq('tipo', tipo)
       .ilike('termo', `%${termoEscapado.toLowerCase()}%`)
       .order('contagem', { ascending: false })
       .limit(limite),
   ])
+
+  const produtosDoTipo = ((produtos as any[]) || []).filter((p) =>
+    obterTipoProduto({
+      segunda_mao: p.segunda_mao,
+      categorias: (p.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
+    }) === tipo
+  )
 
   // Junta e remove duplicados (sem distinguir maiúsculas/minúsculas), título dos
   // produtos primeiro porque são resultados diretos e mais úteis.
   const vistos = new Set<string>()
   const sugestoes: string[] = []
 
-  for (const p of produtos || []) {
+  for (const p of produtosDoTipo) {
     const chave = p.titulo.toLowerCase()
     if (!vistos.has(chave)) {
       vistos.add(chave)
@@ -73,11 +92,11 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ sugestoes: sugestoes.slice(0, limite) })
 }
 
-// POST /api/pesquisas { termo: string }
-// Regista/incrementa a contagem de um termo pesquisado, para alimentar
-// o ranking de "mais procurados" e as sugestões futuras.
+// POST /api/pesquisas { termo: string, tipo?: string }
+// Regista/incrementa a contagem de um termo pesquisado num dado separador
+// do Mercado, para alimentar o ranking de "mais procurados" desse separador.
 export async function POST(request: NextRequest) {
-  const { termo } = await request.json().catch(() => ({ termo: '' }))
+  const { termo, tipo } = await request.json().catch(() => ({ termo: '', tipo: '' }))
   const termoLimpo = (termo || '').trim()
 
   if (!termoLimpo || termoLimpo.length > 100) {
@@ -85,7 +104,10 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = getSupabase()
-  const { error } = await supabase.rpc('registar_pesquisa', { termo_pesquisado: termoLimpo })
+  const { error } = await supabase.rpc('registar_pesquisa', {
+    termo_pesquisado: termoLimpo,
+    tipo_pesquisa: lerTipo(tipo),
+  })
 
   if (error) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 })

@@ -6,6 +6,7 @@ import type { Produto } from '@/lib/supabase'
 import NotificarProcuraSemResultado from './NotificarProcuraSemResultado'
 import { useLocale } from '@/lib/i18n'
 import Paginacao from './Paginacao'
+import type { TipoProduto } from '@/lib/categorias'
 
 const ITENS_POR_PAGINA = 10
 
@@ -13,10 +14,12 @@ export default function ProdutosGrid({
   produtos,
   temFiltros,
   termoPesquisa,
+  tipoMercado = 'produtos',
 }: {
   produtos: Produto[]
   temFiltros: boolean
   termoPesquisa?: string
+  tipoMercado?: TipoProduto
 }) {
   const { t } = useLocale()
   const [tipo, setTipo] = useState<'consumidor' | 'negocio'>('consumidor')
@@ -60,13 +63,21 @@ export default function ProdutosGrid({
 
   if (produtosVisiveis.length === 0) {
     if (termoPesquisa) {
-      return <NotificarProcuraSemResultado termo={termoPesquisa} />
+      return <NotificarProcuraSemResultado termo={termoPesquisa} tipoMercado={tipoMercado} />
     }
     return (
       <p className="empty-state">
         {temFiltros
-          ? 'Nenhum produto encontrado com estes filtros.'
-          : 'Ainda não há produtos publicados. Volta em breve — os produtores estão a preparar os seus catálogos.'}
+          ? tipoMercado === 'servicos'
+            ? 'Nenhum serviço encontrado com estes filtros.'
+            : tipoMercado === 'segunda-mao'
+              ? 'Nenhum artigo em segunda mão encontrado com estes filtros.'
+              : 'Nenhum produto encontrado com estes filtros.'
+          : tipoMercado === 'servicos'
+            ? 'Ainda não há serviços publicados. Volta em breve.'
+            : tipoMercado === 'segunda-mao'
+              ? 'Ainda não há artigos em segunda mão publicados. Volta em breve.'
+              : 'Ainda não há produtos publicados. Volta em breve — os produtores estão a preparar os seus catálogos.'}
       </p>
     )
   }

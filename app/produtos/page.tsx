@@ -315,6 +315,7 @@ export default async function ProdutosPage({
         produtos={produtos}
         temFiltros={!!(categoriaId || localidade || pesquisa || precoMax || tipo !== 'produtos')}
         termoPesquisa={pesquisa}
+        tipoMercado={tipo}
       />
 
       {materiaisRelacionados.length > 0 && (

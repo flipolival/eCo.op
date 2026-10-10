@@ -35,6 +35,8 @@ export default function FiltroMercado({
     if (!formRef.current) return
     const dados = new FormData(formRef.current)
     const params = new URLSearchParams()
+    // Mantém o separador atual (serviços / 2ª mão) ao pesquisar ou filtrar
+    if (tipo !== 'produtos') params.set('tipo', tipo)
     for (const campo of ['pesquisa', 'categoria', 'localidade', 'preco_max']) {
       const valor = (dados.get(campo) as string)?.trim()
       if (valor) params.set(campo, valor)
@@ -84,7 +86,7 @@ export default function FiltroMercado({
         <input type="number" step="0.01" min="0" name="preco_max" defaultValue={precoMax} onChange={aplicarComDebounce} />
       </label>
       {(categoriaId || localidade || pesquisa || precoMax) && (
-        <Link href="/produtos" className="btn btn-secondary">{t('produtos.limparFiltros')}</Link>
+        <Link href={tipo !== 'produtos' ? `/produtos?tipo=${tipo}` : '/produtos'} className="btn btn-secondary">{t('produtos.limparFiltros')}</Link>
       )}
     </form>
   )

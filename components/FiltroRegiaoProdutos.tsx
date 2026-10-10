@@ -6,11 +6,13 @@ import { createClient } from '@/lib/supabase'
 import { geocodificarLocalidade, pontoDentroDoPoligono } from '@/lib/geografia'
 import DesenharRegiaoMapa from './DesenharRegiaoMapa'
 import ProdutosGrid from './ProdutosGrid'
+import type { TipoProduto } from '@/lib/categorias'
 
 type Props = {
   produtos: Produto[]
   temFiltros: boolean
   termoPesquisa?: string
+  tipoMercado?: TipoProduto
 }
 
 // Envolve a grelha de produtos com um filtro opcional por região desenhada
@@ -22,6 +24,7 @@ export default function FiltroRegiaoProdutos({
   produtos,
   temFiltros,
   termoPesquisa,
+  tipoMercado,
 }: Props) {
   const [mapaAberto, setMapaAberto] = useState(false)
   const [pontos, setPontos] = useState<PontoMapa[]>([])
@@ -193,6 +196,7 @@ export default function FiltroRegiaoProdutos({
         produtos={listaAMostrar}
         temFiltros={temFiltros || !!regiaoAtiva}
         termoPesquisa={termoPesquisa}
+        tipoMercado={tipoMercado}
       />
     </div>
   )

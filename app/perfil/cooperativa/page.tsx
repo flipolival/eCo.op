@@ -11,6 +11,17 @@ type CooperativaLista = {
   foto_url: string | null
 }
 
+const botaoGrelha: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  textAlign: 'center',
+  width: '100%',
+  minHeight: '3rem',
+  boxSizing: 'border-box',
+  margin: 0,
+}
+
 // Lista "As minhas cooperativas": cada cooperativa é um botão que abre o seu
 // perfil (/cooperativas/[id]), onde estão os restantes botões e os membros.
 export default function MinhasCooperativasPage() {
@@ -18,6 +29,8 @@ export default function MinhasCooperativasPage() {
   const [cooperativas, setCooperativas] = useState<CooperativaLista[]>([])
   // Pedido de cooperativa ainda não confirmado por um administrador
   const [pendenteNome, setPendenteNome] = useState<string | null>(null)
+  // O pedido pendente aguarda a própria cooperativa (via email) e não um administrador?
+  const [aguardaCooperativa, setAguardaCooperativa] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -52,6 +65,13 @@ export default function MinhasCooperativasPage() {
         ])
       } else if (perfil?.cooperativa_nome) {
         setPendenteNome(perfil.cooperativa_nome)
+        const { data: pedido } = await supabase
+          .from('cooperativa_pedidos')
+          .select('id')
+          .eq('user_id', userData.user.id)
+          .eq('estado', 'pendente')
+          .maybeSingle()
+        setAguardaCooperativa(!!pedido)
       }
 
       setLoading(false)
@@ -78,7 +98,7 @@ export default function MinhasCooperativasPage() {
           <p style={{ margin: 0 }}>
             {t('coop.membroDe')} <strong>{pendenteNome}</strong>
           </p>
-          <p className="form-mensagem">{t('coop.aguardaAdmin')}</p>
+          <p className="form-mensagem">{aguardaCooperativa ? t('mcoop.aguardaCooperativa') : t('coop.aguardaAdmin')}</p>
         </div>
       )}
 
@@ -116,6 +136,16 @@ export default function MinhasCooperativasPage() {
             </span>
           </a>
         ))}
+      </div>
+
+      <h2 style={{ marginTop: '2rem' }}>{t('mcoop.outrasAcoes')}</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem' }}>
+        <a href="/perfil/cooperativa/entrar" className="btn btn-secondary" style={botaoGrelha}>
+          {t('mcoop.botaoEntrar')}
+        </a>
+        <a href="/perfil/cooperativa/registar" className="btn btn-primary" style={botaoGrelha}>
+          {t('mcoop.botaoRegistar')}
+        </a>
       </div>
     </section>
   )

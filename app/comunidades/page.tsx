@@ -4,20 +4,13 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
-import {
-  criarComunidade,
-  entrarNaComunidade,
-  listarMinhasComunidades,
-  regenerarCodigoConvite,
-  sairDaComunidade,
-} from '@/lib/comunidades'
+import { criarComunidade, entrarNaComunidade, listarMinhasComunidades } from '@/lib/comunidades'
 
 export default function ComunidadesPage() {
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [comunidades, setComunidades] = useState<Comunidade[]>([])
   const [loading, setLoading] = useState(true)
-  const [codigoCopiado, setCodigoCopiado] = useState<string | null>(null)
 
   const [nome, setNome] = useState('')
   const [descricao, setDescricao] = useState('')
@@ -90,26 +83,6 @@ export default function ComunidadesPage() {
     setAEntrar(false)
   }
 
-  async function regenerar(comunidadeId: string) {
-    const supabase = createClient()
-    await regenerarCodigoConvite(supabase, comunidadeId)
-    await carregar()
-  }
-
-  async function sair(comunidadeId: string) {
-    if (!userId) return
-    if (!window.confirm(t('comu.confirmarSair'))) return
-    const supabase = createClient()
-    await sairDaComunidade(supabase, userId, comunidadeId)
-    await carregar()
-  }
-
-  function copiarCodigo(codigo: string) {
-    navigator.clipboard.writeText(codigo).catch(() => {})
-    setCodigoCopiado(codigo)
-    setTimeout(() => setCodigoCopiado(null), 2000)
-  }
-
   if (loading) return <p>{t('comu.aCarregar')}</p>
 
   return (
@@ -119,57 +92,41 @@ export default function ComunidadesPage() {
 
       {comunidades.length === 0 && <p className="empty-state">{t('comu.aindaNenhuma')}</p>}
 
-      <ul className="forum-lista-respostas">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', margin: '1rem 0' }}>
         {comunidades.map((c) => (
-          <li key={c.id} className="forum-resposta">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                {c.foto_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
-                  <img src={c.foto_url} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: '50%', flexShrink: 0 }} />
-                ) : (
-                  <div
-                    style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: '50%',
-                      background: 'var(--creme-escuro)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {c.nome ? c.nome[0].toUpperCase() : '?'}
-                  </div>
-                )}
-                <div>
-                  <strong>{c.nome}</strong>
-                  {c.descricao && <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>{c.descricao}</p>}
-                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                    {t('comu.codigoConvite')}: <strong style={{ letterSpacing: '0.05em' }}>{c.codigo_convite}</strong>
-                  </p>
-                </div>
-              </div>
-              <div className="botoes-acao-grupo">
-                <a href={`/comunidades/${c.id}`} className="btn btn-secondary">{t('comu.verPerfil')}</a>
-                <a href={`/comunidades/${c.id}/mensagens`} className="btn btn-secondary">{t('comu.conversar')}</a>
-                <button type="button" className="btn btn-secondary" onClick={() => copiarCodigo(c.codigo_convite)}>
-                  {codigoCopiado === c.codigo_convite ? t('comu.copiado') : t('comu.copiarCodigo')}
-                </button>
-                {c.criado_por === userId && (
-                  <button type="button" className="btn btn-secondary" onClick={() => regenerar(c.id)}>
-                    {t('comu.novoCodigo')}
-                  </button>
-                )}
-                <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => sair(c.id)}>
-                  {t('comu.sair')}
-                </button>
-              </div>
-            </div>
-          </li>
+          <a
+            key={c.id}
+            href={`/comunidades/${c.id}`}
+            className="btn btn-secondary"
+            style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textAlign: 'left', width: '100%' }}
+          >
+            {c.foto_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
+              <img src={c.foto_url} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: '50%', flexShrink: 0 }} />
+            ) : (
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: '50%',
+                  background: 'var(--creme-escuro)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                {c.nome ? c.nome[0].toUpperCase() : '?'}
+              </span>
+            )}
+            <span>
+              <strong>{c.nome}</strong>
+              {c.descricao && <span style={{ display: 'block', fontSize: '0.9rem', fontWeight: 'normal' }}>{c.descricao}</span>}
+            </span>
+          </a>
         ))}
-      </ul>
+      </div>
 
       <form onSubmit={submeterEntrar} className="form" style={{ marginTop: '1.5rem' }}>
         <h2>{t('comu.entrarComCodigo')}</h2>

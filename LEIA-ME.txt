@@ -1,0 +1,7 @@
+Copiar o conteudo desta pasta para a raiz do projeto (a pasta com package.json),
+aceitando substituir os ficheiros existentes.
+
+ANTES do deploy: correr supabase/migration_economia_comunitaria.sql no editor SQL do Supabase.
+
+DEPOIS de copiar: apagar da raiz do projeto os ficheiros NavMenu.tsx e Icones.tsx
+(copias soltas; as versoes corretas estao agora em components/).

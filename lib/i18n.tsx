@@ -464,11 +464,19 @@ const TRADUCOES: Traducoes = {
   // Economia Comunitária
   'econ.titulo': { pt: 'Economia Comunitária', en: 'Community Economy' },
   'econ.subtitulo': {
-    pt: 'Como as ajudadas desta comunidade se distribuem pelos 8 ramos. Clica num ramo para ver o seu historial.',
-    en: 'How this community\'s mingas are distributed across the 8 branches. Click a branch to see its history.',
+    pt: 'O que já aconteceu nesta comunidade, por ramo: vendas, serviços prestados, empréstimos, doações, transformações e ajudadas concluídas. Só contam as ações concluídas de publicações partilhadas com esta comunidade.',
+    en: 'What has already happened in this community, by branch: sales, services provided, loans, donations, transformations and completed mingas. Only completed actions on posts shared with this community are counted.',
   },
-  'econ.projeto': { pt: 'ajudada', en: 'minga' },
-  'econ.projetos': { pt: 'ajudadas', en: 'mingas' },
+  'econ.totalAcoes': { pt: 'Total: {n} ações concluídas', en: 'Total: {n} completed actions' },
+  'econ.semDados': { pt: 'Ainda não há atividade concluída nesta comunidade.', en: 'No completed activity in this community yet.' },
+  'econ.erro': { pt: 'Não foi possível carregar a economia desta comunidade.', en: "Couldn't load this community's economy." },
+  'econ.verAjudadas': { pt: 'Ver ajudadas →', en: 'See mingas →' },
+  'econ.tipo.vendido': { pt: 'Vendas', en: 'Sales' },
+  'econ.tipo.prestado': { pt: 'Serviços', en: 'Services' },
+  'econ.tipo.emprestado': { pt: 'Empréstimos', en: 'Loans' },
+  'econ.tipo.doado': { pt: 'Doações', en: 'Donations' },
+  'econ.tipo.transformado': { pt: 'Transformações', en: 'Transformations' },
+  'econ.tipo.ajudada': { pt: 'Ajudadas', en: 'Mingas' },
 
   // Disponibilidade flexível (Banco de Serviços)
   'flex.disponibilidadeFlexivel': { pt: 'Disponibilidade flexível (a combinar)', en: 'Flexible availability (to arrange)' },

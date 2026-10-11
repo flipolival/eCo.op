@@ -28,6 +28,8 @@ const TRADUCOES: Traducoes = {
   'nav.entrar': { pt: 'Entrar', en: 'Log in' },
   'nav.meuPerfil': { pt: 'O meu perfil', en: 'My profile' },
   'nav.admin': { pt: 'Admin', en: 'Admin' },
+  'nav.minhasComunidades': { pt: 'As minhas comunidades', en: 'My communities' },
+  'nav.minhasCooperativas': { pt: 'As minhas cooperativas', en: 'My cooperatives' },
   'nav.abrirMenu': { pt: 'Abrir menu', en: 'Open menu' },
   'nav.idioma': { pt: 'Idioma', en: 'Language' },
   'nav.voltar': { pt: 'Voltar', en: 'Back' },

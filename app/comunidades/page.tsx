@@ -4,22 +4,23 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
-import { criarComunidade, entrarNaComunidade, listarMinhasComunidades } from '@/lib/comunidades'
+import { listarMinhasComunidades } from '@/lib/comunidades'
+
+const botaoGrelha: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  textAlign: 'center',
+  width: '100%',
+  minHeight: '3rem',
+  boxSizing: 'border-box',
+  margin: 0,
+}
 
 export default function ComunidadesPage() {
   const { t } = useLocale()
-  const [userId, setUserId] = useState<string | null>(null)
   const [comunidades, setComunidades] = useState<Comunidade[]>([])
   const [loading, setLoading] = useState(true)
-
-  const [nome, setNome] = useState('')
-  const [descricao, setDescricao] = useState('')
-  const [aCriar, setACriar] = useState(false)
-  const [erroCriar, setErroCriar] = useState('')
-
-  const [codigoEntrar, setCodigoEntrar] = useState('')
-  const [aEntrar, setAEntrar] = useState(false)
-  const [erroEntrar, setErroEntrar] = useState('')
 
   async function carregar() {
     const supabase = createClient()
@@ -29,7 +30,6 @@ export default function ComunidadesPage() {
       window.location.href = '/login'
       return
     }
-    setUserId(userData.user.id)
 
     const lista = await listarMinhasComunidades(supabase, userData.user.id)
     setComunidades(lista)
@@ -41,47 +41,6 @@ export default function ComunidadesPage() {
     carregar()
      
   }, [])
-
-  async function submeterCriar(e: React.FormEvent) {
-    e.preventDefault()
-    if (!userId) return
-    setACriar(true)
-    setErroCriar('')
-
-    const supabase = createClient()
-    const resultado = await criarComunidade(supabase, userId, nome, descricao)
-
-    if (resultado.erro) {
-      setErroCriar(resultado.erro)
-      setACriar(false)
-      return
-    }
-
-    setNome('')
-    setDescricao('')
-    await carregar()
-    setACriar(false)
-  }
-
-  async function submeterEntrar(e: React.FormEvent) {
-    e.preventDefault()
-    if (!userId) return
-    setAEntrar(true)
-    setErroEntrar('')
-
-    const supabase = createClient()
-    const resultado = await entrarNaComunidade(supabase, userId, codigoEntrar)
-
-    if (resultado.erro) {
-      setErroEntrar(resultado.erro)
-      setAEntrar(false)
-      return
-    }
-
-    setCodigoEntrar('')
-    await carregar()
-    setAEntrar(false)
-  }
 
   if (loading) return <p>{t('comu.aCarregar')}</p>
 
@@ -128,40 +87,15 @@ export default function ComunidadesPage() {
         ))}
       </div>
 
-      <form onSubmit={submeterEntrar} className="form" style={{ marginTop: '1.5rem' }}>
-        <h2>{t('comu.entrarComCodigo')}</h2>
-        <label>
-          {t('comu.codigoConvite')}
-          <input
-            value={codigoEntrar}
-            onChange={(e) => setCodigoEntrar(e.target.value)}
-            required
-            placeholder={t('comu.placeholderCodigo')}
-            style={{ textTransform: 'uppercase' }}
-          />
-        </label>
-        <button type="submit" className="btn btn-secondary" disabled={aEntrar}>
-          {aEntrar ? t('comu.aEntrar') : t('comu.entrar')}
-        </button>
-        {erroEntrar && <p className="form-mensagem form-mensagem--erro">{erroEntrar}</p>}
-      </form>
-
-      <form onSubmit={submeterCriar} className="form" style={{ marginTop: '1.5rem' }}>
-        <h2>{t('comu.criarNova')}</h2>
-        <label>
-          {t('comu.nomeComunidade')}
-          <input value={nome} onChange={(e) => setNome(e.target.value)} required placeholder={t('comu.placeholderNome')} />
-        </label>
-        <label>
-          {t('comu.descricaoOpcional')}
-          <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
-        </label>
-        <button type="submit" className="btn btn-primary" disabled={aCriar}>
-          {aCriar ? t('comu.aCriar') : t('comu.criar')}
-        </button>
-        {erroCriar && <p className="form-mensagem form-mensagem--erro">{erroCriar}</p>}
-      </form>
-
+      <h2 style={{ marginTop: '2rem' }}>{t('comu.outrasAcoes')}</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem' }}>
+        <a href="/comunidades/entrar" className="btn btn-secondary" style={botaoGrelha}>
+          {t('comu.botaoEntrar')}
+        </a>
+        <a href="/comunidades/criar" className="btn btn-primary" style={botaoGrelha}>
+          {t('comu.botaoCriar')}
+        </a>
+      </div>
     </section>
   )
 }

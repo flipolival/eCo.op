@@ -327,6 +327,10 @@ const TRADUCOES: Traducoes = {
   'comu.placeholderCodigo': { pt: 'Ex: AB3D9F2K', en: 'E.g.: AB3D9F2K' },
   'comu.entrar': { pt: 'Entrar', en: 'Join' },
   'comu.aEntrar': { pt: 'A entrar...', en: 'Joining...' },
+  'comu.outrasAcoes': { pt: 'Outras ações', en: 'Other actions' },
+  'comu.botaoEntrar': { pt: 'Entrar numa comunidade', en: 'Join a community' },
+  'comu.botaoCriar': { pt: 'Criar nova comunidade', en: 'Create new community' },
+  'comu.voltarAsMinhas': { pt: '← Voltar às minhas comunidades', en: '← Back to my communities' },
   'comu.asMinhas': { pt: 'As minhas comunidades', en: 'My communities' },
   'comu.aindaNenhuma': {
     pt: 'Ainda não fazes parte de nenhuma comunidade. Cria uma, ou entra com um código de convite.',

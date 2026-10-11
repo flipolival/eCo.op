@@ -677,7 +677,7 @@ const TRADUCOES: Traducoes = {
   // Mensagens
   'msg.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'msg.titulo': { pt: 'Mensagens', en: 'Messages' },
-  'msg.subtitulo': { pt: 'As tuas conversas diretas com outros membros da eCo.op.', en: 'Your direct conversations with other eCo.op members.' },
+  'msg.subtitulo': { pt: 'As tuas conversas com outros membros, com as tuas comunidades e com a tua cooperativa.', en: 'Your conversations with other members, your communities and your cooperative.' },
   'msg.semConversas': {
     pt: 'Ainda não tens nenhuma conversa. Podes começar uma a partir do perfil de um produtor / prestador ou utilizador.',
     en: "You don't have any conversations yet. You can start one from a producer's or user's profile.",
@@ -691,6 +691,17 @@ const TRADUCOES: Traducoes = {
   },
   'msg.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
   'msg.enviar': { pt: 'Enviar', en: 'Send' },
+  'msg.tipoCooperativa': { pt: 'Cooperativa', en: 'Cooperative' },
+  'msg.tipoComunidade': { pt: 'Comunidade', en: 'Community' },
+  'msg.tu': { pt: 'Tu', en: 'You' },
+  'msg.falarComComunidade': { pt: 'Falar com a comunidade', en: 'Talk to the community' },
+  'msg.falarComCooperativa': { pt: 'Falar com a cooperativa', en: 'Talk to the cooperative' },
+  'msg.escolherCooperativa': { pt: 'Escolhe a cooperativa', en: 'Choose a cooperative' },
+  'msg.escolherComunidade': { pt: 'Escolhe a comunidade', en: 'Choose a community' },
+  'msg.escolherSubtitulo': { pt: 'Com qual queres falar?', en: 'Which one do you want to talk to?' },
+  'msg.semCooperativas': { pt: 'Ainda não és membro confirmado de nenhuma cooperativa.', en: "You're not yet a confirmed member of any cooperative." },
+  'msg.semComunidades': { pt: 'Ainda não fazes parte de nenhuma comunidade.', en: "You're not part of any community yet." },
+  'msg.voltarMensagens': { pt: 'Voltar às mensagens', en: 'Back to messages' },
 
   // Perfil
   'perfil.aCarregar': { pt: 'A carregar...', en: 'Loading...' },

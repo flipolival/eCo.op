@@ -5,7 +5,13 @@ import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
-import { listarMembrosComunidade, obterComunidade, type MembroComunidade } from '@/lib/comunidades'
+import {
+  listarMembrosComunidade,
+  obterComunidade,
+  regenerarCodigoConvite,
+  sairDaComunidade,
+  type MembroComunidade,
+} from '@/lib/comunidades'
 import { obterEconomiaComunitaria, type EconomiaPorRamo } from '@/lib/economiaComunitaria'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
 
@@ -18,6 +24,7 @@ export default function PerfilComunidadePage() {
   const [economia, setEconomia] = useState<EconomiaPorRamo>({})
   const [erroEconomia, setErroEconomia] = useState('')
   const [loading, setLoading] = useState(true)
+  const [codigoCopiado, setCodigoCopiado] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -44,6 +51,28 @@ export default function PerfilComunidadePage() {
     }
     carregar()
   }, [params.id])
+
+  function copiarCodigo() {
+    if (!comunidade) return
+    navigator.clipboard.writeText(comunidade.codigo_convite).catch(() => {})
+    setCodigoCopiado(true)
+    setTimeout(() => setCodigoCopiado(false), 2000)
+  }
+
+  async function gerarNovoCodigo() {
+    if (!comunidade) return
+    const supabase = createClient()
+    const resultado = await regenerarCodigoConvite(supabase, comunidade.id)
+    if (resultado.codigo) setComunidade({ ...comunidade, codigo_convite: resultado.codigo })
+  }
+
+  async function sair() {
+    if (!comunidade || !userId) return
+    if (!window.confirm(t('comu.confirmarSair'))) return
+    const supabase = createClient()
+    const resultado = await sairDaComunidade(supabase, userId, comunidade.id)
+    if (!resultado.erro) window.location.href = '/comunidades'
+  }
 
   if (loading) return <p>{t('comu.aCarregar')}</p>
   if (!comunidade) return <p>{t('comu.naoEncontrada')}</p>
@@ -97,6 +126,28 @@ export default function PerfilComunidadePage() {
             {t('editcomu.editar')}
           </a>
         )}
+      </div>
+
+      <p style={{ margin: '1rem 0 0.5rem', color: 'var(--texto-suave)' }}>
+        {t('comu.codigoConvite')}: <strong style={{ letterSpacing: '0.05em' }}>{comunidade.codigo_convite}</strong>
+      </p>
+      <div className="botoes-acao-grupo">
+        <button type="button" className="btn btn-secondary" onClick={copiarCodigo}>
+          {codigoCopiado ? t('comu.copiado') : t('comu.copiarCodigo')}
+        </button>
+        {comunidade.criado_por === userId && (
+          <button type="button" className="btn btn-secondary" onClick={gerarNovoCodigo}>
+            {t('comu.novoCodigo')}
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn btn-secondary"
+          style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
+          onClick={sair}
+        >
+          {t('comu.sair')}
+        </button>
       </div>
 
       <h2 style={{ marginTop: '2rem' }}>{t('comu.membrosTitulo')}</h2>

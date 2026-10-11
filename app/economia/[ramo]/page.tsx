@@ -23,6 +23,8 @@ const COR_TIPO: Record<TipoEconomia, string> = {
   doado: '#c0504d',
   transformado: '#7a6fa8',
   ajudada: '#3f9e9a',
+  produto: '#6b8f4e',
+  servico: '#4a90b8',
 }
 
 export default function AtividadesRamoPage() {

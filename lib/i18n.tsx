@@ -476,8 +476,8 @@ const TRADUCOES: Traducoes = {
   'econ.erro': { pt: 'Não foi possível carregar a economia desta comunidade.', en: "Couldn't load this community's economy." },
   'econcoop.titulo': { pt: 'Economia da Cooperativa', en: 'Cooperative Economy' },
   'econcoop.subtitulo': {
-    pt: 'O que já aconteceu na cooperativa, por ramo: vendas, serviços prestados, empréstimos, doações, transformações e ajudadas concluídas. Só contam as ações concluídas de publicações dos membros confirmados da cooperativa.',
-    en: 'What has already happened in the cooperative, by branch: sales, services provided, loans, donations, transformations and completed mingas. Only completed actions on posts by confirmed members of the cooperative are counted.',
+    pt: 'O que já aconteceu na cooperativa, por ramo: encomendas concluídas do Mercado, divididas em produtos e serviços (a 2ª mão não conta). Só contam publicações dos membros confirmados da cooperativa.',
+    en: 'What has already happened in the cooperative, by branch: completed Market orders, split into products and services (second-hand items do not count). Only posts by confirmed members of the cooperative are counted.',
   },
   'econcoop.semDados': { pt: 'Ainda não há atividade concluída nesta cooperativa.', en: 'No completed activity in this cooperative yet.' },
   'econcoop.erro': { pt: 'Não foi possível carregar a economia desta cooperativa.', en: "Couldn't load this cooperative's economy." },
@@ -502,6 +502,8 @@ const TRADUCOES: Traducoes = {
   'econ.tipo.doado': { pt: 'Doações', en: 'Donations' },
   'econ.tipo.transformado': { pt: 'Transformações', en: 'Transformations' },
   'econ.tipo.ajudada': { pt: 'Ajudadas', en: 'Mingas' },
+  'econ.tipo.produto': { pt: 'Produtos', en: 'Products' },
+  'econ.tipo.servico': { pt: 'Serviços', en: 'Services' },
 
   // Disponibilidade flexível (Banco de Serviços)
   'flex.disponibilidadeFlexivel': { pt: 'Disponibilidade flexível (a combinar)', en: 'Flexible availability (to arrange)' },

@@ -40,7 +40,11 @@ export async function obterEconomiaComunitaria(
   comunidadeId: string
 ): Promise<{ dados: EconomiaPorRamo; erro?: string }> {
   const { data, error } = await supabase.rpc('economia_comunitaria', { p_comunidade_id: comunidadeId })
-  if (error) return { dados: {}, erro: error.message }
+  if (error) {
+    // Útil para perceber a causa real (função em falta, coluna em falta, ...) na consola do browser.
+    console.error('[economia_comunitaria]', error.message, error.details || '', error.hint || '')
+    return { dados: {}, erro: error.message }
+  }
 
   const dados: EconomiaPorRamo = {}
   for (const r of RAMOS_JEIRA) dados[r.valor] = {}

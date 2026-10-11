@@ -90,6 +90,7 @@ function JeiraConteudo() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carrega dados; o setState só corre depois dos await
     carregar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtroRamo, comunidadeParam])

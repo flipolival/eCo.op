@@ -1,10 +1,16 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 export type Idioma = 'pt' | 'en'
 
+/** Valores a substituir nos marcadores {nome} de uma tradução. */
+export type ParametrosT = Record<string, string | number>
+
 const CHAVE_IDIOMA = 'eco-op-idioma'
+
+/** Locale BCP-47 usado em datas, números e moeda para cada idioma da app. */
+const LOCALES: Record<Idioma, string> = { pt: 'pt-PT', en: 'en-US' }
 
 type Traducoes = Record<string, { pt: string; en: string }>
 
@@ -1712,42 +1718,106 @@ const TRADUCOES: Traducoes = {
   'produtos.tambemEncontramosAjudadas': { pt: 'Também encontrámos nas', en: 'We also found this in' },
   'produtos.tambemAjudadas': { pt: 'Também nas', en: 'Also in' },
   'produtos.verTudoAjudadas': { pt: 'Ver tudo nas Ajudadas →', en: 'See everything in Mingas →' },
+
+  // Admin — interessados na modalidade Negócio
+  'adminneg.titulo': { pt: 'Interessados — modalidade Negócio', en: 'Business mode — interested contacts' },
+  'adminneg.subtitulo': {
+    pt: 'Emails de quem pediu para ser notificado/a quando a modalidade Negócio estiver disponível. Podes exportar a lista ou importar emails a partir de um ficheiro CSV.',
+    en: 'Emails of people who asked to be notified when the Business mode is available. You can export the list or import emails from a CSV file.',
+  },
+  'adminneg.total': { pt: 'Total de interessados: {n}', en: 'Total interested: {n}' },
+  'adminneg.semAcesso': { pt: 'Não tens acesso a esta página.', en: "You don't have access to this page." },
+  'adminneg.semInteressados': { pt: 'Ainda não há interessados.', en: 'No one has signed up yet.' },
+  'adminneg.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
+  'adminneg.aImportar': { pt: 'A importar...', en: 'Importing...' },
+  'adminneg.importarCsv': { pt: 'Importar CSV', en: 'Import CSV' },
+  'adminneg.exportarCsv': { pt: 'Exportar CSV', en: 'Export CSV' },
+  'adminneg.importSucesso': { pt: 'Importação concluída: {n} email(s) importado(s).', en: 'Import complete: {n} email(s) imported.' },
+  'adminneg.csvVazio': { pt: 'Não encontrámos nenhum email no ficheiro.', en: "We couldn't find any emails in the file." },
+  'adminneg.erroGenerico': { pt: 'Ocorreu um erro. Tenta outra vez.', en: 'Something went wrong. Please try again.' },
+
+  // Preferências do produtor
+  'prod.avisarProcuraIndisponivel': {
+    pt: 'Quero ser avisado/a quando alguém procurar algo que ainda não existe na plataforma',
+    en: "Notify me when someone searches for something that isn't on the platform yet",
+  },
 }
 
 type LocaleContextType = {
   idioma: Idioma
   setIdioma: (idioma: Idioma) => void
-  t: (chave: string) => string
+  /** Traduz uma chave. Aceita parâmetros opcionais: t('adminneg.total', { n: 3 }). */
+  t: (chave: string, params?: ParametrosT) => string
+  /** Locale BCP-47 do idioma ativo ('pt-PT' | 'en-US'), para toLocaleDateString, Intl, etc. */
+  locale: string
 }
+
+function interpolar(texto: string, params?: ParametrosT): string {
+  if (!params) return texto
+  return texto.replace(/\{(\w+)\}/g, (marcador, nome: string) =>
+    Object.prototype.hasOwnProperty.call(params, nome) ? String(params[nome]) : marcador
+  )
+}
+
+const chavesEmFalta = new Set<string>()
 
 const LocaleContext = createContext<LocaleContextType>({
   idioma: 'pt',
   setIdioma: () => {},
-  t: (chave) => chave,
+  t: (chave, params) => interpolar(chave, params),
+  locale: LOCALES.pt,
 })
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [idioma, setIdiomaState] = useState<Idioma>('pt')
 
   useEffect(() => {
-    const guardado = window.localStorage.getItem(CHAVE_IDIOMA)
-    if (guardado === 'pt' || guardado === 'en') {
-      setIdiomaState(guardado)
+    try {
+      const guardado = window.localStorage.getItem(CHAVE_IDIOMA)
+      if (guardado === 'pt' || guardado === 'en') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- só no cliente, depois da hidratação
+        setIdiomaState(guardado)
+      }
+    } catch {
+      // localStorage indisponível (modo privado, cookies bloqueados): fica em português
     }
   }, [])
 
-  function setIdioma(novoIdioma: Idioma) {
+  // Mantém <html lang> alinhado com o idioma ativo (acessibilidade, tradução automática, ortografia)
+  useEffect(() => {
+    document.documentElement.lang = idioma
+  }, [idioma])
+
+  const setIdioma = useCallback((novoIdioma: Idioma) => {
     setIdiomaState(novoIdioma)
-    window.localStorage.setItem(CHAVE_IDIOMA, novoIdioma)
-  }
+    try {
+      window.localStorage.setItem(CHAVE_IDIOMA, novoIdioma)
+    } catch {
+      // ignorar: a escolha vale só para esta sessão
+    }
+  }, [])
 
-  function t(chave: string): string {
-    const entrada = TRADUCOES[chave]
-    if (!entrada) return chave
-    return entrada[idioma]
-  }
+  const t = useCallback(
+    (chave: string, params?: ParametrosT): string => {
+      const entrada = TRADUCOES[chave]
+      if (!entrada) {
+        if (process.env.NODE_ENV !== 'production' && !chavesEmFalta.has(chave)) {
+          chavesEmFalta.add(chave)
+          console.warn(`[i18n] Chave de tradução em falta: "${chave}"`)
+        }
+        return chave
+      }
+      return interpolar(entrada[idioma], params)
+    },
+    [idioma]
+  )
 
-  return <LocaleContext.Provider value={{ idioma, setIdioma, t }}>{children}</LocaleContext.Provider>
+  const value = useMemo(
+    () => ({ idioma, setIdioma, t, locale: LOCALES[idioma] }),
+    [idioma, setIdioma, t]
+  )
+
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
 }
 
 export function useLocale() {

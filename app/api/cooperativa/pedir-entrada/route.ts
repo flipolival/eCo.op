@@ -1,0 +1,93 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { randomBytes } from 'crypto'
+import { createClient as createClientAdmin } from '@supabase/supabase-js'
+import { createClient as createClientServer } from '@/lib/supabase-server'
+import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
+
+/**
+ * Pedido de entrada numa cooperativa já existente, de quem declara estar
+ * oficialmente registado nela (com capital social). Fica a aguardar a
+ * confirmação da cooperativa, que recebe um email com um link seguro
+ * (token) para confirmar ou rejeitar. Se a cooperativa ainda não tiver
+ * email na plataforma, o aviso vai para a equipa eCo.op.
+ */
+export async function POST(request: NextRequest) {
+  const { cooperativaId } = await request.json()
+  if (!cooperativaId) return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
+
+  // A pessoa vem da sessão, não do corpo do pedido.
+  const sessao = await createClientServer()
+  const { data: userData } = await sessao.auth.getUser()
+  const user = userData.user
+  if (!user) return NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 })
+
+  const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
+
+  const { data: perfil } = await supabase
+    .from('perfis')
+    .select('nome_exibicao, cooperativa_confirmada, cooperativa_nome')
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (perfil?.cooperativa_confirmada) {
+    return NextResponse.json({ error: `Já és membro confirmado de ${perfil.cooperativa_nome}.` }, { status: 400 })
+  }
+
+  const { data: cooperativa } = await supabase
+    .from('cooperativas')
+    .select('id, nome, email_publico')
+    .eq('id', cooperativaId)
+    .maybeSingle()
+  if (!cooperativa) return NextResponse.json({ error: 'Cooperativa não encontrada.' }, { status: 404 })
+
+  // Só um pedido pendente de cada vez: o novo substitui os anteriores.
+  await supabase.from('cooperativa_pedidos').delete().eq('user_id', user.id).eq('estado', 'pendente')
+
+  const token = randomBytes(24).toString('hex')
+  const paraAdmin = !cooperativa.email_publico
+  const destinatario = cooperativa.email_publico || EMAIL_ADMIN
+
+  const { error: erroPedido } = await supabase.from('cooperativa_pedidos').insert({
+    user_id: user.id,
+    cooperativa_id: cooperativa.id,
+    token,
+    enviado_para: destinatario,
+  })
+  if (erroPedido) return NextResponse.json({ error: erroPedido.message }, { status: 500 })
+
+  // Fica pendente no perfil (compatível com o resto da app e com /admin/cooperativas).
+  const { error: erroPerfil } = await supabase
+    .from('perfis')
+    .update({ cooperativa_nome: cooperativa.nome, cooperativa_confirmada: false, cooperativa_id: null })
+    .eq('user_id', user.id)
+  if (erroPerfil) return NextResponse.json({ error: erroPerfil.message }, { status: 500 })
+
+  const pessoa = escaparHtml(perfil?.nome_exibicao || 'Alguém')
+  const nomeCoop = escaparHtml(cooperativa.nome)
+  const botao = (href: string, texto: string) =>
+    `<p><a href="${href}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">${texto}</a></p>`
+
+  const html = paraAdmin
+    ? `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
+        <h2 style="color: #2b3018;">Pedido de entrada numa cooperativa sem email</h2>
+        <p><strong>${pessoa}</strong> pediu para entrar na cooperativa <strong>${nomeCoop}</strong>, que ainda não tem email de contacto na eCo.op.</p>
+        ${botao(`${siteUrl}/admin/cooperativas`, 'Rever pedidos')}
+      </div>`
+    : `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
+        <h2 style="color: #2b3018;">Pedido de entrada na vossa cooperativa</h2>
+        <p><strong>${pessoa}</strong> pediu para ser registado(a) na eCo.op como membro da cooperativa <strong>${nomeCoop}</strong>, declarando já estar oficialmente registado(a) e ter adquirido capital social.</p>
+        <p>Podem confirmar ou rejeitar o pedido no link abaixo. Se não reconhecem esta pessoa como membro, rejeitem.</p>
+        ${botao(`${siteUrl}/cooperativas/confirmar-membro?token=${token}`, 'Responder ao pedido')}
+      </div>`
+
+  const enviado = await enviarEmail({
+    para: destinatario,
+    assunto: paraAdmin
+      ? `Pedido de entrada (cooperativa sem email): ${cooperativa.nome}`
+      : `Pedido de entrada na cooperativa ${cooperativa.nome}`,
+    html,
+  })
+
+  return NextResponse.json({ ok: true, enviado, paraAdmin })
+}

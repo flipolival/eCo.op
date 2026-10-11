@@ -63,6 +63,9 @@ export async function POST(request: NextRequest) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
+    await supabase.from('cooperativa_registos').update({ estado: 'rejeitado' }).eq('user_id', targetUserId).eq('estado', 'pendente')
+    await supabase.from('cooperativa_pedidos').update({ estado: 'rejeitado', respondido_em: new Date().toISOString() }).eq('user_id', targetUserId).eq('estado', 'pendente')
+
     if (perfilAlvo?.cooperativa_id) await recalcularSubscricaoCooperativa(perfilAlvo.cooperativa_id)
 
     await notificar(
@@ -92,14 +95,31 @@ export async function POST(request: NextRequest) {
 
   let cooperativaId = existente?.id
   if (!cooperativaId) {
+    // Se o pedido veio de "Registar cooperativa", usa os dados de contacto indicados aí.
+    const { data: registo } = await supabase
+      .from('cooperativa_registos')
+      .select('id, email, localidade, descricao')
+      .eq('user_id', targetUserId)
+      .eq('estado', 'pendente')
+      .ilike('nome', perfilAlvo.cooperativa_nome)
+      .maybeSingle()
+
     const { data: nova, error: erroNova } = await supabase
       .from('cooperativas')
-      .insert({ nome: perfilAlvo.cooperativa_nome })
+      .insert({
+        nome: perfilAlvo.cooperativa_nome,
+        email_publico: registo?.email ?? null,
+        localidade: registo?.localidade ?? null,
+        descricao: registo?.descricao ?? null,
+      })
       .select('id')
       .single()
     if (erroNova) return NextResponse.json({ error: erroNova.message }, { status: 500 })
     cooperativaId = nova.id
   }
+
+  await supabase.from('cooperativa_registos').update({ estado: 'confirmado' }).eq('user_id', targetUserId).eq('estado', 'pendente')
+  await supabase.from('cooperativa_pedidos').update({ estado: 'confirmado', respondido_em: new Date().toISOString() }).eq('user_id', targetUserId).eq('estado', 'pendente')
 
   const { error } = await supabase
     .from('perfis')

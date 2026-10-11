@@ -123,3 +123,25 @@ export function IconeJeira({ style }: Props) {
     </svg>
   )
 }
+
+export function IconeComunidade({ style }: Props) {
+  return (
+    <svg {...svgProps} style={{ ...base, ...style }}>
+      <circle cx="9" cy="8.5" r="3" />
+      <path d="M3 19c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2" />
+      <circle cx="17" cy="9.5" r="2.3" />
+      <path d="M17.5 14.2c2.2.3 3.5 1.8 3.5 4.3" />
+    </svg>
+  )
+}
+
+export function IconeCooperativa({ style }: Props) {
+  return (
+    <svg {...svgProps} style={{ ...base, ...style }}>
+      <path d="M3.5 11 12 4l8.5 7" />
+      <path d="M5.5 10v9.5h13V10" />
+      <circle cx="12" cy="13" r="1.8" />
+      <path d="M9 18c0-1.7 1.3-2.8 3-2.8s3 1.1 3 2.8" />
+    </svg>
+  )
+}

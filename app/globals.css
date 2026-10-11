@@ -171,6 +171,13 @@ h1, h2, h3 {
   justify-content: flex-start;
 }
 
+.site-header nav .nav-divisor {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--borda);
+}
+
 .nav-backdrop-mobile {
   display: block;
   position: fixed;

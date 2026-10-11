@@ -81,3 +81,55 @@ export async function obterEconomiaCooperativa(
 ): Promise<{ dados: EconomiaPorRamo; erro?: string }> {
   return chamarEconomia(supabase, 'economia_cooperativa', { p_cooperativa_id: cooperativaId })
 }
+
+// ---------------------------------------------------------------------------
+// Atividades individuais de um ramo (para a página aberta ao clicar numa fatia)
+// ---------------------------------------------------------------------------
+
+export type AtividadeEconomia = {
+  tipo: TipoEconomia
+  origem: 'mercado' | 'servicos' | 'biblioteca' | 'roteiro' | 'jeira'
+  item_id: string
+  titulo: string
+  data: string | null
+}
+
+// Página de detalhe de cada origem.
+export function linkDaAtividade(a: Pick<AtividadeEconomia, 'origem' | 'item_id'>): string {
+  switch (a.origem) {
+    case 'mercado':
+      return `/produtos/${a.item_id}`
+    case 'servicos':
+      return `/banco-servicos/${a.item_id}`
+    case 'biblioteca':
+      return `/biblioteca/${a.item_id}`
+    case 'roteiro':
+      return `/cadeia-circular/${a.item_id}`
+    case 'jeira':
+      return `/ajudadas/${a.item_id}`
+  }
+}
+
+// Endereço da página de atividades de um ramo, para a comunidade ou cooperativa dada.
+export function linkDoRamo(ramo: string, entidade: { comunidadeId?: string; cooperativaId?: string }): string | null {
+  if (entidade.comunidadeId) return `/economia/${ramo}?comunidade=${entidade.comunidadeId}`
+  if (entidade.cooperativaId) return `/economia/${ramo}?cooperativa=${entidade.cooperativaId}`
+  return null
+}
+
+export async function obterAtividadesRamo(
+  supabase: SupabaseClient,
+  entidade: { comunidadeId?: string; cooperativaId?: string },
+  ramo: string
+): Promise<{ atividades: AtividadeEconomia[]; erro?: string }> {
+  const { data, error } = entidade.comunidadeId
+    ? await supabase.rpc('economia_comunitaria_atividades', { p_comunidade_id: entidade.comunidadeId, p_ramo: ramo })
+    : await supabase.rpc('economia_cooperativa_atividades', { p_cooperativa_id: entidade.cooperativaId, p_ramo: ramo })
+
+  if (error) {
+    console.error('[economia_atividades]', error.message, error.details || '', error.hint || '')
+    return { atividades: [], erro: error.message }
+  }
+  const atividades = ((data as AtividadeEconomia[]) || []).filter((a) => TIPOS_VALIDOS.has(a.tipo))
+  return { atividades }
+}

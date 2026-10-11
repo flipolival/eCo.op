@@ -149,7 +149,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
           {economia.erro ? (
             <p className="form-mensagem form-mensagem--erro"><T k="econcoop.erro" /></p>
           ) : (
-            <DiagramaEconomiaComunitaria dados={economia.dados} entidade="cooperativa" />
+            <DiagramaEconomiaComunitaria dados={economia.dados} cooperativaId={id} entidade="cooperativa" />
           )}
         </>
       )}

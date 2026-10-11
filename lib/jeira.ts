@@ -293,7 +293,7 @@ export async function contarProjetosAtivosPorRamo(
   const { data } = await supabase
     .from('jeira_projetos')
     .select('ramo')
-    .eq('comunidade_id', comunidadeId)
+    .contains('partilha_comunidades', [comunidadeId])
     .in('estado', ['aberto', 'em_curso'])
 
   const contagem: Record<string, number> = {}

@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
 import { listarMembrosComunidade, obterComunidade, type MembroComunidade } from '@/lib/comunidades'
-import { contarProjetosAtivosPorRamo } from '@/lib/jeira'
+import { obterEconomiaComunitaria, type EconomiaPorRamo } from '@/lib/economiaComunitaria'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
 
 export default function PerfilComunidadePage() {
@@ -15,7 +15,8 @@ export default function PerfilComunidadePage() {
   const [userId, setUserId] = useState<string | null>(null)
   const [comunidade, setComunidade] = useState<Comunidade | null>(null)
   const [membros, setMembros] = useState<MembroComunidade[]>([])
-  const [contagemRamos, setContagemRamos] = useState<Record<string, number>>({})
+  const [economia, setEconomia] = useState<EconomiaPorRamo>({})
+  const [erroEconomia, setErroEconomia] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -29,15 +30,16 @@ export default function PerfilComunidadePage() {
       }
       setUserId(userData.user.id)
 
-      const [dadosComunidade, listaMembros, contagem] = await Promise.all([
+      const [dadosComunidade, listaMembros, resultadoEconomia] = await Promise.all([
         obterComunidade(supabase, params.id),
         listarMembrosComunidade(supabase, params.id),
-        contarProjetosAtivosPorRamo(supabase, params.id),
+        obterEconomiaComunitaria(supabase, params.id),
       ])
 
       setComunidade(dadosComunidade)
       setMembros(listaMembros)
-      setContagemRamos(contagem)
+      setEconomia(resultadoEconomia.dados)
+      setErroEconomia(resultadoEconomia.erro || '')
       setLoading(false)
     }
     carregar()
@@ -130,7 +132,11 @@ export default function PerfilComunidadePage() {
 
       <h2 style={{ marginTop: '2rem' }}>{t('econ.titulo')}</h2>
       <p style={{ color: 'var(--texto-suave)' }}>{t('econ.subtitulo')}</p>
-      <DiagramaEconomiaComunitaria contagem={contagemRamos} comunidadeId={comunidade.id} />
+      {erroEconomia ? (
+        <p className="form-mensagem form-mensagem--erro">{t('econ.erro')}</p>
+      ) : (
+        <DiagramaEconomiaComunitaria dados={economia} comunidadeId={comunidade.id} />
+      )}
     </section>
   )
 }

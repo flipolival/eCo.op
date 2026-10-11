@@ -53,6 +53,17 @@ async function getMembros(id: string): Promise<Membro[]> {
   return (data || []) as Membro[]
 }
 
+const botaoGrelha: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  textAlign: 'center',
+  width: '100%',
+  minHeight: '3rem',
+  boxSizing: 'border-box',
+  margin: 0,
+}
+
 export default async function CooperativaPublicaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const cooperativa = await getCooperativa(id)
@@ -87,8 +98,9 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
         {cooperativa.site && <li>🔗 <a href={cooperativa.site} target="_blank" rel="noopener noreferrer">{cooperativa.site}</a></li>}
       </ul>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
-        <a href={`/produtos/cooperativa/${encodeURIComponent(cooperativa.nome)}`} className="btn btn-primary">
+      {/* Botões em grelha de 2 colunas: todos com a mesma largura e altura. */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem', marginTop: '0.5rem' }}>
+        <a href={`/produtos/cooperativa/${encodeURIComponent(cooperativa.nome)}`} className="btn btn-primary" style={botaoGrelha}>
           <T k="coop.verProdutos" />
         </a>
 
@@ -97,15 +109,15 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             <a
               href="/perfil/cooperativa/mensagens"
               className="btn btn-primary"
-              style={{ background: 'var(--verde-oliva)', borderColor: 'var(--verde-oliva)' }}
+              style={{ ...botaoGrelha, background: 'var(--verde-oliva)', borderColor: 'var(--verde-oliva)' }}
             >
               <T k="coopmsg.falarComCooperativa" />
             </a>
-            <a href="/perfil/cooperativa/produtores" className="btn btn-secondary">
-              <T k="coopprod.titulo" />
+            <a href="/perfil/cooperativa/produtores" className="btn btn-secondary" style={botaoGrelha}>
+              <T k="coop.botaoMensalidade" />
             </a>
-            <a href={`/cooperativas/${id}/editar`} className="btn btn-secondary">
-              <T k="editcoop.editar" />
+            <a href={`/cooperativas/${id}/editar`} className="btn btn-secondary" style={botaoGrelha}>
+              <T k="coop.botaoEditar" />
             </a>
           </>
         )}

@@ -92,6 +92,9 @@ export type AtividadeEconomia = {
   item_id: string
   titulo: string
   data: string | null
+  /** Membro que publicou o item (produtor, prestador, dono, criador da ajudada). */
+  autor_id: string | null
+  autor_nome: string | null
 }
 
 // Página de detalhe de cada origem.

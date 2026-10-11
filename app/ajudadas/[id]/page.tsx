@@ -97,6 +97,8 @@ export default function ProjetoJeiraDetalhePage() {
           descricao: projeto.descricao || '',
           dataInicio: projeto.prazo,
           dataFim: projeto.data_fim,
+          horaInicio: projeto.hora_inicio ? projeto.hora_inicio.slice(0, 5) : null,
+          horaFim: projeto.hora_fim ? projeto.hora_fim.slice(0, 5) : null,
           link: window.location.href,
           uid: `ajudada-${projeto.id}`,
         }),
@@ -134,7 +136,7 @@ export default function ProjetoJeiraDetalhePage() {
       <p className="produto-quantidade">{t('jeira.estado')}: {nomeDoEstado(projeto.estado, t)}</p>
       <p className="produto-quantidade">{t('jeira.vagas')}: {projeto.vagas}</p>
       {projeto.prazo && (
-        <p className="produto-quantidade">{t('jeira.prazo')}: {intervaloDatas(projeto.prazo, projeto.data_fim)}</p>
+        <p className="produto-quantidade">{t('jeira.prazo')}: {intervaloDatas(projeto.prazo, projeto.data_fim, projeto.hora_inicio, projeto.hora_fim)}</p>
       )}
       {projeto.localizacao && (
         <p className="produto-local">📍 {projeto.localizacao}</p>

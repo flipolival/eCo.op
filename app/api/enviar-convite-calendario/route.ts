@@ -11,7 +11,7 @@ import { gerarConteudoICS, linkGoogleCalendar } from '@/lib/calendario'
  * Resend já configurado para os emails de notificação.
  */
 export async function POST(request: Request) {
-  const { email, titulo, descricao, dataInicio, dataFim, link, uid } = await request.json()
+  const { email, titulo, descricao, dataInicio, dataFim, horaInicio, horaFim, link, uid } = await request.json()
 
   const resendApiKey = process.env.RESEND_API_KEY
   const remetente = process.env.RESEND_FROM_EMAIL || 'eCo.op <naoresponda@ecoop-app.com>'
@@ -24,8 +24,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ enviado: false, motivo: 'Dados em falta.' }, { status: 400 })
   }
 
-  const linkGoogle = linkGoogleCalendar(titulo, descricao || '', dataInicio, link, dataFim)
-  const conteudoIcs = gerarConteudoICS(titulo, descricao || '', dataInicio, uid || titulo, link, dataFim)
+  const linkGoogle = linkGoogleCalendar(titulo, descricao || '', dataInicio, link, dataFim, horaInicio, horaFim)
+  const conteudoIcs = gerarConteudoICS(titulo, descricao || '', dataInicio, uid || titulo, link, dataFim, horaInicio, horaFim)
   const icsBase64 = Buffer.from(conteudoIcs, 'utf-8').toString('base64')
 
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ecoop-app.com'
@@ -34,6 +34,8 @@ export async function POST(request: Request) {
     dataInicio,
     ...(descricao ? { descricao } : {}),
     ...(dataFim ? { dataFim } : {}),
+    ...(horaInicio ? { horaInicio } : {}),
+    ...(horaFim ? { horaFim } : {}),
     ...(link ? { link } : {}),
     ...(uid ? { uid } : {}),
   })

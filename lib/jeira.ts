@@ -40,11 +40,22 @@ export function nomeDoEstado(valor: string, t?: (chave: string) => string): stri
 
 // Mostra a data de uma ajudada, com o intervalo completo quando dura
 // vários dias (prazo = data de início, data_fim = data de fim opcional).
-export function intervaloDatas(prazo: string, dataFim: string | null): string {
+export function intervaloDatas(
+  prazo: string,
+  dataFim: string | null,
+  horaInicio?: string | null,
+  horaFim?: string | null
+): string {
+  // A base de dados devolve "HH:MM:SS"; mostramos só "HH:MM".
+  const hi = horaInicio ? horaInicio.slice(0, 5) : ''
+  const hf = hi && horaFim ? horaFim.slice(0, 5) : ''
   const inicio = formatarData(prazo)
-  if (!dataFim || dataFim === prazo) return inicio
+  if (!dataFim || dataFim === prazo) {
+    if (!hi) return inicio
+    return hf ? `${inicio}, ${hi} – ${hf}` : `${inicio}, ${hi}`
+  }
   const fim = formatarData(dataFim)
-  return `${inicio} — ${fim}`
+  return `${inicio}${hi ? ' ' + hi : ''} — ${fim}${hf ? ' ' + hf : ''}`
 }
 
 type FiltrosProjetos = {
@@ -94,6 +105,8 @@ export async function criarProjetoJeira(
     vagas: number
     prazo: string | null
     dataFim: string | null
+    horaInicio?: string | null
+    horaFim?: string | null
     localizacao: string
     ponto: PontoMapa | null
     partilhaMundo: boolean
@@ -114,6 +127,8 @@ export async function criarProjetoJeira(
       vagas: dados.vagas,
       prazo: dados.prazo || null,
       data_fim: dados.prazo ? dados.dataFim || null : null,
+      hora_inicio: dados.prazo ? dados.horaInicio || null : null,
+      hora_fim: dados.prazo && dados.horaInicio ? dados.horaFim || null : null,
       localizacao: dados.localizacao.trim() || null,
       regiao: dados.ponto ? [dados.ponto] : null,
     })
@@ -134,6 +149,8 @@ export async function atualizarProjetoJeira(
     vagas: number
     prazo: string | null
     dataFim: string | null
+    horaInicio?: string | null
+    horaFim?: string | null
     localizacao: string
     ponto: PontoMapa | null
     estado: string
@@ -148,6 +165,8 @@ export async function atualizarProjetoJeira(
       vagas: dados.vagas,
       prazo: dados.prazo || null,
       data_fim: dados.prazo ? dados.dataFim || null : null,
+      hora_inicio: dados.prazo ? dados.horaInicio || null : null,
+      hora_fim: dados.prazo && dados.horaInicio ? dados.horaFim || null : null,
       localizacao: dados.localizacao.trim() || null,
       regiao: dados.ponto ? [dados.ponto] : null,
       estado: dados.estado,

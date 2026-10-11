@@ -16,6 +16,8 @@ export async function GET(request: Request) {
   const dataInicio = searchParams.get('dataInicio')
   const descricao = searchParams.get('descricao') || ''
   const dataFim = searchParams.get('dataFim')
+  const horaInicio = searchParams.get('horaInicio')
+  const horaFim = searchParams.get('horaFim')
   const link = searchParams.get('link') || undefined
   const uid = searchParams.get('uid') || titulo
 
@@ -23,7 +25,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ erro: 'Dados em falta.' }, { status: 400 })
   }
 
-  const conteudoIcs = gerarConteudoICS(titulo, descricao, dataInicio, uid || titulo, link, dataFim)
+  const conteudoIcs = gerarConteudoICS(titulo, descricao, dataInicio, uid || titulo, link, dataFim, horaInicio, horaFim)
 
   return new NextResponse(conteudoIcs, {
     headers: {

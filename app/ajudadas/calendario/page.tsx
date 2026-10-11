@@ -111,7 +111,7 @@ export default function CalendarioAjudadasPage() {
               </span>
               {eventosDoDia.map((e) => (
                 <a key={e.id} href={`/ajudadas/${e.id}`} className="calendario-evento" title={e.titulo}>
-                  {e.titulo}
+                  {e.hora_inicio && dataISO === e.prazo ? `${e.hora_inicio.slice(0, 5)} ` : ''}{e.titulo}
                 </a>
               ))}
             </div>

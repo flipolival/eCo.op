@@ -50,6 +50,8 @@ function JeiraConteudo() {
   const [vagas, setVagas] = useState('1')
   const [prazo, setPrazo] = useState('')
   const [dataFim, setDataFim] = useState('')
+  const [horaInicio, setHoraInicio] = useState('')
+  const [horaFim, setHoraFim] = useState('')
   const [localizacao, setLocalizacao] = useState('')
   const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
@@ -102,6 +104,10 @@ function JeiraConteudo() {
       setErroForm(t('jeira.erroDataFim'))
       return
     }
+    if (horaInicio && horaFim && (!dataFim || dataFim === prazo) && horaFim <= horaInicio) {
+      setErroForm(t('jeira.erroHoraFim'))
+      return
+    }
     if (!partilhaMundo && partilhaComunidades.length === 0 && !partilhaCooperativa) {
       setErroForm(t('jeira.erroVisibilidade'))
       return
@@ -118,6 +124,8 @@ function JeiraConteudo() {
       vagas: parseInt(vagas) || 1,
       prazo: prazo || null,
       dataFim: dataFim || null,
+      horaInicio: horaInicio || null,
+      horaFim: horaFim || null,
       localizacao,
       ponto,
       partilhaMundo,
@@ -137,6 +145,8 @@ function JeiraConteudo() {
     setVagas('1')
     setPrazo('')
     setDataFim('')
+    setHoraInicio('')
+    setHoraFim('')
     setLocalizacao('')
     setPonto(null)
     setEstado(ESTADOS_JEIRA[0].valor)
@@ -225,6 +235,16 @@ function JeiraConteudo() {
               <input type="date" value={dataFim} onChange={(e) => setDataFim(e.target.value)} min={prazo || undefined} disabled={!prazo} />
             </label>
           </div>
+          <div className="form-row">
+            <label>
+              {t('jeira.horaInicio')}
+              <input type="time" value={horaInicio} onChange={(e) => setHoraInicio(e.target.value)} disabled={!prazo} />
+            </label>
+            <label>
+              {t('jeira.horaFim')}
+              <input type="time" value={horaFim} onChange={(e) => setHoraFim(e.target.value)} disabled={!prazo || !horaInicio} />
+            </label>
+          </div>
           <label>
             {t('jeira.localizacao')}
             <SelecionarPontoMapa
@@ -311,7 +331,7 @@ function JeiraConteudo() {
                     <h3>{p.titulo}</h3>
                     <p className="produto-quantidade">{t('jeira.vagas')}: {p.vagas}</p>
                     <p className="produto-local">{nomeDoEstado(p.estado, t)}</p>
-                    {p.prazo && <p className="produto-local">{t('jeira.prazo')}: {intervaloDatas(p.prazo, p.data_fim)}</p>}
+                    {p.prazo && <p className="produto-local">{t('jeira.prazo')}: {intervaloDatas(p.prazo, p.data_fim, p.hora_inicio, p.hora_fim)}</p>}
                     {p.localizacao && <p className="produto-local">📍 {p.localizacao}</p>}
                   </div>
                 </a>

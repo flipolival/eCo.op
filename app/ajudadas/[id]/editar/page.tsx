@@ -40,6 +40,8 @@ export default function EditarProjetoJeiraPage() {
   const [vagas, setVagas] = useState('1')
   const [prazo, setPrazo] = useState('')
   const [dataFim, setDataFim] = useState('')
+  const [horaInicio, setHoraInicio] = useState('')
+  const [horaFim, setHoraFim] = useState('')
   const [localizacao, setLocalizacao] = useState('')
   const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
@@ -69,6 +71,8 @@ export default function EditarProjetoJeiraPage() {
     setVagas(String(projeto.vagas))
     setPrazo(projeto.prazo || '')
     setDataFim(projeto.data_fim || '')
+    setHoraInicio((projeto.hora_inicio || '').slice(0, 5))
+    setHoraFim((projeto.hora_fim || '').slice(0, 5))
     setLocalizacao(projeto.localizacao || '')
     setPonto(projeto.regiao?.[0] || null)
     setEstado(projeto.estado)
@@ -91,6 +95,10 @@ export default function EditarProjetoJeiraPage() {
       setErro(t('jeira.erroDataFim'))
       return
     }
+    if (horaInicio && horaFim && (!dataFim || dataFim === prazo) && horaFim <= horaInicio) {
+      setErro(t('jeira.erroHoraFim'))
+      return
+    }
 
     setAGuardar(true)
 
@@ -102,6 +110,8 @@ export default function EditarProjetoJeiraPage() {
       vagas: parseInt(vagas) || 1,
       prazo: prazo || null,
       dataFim: dataFim || null,
+      horaInicio: horaInicio || null,
+      horaFim: horaFim || null,
       localizacao,
       ponto,
       estado,
@@ -185,6 +195,16 @@ export default function EditarProjetoJeiraPage() {
           <label>
             {t('jeira.dataAte')}
             <input type="date" value={dataFim} onChange={(e) => setDataFim(e.target.value)} min={prazo || undefined} disabled={!prazo} />
+          </label>
+        </div>
+        <div className="form-row">
+          <label>
+            {t('jeira.horaInicio')}
+            <input type="time" value={horaInicio} onChange={(e) => setHoraInicio(e.target.value)} disabled={!prazo} />
+          </label>
+          <label>
+            {t('jeira.horaFim')}
+            <input type="time" value={horaFim} onChange={(e) => setHoraFim(e.target.value)} disabled={!prazo || !horaInicio} />
           </label>
         </div>
         <label>

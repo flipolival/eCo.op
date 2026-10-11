@@ -9,6 +9,8 @@ import { RAMOS_JEIRA } from '@/lib/jeira'
 //   emprestado   -> Biblioteca de Coisas
 //   transformado -> Roteiro de Materiais (etapa de transformação)
 //   ajudada      -> Ajudadas concluídas
+//   produto / servico -> só cooperativas: Mercado, encomendas concluídas
+//                        (migration_economia_cooperativa.sql)
 export const TIPOS_ECONOMIA = [
   { valor: 'vendido', emoji: '🛒' },
   { valor: 'prestado', emoji: '🤝' },
@@ -16,6 +18,9 @@ export const TIPOS_ECONOMIA = [
   { valor: 'doado', emoji: '🎁' },
   { valor: 'transformado', emoji: '♻️' },
   { valor: 'ajudada', emoji: '🌾' },
+  // Só nas cooperativas (apenas Mercado, sem 2ª mão): encomendas concluídas de produtos e de serviços.
+  { valor: 'produto', emoji: '🧺' },
+  { valor: 'servico', emoji: '🛠️' },
 ] as const
 
 export type TipoEconomia = (typeof TIPOS_ECONOMIA)[number]['valor']

@@ -33,6 +33,9 @@ export default function NavMenu() {
     return pathname === href || (href !== '/' && pathname?.startsWith(href))
   }
 
+  // "/perfil/cooperativa" também começa por "/perfil": evita destacar os dois ao mesmo tempo.
+  const perfilAtivo = ativo('/perfil') && !ativo('/perfil/cooperativa')
+
   useEffect(() => {
     const supabase = createClient()
 
@@ -150,14 +153,18 @@ export default function NavMenu() {
         {seccoes.forum && (
           <Link href="/forum" aria-current={ativo('/forum') ? 'page' : undefined}><IconeConversa /> {t('nav.forum')}</Link>
         )}
-        {autenticado && seccoes.mensagens && (
-          <Link href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</Link>
+        {autenticado !== null && <hr className="nav-divisor" />}
+        {autenticado && (
+          <a href="/perfil" aria-current={perfilAtivo ? 'page' : undefined}><IconePessoa /> {t('nav.meuPerfil')}</a>
         )}
         {autenticado && (
           <Link href="/comunidades" aria-current={ativo('/comunidades') ? 'page' : undefined}><IconeComunidade /> {t('nav.minhasComunidades')}</Link>
         )}
         {autenticado && (
           <Link href="/perfil/cooperativa" aria-current={ativo('/perfil/cooperativa') ? 'page' : undefined}><IconeCooperativa /> {t('nav.minhasCooperativas')}</Link>
+        )}
+        {autenticado && seccoes.mensagens && (
+          <Link href="/mensagens" aria-current={ativo('/mensagens') ? 'page' : undefined}><IconeEnvelope /> {t('nav.mensagens')}</Link>
         )}
         {autenticado && ehAdmin && (
           <a href="/admin/cooperativas" aria-current={ativo('/admin/cooperativas') ? 'page' : undefined}><IconeFerramentas /> {t('nav.admin')}</a>
@@ -178,7 +185,7 @@ export default function NavMenu() {
         {autenticado ? (
           <>
             {seccoes.notificacoes && <SinoNotificacoes />}
-            <a href="/perfil" aria-current={ativo('/perfil') ? 'page' : undefined} aria-label={t('nav.meuPerfil')} title={t('nav.meuPerfil')}>
+            <a href="/perfil" aria-current={perfilAtivo ? 'page' : undefined} aria-label={t('nav.meuPerfil')} title={t('nav.meuPerfil')}>
               <IconePessoa />
             </a>
           </>

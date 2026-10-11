@@ -87,23 +87,29 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
         {cooperativa.site && <li>🔗 <a href={cooperativa.site} target="_blank" rel="noopener noreferrer">{cooperativa.site}</a></li>}
       </ul>
 
-      <a
-        href={`/produtos/cooperativa/${encodeURIComponent(cooperativa.nome)}`}
-        className="btn btn-primary"
-        style={{ marginTop: '0.5rem', display: 'inline-block' }}
-      >
-        <T k="coop.verProdutos" />
-      </a>
-
-      {podeEditar && (
-        <a
-          href={`/cooperativas/${id}/editar`}
-          className="btn btn-secondary"
-          style={{ marginTop: '0.5rem', marginLeft: '0.5rem', display: 'inline-block' }}
-        >
-          <T k="editcoop.editar" />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
+        <a href={`/produtos/cooperativa/${encodeURIComponent(cooperativa.nome)}`} className="btn btn-primary">
+          <T k="coop.verProdutos" />
         </a>
-      )}
+
+        {podeEditar && (
+          <>
+            <a
+              href="/perfil/cooperativa/mensagens"
+              className="btn btn-primary"
+              style={{ background: 'var(--verde-oliva)', borderColor: 'var(--verde-oliva)' }}
+            >
+              <T k="coopmsg.falarComCooperativa" />
+            </a>
+            <a href="/perfil/cooperativa/produtores" className="btn btn-secondary">
+              <T k="coopprod.titulo" />
+            </a>
+            <a href={`/cooperativas/${id}/editar`} className="btn btn-secondary">
+              <T k="editcoop.editar" />
+            </a>
+          </>
+        )}
+      </div>
 
       <h2 style={{ marginTop: '2rem' }}><T k="coop.membrosTitulo" /></h2>
       {membros.length === 0 ? (

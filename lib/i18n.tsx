@@ -275,6 +275,7 @@ const TRADUCOES: Traducoes = {
   'coop.nomeCooperativa': { pt: 'Nome da cooperativa', en: 'Cooperative name' },
   'coop.placeholderNome': { pt: 'Ex: T\'inspirar', en: "E.g.: T'inspirar" },
   'coop.titulo': { pt: 'A minha cooperativa', en: 'My cooperative' },
+  'coop.tituloLista': { pt: 'As minhas cooperativas', en: 'My cooperatives' },
   'coop.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'coop.naoIndicaste': {
     pt: 'Ainda não indicaste nenhuma cooperativa. Podes fazê-lo em Editar perfil.',

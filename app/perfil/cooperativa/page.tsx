@@ -4,12 +4,20 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 
-export default function CooperativaPage() {
+type CooperativaLista = {
+  id: string
+  nome: string
+  descricao: string | null
+  foto_url: string | null
+}
+
+// Lista "As minhas cooperativas": cada cooperativa é um botão que abre o seu
+// perfil (/cooperativas/[id]), onde estão os restantes botões e os membros.
+export default function MinhasCooperativasPage() {
   const { t } = useLocale()
-  const [cooperativaNome, setCooperativaNome] = useState<string | null>(null)
-  const [cooperativaId, setCooperativaId] = useState<string | null>(null)
-  const [confirmada, setConfirmada] = useState(false)
-  const [membros, setMembros] = useState<{ user_id: string; nome_exibicao: string }[]>([])
+  const [cooperativas, setCooperativas] = useState<CooperativaLista[]>([])
+  // Pedido de cooperativa ainda não confirmado por um administrador
+  const [pendenteNome, setPendenteNome] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -27,105 +35,88 @@ export default function CooperativaPage() {
         .eq('user_id', userData.user.id)
         .maybeSingle()
 
-      setCooperativaNome(perfil?.cooperativa_nome || null)
-      setCooperativaId(perfil?.cooperativa_id || null)
-      setConfirmada(!!perfil?.cooperativa_confirmada)
+      if (perfil?.cooperativa_confirmada && perfil.cooperativa_id) {
+        const { data: coop } = await supabase
+          .from('cooperativas')
+          .select('id, nome, descricao, foto_url')
+          .eq('id', perfil.cooperativa_id)
+          .maybeSingle()
 
-      if (perfil?.cooperativa_nome && perfil?.cooperativa_confirmada) {
-        const { data: lista } = await supabase
-          .from('perfis')
-          .select('user_id, nome_exibicao')
-          .ilike('cooperativa_nome', perfil.cooperativa_nome)
-          .eq('cooperativa_confirmada', true)
-        setMembros(lista || [])
+        setCooperativas([
+          (coop as CooperativaLista | null) || {
+            id: perfil.cooperativa_id,
+            nome: perfil.cooperativa_nome || t('coop.rotulo'),
+            descricao: null,
+            foto_url: null,
+          },
+        ])
+      } else if (perfil?.cooperativa_nome) {
+        setPendenteNome(perfil.cooperativa_nome)
       }
 
       setLoading(false)
     }
     carregar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (loading) return <p>{t('coop.aCarregar')}</p>
 
   return (
     <section className="form-page">
-      <h1>{t('coop.titulo')}</h1>
+      <h1>{t('coop.tituloLista')}</h1>
 
-      {!cooperativaNome && (
+      {cooperativas.length === 0 && !pendenteNome && (
         <>
           <p>{t('coop.naoIndicaste')}</p>
           <a href="/perfil/editar" className="btn btn-primary">{t('coop.editarPerfil')}</a>
         </>
       )}
 
-      {cooperativaNome && (
+      {pendenteNome && (
         <div className="produtor-box">
           <p style={{ margin: 0 }}>
-            {t('coop.membroDe')} <strong>{cooperativaNome}</strong>
+            {t('coop.membroDe')} <strong>{pendenteNome}</strong>
           </p>
-          {confirmada ? (
-            <p style={{ color: 'var(--verde-oliva)', fontWeight: 600 }}>{t('coop.confirmado')}</p>
-          ) : (
-            <p className="form-mensagem">{t('coop.aguardaAdmin')}</p>
-          )}
+          <p className="form-mensagem">{t('coop.aguardaAdmin')}</p>
         </div>
       )}
 
-      {confirmada && (
-        <>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <a
-                href={`/produtos/cooperativa/${encodeURIComponent(cooperativaNome!)}`}
-                className="btn btn-secondary"
-                style={{ color: 'var(--terra)', borderColor: 'var(--cor-logo)' }}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', margin: '1rem 0' }}>
+        {cooperativas.map((c) => (
+          <a
+            key={c.id}
+            href={`/cooperativas/${c.id}`}
+            className="btn btn-secondary"
+            style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textAlign: 'left', width: '100%' }}
+          >
+            {c.foto_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
+              <img src={c.foto_url} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: '50%', flexShrink: 0 }} />
+            ) : (
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: '50%',
+                  background: 'var(--creme-escuro)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
               >
-                {t('coop.verProdutos')}
-              </a>
-
-              {cooperativaId && (
-                <a
-                  href={`/cooperativas/${cooperativaId}`}
-                  className="btn btn-secondary"
-                  style={{ color: 'var(--terra)', borderColor: 'var(--cor-logo)' }}
-                >
-                  {t('coop.verPerfil')}
-                </a>
-              )}
-            </div>
-
-            <a
-              href="/perfil/cooperativa/mensagens"
-              className="btn btn-primary"
-              style={{ background: 'var(--verde-oliva)', borderColor: 'var(--verde-oliva)', display: 'inline-block', width: 'fit-content' }}
-            >
-              {t('coopmsg.falarComCooperativa')}
-            </a>
-
-            <a
-              href="/perfil/cooperativa/produtores"
-              className="btn btn-secondary"
-              style={{ display: 'inline-block', width: 'fit-content' }}
-            >
-              {t('coopprod.titulo')}
-            </a>
-          </div>
-
-          <h2 style={{ marginTop: '2rem' }}>{t('coop.membrosTitulo')}</h2>
-          {membros.length === 0 ? (
-            <p className="empty-state">{t('coop.semMembros')}</p>
-          ) : (
-            <ul className="forum-lista-respostas">
-              {membros.map((m) => (
-                <li key={m.user_id} className="forum-resposta">
-                  <a href={`/utilizadores/${m.user_id}`}>{m.nome_exibicao}</a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
-
+                {c.nome ? c.nome[0].toUpperCase() : '?'}
+              </span>
+            )}
+            <span>
+              <strong>{c.nome}</strong>
+              {c.descricao && <span style={{ display: 'block', fontSize: '0.9rem', fontWeight: 'normal' }}>{c.descricao}</span>}
+            </span>
+          </a>
+        ))}
+      </div>
     </section>
   )
 }

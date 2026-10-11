@@ -473,6 +473,13 @@ const TRADUCOES: Traducoes = {
   'econ.totalAcoes': { pt: 'Total: {n} ações concluídas', en: 'Total: {n} completed actions' },
   'econ.semDados': { pt: 'Ainda não há atividade concluída nesta comunidade.', en: 'No completed activity in this community yet.' },
   'econ.erro': { pt: 'Não foi possível carregar a economia desta comunidade.', en: "Couldn't load this community's economy." },
+  'econcoop.titulo': { pt: 'Economia da Cooperativa', en: 'Cooperative Economy' },
+  'econcoop.subtitulo': {
+    pt: 'O que já aconteceu na cooperativa, por ramo: vendas, serviços prestados, empréstimos, doações, transformações e ajudadas concluídas. Só contam as ações concluídas de publicações dos membros confirmados da cooperativa.',
+    en: 'What has already happened in the cooperative, by branch: sales, services provided, loans, donations, transformations and completed mingas. Only completed actions on posts by confirmed members of the cooperative are counted.',
+  },
+  'econcoop.semDados': { pt: 'Ainda não há atividade concluída nesta cooperativa.', en: 'No completed activity in this cooperative yet.' },
+  'econcoop.erro': { pt: 'Não foi possível carregar a economia desta cooperativa.', en: "Couldn't load this cooperative's economy." },
   'econ.verAjudadas': { pt: 'Ver ajudadas →', en: 'See mingas →' },
   'econ.tipo.vendido': { pt: 'Vendas', en: 'Sales' },
   'econ.tipo.prestado': { pt: 'Serviços', en: 'Services' },

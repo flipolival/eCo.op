@@ -6,10 +6,13 @@ import { useLocale } from '@/lib/i18n'
 
 type Props = {
   dados: EconomiaPorRamo
-  comunidadeId: string
+  /** Só para comunidades: ativa o link "Ver ajudadas" filtrado por comunidade. */
+  comunidadeId?: string
+  /** Para que entidade é o diagrama (muda só o texto quando não há atividade). */
+  entidade?: 'comunidade' | 'cooperativa'
 }
 
-export default function DiagramaEconomiaComunitaria({ dados, comunidadeId }: Props) {
+export default function DiagramaEconomiaComunitaria({ dados, comunidadeId, entidade = 'comunidade' }: Props) {
   const { t } = useLocale()
   const total = totalGeral(dados)
   const maximo = Math.max(1, ...RAMOS_JEIRA.map((r) => totalDoRamo(dados, r.valor)))
@@ -37,7 +40,7 @@ export default function DiagramaEconomiaComunitaria({ dados, comunidadeId }: Pro
         }}
       />
       <p style={{ textAlign: 'center', fontWeight: 600, margin: '0 0 1.5rem' }}>
-        {total === 0 ? t('econ.semDados') : t('econ.totalAcoes', { n: total })}
+        {total === 0 ? entidade === 'cooperativa' ? t('econcoop.semDados') : t('econ.semDados') : t('econ.totalAcoes', { n: total })}
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '0.6rem' }}>
@@ -74,7 +77,7 @@ export default function DiagramaEconomiaComunitaria({ dados, comunidadeId }: Pro
                 </ul>
               )}
 
-              {ajudadas > 0 && (
+              {ajudadas > 0 && comunidadeId && (
                 <a
                   href={`/ajudadas?comunidade=${comunidadeId}&ramo=${r.valor}`}
                   style={{ display: 'inline-block', marginTop: '0.4rem', fontSize: '0.85rem' }}

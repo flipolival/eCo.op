@@ -33,23 +33,14 @@ export function totalGeral(dados: EconomiaPorRamo): number {
   return RAMOS_JEIRA.reduce((soma, r) => soma + totalDoRamo(dados, r.valor), 0)
 }
 
-// Pede à base de dados os totais concluídos da comunidade (função
-// economia_comunitaria, que só responde a membros da comunidade).
-export async function obterEconomiaComunitaria(
-  supabase: SupabaseClient,
-  comunidadeId: string
-): Promise<{ dados: EconomiaPorRamo; erro?: string }> {
-  const { data, error } = await supabase.rpc('economia_comunitaria', { p_comunidade_id: comunidadeId })
-  if (error) {
-    // Útil para perceber a causa real (função em falta, coluna em falta, ...) na consola do browser.
-    console.error('[economia_comunitaria]', error.message, error.details || '', error.hint || '')
-    return { dados: {}, erro: error.message }
-  }
-
+// Converte as linhas devolvidas pelas funções SQL (ramo, tipo, total) no formato do diagrama.
+function agruparEconomia(
+  linhas: { ramo: string; tipo: string; total: number | string }[]
+): EconomiaPorRamo {
   const dados: EconomiaPorRamo = {}
   for (const r of RAMOS_JEIRA) dados[r.valor] = {}
 
-  for (const linha of (data as { ramo: string; tipo: string; total: number | string }[]) || []) {
+  for (const linha of linhas) {
     if (!TIPOS_VALIDOS.has(linha.tipo)) continue
     // Um ramo desconhecido (por exemplo, acrescentado na BD mas ainda não na app) conta como 'outro'.
     const ramo = dados[linha.ramo] ? linha.ramo : 'outro'
@@ -57,5 +48,36 @@ export async function obterEconomiaComunitaria(
     // O PostgREST devolve bigint como número (ou texto, consoante a versão): normaliza.
     dados[ramo][tipo] = (dados[ramo][tipo] || 0) + Number(linha.total)
   }
-  return { dados }
+  return dados
+}
+
+async function chamarEconomia(
+  supabase: SupabaseClient,
+  funcao: 'economia_comunitaria' | 'economia_cooperativa',
+  argumentos: Record<string, string>
+): Promise<{ dados: EconomiaPorRamo; erro?: string }> {
+  const { data, error } = await supabase.rpc(funcao, argumentos)
+  if (error) {
+    // Útil para perceber a causa real (função em falta, coluna em falta, ...) na consola.
+    console.error(`[${funcao}]`, error.message, error.details || '', error.hint || '')
+    return { dados: {}, erro: error.message }
+  }
+  return { dados: agruparEconomia((data as { ramo: string; tipo: string; total: number | string }[]) || []) }
+}
+
+// Totais concluídos da comunidade (função economia_comunitaria, que só responde a membros da comunidade).
+export async function obterEconomiaComunitaria(
+  supabase: SupabaseClient,
+  comunidadeId: string
+): Promise<{ dados: EconomiaPorRamo; erro?: string }> {
+  return chamarEconomia(supabase, 'economia_comunitaria', { p_comunidade_id: comunidadeId })
+}
+
+// Totais concluídos da cooperativa: ações de publicações dos seus membros confirmados
+// (função economia_cooperativa, que só responde a membros confirmados da cooperativa).
+export async function obterEconomiaCooperativa(
+  supabase: SupabaseClient,
+  cooperativaId: string
+): Promise<{ dados: EconomiaPorRamo; erro?: string }> {
+  return chamarEconomia(supabase, 'economia_cooperativa', { p_cooperativa_id: cooperativaId })
 }

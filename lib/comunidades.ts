@@ -201,8 +201,9 @@ export async function apagarComunidade(
 }
 
 /**
- * Nomeia (ou deixa de nomear) um membro como administrador. Só o fundador
- * consegue — a política de RLS "Fundador nomeia administradores" garante-o.
+ * Nomeia um membro como administrador. Só o fundador consegue — a política de
+ * RLS "Fundador nomeia administradores" garante-o. Destituir só o administrador
+ * geral pode (rota /api/comunidade/destituir-admin).
  */
 export async function definirAdministradorComunidade(
   supabase: SupabaseClient,

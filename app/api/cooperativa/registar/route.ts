@@ -18,6 +18,7 @@ export async function POST(request: NextRequest) {
   const localidade = String(corpo.localidade || '').trim()
   const descricao = String(corpo.descricao || '').trim() || null
   const ramos = normalizarRamos(corpo.ramos)
+  const fotoUrl = typeof corpo.fotoUrl === 'string' && /^https:\/\//.test(corpo.fotoUrl) ? corpo.fotoUrl : null
   const ponto =
     corpo.ponto && Number.isFinite(corpo.ponto.lat) && Number.isFinite(corpo.ponto.lng)
       ? { lat: Number(corpo.ponto.lat), lng: Number(corpo.ponto.lng) }
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest) {
   await supabase.from('cooperativa_registos').delete().eq('user_id', user.id).eq('estado', 'pendente').ilike('nome', nome)
   const { error: erroRegisto } = await supabase
     .from('cooperativa_registos')
-    .insert({ user_id: user.id, nome, email, localidade, descricao, ponto, ramos })
+    .insert({ user_id: user.id, nome, email, localidade, descricao, ponto, ramos, foto_url: fotoUrl })
   if (erroRegisto) return NextResponse.json({ error: erroRegisto.message }, { status: 500 })
 
   // Quem ainda não tem nenhuma cooperativa fica também com o pedido pendente no perfil.

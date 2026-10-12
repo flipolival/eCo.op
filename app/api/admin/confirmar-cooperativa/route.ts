@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
   // Se o pedido veio de "Registar cooperativa", usa os dados indicados aí.
   const { data: registo } = await supabase
     .from('cooperativa_registos')
-    .select('id, email, localidade, descricao, ponto, ramos')
+    .select('id, email, localidade, descricao, ponto, ramos, foto_url')
     .eq('user_id', targetUserId)
     .eq('estado', 'pendente')
     .ilike('nome', nome)
@@ -115,6 +115,7 @@ export async function POST(request: NextRequest) {
         descricao: registo?.descricao ?? null,
         ponto: registo?.ponto ?? null,
         ramos: registo?.ramos ?? [],
+        foto_url: registo?.foto_url ?? null,
       })
       .select('id')
       .single()

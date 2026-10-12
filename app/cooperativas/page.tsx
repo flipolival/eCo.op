@@ -236,7 +236,21 @@ export default function DiretorioCooperativasPage() {
                     style={{ width: 48, height: 48, flexShrink: 0, objectFit: 'contain', background: '#fff', borderRadius: 8 }}
                   />
                 ) : (
-                  <span aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0 }} />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: '50%',
+                      background: 'var(--creme-escuro)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {c.nome ? c.nome[0].toUpperCase() : '?'}
+                  </span>
                 )}
                 <span style={{ minWidth: 0 }}>
                   <strong>{c.nome}</strong>

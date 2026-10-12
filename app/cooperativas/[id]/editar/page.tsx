@@ -13,6 +13,8 @@ export default function EditarCooperativaPage() {
   const router = useRouter()
 
   const [podeEditar, setPodeEditar] = useState<boolean | null>(null)
+  const [ehAdminEcoop, setEhAdminEcoop] = useState(false)
+  const [ramos, setRamos] = useState<string[]>([])
   const [nome, setNome] = useState('')
   const [descricao, setDescricao] = useState('')
   const [localidade, setLocalidade] = useState('')
@@ -37,16 +39,24 @@ export default function EditarCooperativaPage() {
         return
       }
 
-      setPodeEditar(await ehMembroConfirmado(supabase, userData.user.id, params.id))
+      const membro = await ehMembroConfirmado(supabase, userData.user.id, params.id)
+      // O administrador da eCo.op também pode editar, mesmo sem ser membro.
+      const admin = await fetch('/api/admin/sou-admin')
+        .then((r) => r.json())
+        .then((d) => d.admin === true)
+        .catch(() => false)
+      setEhAdminEcoop(admin)
+      setPodeEditar(membro || admin)
 
       const { data: cooperativa } = await supabase
         .from('cooperativas')
-        .select('nome, descricao, localidade, email_publico, site, telefone, foto_url')
+        .select('nome, descricao, localidade, email_publico, site, telefone, foto_url, ramos')
         .eq('id', params.id)
         .maybeSingle()
 
       if (cooperativa) {
         setNome(cooperativa.nome)
+        setRamos(Array.isArray(cooperativa.ramos) ? cooperativa.ramos : [])
         setDescricao(cooperativa.descricao || '')
         setLocalidade(cooperativa.localidade || '')
         setEmailPublico(cooperativa.email_publico || '')
@@ -93,18 +103,45 @@ export default function EditarCooperativaPage() {
       novoFotoUrl = urlPublica.publicUrl
     }
 
-    const { error } = await supabase.rpc('atualizar_perfil_cooperativa', {
-      p_cooperativa_id: params.id,
-      p_descricao: descricao,
-      p_localidade: localidade,
-      p_email_publico: emailPublico,
-      p_site: site,
-      p_telefone: telefone,
-      p_foto_url: novoFotoUrl,
-    })
+    let mensagemErro = ''
+    if (ehAdminEcoop) {
+      // Administrador da eCo.op: grava com permissões de serviço (mantém o nome e os ramos).
+      try {
+        const resposta = await fetch('/api/admin/editar-cooperativa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: params.id,
+            nome,
+            descricao,
+            localidade,
+            email_publico: emailPublico,
+            site,
+            telefone,
+            ramos,
+            foto_url: novoFotoUrl,
+          }),
+        })
+        const dados = await resposta.json()
+        if (!resposta.ok) mensagemErro = dados.error || 'Erro.'
+      } catch (e: any) {
+        mensagemErro = e?.message || 'Erro.'
+      }
+    } else {
+      const { error } = await supabase.rpc('atualizar_perfil_cooperativa', {
+        p_cooperativa_id: params.id,
+        p_descricao: descricao,
+        p_localidade: localidade,
+        p_email_publico: emailPublico,
+        p_site: site,
+        p_telefone: telefone,
+        p_foto_url: novoFotoUrl,
+      })
+      if (error) mensagemErro = error.message
+    }
 
-    if (error) {
-      setErro(error.message)
+    if (mensagemErro) {
+      setErro(mensagemErro)
     } else {
       setFotoUrl(novoFotoUrl)
       setNovaFoto(null)

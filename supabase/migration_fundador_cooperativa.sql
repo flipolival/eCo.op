@@ -8,8 +8,24 @@
 
 alter table cooperativas add column if not exists criado_por uuid references auth.users(id) on delete set null;
 
--- Cooperativas que já existiam: o fundador é o administrador mais antigo
--- (o que a migração anterior designou).
+-- 1) Fundador = quem registou a cooperativa (pedido de registo confirmado), se se souber.
+update cooperativas c
+set criado_por = x.user_id
+from (
+  select distinct on (public.normalizar_nome_cooperativa(nome)) public.normalizar_nome_cooperativa(nome) as chave, user_id
+  from cooperativa_registos
+  where estado = 'confirmado'
+  order by public.normalizar_nome_cooperativa(nome), criado_em
+) x
+where public.normalizar_nome_cooperativa(c.nome) = x.chave;
+
+-- O fundador é sempre administrador (se for membro).
+update cooperativa_membros m
+set e_admin = true
+from cooperativas c
+where c.id = m.cooperativa_id and c.criado_por = m.user_id and m.e_admin = false;
+
+-- 2) As restantes: o administrador mais antigo (o que a migração anterior designou).
 update cooperativas c
 set criado_por = x.user_id
 from (

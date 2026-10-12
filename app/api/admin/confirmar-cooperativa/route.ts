@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
+import { listarAdministradores } from '@/lib/pedidosCooperativa'
 
 function obterClienteAdmin() {
   return createClient(
@@ -30,8 +31,9 @@ async function notificar(baseUrl: string, userId: string, tipo: string, titulo: 
 
 /**
  * Confirma ou rejeita o registo de uma cooperativa nova (quem a registou fica
- * como primeiro administrador). Os pedidos de entrada em cooperativas que já
- * têm administradores são geridos por eles, não por esta rota.
+ * como fundador e primeiro administrador) ou um pedido de entrada numa
+ * cooperativa que ainda não tem administradores. Os pedidos de entrada em
+ * cooperativas que já têm administradores são geridos por eles, não por esta rota.
  * Confirma ou rejeita um pedido de cooperativa de alguém (cooperativaNome
  * identifica qual, já que uma pessoa pode ter vários pedidos; se faltar,
  * usa o pedido guardado no perfil). Só pode ser usada por uma conta marcada
@@ -66,11 +68,11 @@ export async function POST(request: NextRequest) {
   const agora = new Date().toISOString()
   const existente = await encontrarCooperativaPorNome(supabase, nome)
 
-  // Esta rota só trata do registo de cooperativas novas: se a cooperativa já existe,
-  // os pedidos de entrada são confirmados pelos administradores dessa cooperativa.
-  if (existente) {
+  // Cooperativa que já existe e tem administradores: são eles que confirmam a pertença.
+  // A administração geral só confirma a pertença quando a cooperativa ainda não tem administradores.
+  if (existente && (await listarAdministradores(supabase, existente.id)).length > 0) {
     return NextResponse.json(
-      { error: 'Esta cooperativa já existe: os pedidos de entrada são confirmados pelos administradores da própria cooperativa.' },
+      { error: 'Esta cooperativa já tem administradores: os pedidos de entrada são confirmados por eles.' },
       { status: 403 }
     )
   }

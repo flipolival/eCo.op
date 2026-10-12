@@ -3,6 +3,7 @@ import { createClient as createClientServer } from '@/lib/supabase-server'
 import T from '@/components/T'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
 import BotaoAdminMembro from '@/components/BotaoAdminMembro'
+import MembrosRecolhiveis from '@/components/MembrosRecolhiveis'
 import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
 import { obterEconomiaCooperativa } from '@/lib/economiaComunitaria'
 
@@ -226,9 +227,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
       {podeEditar && (
         <>
-          <h2 style={{ marginTop: '2rem' }}>
-            <T k="coop.membrosTitulo" /> ({membros.length})
-          </h2>
+          <MembrosRecolhiveis titulo={<><T k="coop.membrosTitulo" /> ({membros.length})</>}>
           {membros.length === 0 ? (
             <p className="empty-state"><T k="coop.semMembros" /></p>
           ) : (
@@ -266,6 +265,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
               ))}
             </ul>
           )}
+          </MembrosRecolhiveis>
         </>
       )}
 

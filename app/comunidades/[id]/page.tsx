@@ -16,6 +16,7 @@ import {
 } from '@/lib/comunidades'
 import { obterEconomiaComunitaria, type EconomiaPorRamo } from '@/lib/economiaComunitaria'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
+import MembrosRecolhiveis from '@/components/MembrosRecolhiveis'
 
 export default function PerfilComunidadePage() {
   const { t } = useLocale()
@@ -185,7 +186,7 @@ export default function PerfilComunidadePage() {
       )}
       {erroAcao && <p className="form-mensagem form-mensagem--erro">{erroAcao}</p>}
 
-      <h2 style={{ marginTop: '2rem' }}>{t('comu.membrosTitulo')}</h2>
+      <MembrosRecolhiveis titulo={t('comu.membrosTitulo')}>
       {membros.length === 0 ? (
         <p className="empty-state">{t('comu.semMembros')}</p>
       ) : (
@@ -241,6 +242,7 @@ export default function PerfilComunidadePage() {
           ))}
         </ul>
       )}
+      </MembrosRecolhiveis>
 
       <h2 style={{ marginTop: '2rem' }}>{t('econ.titulo')}</h2>
       <p style={{ color: 'var(--texto-suave)' }}>{t('econ.subtitulo')}</p>

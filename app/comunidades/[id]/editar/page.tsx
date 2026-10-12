@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import RecortarFoto from '@/components/RecortarFoto'
-import { apagarComunidade, atualizarComunidade, obterComunidade } from '@/lib/comunidades'
+import { apagarComunidade, atualizarComunidade, obterComunidade, souAdminDaComunidade } from '@/lib/comunidades'
 
 export default function EditarComunidadePage() {
   const { t } = useLocale()
@@ -37,7 +37,7 @@ export default function EditarComunidadePage() {
 
       const comunidade = await obterComunidade(supabase, params.id)
       if (comunidade) {
-        setPodeEditar(comunidade.criado_por === userData.user.id)
+        setPodeEditar(await souAdminDaComunidade(supabase, comunidade.id, userData.user.id))
         setNome(comunidade.nome)
         setDescricao(comunidade.descricao || '')
         setFotoUrl(comunidade.foto_url || null)

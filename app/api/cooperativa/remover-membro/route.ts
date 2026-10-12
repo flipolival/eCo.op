@@ -3,10 +3,9 @@ import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 
 /**
- * Remove um membro da cooperativa, como nas comunidades: o fundador (quem
- * registou a cooperativa) e os administradores da eCo.op removem qualquer
- * membro; os administradores da cooperativa removem membros que não sejam
- * administradores. A pessoa vem da sessão.
+ * Remove um membro da cooperativa, como nas comunidades: os administradores
+ * da eCo.op removem qualquer membro; os administradores da cooperativa removem
+ * membros que não sejam administradores. A pessoa vem da sessão.
  */
 export async function POST(request: NextRequest) {
   const { cooperativaId, userId } = await request.json()
@@ -24,14 +23,11 @@ export async function POST(request: NextRequest) {
 
   const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
-  const { data: cooperativa } = await supabase.from('cooperativas').select('criado_por').eq('id', cooperativaId).maybeSingle()
+  const { data: cooperativa } = await supabase.from('cooperativas').select('id').eq('id', cooperativaId).maybeSingle()
   if (!cooperativa) return NextResponse.json({ error: 'Cooperativa não encontrada.' }, { status: 404 })
-  if (userId === cooperativa.criado_por) {
-    return NextResponse.json({ error: 'Quem registou a cooperativa não pode ser removido.' }, { status: 400 })
-  }
 
   const { data: perfilAdmin } = await supabase.from('perfis').select('eh_admin').eq('user_id', user.id).maybeSingle()
-  const ehFundador = cooperativa.criado_por === user.id || !!perfilAdmin?.eh_admin
+  const ehAdminEcoop = !!perfilAdmin?.eh_admin
 
   const { data: eu } = await supabase
     .from('cooperativa_membros')
@@ -39,7 +35,7 @@ export async function POST(request: NextRequest) {
     .eq('cooperativa_id', cooperativaId)
     .eq('user_id', user.id)
     .maybeSingle()
-  if (!ehFundador && !eu?.e_admin) {
+  if (!ehAdminEcoop && !eu?.e_admin) {
     return NextResponse.json({ error: 'Só administradores podem remover membros.' }, { status: 403 })
   }
 
@@ -50,8 +46,8 @@ export async function POST(request: NextRequest) {
     .eq('user_id', userId)
     .maybeSingle()
   if (!alvo) return NextResponse.json({ error: 'Esta pessoa não é membro da cooperativa.' }, { status: 400 })
-  if (alvo.e_admin && !ehFundador) {
-    return NextResponse.json({ error: 'Só quem registou a cooperativa pode remover administradores.' }, { status: 403 })
+  if (alvo.e_admin && !ehAdminEcoop) {
+    return NextResponse.json({ error: 'Só o administrador geral pode remover administradores.' }, { status: 403 })
   }
 
   const { error } = await supabase

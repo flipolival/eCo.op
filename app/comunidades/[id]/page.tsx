@@ -68,10 +68,9 @@ export default function PerfilComunidadePage() {
     if (!resultado.erro) window.location.href = '/comunidades'
   }
 
-  const souFundador = !!comunidade && comunidade.criado_por === userId
-  const souAdmin = souFundador || membros.some((m) => m.user_id === userId && m.e_admin)
+  const souAdmin = membros.some((m) => m.user_id === userId && m.e_admin)
 
-  // Nomear: o fundador. Destituir: só o administrador geral (rota com permissões de serviço).
+  // Nomear: qualquer administrador da comunidade. Destituir: só o administrador geral (rota com permissões de serviço).
   async function nomearAdmin(m: MembroComunidade) {
     if (!comunidade) return
     setErroAcao('')
@@ -192,7 +191,7 @@ export default function PerfilComunidadePage() {
         <a href={`/ajudadas?comunidade=${comunidade.id}`} className="btn btn-secondary">
           {t('jeira.titulo')}
         </a>
-        {comunidade.criado_por === userId && (
+        {souAdmin && (
           <a href={`/comunidades/${comunidade.id}/editar`} className="btn btn-secondary">
             {t('editcomu.editar')}
           </a>
@@ -254,15 +253,13 @@ export default function PerfilComunidadePage() {
               )}
               <span style={{ flex: 1 }}>
                 <a href={`/utilizadores/${m.user_id}`}>{m.nome_exibicao}</a>
-                {m.user_id === comunidade.criado_por ? (
-                  <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: 'var(--texto-suave)' }}>{t('comuadm.fundador')}</span>
-                ) : m.e_admin ? (
+                {m.e_admin && (
                   <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: 'var(--texto-suave)' }}>{t('comuadm.administrador')}</span>
-                ) : null}
+                )}
               </span>
-              {m.user_id !== comunidade.criado_por && m.user_id !== userId && (
+              {m.user_id !== userId && (
                 <span className="membro-acoes">
-                  {!m.e_admin && souFundador && (
+                  {!m.e_admin && souAdmin && (
                     <button type="button" className="btn btn-secondary btn-mini" onClick={() => nomearAdmin(m)}>
                       {t('comuadm.nomearAdmin')}
                     </button>
@@ -272,7 +269,7 @@ export default function PerfilComunidadePage() {
                       {t('comuadm.retirarAdmin')}
                     </button>
                   )}
-                  {(souFundador || ehAdminGeral || (souAdmin && !m.e_admin)) && (
+                  {(ehAdminGeral || (souAdmin && !m.e_admin)) && (
                     <button
                       type="button"
                       className="btn btn-secondary btn-mini"

@@ -5,18 +5,18 @@ import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
-import { obterComunidade, regenerarCodigoConvite } from '@/lib/comunidades'
+import { obterComunidade, regenerarCodigoConvite, souAdminDaComunidade } from '@/lib/comunidades'
 import { loginComRetorno } from '@/lib/proximo'
 import BotaoConvite from '@/components/BotaoConvite'
 
 export default function ConvidarParaComunidadePage() {
   const { t } = useLocale()
   const params = useParams<{ id: string }>()
-  const [userId, setUserId] = useState<string | null>(null)
   const [comunidade, setComunidade] = useState<Comunidade | null>(null)
   const [loading, setLoading] = useState(true)
   const [codigoCopiado, setCodigoCopiado] = useState(false)
   const [erro, setErro] = useState('')
+  const [souAdmin, setSouAdmin] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -26,8 +26,8 @@ export default function ConvidarParaComunidadePage() {
         window.location.href = loginComRetorno()
         return
       }
-      setUserId(userData.user.id)
       setComunidade(await obterComunidade(supabase, params.id))
+      setSouAdmin(await souAdminDaComunidade(supabase, params.id, userData.user.id))
       setLoading(false)
     }
     carregar()
@@ -75,7 +75,7 @@ export default function ConvidarParaComunidadePage() {
           textoChave="convite.textoComunidade"
           mostrarCopiar={false}
         />
-        {comunidade.criado_por === userId && (
+        {souAdmin && (
           <button type="button" className="btn btn-secondary" onClick={gerarNovoCodigo}>
             {t('comu.novoCodigo')}
           </button>

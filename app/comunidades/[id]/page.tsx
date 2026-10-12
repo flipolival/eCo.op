@@ -28,6 +28,7 @@ export default function PerfilComunidadePage() {
   const [erroEconomia, setErroEconomia] = useState('')
   const [loading, setLoading] = useState(true)
   const [erroAcao, setErroAcao] = useState('')
+  const [ehAdminGeral, setEhAdminGeral] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -53,6 +54,10 @@ export default function PerfilComunidadePage() {
       setLoading(false)
     }
     carregar()
+    fetch('/api/admin/sou-admin')
+      .then((r) => r.json())
+      .then((d) => setEhAdminGeral(d.admin === true))
+      .catch(() => setEhAdminGeral(false))
   }, [params.id])
 
   async function sair() {
@@ -66,16 +71,37 @@ export default function PerfilComunidadePage() {
   const souFundador = !!comunidade && comunidade.criado_por === userId
   const souAdmin = souFundador || membros.some((m) => m.user_id === userId && m.e_admin)
 
-  async function alternarAdmin(m: MembroComunidade) {
+  // Nomear: o fundador. Destituir: só o administrador geral (rota com permissões de serviço).
+  async function nomearAdmin(m: MembroComunidade) {
     if (!comunidade) return
     setErroAcao('')
     const supabase = createClient()
-    const resultado = await definirAdministradorComunidade(supabase, comunidade.id, m.user_id, !m.e_admin)
+    const resultado = await definirAdministradorComunidade(supabase, comunidade.id, m.user_id, true)
     if (resultado.erro) {
       setErroAcao(resultado.erro)
       return
     }
-    setMembros((atuais) => atuais.map((x) => (x.user_id === m.user_id ? { ...x, e_admin: !m.e_admin } : x)))
+    setMembros((atuais) => atuais.map((x) => (x.user_id === m.user_id ? { ...x, e_admin: true } : x)))
+  }
+
+  async function destituirAdmin(m: MembroComunidade) {
+    if (!comunidade) return
+    setErroAcao('')
+    try {
+      const r = await fetch('/api/comunidade/destituir-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ comunidadeId: comunidade.id, userId: m.user_id }),
+      })
+      const dados = await r.json()
+      if (!r.ok) {
+        setErroAcao(dados.error || 'Erro.')
+        return
+      }
+      setMembros((atuais) => atuais.map((x) => (x.user_id === m.user_id ? { ...x, e_admin: false } : x)))
+    } catch (e: any) {
+      setErroAcao(e?.message || 'Erro.')
+    }
   }
 
   async function removerMembro(m: MembroComunidade) {
@@ -221,9 +247,14 @@ export default function PerfilComunidadePage() {
               </span>
               {m.user_id !== comunidade.criado_por && m.user_id !== userId && (
                 <span className="membro-acoes">
-                  {souFundador && (
-                    <button type="button" className="btn btn-secondary btn-mini" onClick={() => alternarAdmin(m)}>
-                      {m.e_admin ? t('comuadm.retirarAdmin') : t('comuadm.nomearAdmin')}
+                  {!m.e_admin && souFundador && (
+                    <button type="button" className="btn btn-secondary btn-mini" onClick={() => nomearAdmin(m)}>
+                      {t('comuadm.nomearAdmin')}
+                    </button>
+                  )}
+                  {m.e_admin && ehAdminGeral && (
+                    <button type="button" className="btn btn-secondary btn-mini" onClick={() => destituirAdmin(m)}>
+                      {t('comuadm.retirarAdmin')}
                     </button>
                   )}
                   {(souFundador || (souAdmin && !m.e_admin)) && (

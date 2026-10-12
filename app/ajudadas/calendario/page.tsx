@@ -105,12 +105,25 @@ export default function CalendarioAjudadasPage() {
           })
 
           return (
-            <div key={dataISO} className={`calendario-dia${foraDoMes ? ' calendario-dia--fora-do-mes' : ''}`}>
-              <span className="calendario-dia-numero" style={dataISO === hojeISO ? { color: 'var(--terra)' } : undefined}>
+            // Carregar no dia (fora dos eventos) abre o formulário de nova ajudada com essa data.
+            <div
+              key={dataISO}
+              className={`calendario-dia${foraDoMes ? ' calendario-dia--fora-do-mes' : ''}`}
+              style={{ cursor: 'pointer' }}
+              title={t('jeira.calendario.criarNesteDia')}
+              onClick={() => { window.location.href = `/ajudadas?novo=1&prazo=${dataISO}` }}
+            >
+              <a
+                href={`/ajudadas?novo=1&prazo=${dataISO}`}
+                className="calendario-dia-numero"
+                aria-label={`${t('jeira.calendario.criarNesteDia')}: ${data.toLocaleDateString(idioma === 'en' ? 'en-US' : 'pt-PT')}`}
+                style={{ textDecoration: 'none', ...(dataISO === hojeISO ? { color: 'var(--terra)' } : {}) }}
+                onClick={(ev) => ev.stopPropagation()}
+              >
                 {data.getDate()}
-              </span>
+              </a>
               {eventosDoDia.map((e) => (
-                <a key={e.id} href={`/ajudadas/${e.id}`} className="calendario-evento" title={e.titulo}>
+                <a key={e.id} href={`/ajudadas/${e.id}`} className="calendario-evento" title={e.titulo} onClick={(ev) => ev.stopPropagation()}>
                   {e.hora_inicio && dataISO === e.prazo ? `${e.hora_inicio.slice(0, 5)} ` : ''}{e.titulo}
                 </a>
               ))}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { escolherCooperativa, listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
 
 type ProdutorMembro = { user_id: string; nome_exibicao: string; cooperativa_coberto: boolean }
 
@@ -26,35 +27,39 @@ export default function ProdutoresCooperativaPage() {
     }
     setUserId(userData.user.id)
 
-    const { data: perfil } = await supabase
-      .from('perfis')
-      .select('cooperativa_id, cooperativa_confirmada, cooperativa_nome')
-      .eq('user_id', userData.user.id)
-      .maybeSingle()
+    // Uma pessoa pode estar em várias cooperativas: ?cooperativa=ID escolhe qual.
+    const minhas = await listarCooperativasDoMembro(supabase, userData.user.id)
+    const escolhida = escolherCooperativa(minhas, new URLSearchParams(window.location.search).get('cooperativa'))
 
-    if (!perfil?.cooperativa_id || !perfil.cooperativa_confirmada) {
+    if (!escolhida) {
       setErro('Só membros confirmados de uma cooperativa têm acesso a esta página.')
       setLoading(false)
       return
     }
 
-    setCooperativaId(perfil.cooperativa_id)
-    setCooperativaNome(perfil.cooperativa_nome)
+    setCooperativaId(escolhida.id)
+    setCooperativaNome(escolhida.nome)
 
     const { data: cooperativa } = await supabase
       .from('cooperativas')
       .select('stripe_subscription_id')
-      .eq('id', perfil.cooperativa_id)
+      .eq('id', escolhida.id)
       .maybeSingle()
     setTemMensalidadeAtiva(!!cooperativa?.stripe_subscription_id)
 
-    const { data: lista } = await supabase
-      .from('perfis')
-      .select('user_id, nome_exibicao, cooperativa_coberto')
-      .eq('cooperativa_id', perfil.cooperativa_id)
-      .eq('cooperativa_confirmada', true)
-      .eq('tipo', 'produtor')
-      .order('nome_exibicao')
+    const { data: linhas } = await supabase
+      .from('cooperativa_membros')
+      .select('user_id, coberto, perfis!inner(nome_exibicao, tipo)')
+      .eq('cooperativa_id', escolhida.id)
+      .eq('perfis.tipo', 'produtor')
+
+    const lista = ((linhas || []) as unknown as { user_id: string; coberto: boolean; perfis: { nome_exibicao: string } | { nome_exibicao: string }[] }[])
+      .map((l) => ({
+        user_id: l.user_id,
+        nome_exibicao: (Array.isArray(l.perfis) ? l.perfis[0]?.nome_exibicao : l.perfis?.nome_exibicao) || '',
+        cooperativa_coberto: !!l.coberto,
+      }))
+      .sort((a, b) => a.nome_exibicao.localeCompare(b.nome_exibicao))
 
     setProdutores((lista as ProdutorMembro[]) || [])
     setLoading(false)

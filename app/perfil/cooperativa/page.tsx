@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
 
 type CooperativaLista = {
   id: string
@@ -10,6 +11,9 @@ type CooperativaLista = {
   descricao: string | null
   foto_url: string | null
 }
+
+// Pedido ainda não confirmado: pela própria cooperativa (por email) ou por um administrador.
+type PedidoPendente = { nome: string; aguarda: 'cooperativa' | 'admin' }
 
 const botaoGrelha: React.CSSProperties = {
   display: 'flex',
@@ -27,10 +31,7 @@ const botaoGrelha: React.CSSProperties = {
 export default function MinhasCooperativasPage() {
   const { t } = useLocale()
   const [cooperativas, setCooperativas] = useState<CooperativaLista[]>([])
-  // Pedido de cooperativa ainda não confirmado por um administrador
-  const [pendenteNome, setPendenteNome] = useState<string | null>(null)
-  // O pedido pendente aguarda a própria cooperativa (via email) e não um administrador?
-  const [aguardaCooperativa, setAguardaCooperativa] = useState(false)
+  const [pendentes, setPendentes] = useState<PedidoPendente[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -41,43 +42,51 @@ export default function MinhasCooperativasPage() {
         window.location.href = '/login'
         return
       }
+      const userId = userData.user.id
 
-      const { data: perfil } = await supabase
-        .from('perfis')
-        .select('cooperativa_nome, cooperativa_confirmada, cooperativa_id')
-        .eq('user_id', userData.user.id)
-        .maybeSingle()
+      // Todas as cooperativas de que sou membro confirmado.
+      const minhas = await listarCooperativasDoMembro(supabase, userId)
+      setCooperativas(minhas)
 
-      if (perfil?.cooperativa_confirmada && perfil.cooperativa_id) {
-        const { data: coop } = await supabase
-          .from('cooperativas')
-          .select('id, nome, descricao, foto_url')
-          .eq('id', perfil.cooperativa_id)
-          .maybeSingle()
-
-        setCooperativas([
-          (coop as CooperativaLista | null) || {
-            id: perfil.cooperativa_id,
-            nome: perfil.cooperativa_nome || t('coop.rotulo'),
-            descricao: null,
-            foto_url: null,
-          },
-        ])
-      } else if (perfil?.cooperativa_nome) {
-        setPendenteNome(perfil.cooperativa_nome)
-        const { data: pedido } = await supabase
-          .from('cooperativa_pedidos')
-          .select('id')
-          .eq('user_id', userData.user.id)
-          .eq('estado', 'pendente')
-          .maybeSingle()
-        setAguardaCooperativa(!!pedido)
+      // Pedidos por confirmar (cada pessoa pode ter vários ao mesmo tempo).
+      const lista: PedidoPendente[] = []
+      const jaListados = new Set<string>()
+      const juntar = (nome: string, aguarda: 'cooperativa' | 'admin') => {
+        const chave = nome.toLowerCase()
+        if (jaListados.has(chave) || minhas.some((c) => c.nome.toLowerCase() === chave)) return
+        jaListados.add(chave)
+        lista.push({ nome, aguarda })
       }
 
+      const { data: pedidos } = await supabase
+        .from('cooperativa_pedidos')
+        .select('cooperativas(nome)')
+        .eq('user_id', userId)
+        .eq('estado', 'pendente')
+      for (const p of (pedidos || []) as unknown as { cooperativas: { nome: string } | { nome: string }[] | null }[]) {
+        const c = Array.isArray(p.cooperativas) ? p.cooperativas[0] : p.cooperativas
+        if (c) juntar(c.nome, 'cooperativa')
+      }
+
+      const { data: registos } = await supabase
+        .from('cooperativa_registos')
+        .select('nome')
+        .eq('user_id', userId)
+        .eq('estado', 'pendente')
+      for (const r of (registos || []) as { nome: string }[]) juntar(r.nome, 'admin')
+
+      // Pedido feito ao criar a conta ou no perfil (ainda sem cooperativa confirmada).
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('cooperativa_nome, cooperativa_confirmada')
+        .eq('user_id', userId)
+        .maybeSingle()
+      if (perfil?.cooperativa_nome && !perfil.cooperativa_confirmada) juntar(perfil.cooperativa_nome, 'admin')
+
+      setPendentes(lista)
       setLoading(false)
     }
     carregar()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (loading) return <p>{t('coop.aCarregar')}</p>
@@ -86,21 +95,21 @@ export default function MinhasCooperativasPage() {
     <section className="form-page">
       <h1>{t('coop.tituloLista')}</h1>
 
-      {cooperativas.length === 0 && !pendenteNome && (
+      {cooperativas.length === 0 && pendentes.length === 0 && (
         <>
           <p>{t('coop.naoIndicaste')}</p>
           <a href="/perfil/editar" className="btn btn-primary">{t('coop.editarPerfil')}</a>
         </>
       )}
 
-      {pendenteNome && (
-        <div className="produtor-box">
+      {pendentes.map((p) => (
+        <div key={p.nome} className="produtor-box">
           <p style={{ margin: 0 }}>
-            {t('coop.membroDe')} <strong>{pendenteNome}</strong>
+            {t('coop.membroDe')} <strong>{p.nome}</strong>
           </p>
-          <p className="form-mensagem">{aguardaCooperativa ? t('mcoop.aguardaCooperativa') : t('coop.aguardaAdmin')}</p>
+          <p className="form-mensagem">{p.aguarda === 'cooperativa' ? t('mcoop.aguardaCooperativa') : t('coop.aguardaAdmin')}</p>
         </div>
-      )}
+      ))}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', margin: '1rem 0' }}>
         {cooperativas.map((c) => (

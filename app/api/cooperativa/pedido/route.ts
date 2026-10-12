@@ -65,37 +65,32 @@ export async function POST(request: NextRequest) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
   const agora = new Date().toISOString()
 
-  // Se entretanto o perfil mudou de cooperativa ou já foi confirmado (por exemplo por um administrador), o pedido já não vale.
-  const aindaPendente =
-    perfil && !perfil.cooperativa_confirmada && perfil.cooperativa_nome?.toLowerCase() === cooperativa.nome.toLowerCase()
+  // Pedido pendente guardado no perfil só para quem ainda não tem nenhuma cooperativa.
+  const pendenteNoPerfil =
+    !!perfil && !perfil.cooperativa_confirmada && perfil.cooperativa_nome?.toLowerCase() === cooperativa.nome.toLowerCase()
 
   if (acao === 'rejeitar') {
     await supabase.from('cooperativa_pedidos').update({ estado: 'rejeitado', respondido_em: agora }).eq('id', pedido.id)
-    if (aindaPendente) {
+    if (pendenteNoPerfil) {
       await supabase
         .from('perfis')
         .update({ cooperativa_nome: null, cooperativa_confirmada: false, cooperativa_id: null, cooperativa_coberto: false })
         .eq('user_id', pedido.user_id)
-      await notificar(
-        baseUrl,
-        pedido.user_id,
-        'cooperativa_rejeitada',
-        'O teu pedido de entrada na cooperativa não foi confirmado',
-        `A cooperativa "${cooperativa.nome}" não confirmou o teu pedido. Se achas que é um engano, contacta diretamente a cooperativa.`
-      )
     }
+    await notificar(
+      baseUrl,
+      pedido.user_id,
+      'cooperativa_rejeitada',
+      'O teu pedido de entrada na cooperativa não foi confirmado',
+      `A cooperativa "${cooperativa.nome}" não confirmou o teu pedido. Se achas que é um engano, contacta diretamente a cooperativa.`
+    )
     return NextResponse.json({ ok: true })
   }
 
-  if (!aindaPendente) {
-    await supabase.from('cooperativa_pedidos').update({ estado: 'rejeitado', respondido_em: agora }).eq('id', pedido.id)
-    return NextResponse.json({ error: 'Este pedido já não está ativo.' }, { status: 400 })
-  }
-
+  // Passa a membro (um trigger atualiza a cooperativa principal do perfil).
   const { error } = await supabase
-    .from('perfis')
-    .update({ cooperativa_confirmada: true, cooperativa_id: cooperativa.id })
-    .eq('user_id', pedido.user_id)
+    .from('cooperativa_membros')
+    .upsert({ user_id: pedido.user_id, cooperativa_id: cooperativa.id }, { onConflict: 'user_id,cooperativa_id', ignoreDuplicates: true })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   await supabase.from('cooperativa_pedidos').update({ estado: 'confirmado', respondido_em: agora }).eq('id', pedido.id)

@@ -69,15 +69,15 @@ export default function AdminCooperativasPage() {
      
   }, [])
 
-  async function processar(targetUserId: string, acao: 'confirmar' | 'rejeitar') {
+  async function processar(targetUserId: string, acao: 'confirmar' | 'rejeitar', cooperativaNome: string) {
     if (!adminUserId) return
-    setAProcessar(targetUserId)
+    setAProcessar(`${targetUserId}|${cooperativaNome}`)
     setErro('')
     try {
       const resposta = await fetch('/api/admin/confirmar-cooperativa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adminUserId, targetUserId, acao }),
+        body: JSON.stringify({ adminUserId, targetUserId, acao, cooperativaNome }),
       })
       const dados = await resposta.json()
       if (!resposta.ok) {
@@ -209,7 +209,7 @@ export default function AdminCooperativasPage() {
 
       <ul className="forum-lista-respostas">
         {pendentes.map((p) => (
-          <li key={p.user_id} className="forum-resposta">
+          <li key={`${p.user_id}|${p.cooperativa_nome}`} className="forum-resposta">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div>
                 <strong>{p.nome_exibicao}</strong> ({nomeTipo(p.tipo)})
@@ -221,17 +221,17 @@ export default function AdminCooperativasPage() {
                 <button
                   type="button"
                   className="btn btn-primary"
-                  onClick={() => processar(p.user_id, 'confirmar')}
-                  disabled={aProcessar === p.user_id}
+                  onClick={() => processar(p.user_id, 'confirmar', p.cooperativa_nome)}
+                  disabled={aProcessar === `${p.user_id}|${p.cooperativa_nome}`}
                 >
-                  {aProcessar === p.user_id ? t('admincoop.aProcessar') : t('admincoop.confirmar')}
+                  {aProcessar === `${p.user_id}|${p.cooperativa_nome}` ? t('admincoop.aProcessar') : t('admincoop.confirmar')}
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary"
                   style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
-                  onClick={() => processar(p.user_id, 'rejeitar')}
-                  disabled={aProcessar === p.user_id}
+                  onClick={() => processar(p.user_id, 'rejeitar', p.cooperativa_nome)}
+                  disabled={aProcessar === `${p.user_id}|${p.cooperativa_nome}`}
                 >
                   {t('admincoop.rejeitar')}
                 </button>

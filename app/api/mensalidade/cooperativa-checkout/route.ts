@@ -49,22 +49,20 @@ async function processar(adminUserId: string, cooperativaId: string, emailFatura
   // exceções (produtores que ficam de fora e passam a pagar a
   // mensalidade individual) é feita depois em /perfil/cooperativa/produtores.
   const { data: produtoresConfirmados } = await admin
-    .from('perfis')
-    .select('user_id')
+    .from('cooperativa_membros')
+    .select('user_id, perfis!inner(tipo)')
     .eq('cooperativa_id', cooperativaId)
-    .eq('cooperativa_confirmada', true)
-    .eq('tipo', 'produtor')
+    .eq('perfis.tipo', 'produtor')
 
   const numProdutores = produtoresConfirmados?.length || 0
   const blocos = Math.max(1, blocosDeProdutores(numProdutores))
 
   if (numProdutores > 0) {
     await admin
-      .from('perfis')
-      .update({ cooperativa_coberto: true })
+      .from('cooperativa_membros')
+      .update({ coberto: true })
       .eq('cooperativa_id', cooperativaId)
-      .eq('cooperativa_confirmada', true)
-      .eq('tipo', 'produtor')
+      .in('user_id', (produtoresConfirmados || []).map((p) => p.user_id))
   }
 
   let stripeCustomerId = cooperativa.stripe_customer_id

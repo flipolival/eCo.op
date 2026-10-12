@@ -28,12 +28,13 @@ async function notificar(baseUrl: string, userId: string, tipo: string, titulo: 
 }
 
 /**
- * Confirma ou rejeita (remove) o pedido de cooperativa de alguém.
- * Só pode ser usada por uma conta marcada como administradora
- * (perfis.eh_admin = true).
+ * Confirma ou rejeita um pedido de cooperativa de alguém (cooperativaNome
+ * identifica qual, já que uma pessoa pode ter vários pedidos; se faltar,
+ * usa o pedido guardado no perfil). Só pode ser usada por uma conta marcada
+ * como administradora (perfis.eh_admin = true).
  */
 export async function POST(request: NextRequest) {
-  const { adminUserId, targetUserId, acao } = await request.json()
+  const { adminUserId, targetUserId, acao, cooperativaNome } = await request.json()
 
   if (!adminUserId || !targetUserId || !['confirmar', 'rejeitar'].includes(acao)) {
     return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
@@ -49,68 +50,69 @@ export async function POST(request: NextRequest) {
 
   const { data: perfilAlvo } = await supabase
     .from('perfis')
-    .select('cooperativa_nome, cooperativa_id')
+    .select('cooperativa_nome, cooperativa_confirmada')
     .eq('user_id', targetUserId)
     .maybeSingle()
 
+  const nome: string | null = (typeof cooperativaNome === 'string' && cooperativaNome.trim()) || perfilAlvo?.cooperativa_nome || null
+  if (!nome) {
+    return NextResponse.json({ error: 'Este pedido não tem nome de cooperativa.' }, { status: 400 })
+  }
+
+  const agora = new Date().toISOString()
+  const { data: existente } = await supabase.from('cooperativas').select('id').ilike('nome', nome).maybeSingle()
+
+  // O pedido guardado no perfil só conta se for desta cooperativa e ainda não confirmado.
+  const pendenteNoPerfil =
+    !!perfilAlvo && !perfilAlvo.cooperativa_confirmada && perfilAlvo.cooperativa_nome?.toLowerCase() === nome.toLowerCase()
+
   if (acao === 'rejeitar') {
-    const nomeCooperativa = perfilAlvo?.cooperativa_nome
-
-    const { error } = await supabase
-      .from('perfis')
-      .update({ cooperativa_nome: null, cooperativa_confirmada: false, cooperativa_id: null, cooperativa_coberto: false })
-      .eq('user_id', targetUserId)
-
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-
-    await supabase.from('cooperativa_registos').update({ estado: 'rejeitado' }).eq('user_id', targetUserId).eq('estado', 'pendente')
-    await supabase.from('cooperativa_pedidos').update({ estado: 'rejeitado', respondido_em: new Date().toISOString() }).eq('user_id', targetUserId).eq('estado', 'pendente')
-
-    if (perfilAlvo?.cooperativa_id) await recalcularSubscricaoCooperativa(perfilAlvo.cooperativa_id)
+    await supabase.from('cooperativa_registos').update({ estado: 'rejeitado' }).eq('user_id', targetUserId).eq('estado', 'pendente').ilike('nome', nome)
+    if (existente) {
+      await supabase
+        .from('cooperativa_pedidos')
+        .update({ estado: 'rejeitado', respondido_em: agora })
+        .eq('user_id', targetUserId)
+        .eq('estado', 'pendente')
+        .eq('cooperativa_id', existente.id)
+    }
+    if (pendenteNoPerfil) {
+      await supabase
+        .from('perfis')
+        .update({ cooperativa_nome: null, cooperativa_confirmada: false, cooperativa_id: null, cooperativa_coberto: false })
+        .eq('user_id', targetUserId)
+    }
 
     await notificar(
       baseUrl,
       targetUserId,
       'cooperativa_rejeitada',
       'O teu pedido de cooperativa não foi confirmado',
-      nomeCooperativa
-        ? `A tua pertença à cooperativa "${nomeCooperativa}" não foi confirmada por um administrador. Se achas que isto é um engano, contacta-nos ou tenta de novo em Perfil.`
-        : 'O teu pedido de cooperativa não foi confirmado por um administrador. Se achas que isto é um engano, contacta-nos ou tenta de novo em Perfil.',
-      '/perfil'
+      `A tua pertença à cooperativa "${nome}" não foi confirmada por um administrador. Se achas que isto é um engano, contacta-nos ou tenta de novo em As minhas cooperativas.`,
+      '/perfil/cooperativa'
     )
-
     return NextResponse.json({ ok: true })
   }
 
-  if (!perfilAlvo?.cooperativa_nome) {
-    return NextResponse.json({ error: 'Este pedido não tem nome de cooperativa.' }, { status: 400 })
-  }
-
-  // Garante que existe uma cooperativa com este nome (case-insensitive).
-  const { data: existente } = await supabase
-    .from('cooperativas')
-    .select('id')
-    .ilike('nome', perfilAlvo.cooperativa_nome)
+  // Se o pedido veio de "Registar cooperativa", usa os dados indicados aí.
+  const { data: registo } = await supabase
+    .from('cooperativa_registos')
+    .select('id, email, localidade, descricao, ponto')
+    .eq('user_id', targetUserId)
+    .eq('estado', 'pendente')
+    .ilike('nome', nome)
     .maybeSingle()
 
   let cooperativaId = existente?.id
   if (!cooperativaId) {
-    // Se o pedido veio de "Registar cooperativa", usa os dados de contacto indicados aí.
-    const { data: registo } = await supabase
-      .from('cooperativa_registos')
-      .select('id, email, localidade, descricao')
-      .eq('user_id', targetUserId)
-      .eq('estado', 'pendente')
-      .ilike('nome', perfilAlvo.cooperativa_nome)
-      .maybeSingle()
-
     const { data: nova, error: erroNova } = await supabase
       .from('cooperativas')
       .insert({
-        nome: perfilAlvo.cooperativa_nome,
+        nome,
         email_publico: registo?.email ?? null,
         localidade: registo?.localidade ?? null,
         descricao: registo?.descricao ?? null,
+        ponto: registo?.ponto ?? null,
       })
       .select('id')
       .single()
@@ -118,15 +120,19 @@ export async function POST(request: NextRequest) {
     cooperativaId = nova.id
   }
 
-  await supabase.from('cooperativa_registos').update({ estado: 'confirmado' }).eq('user_id', targetUserId).eq('estado', 'pendente')
-  await supabase.from('cooperativa_pedidos').update({ estado: 'confirmado', respondido_em: new Date().toISOString() }).eq('user_id', targetUserId).eq('estado', 'pendente')
-
+  // Passa a membro desta cooperativa (um trigger atualiza a cooperativa principal do perfil).
   const { error } = await supabase
-    .from('perfis')
-    .update({ cooperativa_confirmada: true, cooperativa_id: cooperativaId })
-    .eq('user_id', targetUserId)
-
+    .from('cooperativa_membros')
+    .upsert({ user_id: targetUserId, cooperativa_id: cooperativaId }, { onConflict: 'user_id,cooperativa_id', ignoreDuplicates: true })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  await supabase.from('cooperativa_registos').update({ estado: 'confirmado' }).eq('user_id', targetUserId).eq('estado', 'pendente').ilike('nome', nome)
+  await supabase
+    .from('cooperativa_pedidos')
+    .update({ estado: 'confirmado', respondido_em: agora })
+    .eq('user_id', targetUserId)
+    .eq('estado', 'pendente')
+    .eq('cooperativa_id', cooperativaId)
 
   await recalcularSubscricaoCooperativa(cooperativaId)
 
@@ -135,8 +141,8 @@ export async function POST(request: NextRequest) {
     targetUserId,
     'cooperativa_confirmada',
     'A tua pertença à cooperativa foi confirmada!',
-    `Um administrador confirmou a tua pertença à cooperativa "${perfilAlvo.cooperativa_nome}". Já tens acesso às vantagens associadas.`,
-    '/perfil'
+    `Um administrador confirmou a tua pertença à cooperativa "${nome}". Já tens acesso às vantagens associadas.`,
+    '/perfil/cooperativa'
   )
 
   return NextResponse.json({ ok: true })

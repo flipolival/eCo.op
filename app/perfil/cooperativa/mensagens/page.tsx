@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import TextoComLinks from '@/components/TextoComLinks'
 import { useLocale } from '@/lib/i18n'
+import { escolherCooperativa, listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
 import { formatarDataHora } from '@/lib/formatarData'
 
 type MensagemCooperativa = {
@@ -37,26 +38,27 @@ export default function MensagensCooperativaPage() {
       }
       setUserId(userData.user.id)
 
-      const { data: perfil } = await supabase
-        .from('perfis')
-        .select('cooperativa_id, cooperativa_confirmada, cooperativa_nome')
-        .eq('user_id', userData.user.id)
-        .maybeSingle()
+      // Uma pessoa pode estar em várias cooperativas: ?cooperativa=ID escolhe qual.
+      const minhas = await listarCooperativasDoMembro(supabase, userData.user.id)
+      const escolhida = escolherCooperativa(minhas, new URLSearchParams(window.location.search).get('cooperativa'))
 
-      if (!perfil?.cooperativa_id || !perfil.cooperativa_confirmada) {
+      if (!escolhida) {
         setErro('Só membros confirmados de uma cooperativa têm acesso a este chat.')
         setLoading(false)
         return
       }
 
-      setCooperativaId(perfil.cooperativa_id)
-      setCooperativaNome(perfil.cooperativa_nome)
+      setCooperativaId(escolhida.id)
+      setCooperativaNome(escolhida.nome)
 
-      const { data: membros } = await supabase
-        .from('perfis')
-        .select('user_id, nome_exibicao')
-        .eq('cooperativa_id', perfil.cooperativa_id)
-        .eq('cooperativa_confirmada', true)
+      const { data: membrosLinhas } = await supabase
+        .from('cooperativa_membros')
+        .select('user_id, perfis(nome_exibicao)')
+        .eq('cooperativa_id', escolhida.id)
+      const membros = ((membrosLinhas || []) as unknown as { user_id: string; perfis: { nome_exibicao: string } | { nome_exibicao: string }[] | null }[]).map((m) => ({
+        user_id: m.user_id,
+        nome_exibicao: (Array.isArray(m.perfis) ? m.perfis[0]?.nome_exibicao : m.perfis?.nome_exibicao) || '',
+      }))
 
       const nomes: Record<string, string> = {}
       for (const m of membros || []) nomes[m.user_id] = m.nome_exibicao
@@ -65,7 +67,7 @@ export default function MensagensCooperativaPage() {
       const { data: lista } = await supabase
         .from('mensagens_cooperativa')
         .select('*')
-        .eq('cooperativa_id', perfil.cooperativa_id)
+        .eq('cooperativa_id', escolhida.id)
         .order('criado_em', { ascending: true })
 
       setMensagens((lista as MensagemCooperativa[]) || [])

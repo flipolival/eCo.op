@@ -13,10 +13,15 @@ export async function POST(request: NextRequest) {
   const corpo = await request.json()
   const nome = String(corpo.nome || '').trim()
   const email = String(corpo.email || '').trim()
-  const localidade = String(corpo.localidade || '').trim() || null
+  const localidade = String(corpo.localidade || '').trim()
   const descricao = String(corpo.descricao || '').trim() || null
+  const ponto =
+    corpo.ponto && Number.isFinite(corpo.ponto.lat) && Number.isFinite(corpo.ponto.lng)
+      ? { lat: Number(corpo.ponto.lat), lng: Number(corpo.ponto.lng) }
+      : null
 
   if (!nome || !email) return NextResponse.json({ error: 'Indica o nome e o email da cooperativa.' }, { status: 400 })
+  if (!localidade) return NextResponse.json({ error: 'Indica a localidade da cooperativa.' }, { status: 400 })
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: 'O email da cooperativa não parece válido.' }, { status: 400 })
   }
@@ -31,28 +36,34 @@ export async function POST(request: NextRequest) {
 
   const { data: perfil } = await supabase
     .from('perfis')
-    .select('nome_exibicao, cooperativa_confirmada, cooperativa_nome')
+    .select('nome_exibicao')
     .eq('user_id', user.id)
     .maybeSingle()
-  if (perfil?.cooperativa_confirmada) {
-    return NextResponse.json({ error: `Já és membro confirmado de ${perfil.cooperativa_nome}.` }, { status: 400 })
-  }
 
   const { data: existente } = await supabase.from('cooperativas').select('id').ilike('nome', nome).maybeSingle()
   if (existente) {
     return NextResponse.json({ error: 'Já existe uma cooperativa com este nome. Usa "Entrar numa cooperativa".', existe: true }, { status: 409 })
   }
 
-  // Um só registo pendente de cada vez.
-  await supabase.from('cooperativa_registos').delete().eq('user_id', user.id).eq('estado', 'pendente')
-  const { error: erroRegisto } = await supabase.from('cooperativa_registos').insert({ user_id: user.id, nome, email, localidade, descricao })
+  // Só um registo pendente por nome: o novo substitui o anterior.
+  await supabase.from('cooperativa_registos').delete().eq('user_id', user.id).eq('estado', 'pendente').ilike('nome', nome)
+  const { error: erroRegisto } = await supabase
+    .from('cooperativa_registos')
+    .insert({ user_id: user.id, nome, email, localidade, descricao, ponto })
   if (erroRegisto) return NextResponse.json({ error: erroRegisto.message }, { status: 500 })
 
-  const { error: erroPerfil } = await supabase
-    .from('perfis')
-    .update({ cooperativa_nome: nome, cooperativa_confirmada: false, cooperativa_id: null })
+  // Quem ainda não tem nenhuma cooperativa fica também com o pedido pendente no perfil.
+  const { count: pertencas } = await supabase
+    .from('cooperativa_membros')
+    .select('cooperativa_id', { count: 'exact', head: true })
     .eq('user_id', user.id)
-  if (erroPerfil) return NextResponse.json({ error: erroPerfil.message }, { status: 500 })
+  if ((pertencas || 0) === 0) {
+    const { error: erroPerfil } = await supabase
+      .from('perfis')
+      .update({ cooperativa_nome: nome, cooperativa_confirmada: false, cooperativa_id: null })
+      .eq('user_id', user.id)
+    if (erroPerfil) return NextResponse.json({ error: erroPerfil.message }, { status: 500 })
+  }
 
   const enviado = await enviarEmail({
     para: EMAIL_ADMIN,
@@ -60,7 +71,7 @@ export async function POST(request: NextRequest) {
     html: `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
       <h2 style="color: #2b3018;">Novo registo de cooperativa</h2>
       <p><strong>${escaparHtml(perfil?.nome_exibicao || 'Alguém')}</strong> pediu para registar a cooperativa <strong>${escaparHtml(nome)}</strong>.</p>
-      <p>Email da cooperativa: ${escaparHtml(email)}${localidade ? `<br>Localidade: ${escaparHtml(localidade)}` : ''}</p>
+      <p>Email da cooperativa: ${escaparHtml(email)}<br>Localidade: ${escaparHtml(localidade)}${ponto ? ` (${ponto.lat.toFixed(4)}, ${ponto.lng.toFixed(4)})` : ''}</p>
       <p><a href="${siteUrl}/admin/cooperativas" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Rever pedidos</a></p>
     </div>`,
   })

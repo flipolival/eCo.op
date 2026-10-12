@@ -12,11 +12,13 @@ type Props = {
   textoChave: string
   /** Estilo aplicado a ambos os botões (por exemplo, para encaixar numa grelha). */
   style?: React.CSSProperties
+  /** Mostra também o botão "Copiar link do convite" (por omissão, sim). */
+  mostrarCopiar?: boolean
 }
 
 // Dois botões: "Partilhar convite" (folha de partilha nativa, ou copia o link
 // quando não existe) e "Copiar link do convite".
-export default function BotaoConvite({ caminho, nome, textoChave, style }: Props) {
+export default function BotaoConvite({ caminho, nome, textoChave, style, mostrarCopiar = true }: Props) {
   const { t } = useLocale()
   const [copiado, setCopiado] = useState(false)
 
@@ -49,9 +51,11 @@ export default function BotaoConvite({ caminho, nome, textoChave, style }: Props
       <button type="button" className="btn btn-secondary" style={style} onClick={partilhar}>
         🔗 {t('convite.partilhar')}
       </button>
-      <button type="button" className="btn btn-secondary" style={style} onClick={copiar}>
-        {copiado ? t('partilhar.linkCopiado') : `📋 ${t('convite.copiar')}`}
-      </button>
+      {mostrarCopiar && (
+        <button type="button" className="btn btn-secondary" style={style} onClick={copiar}>
+          {copiado ? t('partilhar.linkCopiado') : `📋 ${t('convite.copiar')}`}
+        </button>
+      )}
     </>
   )
 }

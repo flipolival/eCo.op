@@ -24,12 +24,11 @@ export async function recalcularSubscricaoCooperativa(cooperativaId: string) {
   const supabase = obterClienteAdmin()
 
   const { count } = await supabase
-    .from('perfis')
-    .select('user_id', { count: 'exact', head: true })
+    .from('cooperativa_membros')
+    .select('user_id, perfis!inner(tipo)', { count: 'exact', head: true })
     .eq('cooperativa_id', cooperativaId)
-    .eq('cooperativa_confirmada', true)
-    .eq('cooperativa_coberto', true)
-    .eq('tipo', 'produtor')
+    .eq('coberto', true)
+    .eq('perfis.tipo', 'produtor')
 
   const numProdutores = count || 0
   const blocos = blocosDeProdutores(numProdutores)

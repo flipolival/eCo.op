@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { ehMembroConfirmado } from '@/lib/cooperativasMembro'
 import RecortarFoto from '@/components/RecortarFoto'
 
 export default function EditarCooperativaPage() {
@@ -36,14 +37,7 @@ export default function EditarCooperativaPage() {
         return
       }
 
-      const { data: perfil } = await supabase
-        .from('perfis')
-        .select('cooperativa_id, cooperativa_confirmada')
-        .eq('user_id', userData.user.id)
-        .maybeSingle()
-
-      const ehMembro = !!(perfil?.cooperativa_confirmada && perfil.cooperativa_id === params.id)
-      setPodeEditar(ehMembro)
+      setPodeEditar(await ehMembroConfirmado(supabase, userData.user.id, params.id))
 
       const { data: cooperativa } = await supabase
         .from('cooperativas')

@@ -179,3 +179,21 @@ export async function atualizarComunidade(
   if (error) return { erro: error.message }
   return {}
 }
+
+/**
+ * Elimina a comunidade (só o fundador consegue — a política de RLS
+ * "Fundador apaga a comunidade" garante-o). Apaga também os membros e as
+ * mensagens da comunidade (on delete cascade). As publicações partilhadas com
+ * ela deixam apenas de aparecer aos seus membros; continuam a existir.
+ */
+export async function apagarComunidade(
+  supabase: SupabaseClient,
+  comunidadeId: string
+): Promise<{ erro?: string }> {
+  const { data, error } = await supabase.from('comunidades').delete().eq('id', comunidadeId).select('id')
+
+  if (error) return { erro: error.message }
+  // Sem erro mas sem linhas apagadas = sem permissão (RLS) ou já não existe.
+  if (!data || data.length === 0) return { erro: 'Não foi possível eliminar a comunidade.' }
+  return {}
+}

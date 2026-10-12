@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import RecortarFoto from '@/components/RecortarFoto'
-import { atualizarComunidade, obterComunidade } from '@/lib/comunidades'
+import { apagarComunidade, atualizarComunidade, obterComunidade } from '@/lib/comunidades'
 
 export default function EditarComunidadePage() {
   const { t } = useLocale()
@@ -23,6 +23,7 @@ export default function EditarComunidadePage() {
   const [aGuardar, setAGuardar] = useState(false)
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState(false)
+  const [aEliminar, setAEliminar] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -98,6 +99,20 @@ export default function EditarComunidadePage() {
     setAGuardar(false)
   }
 
+  async function eliminar() {
+    if (!window.confirm(t('editcomu.confirmarEliminar', { nome }))) return
+    setAEliminar(true)
+    setErro('')
+    const supabase = createClient()
+    const resultado = await apagarComunidade(supabase, params.id)
+    if (resultado.erro) {
+      setErro(resultado.erro)
+      setAEliminar(false)
+      return
+    }
+    window.location.href = '/comunidades'
+  }
+
   if (loading) return <p>{t('comu.aCarregar')}</p>
   if (!podeEditar) return <p>{t('editcomu.semAcesso')}</p>
 
@@ -146,6 +161,20 @@ export default function EditarComunidadePage() {
       <a href={`/comunidades/${params.id}`} className="btn btn-secondary" style={{ marginTop: '1rem' }}>
         {t('editcomu.verPerfil')}
       </a>
+
+      <div className="produtor-box" style={{ marginTop: '2rem', borderColor: 'var(--cor-logo)' }}>
+        <h2 style={{ marginTop: 0, fontSize: '1.1rem' }}>{t('editcomu.zonaPerigo')}</h2>
+        <p style={{ color: 'var(--texto-suave)' }}>{t('editcomu.eliminarAviso')}</p>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
+          onClick={eliminar}
+          disabled={aEliminar}
+        >
+          {aEliminar ? t('editcomu.aEliminar') : t('editcomu.eliminar')}
+        </button>
+      </div>
     </section>
   )
 }

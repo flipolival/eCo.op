@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { normalizarNomeCooperativa } from '@/lib/nomeCooperativa'
 
 type Pendente = { user_id: string; nome_exibicao: string; tipo: string; cooperativa_nome: string }
 type Interessado = { email: string; criado_em: string }
@@ -68,6 +69,36 @@ export default function AdminCooperativasPage() {
     carregar()
      
   }, [])
+
+  // Grupos de cooperativas com o mesmo nome (sem diferenças de maiúsculas, acentos ou apóstrofos).
+  const gruposDuplicados = (() => {
+    const grupos = new Map<string, Cooperativa[]>()
+    for (const c of cooperativas) {
+      const chave = normalizarNomeCooperativa(c.nome)
+      grupos.set(chave, [...(grupos.get(chave) || []), c])
+    }
+    return [...grupos.values()].filter((g) => g.length > 1)
+  })()
+
+  async function fundir(manter: Cooperativa, remover: Cooperativa) {
+    if (!window.confirm(t('admincoop.confirmarFundir', { remover: remover.nome, manter: manter.nome }))) return
+    setAProcessar(`fundir|${remover.id}`)
+    setErro('')
+    try {
+      const resposta = await fetch('/api/admin/fundir-cooperativas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ manterId: manter.id, removerId: remover.id }),
+      })
+      const dados = await resposta.json()
+      if (!resposta.ok) setErro(dados.error || 'Erro.')
+      else await carregar()
+    } catch (e: any) {
+      setErro(e?.message || 'Erro.')
+    } finally {
+      setAProcessar(null)
+    }
+  }
 
   async function processar(targetUserId: string, acao: 'confirmar' | 'rejeitar', cooperativaNome: string) {
     if (!adminUserId) return
@@ -240,6 +271,37 @@ export default function AdminCooperativasPage() {
           </li>
         ))}
       </ul>
+
+      {gruposDuplicados.length > 0 && (
+        <>
+          <h2 style={{ marginTop: '2rem' }}>{t('admincoop.duplicadasTitulo')}</h2>
+          <p>{t('admincoop.duplicadasSubtitulo')}</p>
+          <ul className="forum-lista-respostas">
+            {gruposDuplicados.map((grupo) => (
+              <li key={grupo[0].id} className="forum-resposta">
+                {grupo.map((manter) => (
+                  <div key={manter.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', margin: '0.25rem 0' }}>
+                    <span>
+                      <strong>{manter.nome}</strong>
+                      {manter.stripe_subscription_id && <span style={{ marginLeft: '0.5rem', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>({t('admincoop.temStripe')})</span>}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={aProcessar !== null}
+                      onClick={async () => {
+                        for (const outra of grupo.filter((c) => c.id !== manter.id)) await fundir(manter, outra)
+                      }}
+                    >
+                      {t('admincoop.manterEsta')}
+                    </button>
+                  </div>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <h2 style={{ marginTop: '2rem' }}>{t('admincoop.mensalidadesTitulo')}</h2>
       <p>{t('admincoop.mensalidadesSubtitulo')}</p>

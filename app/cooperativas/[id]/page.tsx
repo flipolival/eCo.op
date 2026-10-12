@@ -258,8 +258,15 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
                       <T k="coop.administrador" />
                     </span>
                   )}
-                  {ehFundador && m.user_id !== utilizadorAtual?.id && (
-                    <BotaoAdminMembro cooperativaId={id} userId={m.user_id} eAdmin={m.e_admin} />
+                  {m.user_id !== utilizadorAtual?.id && (ehFundador || (ehAdmin && !m.e_admin)) && (
+                    <BotaoAdminMembro
+                      cooperativaId={id}
+                      userId={m.user_id}
+                      nome={m.nome_exibicao}
+                      eAdmin={m.e_admin}
+                      podeNomear={ehFundador}
+                      podeRemover={ehFundador || (ehAdmin && !m.e_admin)}
+                    />
                   )}
                 </li>
               ))}

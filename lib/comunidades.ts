@@ -132,6 +132,7 @@ export type MembroComunidade = {
   foto_url: string | null
   tipo: string
   entrou_em: string
+  e_admin: boolean
 }
 
 export async function listarMembrosComunidade(
@@ -140,7 +141,7 @@ export async function listarMembrosComunidade(
 ): Promise<MembroComunidade[]> {
   const { data: membros } = await supabase
     .from('comunidade_membros')
-    .select('user_id, entrou_em')
+    .select('user_id, entrou_em, e_admin')
     .eq('comunidade_id', comunidadeId)
     .order('entrou_em', { ascending: true })
 
@@ -157,6 +158,7 @@ export async function listarMembrosComunidade(
   return lista.map((m: any) => ({
     user_id: m.user_id,
     entrou_em: m.entrou_em,
+    e_admin: !!m.e_admin,
     nome_exibicao: mapa.get(m.user_id)?.nome_exibicao || 'Utilizador',
     foto_url: mapa.get(m.user_id)?.foto_url || null,
     tipo: mapa.get(m.user_id)?.tipo || 'consumidor',
@@ -181,8 +183,8 @@ export async function atualizarComunidade(
 }
 
 /**
- * Elimina a comunidade (só o fundador consegue — a política de RLS
- * "Fundador apaga a comunidade" garante-o). Apaga também os membros e as
+ * Elimina a comunidade (só administradores conseguem — a política de RLS
+ * "Administradores apagam a comunidade" garante-o). Apaga também os membros e as
  * mensagens da comunidade (on delete cascade). As publicações partilhadas com
  * ela deixam apenas de aparecer aos seus membros; continuam a existir.
  */
@@ -195,5 +197,48 @@ export async function apagarComunidade(
   if (error) return { erro: error.message }
   // Sem erro mas sem linhas apagadas = sem permissão (RLS) ou já não existe.
   if (!data || data.length === 0) return { erro: 'Não foi possível eliminar a comunidade.' }
+  return {}
+}
+
+/**
+ * Nomeia (ou deixa de nomear) um membro como administrador. Só o fundador
+ * consegue — a política de RLS "Fundador nomeia administradores" garante-o.
+ */
+export async function definirAdministradorComunidade(
+  supabase: SupabaseClient,
+  comunidadeId: string,
+  userId: string,
+  eAdmin: boolean
+): Promise<{ erro?: string }> {
+  const { data, error } = await supabase
+    .from('comunidade_membros')
+    .update({ e_admin: eAdmin })
+    .eq('comunidade_id', comunidadeId)
+    .eq('user_id', userId)
+    .select('user_id')
+
+  if (error) return { erro: error.message }
+  if (!data || data.length === 0) return { erro: 'Não foi possível alterar a administração.' }
+  return {}
+}
+
+/**
+ * Remove um membro da comunidade. O fundador remove qualquer membro; os
+ * administradores removem membros que não sejam administradores (RLS).
+ */
+export async function removerMembroComunidade(
+  supabase: SupabaseClient,
+  comunidadeId: string,
+  userId: string
+): Promise<{ erro?: string }> {
+  const { data, error } = await supabase
+    .from('comunidade_membros')
+    .delete()
+    .eq('comunidade_id', comunidadeId)
+    .eq('user_id', userId)
+    .select('user_id')
+
+  if (error) return { erro: error.message }
+  if (!data || data.length === 0) return { erro: 'Não foi possível remover este membro.' }
   return {}
 }

@@ -17,14 +17,14 @@ type Cooperativa = {
   telefone: string | null
   foto_url: string | null
   ramos: string[] | null
+  ponto: { lat: number; lng: number } | null
 }
-type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null; tipo: string }
 
 async function getCooperativa(id: string): Promise<Cooperativa | null> {
   const supabase = createClient()
   const { data } = await supabase
     .from('cooperativas')
-    .select('id, nome, descricao, localidade, email_publico, site, telefone, foto_url, ramos')
+    .select('id, nome, descricao, localidade, email_publico, site, telefone, foto_url, ramos, ponto')
     .eq('id', id)
     .maybeSingle()
   return data as Cooperativa | null
@@ -45,23 +45,6 @@ async function souMembroConfirmado(cooperativaId: string): Promise<boolean> {
   return !!data
 }
 
-async function getMembros(id: string): Promise<Membro[]> {
-  const supabase = await createClientServer()
-  const { data } = await supabase
-    .from('cooperativa_membros')
-    .select('user_id, perfis(nome_exibicao, foto_url, tipo)')
-    .eq('cooperativa_id', id)
-
-  type Linha = { user_id: string; perfis: Omit<Membro, 'user_id'> | Omit<Membro, 'user_id'>[] | null }
-  return ((data || []) as unknown as Linha[])
-    .map((l) => {
-      const p = Array.isArray(l.perfis) ? l.perfis[0] : l.perfis
-      return p ? { user_id: l.user_id, ...p } : null
-    })
-    .filter((m): m is Membro => !!m)
-    .sort((a, b) => a.nome_exibicao.localeCompare(b.nome_exibicao))
-}
-
 const botaoGrelha: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -79,7 +62,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
   if (!cooperativa) return <p><T k="pubcoop.naoEncontrada" /></p>
 
-  const [membros, podeEditar] = await Promise.all([getMembros(id), souMembroConfirmado(id)])
+  const podeEditar = await souMembroConfirmado(id)
 
   // O diagrama só é mostrado a membros confirmados (a função SQL também só lhes responde).
   const economia = podeEditar
@@ -110,12 +93,37 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
         </p>
       )}
 
-      <ul style={{ listStyle: 'none', padding: 0, margin: '1rem 0', color: 'var(--texto-suave)' }}>
-        {cooperativa.localidade && <li>📍 {cooperativa.localidade}</li>}
-        {cooperativa.email_publico && <li>✉️ <a href={`mailto:${cooperativa.email_publico}`}>{cooperativa.email_publico}</a></li>}
-        {cooperativa.telefone && <li>📞 {cooperativa.telefone}</li>}
-        {cooperativa.site && <li>🔗 <a href={cooperativa.site} target="_blank" rel="noopener noreferrer">{cooperativa.site}</a></li>}
-      </ul>
+      {(cooperativa.localidade || cooperativa.email_publico || cooperativa.telefone || cooperativa.site) && (
+        <>
+          <h2 style={{ marginTop: '1.5rem' }}><T k="coop.infoTitulo" /></h2>
+          <ul style={{ listStyle: 'none', padding: 0, margin: '0.5rem 0 1rem' }}>
+            {cooperativa.email_publico && (
+              <li>✉️ <strong><T k="coop.labelEmail" />:</strong> <a href={`mailto:${cooperativa.email_publico}`}>{cooperativa.email_publico}</a></li>
+            )}
+            {cooperativa.telefone && (
+              <li>📞 <strong><T k="coop.labelContacto" />:</strong> <a href={`tel:${cooperativa.telefone}`}>{cooperativa.telefone}</a></li>
+            )}
+            {cooperativa.localidade && (
+              <li>
+                📍 <strong><T k="coop.labelLocalizacao" />:</strong> {cooperativa.localidade}
+                {cooperativa.ponto && Number.isFinite(cooperativa.ponto.lat) && Number.isFinite(cooperativa.ponto.lng) && (
+                  <>
+                    {' '}
+                    (<a
+                      href={`https://www.openstreetmap.org/?mlat=${cooperativa.ponto.lat}&mlon=${cooperativa.ponto.lng}#map=15/${cooperativa.ponto.lat}/${cooperativa.ponto.lng}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    ><T k="coop.verNoMapa" /></a>)
+                  </>
+                )}
+              </li>
+            )}
+            {cooperativa.site && (
+              <li>🔗 <strong><T k="coop.labelSite" />:</strong> <a href={cooperativa.site} target="_blank" rel="noopener noreferrer">{cooperativa.site}</a></li>
+            )}
+          </ul>
+        </>
+      )}
 
       {/* Botões em grelha de 2 colunas: todos com a mesma largura e altura. */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem', marginTop: '0.5rem' }}>
@@ -147,37 +155,6 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
           </>
         )}
       </div>
-
-      <h2 style={{ marginTop: '2rem' }}><T k="coop.membrosTitulo" /></h2>
-      {membros.length === 0 ? (
-        <p className="empty-state"><T k="coop.semMembros" /></p>
-      ) : (
-        <ul className="forum-lista-respostas">
-          {membros.map((m) => (
-            <li key={m.user_id} className="forum-resposta" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              {m.foto_url ? (
-                // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
-                <img src={m.foto_url} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: '50%' }} />
-              ) : (
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: '50%',
-                    background: 'var(--creme-escuro)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {m.nome_exibicao ? m.nome_exibicao[0].toUpperCase() : '?'}
-                </div>
-              )}
-              <a href={`/utilizadores/${m.user_id}`}>{m.nome_exibicao}</a>
-            </li>
-          ))}
-        </ul>
-      )}
 
       {economia && (
         <>

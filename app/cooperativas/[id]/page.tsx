@@ -4,7 +4,6 @@ import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import T from '@/components/T'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
 import BotaoAdminMembro from '@/components/BotaoAdminMembro'
-import AdminAcoesCooperativa from '@/components/AdminAcoesCooperativa'
 import MembrosRecolhiveis from '@/components/MembrosRecolhiveis'
 import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
 import { obterEconomiaCooperativa } from '@/lib/economiaComunitaria'
@@ -239,23 +238,6 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
           </>
         )}
       </div>
-
-      {ehAdminEcoop && (
-        <AdminAcoesCooperativa
-          cooperativa={{
-            id: cooperativa.id,
-            nome: cooperativa.nome,
-            descricao: cooperativa.descricao,
-            localidade: cooperativa.localidade,
-            email_publico: cooperativa.email_publico,
-            site: cooperativa.site,
-            telefone: cooperativa.telefone,
-            foto_url: cooperativa.foto_url,
-            ramos: cooperativa.ramos,
-          }}
-          nMembros={membros.length}
-        />
-      )}
 
       {podeVerInterno && (
         <>

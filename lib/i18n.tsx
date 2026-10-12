@@ -917,6 +917,8 @@ const TRADUCOES: Traducoes = {
   'editcoop.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
   'editcoop.guardado': { pt: 'Perfil da cooperativa atualizado.', en: 'Cooperative profile updated.' },
   'editcoop.verPerfil': { pt: 'Ver perfil público', en: 'View public profile' },
+  'editcoop.eliminar': { pt: 'Eliminar cooperativa', en: 'Delete cooperative' },
+  'editcoop.aEliminar': { pt: 'A eliminar...', en: 'Deleting...' },
   'coopprod.titulo': { pt: 'Membros cobertos pela mensalidade', en: 'Members covered by the membership fee' },
   'coopprod.semMensalidadeAtiva': { pt: 'Esta cooperativa ainda não ativou a mensalidade.', en: 'This cooperative has not activated its membership fee yet.' },
   'coopprod.resumo': { pt: '{cobertos} produtor(es)/prestador(es) coberto(s) — {blocos} bloco(s) de 5 pagos.', en: '{cobertos} producer(s) covered — {blocos} block(s) of 5 paid.' },

@@ -158,17 +158,14 @@ export default function EditarComunidadePage() {
         </button>
       </form>
 
-      <a href={`/comunidades/${params.id}`} className="btn btn-secondary" style={{ marginTop: '1rem' }}>
-        {t('editcomu.verPerfil')}
-      </a>
-
-      <div className="produtor-box" style={{ marginTop: '2rem', borderColor: 'var(--cor-logo)' }}>
-        <h2 style={{ marginTop: 0, fontSize: '1.1rem' }}>{t('editcomu.zonaPerigo')}</h2>
-        <p style={{ color: 'var(--texto-suave)' }}>{t('editcomu.eliminarAviso')}</p>
+      <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
+        <a href={`/comunidades/${params.id}`} className="btn btn-secondary" style={{ flex: '1 1 0', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', margin: 0 }}>
+          {t('editcomu.verPerfil')}
+        </a>
         <button
           type="button"
           className="btn btn-secondary"
-          style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
+          style={{ ...{ flex: '1 1 0', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', margin: 0 }, color: '#614051', borderColor: 'var(--cor-logo)' }}
           onClick={eliminar}
           disabled={aEliminar}
         >

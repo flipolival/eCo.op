@@ -6,7 +6,6 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
 import {
-  apagarComunidade,
   definirAdministradorComunidade,
   listarMembrosComunidade,
   obterComunidade,
@@ -131,19 +130,6 @@ export default function PerfilComunidadePage() {
     setMembros((atuais) => atuais.filter((x) => x.user_id !== m.user_id))
   }
 
-  async function eliminar() {
-    if (!comunidade) return
-    if (!window.confirm(t('editcomu.confirmarEliminar', { nome: comunidade.nome }))) return
-    setErroAcao('')
-    const supabase = createClient()
-    const resultado = await apagarComunidade(supabase, comunidade.id)
-    if (resultado.erro) {
-      setErroAcao(resultado.erro)
-      return
-    }
-    window.location.href = '/comunidades'
-  }
-
   if (loading) return <p>{t('comu.aCarregar')}</p>
   if (!comunidade) return <p>{t('comu.naoEncontrada')}</p>
 
@@ -212,18 +198,6 @@ export default function PerfilComunidadePage() {
         </button>
       </div>
 
-      {souAdmin && (
-        <div className="botoes-acao-grupo" style={{ marginTop: '0.75rem' }}>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            style={{ color: '#614051', borderColor: 'var(--cor-logo)', flex: '1 1 100%' }}
-            onClick={eliminar}
-          >
-            {t('editcomu.eliminar')}
-          </button>
-        </div>
-      )}
       {erroAcao && <p className="form-mensagem form-mensagem--erro">{erroAcao}</p>}
 
       <MembrosRecolhiveis titulo={t('comu.membrosTitulo')}>

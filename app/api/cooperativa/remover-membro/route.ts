@@ -4,8 +4,9 @@ import { createClient as createClientServer } from '@/lib/supabase-server'
 
 /**
  * Remove um membro da cooperativa, como nas comunidades: o fundador (quem
- * registou a cooperativa) remove qualquer membro; os administradores removem
- * membros que não sejam administradores. A pessoa vem da sessão.
+ * registou a cooperativa) e os administradores da eCo.op removem qualquer
+ * membro; os administradores da cooperativa removem membros que não sejam
+ * administradores. A pessoa vem da sessão.
  */
 export async function POST(request: NextRequest) {
   const { cooperativaId, userId } = await request.json()
@@ -29,7 +30,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Quem registou a cooperativa não pode ser removido.' }, { status: 400 })
   }
 
-  const ehFundador = cooperativa.criado_por === user.id
+  const { data: perfilAdmin } = await supabase.from('perfis').select('eh_admin').eq('user_id', user.id).maybeSingle()
+  const ehFundador = cooperativa.criado_por === user.id || !!perfilAdmin?.eh_admin
 
   const { data: eu } = await supabase
     .from('cooperativa_membros')

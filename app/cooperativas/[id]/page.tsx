@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase'
 import { createClient as createClientServer } from '@/lib/supabase-server'
+import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import T from '@/components/T'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
 import BotaoAdminMembro from '@/components/BotaoAdminMembro'
+import AdminAcoesCooperativa from '@/components/AdminAcoesCooperativa'
 import MembrosRecolhiveis from '@/components/MembrosRecolhiveis'
 import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
 import { obterEconomiaCooperativa } from '@/lib/economiaComunitaria'
@@ -20,13 +22,14 @@ type Cooperativa = {
   foto_url: string | null
   ramos: string[] | null
   ponto: { lat: number; lng: number } | null
+  criado_por: string | null
 }
 
 async function getCooperativa(id: string): Promise<Cooperativa | null> {
   const supabase = createClient()
   const { data } = await supabase
     .from('cooperativas')
-    .select('id, nome, descricao, localidade, email_publico, site, telefone, foto_url, ramos, ponto')
+    .select('id, nome, descricao, localidade, email_publico, site, telefone, foto_url, ramos, ponto, criado_por')
     .eq('id', id)
     .maybeSingle()
   return data as Cooperativa | null
@@ -63,6 +66,17 @@ async function souAdministrador(cooperativaId: string): Promise<boolean> {
   return !!data
 }
 
+// Administrador da eCo.op (perfis.eh_admin), diferente de administrador de uma cooperativa.
+async function souAdministradorEcoop(): Promise<boolean> {
+  const supabase = await createClientServer()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return false
+
+  const admin = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const { data } = await admin.from('perfis').select('eh_admin').eq('user_id', user.id).maybeSingle()
+  return !!data?.eh_admin
+}
+
 async function souFundador(cooperativaId: string): Promise<boolean> {
   const supabase = await createClientServer()
   const { data: { user } } = await supabase.auth.getUser()
@@ -74,8 +88,11 @@ async function souFundador(cooperativaId: string): Promise<boolean> {
 
 type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null; e_admin: boolean }
 
-async function listarMembros(cooperativaId: string): Promise<Membro[]> {
-  const supabase = await createClientServer()
+async function listarMembros(cooperativaId: string, comoAdminEcoop: boolean): Promise<Membro[]> {
+  // O administrador da eCo.op pode não ser membro, por isso lê com permissões de serviço.
+  const supabase = comoAdminEcoop
+    ? createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+    : await createClientServer()
   const { data: linhas } = await supabase
     .from('cooperativa_membros')
     .select('user_id, criado_em, e_admin')
@@ -120,15 +137,18 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
   const podeEditar = await souMembroConfirmado(id)
   const ehAdmin = podeEditar ? await souAdministrador(id) : false
   const ehFundador = podeEditar ? await souFundador(id) : false
+  const ehAdminEcoop = await souAdministradorEcoop()
+  // Membros confirmados e administradores da eCo.op veem a lista de membros e a economia.
+  const podeVerInterno = podeEditar || ehAdminEcoop
   const { data: { user: utilizadorAtual } } = await (await createClientServer()).auth.getUser()
 
-  // O diagrama só é mostrado a membros confirmados (a função SQL também só lhes responde).
-  const economia = podeEditar
+  // O diagrama só é mostrado a membros confirmados e a administradores da eCo.op (a função SQL também só lhes responde).
+  const economia = podeVerInterno
     ? await obterEconomiaCooperativa(await createClientServer(), id)
     : null
 
-  // A lista de membros só é mostrada a membros confirmados da cooperativa.
-  const membros = podeEditar ? await listarMembros(id) : []
+  // A lista de membros só é mostrada a membros confirmados da cooperativa e a administradores da eCo.op.
+  const membros = podeVerInterno ? await listarMembros(id, ehAdminEcoop && !podeEditar) : []
 
   return (
     <section className="form-page">
@@ -225,7 +245,24 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
         )}
       </div>
 
-      {podeEditar && (
+      {ehAdminEcoop && (
+        <AdminAcoesCooperativa
+          cooperativa={{
+            id: cooperativa.id,
+            nome: cooperativa.nome,
+            descricao: cooperativa.descricao,
+            localidade: cooperativa.localidade,
+            email_publico: cooperativa.email_publico,
+            site: cooperativa.site,
+            telefone: cooperativa.telefone,
+            foto_url: cooperativa.foto_url,
+            ramos: cooperativa.ramos,
+          }}
+          nMembros={membros.length}
+        />
+      )}
+
+      {podeVerInterno && (
         <>
           <MembrosRecolhiveis titulo={<><T k="coop.membrosTitulo" /> ({membros.length})</>}>
           {membros.length === 0 ? (
@@ -258,14 +295,15 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
                       <T k="coop.administrador" />
                     </span>
                   )}
-                  {m.user_id !== utilizadorAtual?.id && (ehFundador || (ehAdmin && !m.e_admin)) && (
+                  {m.user_id !== utilizadorAtual?.id && m.user_id !== cooperativa.criado_por && (ehFundador || ehAdminEcoop || (ehAdmin && !m.e_admin)) && (
                     <BotaoAdminMembro
                       cooperativaId={id}
                       userId={m.user_id}
                       nome={m.nome_exibicao}
                       eAdmin={m.e_admin}
-                      podeNomear={ehFundador}
-                      podeRemover={ehFundador || (ehAdmin && !m.e_admin)}
+                      podeNomear={ehFundador || ehAdminEcoop}
+                      podeDestituir={ehAdminEcoop}
+                      podeRemover={ehFundador || ehAdminEcoop || (ehAdmin && !m.e_admin)}
                     />
                   )}
                 </li>

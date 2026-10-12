@@ -5,7 +5,6 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { RAMOS_COOPERATIVA } from '@/lib/ramosCooperativa'
 import MapaCooperativas from '@/components/MapaCooperativas'
-import EditarCooperativaAdmin from '@/components/EditarCooperativaAdmin'
 
 type CooperativaDiretorio = {
   id: string
@@ -38,8 +37,6 @@ export default function DiretorioCooperativasPage() {
   const [filtroRamo, setFiltroRamo] = useState('')
 
   const [ehAdmin, setEhAdmin] = useState(false)
-  const [editandoId, setEditandoId] = useState<string | null>(null)
-  const [aProcessar, setAProcessar] = useState<string | null>(null)
   const [erroAdmin, setErroAdmin] = useState('')
   const [aRecolherLogos, setARecolherLogos] = useState(false)
   const [substituirLogos, setSubstituirLogos] = useState(false)
@@ -65,27 +62,6 @@ export default function DiretorioCooperativasPage() {
       .then((d) => setEhAdmin(d.admin === true))
       .catch(() => setEhAdmin(false))
   }, [])
-
-  async function eliminar(c: CooperativaDiretorio) {
-    const { count } = await createClient().from('cooperativa_membros').select('user_id', { count: 'exact', head: true }).eq('cooperativa_id', c.id)
-    if (!window.confirm(t('admincoop.confirmarEliminar', { nome: c.nome, n: count ?? 0 }))) return
-    setAProcessar(c.id)
-    setErroAdmin('')
-    try {
-      const resposta = await fetch('/api/admin/eliminar-cooperativa', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: c.id }),
-      })
-      const dados = await resposta.json()
-      if (!resposta.ok) setErroAdmin(dados.error || 'Erro.')
-      else await carregar()
-    } catch (e: any) {
-      setErroAdmin(e?.message || 'Erro.')
-    } finally {
-      setAProcessar(null)
-    }
-  }
 
   async function recolherLogos() {
     if (substituirLogos && !window.confirm(t('admincoop.confirmarSubstituirLogos'))) return
@@ -262,38 +238,7 @@ export default function DiretorioCooperativasPage() {
                   )}
                 </span>
               </a>
-              {ehAdmin && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', justifyContent: 'center' }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => setEditandoId(editandoId === c.id ? null : c.id)}
-                    disabled={aProcessar !== null}
-                  >
-                    {t('admincoop.editar')}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
-                    onClick={() => eliminar(c)}
-                    disabled={aProcessar !== null}
-                  >
-                    {aProcessar === c.id ? t('admincoop.aProcessar') : t('admincoop.eliminar')}
-                  </button>
-                </div>
-              )}
             </div>
-            {ehAdmin && editandoId === c.id && (
-              <EditarCooperativaAdmin
-                cooperativa={c}
-                onCancelar={() => setEditandoId(null)}
-                onGuardado={async () => {
-                  setEditandoId(null)
-                  await carregar()
-                }}
-              />
-            )}
           </div>
         ))}
       </div>

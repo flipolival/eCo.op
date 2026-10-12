@@ -3,8 +3,8 @@ import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 
 /**
- * O fundador da cooperativa (quem a registou) nomeia (ou deixa de nomear) outro
- * membro como administrador, como nas comunidades. O fundador é sempre
+ * O fundador da cooperativa (quem a registou) ou um administrador da eCo.op
+ * nomeia outro membro como administrador; só o administrador geral o destitui. O fundador é sempre
  * administrador. A pessoa vem da sessão.
  */
 export async function POST(request: NextRequest) {
@@ -22,7 +22,12 @@ export async function POST(request: NextRequest) {
 
   const { data: cooperativa } = await supabase.from('cooperativas').select('criado_por').eq('id', cooperativaId).maybeSingle()
   if (!cooperativa) return NextResponse.json({ error: 'Cooperativa não encontrada.' }, { status: 404 })
-  if (cooperativa.criado_por !== user.id) {
+  const { data: perfilAdmin } = await supabase.from('perfis').select('eh_admin').eq('user_id', user.id).maybeSingle()
+  // Nomear: o fundador ou o administrador geral. Destituir: só o administrador geral.
+  if (!eAdmin && !perfilAdmin?.eh_admin) {
+    return NextResponse.json({ error: 'Só o administrador geral pode destituir administradores.' }, { status: 403 })
+  }
+  if (cooperativa.criado_por !== user.id && !perfilAdmin?.eh_admin) {
     return NextResponse.json({ error: 'Só quem registou a cooperativa pode nomear administradores.' }, { status: 403 })
   }
   if (userId === cooperativa.criado_por) {

@@ -4,13 +4,15 @@ import { useState } from 'react'
 import { useLocale } from '@/lib/i18n'
 
 // Botões (pequenos, empilhados) para gerir um membro da cooperativa:
-// nomear/destituir administrador (só o fundador) e remover membro (fundador e administradores).
+// nomear administrador (fundador e administrador geral), destituir administrador (só o administrador geral)
+// e remover membro (fundador e administradores).
 export default function BotaoAdminMembro({
   cooperativaId,
   userId,
   nome,
   eAdmin,
   podeNomear,
+  podeDestituir,
   podeRemover,
 }: {
   cooperativaId: string
@@ -18,6 +20,7 @@ export default function BotaoAdminMembro({
   nome: string
   eAdmin: boolean
   podeNomear: boolean
+  podeDestituir: boolean
   podeRemover: boolean
 }) {
   const { t } = useLocale()
@@ -53,7 +56,7 @@ export default function BotaoAdminMembro({
 
   return (
     <span className="membro-acoes">
-      {podeNomear && (
+      {(eAdmin ? podeDestituir : podeNomear) && (
         <button type="button" className="btn btn-secondary btn-mini" disabled={aProcessar} onClick={alternarAdmin}>
           {eAdmin ? t('coop.removerAdmin') : t('coop.tornarAdmin')}
         </button>

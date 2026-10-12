@@ -125,6 +125,9 @@ const TRADUCOES: Traducoes = {
   'dir.pesquisar': { pt: 'Pesquisar por nome, localidade ou ramo...', en: 'Search by name, location or branch...' },
   'dir.vazio': { pt: 'Ainda não há cooperativas registadas.', en: 'There are no registered cooperatives yet.' },
   'dir.semResultados': { pt: 'Nenhuma cooperativa corresponde à pesquisa.', en: 'No cooperatives match your search.' },
+  'dir.mapaALocalizar': { pt: 'A localizar as cooperativas no mapa…', en: 'Locating the cooperatives on the map…' },
+  'dir.mapaNaoLocalizadas': { pt: 'Não foi possível localizar no mapa', en: 'Could not be located on the map' },
+  'dir.mapaErro': { pt: 'Não foi possível carregar o mapa.', en: 'Could not load the map.' },
   'dir.erro': { pt: 'Não foi possível carregar as cooperativas. Tenta novamente mais tarde.', en: 'Could not load the cooperatives. Please try again later.' },
   'contacto.titulo': { pt: 'Contacto', en: 'Contact' },
   'contacto.texto': {
@@ -313,7 +316,7 @@ const TRADUCOES: Traducoes = {
   'coop.labelLocalizacao': { pt: 'Localização', en: 'Location' },
   'coop.labelSite': { pt: 'Site', en: 'Website' },
   'coop.verNoMapa': { pt: 'ver no mapa', en: 'view on map' },
-  'coop.semMembros': { pt: 'Ainda não há mais membros confirmados.', en: 'No other confirmed members yet.' },
+  'coop.semMembros': { pt: 'Ainda não há membros confirmados.', en: 'No confirmed members yet.' },
   'coop.visivelApenasCooperativa': { pt: 'Visível apenas para a minha cooperativa', en: 'Visible only to my cooperative' },
   'coop.apenasCooperativa': { pt: 'A minha cooperativa', en: 'My cooperative' },
   'coop.apenasCooperativaDesc': { pt: 'Só membros confirmados de', en: 'Only confirmed members of' },

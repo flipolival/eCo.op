@@ -12,6 +12,7 @@ type CooperativaDiretorio = {
   localidade: string | null
   ramos: string[] | null
   ponto: { lat: number; lng: number } | null
+  foto_url: string | null
 }
 
 // Ignora maiúsculas e acentos ao comparar textos.
@@ -35,7 +36,7 @@ export default function DiretorioCooperativasPage() {
       const supabase = createClient()
       const { data, error } = await supabase
         .from('cooperativas')
-        .select('id, nome, localidade, ramos, ponto')
+        .select('id, nome, localidade, ramos, ponto, foto_url')
         .order('nome', { ascending: true })
 
       if (error) setErro(true)
@@ -133,15 +134,26 @@ export default function DiretorioCooperativasPage() {
             key={c.id}
             href={`/cooperativas/${c.id}`}
             className="btn btn-secondary"
-            style={{ display: 'block', textAlign: 'left', width: '100%' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textAlign: 'left', width: '100%' }}
           >
-            <strong>{c.nome}</strong>
-            {c.localidade && <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'normal' }}>📍 {c.localidade}</span>}
-            {c.ramos && c.ramos.length > 0 && (
-              <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'normal' }}>
-                {c.ramos.map((r) => t(`ramo.${r}`)).join(' · ')}
-              </span>
+            {c.foto_url && (
+              // eslint-disable-next-line @next/next/no-img-element -- remote logo, host not configured for next/image
+              <img
+                src={c.foto_url}
+                alt=""
+                loading="lazy"
+                style={{ width: 48, height: 48, flexShrink: 0, objectFit: 'contain', background: '#fff', borderRadius: 8 }}
+              />
             )}
+            <span style={{ minWidth: 0 }}>
+              <strong>{c.nome}</strong>
+              {c.localidade && <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'normal' }}>📍 {c.localidade}</span>}
+              {c.ramos && c.ramos.length > 0 && (
+                <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'normal' }}>
+                  {c.ramos.map((r) => t(`ramo.${r}`)).join(' · ')}
+                </span>
+              )}
+            </span>
           </a>
         ))}
       </div>

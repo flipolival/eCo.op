@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
-import { enviarEmail, escaparHtml } from '@/lib/enviarEmail'
+import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
 import { listarAdministradores } from '@/lib/pedidosCooperativa'
 
 /**
@@ -11,7 +11,8 @@ import { listarAdministradores } from '@/lib/pedidosCooperativa'
  * confirmação da própria cooperativa: os administradores da cooperativa são
  * avisados na app (e confirmam em /perfil/cooperativa/pedidos) e, se houver
  * email da cooperativa, este recebe também um link seguro (token) para
- * confirmar ou rejeitar. A administração geral da eCo.op não recebe estes pedidos.
+ * confirmar ou rejeitar. Só quando a cooperativa ainda não tem administradores
+ * é que o pedido vai para a administração geral da eCo.op.
  */
 export async function POST(request: NextRequest) {
   const { cooperativaId } = await request.json()
@@ -50,18 +51,12 @@ export async function POST(request: NextRequest) {
 
   const administradores = await listarAdministradores(supabase, cooperativa.id)
   const temAdministradores = administradores.length > 0
-  if (!temAdministradores && !cooperativa.email_publico) {
-    return NextResponse.json(
-      { error: 'Esta cooperativa ainda não tem administradores nem email de contacto na eCo.op, por isso ainda não é possível pedir entrada.' },
-      { status: 400 }
-    )
-  }
-
   // Só um pedido pendente por cooperativa: o novo substitui o anterior.
   await supabase.from('cooperativa_pedidos').delete().eq('user_id', user.id).eq('cooperativa_id', cooperativa.id).eq('estado', 'pendente')
 
   const token = randomBytes(24).toString('hex')
-  const destinatario = cooperativa.email_publico || 'administradores da cooperativa'
+  const paraAdmin = !temAdministradores
+  const destinatario = paraAdmin ? EMAIL_ADMIN : cooperativa.email_publico || 'administradores da cooperativa'
 
   const { error: erroPedido } = await supabase.from('cooperativa_pedidos').insert({
     user_id: user.id,
@@ -114,7 +109,13 @@ export async function POST(request: NextRequest) {
   const botao = (href: string, texto: string) =>
     `<p><a href="${href}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">${texto}</a></p>`
 
-  const html = `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
+  const html = paraAdmin
+    ? `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
+        <h2 style="color: #2b3018;">Pedido de entrada numa cooperativa sem administradores</h2>
+        <p><strong>${pessoa}</strong> pediu para entrar na cooperativa <strong>${nomeCoop}</strong>, que ainda não tem administradores na eCo.op.</p>
+        ${botao(`${siteUrl}/admin/cooperativas`, 'Rever pedidos')}
+      </div>`
+    : `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
         <h2 style="color: #2b3018;">Pedido de entrada na vossa cooperativa</h2>
         <p><strong>${pessoa}</strong> pediu para ser registado(a) na eCo.op como membro da cooperativa <strong>${nomeCoop}</strong>, declarando já estar oficialmente registado(a) e ter adquirido capital social.</p>
         <p>Podem confirmar ou rejeitar o pedido no link abaixo. Se não reconhecem esta pessoa como membro, rejeitem.</p>
@@ -123,9 +124,11 @@ export async function POST(request: NextRequest) {
 
   const enviado = await enviarEmail({
     para: destinatario,
-    assunto: `Pedido de entrada na cooperativa ${cooperativa.nome}`,
+    assunto: paraAdmin
+      ? `Pedido de entrada (cooperativa sem administradores): ${cooperativa.nome}`
+      : `Pedido de entrada na cooperativa ${cooperativa.nome}`,
     html,
   })
 
-  return NextResponse.json({ ok: true, enviado, paraAdmin: false })
+  return NextResponse.json({ ok: true, enviado, paraAdmin })
 }

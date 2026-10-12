@@ -25,9 +25,22 @@ as $$
   );
 $$;
 
--- Cooperativas que já existiam e ainda não têm nenhum administrador: o membro
--- mais antigo (normalmente quem a trouxe para a plataforma) passa a administrador,
--- para que os pedidos de entrada não fiquem sem ninguém que os possa confirmar.
+-- 1) Quem registou a cooperativa (pedido de registo confirmado em cooperativa_registos)
+--    passa a administrador, se for membro. Requer normalizar_nome_cooperativa()
+--    (migration_fundir_cooperativas.sql).
+update cooperativa_membros m
+set e_admin = true
+from cooperativa_registos r
+join cooperativas c on public.normalizar_nome_cooperativa(c.nome) = public.normalizar_nome_cooperativa(r.nome)
+where r.estado = 'confirmado'
+  and m.cooperativa_id = c.id
+  and m.user_id = r.user_id;
+
+-- 2) Cooperativas que já existiam e ainda não têm nenhum administrador: o membro
+-- mais antigo passa a administrador. Esta parte é um palpite: cooperativas criadas
+-- antes dos registos (ex.: a partir do nome escrito no perfil) não guardam quem as criou.
+-- Se não quiseres este palpite, apaga este bloco: essas cooperativas ficam sem
+-- administradores e a administração geral confirma os pedidos de entrada.
 update cooperativa_membros m
 set e_admin = true
 from (

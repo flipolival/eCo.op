@@ -332,6 +332,8 @@ const TRADUCOES: Traducoes = {
   'coop.badgeMembro': { pt: 'Membro confirmado de', en: 'Confirmed member of' },
   'coop.rotulo': { pt: 'Cooperativa', en: 'Cooperative' },
   'coopprod.semProdutos': { pt: 'Esta cooperativa ainda não tem produtos publicados.', en: "This cooperative doesn't have any published products yet." },
+  'membros.ocultar': { pt: 'Ocultar lista', en: 'Hide list' },
+  'membros.mostrar': { pt: 'Mostrar lista', en: 'Show list' },
   'pedcoop.titulo': { pt: 'Pedidos de entrada', en: 'Join requests' },
   'pedcoop.botao': { pt: 'Pedidos de entrada', en: 'Join requests' },
   'pedcoop.subtitulo': { pt: 'Confirma ou rejeita os pedidos de quem quer entrar nas cooperativas que administras.', en: 'Confirm or reject requests from people who want to join the cooperatives you administer.' },
@@ -567,11 +569,11 @@ const TRADUCOES: Traducoes = {
   'flex.label': { pt: 'Flexível', en: 'Flexible' },
 
   // Administração — cooperativas
-  'admincoop.titulo': { pt: 'Registo de novas cooperativas', en: 'New cooperative registrations' },
-  'admincoop.subtitulo': { pt: 'Confirma ou rejeita os pedidos de registo de novas cooperativas.', en: 'Confirm or reject requests to register new cooperatives.' },
+  'admincoop.titulo': { pt: 'Pedidos de cooperativa', en: 'Cooperative requests' },
+  'admincoop.subtitulo': { pt: 'Confirma ou rejeita o registo de novas cooperativas e os pedidos de entrada em cooperativas que ainda não têm administradores. Nas restantes, são os administradores da cooperativa que confirmam.', en: 'Confirm or reject registrations of new cooperatives and requests to join cooperatives that have no administrators yet. In all others, the cooperative\'s own administrators confirm.' },
   'admincoop.semAcesso': { pt: 'Não tens permissões para ver esta página.', en: "You don't have permission to view this page." },
   'admincoop.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
-  'admincoop.semPendentes': { pt: 'Não há pedidos de registo pendentes de momento.', en: 'There are no pending registration requests at the moment.' },
+  'admincoop.semPendentes': { pt: 'Não há pedidos pendentes de momento.', en: 'There are no pending requests at the moment.' },
   'admincoop.produtor': { pt: 'Produtor / Prestador', en: 'Producer/Provider' },
   'admincoop.negocio': { pt: 'Negócio', en: 'Business' },
   'admincoop.consumidor': { pt: 'Consumidor', en: 'Consumer' },

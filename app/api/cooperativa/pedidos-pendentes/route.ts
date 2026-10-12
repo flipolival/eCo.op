@@ -14,6 +14,10 @@ export async function GET() {
 
   const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
+  // O administrador geral da eCo.op trata dos pedidos de entrada na página Admin, não no perfil das cooperativas.
+  const { data: perfilAdmin } = await supabase.from('perfis').select('eh_admin').eq('user_id', user.id).maybeSingle()
+  if (perfilAdmin?.eh_admin) return NextResponse.json({ ehAdmin: false, pedidos: [] })
+
   const { data: minhas } = await supabase
     .from('cooperativa_membros')
     .select('cooperativa_id, cooperativas(nome)')

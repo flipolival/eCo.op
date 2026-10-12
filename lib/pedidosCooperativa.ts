@@ -97,7 +97,19 @@ export async function listarAdministradores(supabase: SupabaseClient, cooperativ
     .select('user_id')
     .eq('cooperativa_id', cooperativaId)
     .eq('e_admin', true)
-  return (data || []).map((l: { user_id: string }) => l.user_id)
+  const ids = (data || []).map((l: { user_id: string }) => l.user_id)
+  // Os administradores gerais da eCo.op tratam dos pedidos na página Admin, não como
+  // administradores da cooperativa: uma cooperativa em que só eles administram conta como
+  // "sem administradores" (os pedidos de entrada vão para a página Admin).
+  const gerais = await idsAdministradoresGerais(supabase, ids)
+  return ids.filter((id) => !gerais.has(id))
+}
+
+/** Dos ids indicados, quais são administradores gerais da eCo.op (perfis.eh_admin)? */
+export async function idsAdministradoresGerais(supabase: SupabaseClient, userIds: string[]): Promise<Set<string>> {
+  if (userIds.length === 0) return new Set()
+  const { data } = await supabase.from('perfis').select('user_id').in('user_id', userIds).eq('eh_admin', true)
+  return new Set((data || []).map((p: { user_id: string }) => p.user_id))
 }
 
 /** Esta pessoa administra esta cooperativa? */
@@ -109,5 +121,7 @@ export async function ehAdministrador(supabase: SupabaseClient, userId: string, 
     .eq('cooperativa_id', cooperativaId)
     .eq('e_admin', true)
     .maybeSingle()
-  return !!data
+  if (!data) return false
+  // O administrador geral não responde a pedidos de entrada como administrador da cooperativa: faz-o na página Admin.
+  return !(await idsAdministradoresGerais(supabase, [userId])).has(userId)
 }

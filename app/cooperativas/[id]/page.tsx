@@ -236,7 +236,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             <a href={`/cooperativas/${id}/editar`} className="btn btn-secondary" style={botaoGrelha}>
               <T k="coop.botaoEditar" />
             </a>
-            {ehAdmin && (
+            {ehAdmin && !ehAdminEcoop && (
               <a href="/perfil/cooperativa/pedidos" className="btn btn-secondary" style={botaoGrelha}>
                 <T k="pedcoop.botao" />
               </a>

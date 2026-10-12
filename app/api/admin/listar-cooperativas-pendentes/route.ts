@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { normalizarNomeCooperativa } from '@/lib/nomeCooperativa'
+import { idsAdministradoresGerais } from '@/lib/pedidosCooperativa'
 
 function obterClienteAdmin() {
   return createClient(
@@ -41,9 +42,14 @@ export async function GET(request: NextRequest) {
 
   const [{ data: cooperativas }, { data: linhasAdmin }] = await Promise.all([
     supabase.from('cooperativas').select('id, nome'),
-    supabase.from('cooperativa_membros').select('cooperativa_id').eq('e_admin', true),
+    supabase.from('cooperativa_membros').select('cooperativa_id, user_id').eq('e_admin', true),
   ])
-  const comAdmins = new Set((linhasAdmin || []).map((l: { cooperativa_id: string }) => l.cooperativa_id))
+  // Administradores gerais não contam como administradores da cooperativa: os pedidos de
+  // entrada de uma cooperativa em que só eles administram aparecem aqui, na página Admin.
+  const gerais = await idsAdministradoresGerais(supabase, [...new Set((linhasAdmin || []).map((l: { user_id: string }) => l.user_id))])
+  const comAdmins = new Set(
+    (linhasAdmin || []).filter((l: { user_id: string }) => !gerais.has(l.user_id)).map((l: { cooperativa_id: string }) => l.cooperativa_id)
+  )
   const semAdmins = ((cooperativas || []) as { id: string; nome: string }[]).filter((c) => !comAdmins.has(c.id))
   const idsSemAdmins = new Set(semAdmins.map((c) => c.id))
   const nomesSemAdmins = new Set(semAdmins.map((c) => normalizarNomeCooperativa(c.nome)))

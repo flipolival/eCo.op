@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import MapaCooperativas from '@/components/MapaCooperativas'
 
 type CooperativaDiretorio = {
   id: string
@@ -11,6 +12,10 @@ type CooperativaDiretorio = {
   localidade: string | null
   foto_url: string | null
   ramos: string[] | null
+  email_publico: string | null
+  site: string | null
+  telefone: string | null
+  ponto: { lat: number; lng: number } | null
 }
 
 // Diretório público de todas as cooperativas registadas na app.
@@ -27,7 +32,7 @@ export default function DiretorioCooperativasPage() {
       const supabase = createClient()
       const { data, error } = await supabase
         .from('cooperativas')
-        .select('id, nome, descricao, localidade, foto_url, ramos')
+        .select('id, nome, descricao, localidade, foto_url, ramos, email_publico, site, telefone, ponto')
         .order('nome', { ascending: true })
 
       if (error) setErro(true)
@@ -73,6 +78,8 @@ export default function DiretorioCooperativasPage() {
       {!erro && cooperativas.length > 0 && filtradas.length === 0 && (
         <p className="empty-state">{t('dir.semResultados')}</p>
       )}
+
+      {!erro && filtradas.length > 0 && <MapaCooperativas cooperativas={filtradas} />}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', margin: '1rem 0' }}>
         {filtradas.map((c) => (

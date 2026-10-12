@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import T from '@/components/T'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
-import BotaoConvite from '@/components/BotaoConvite'
+import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
 import { obterEconomiaCooperativa } from '@/lib/economiaComunitaria'
 
 export const dynamic = 'force-dynamic'
@@ -45,6 +45,32 @@ async function souMembroConfirmado(cooperativaId: string): Promise<boolean> {
   return !!data
 }
 
+type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null }
+
+async function listarMembros(cooperativaId: string): Promise<Membro[]> {
+  const supabase = await createClientServer()
+  const { data: linhas } = await supabase
+    .from('cooperativa_membros')
+    .select('user_id, criado_em')
+    .eq('cooperativa_id', cooperativaId)
+    .order('criado_em', { ascending: true })
+
+  const ids = (linhas || []).map((l: { user_id: string }) => l.user_id)
+  if (ids.length === 0) return []
+
+  const { data: perfis } = await supabase
+    .from('perfis')
+    .select('user_id, nome_exibicao, foto_url')
+    .in('user_id', ids)
+  const mapa = new Map((perfis || []).map((p: { user_id: string; nome_exibicao: string | null; foto_url: string | null }) => [p.user_id, p]))
+
+  return ids.map((uid: string) => ({
+    user_id: uid,
+    nome_exibicao: mapa.get(uid)?.nome_exibicao || 'Utilizador',
+    foto_url: mapa.get(uid)?.foto_url || null,
+  }))
+}
+
 const botaoGrelha: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -69,6 +95,9 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
     ? await obterEconomiaCooperativa(await createClientServer(), id)
     : null
 
+  // A lista de membros só é mostrada a membros confirmados da cooperativa.
+  const membros = podeEditar ? await listarMembros(id) : []
+
   return (
     <section className="form-page">
       {cooperativa.foto_url && (
@@ -79,7 +108,14 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
           style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%', marginBottom: '0.75rem' }}
         />
       )}
-      <h1>{cooperativa.nome}</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+        <h1>{cooperativa.nome}</h1>
+        {podeEditar && (
+          <div style={{ marginTop: '2.75rem' }}>
+            <BotaoPartilharConvite caminho={`/perfil/cooperativa/entrar?cooperativa=${id}`} />
+          </div>
+        )}
+      </div>
 
       {cooperativa.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{cooperativa.descricao}</p>}
 
@@ -146,15 +182,46 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             <a href={`/cooperativas/${id}/editar`} className="btn btn-secondary" style={botaoGrelha}>
               <T k="coop.botaoEditar" />
             </a>
-            <BotaoConvite
-              caminho={`/perfil/cooperativa/entrar?cooperativa=${id}`}
-              nome={cooperativa.nome}
-              textoChave="convite.textoCooperativa"
-              style={botaoGrelha}
-            />
           </>
         )}
       </div>
+
+      {podeEditar && (
+        <>
+          <h2 style={{ marginTop: '2rem' }}>
+            <T k="coop.membrosTitulo" /> ({membros.length})
+          </h2>
+          {membros.length === 0 ? (
+            <p className="empty-state"><T k="coop.semMembros" /></p>
+          ) : (
+            <ul className="forum-lista-respostas">
+              {membros.map((m) => (
+                <li key={m.user_id} className="forum-resposta" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  {m.foto_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
+                    <img src={m.foto_url} alt="" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: '50%' }} />
+                  ) : (
+                    <div
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: '50%',
+                        background: 'var(--creme-escuro)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      {m.nome_exibicao[0].toUpperCase()}
+                    </div>
+                  )}
+                  <a href={`/utilizadores/${m.user_id}`}>{m.nome_exibicao}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
 
       {economia && (
         <>

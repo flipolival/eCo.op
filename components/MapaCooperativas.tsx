@@ -6,12 +6,8 @@ import { useLocale } from '@/lib/i18n'
 export type CooperativaMapa = {
   id: string
   nome: string
-  descricao: string | null
   localidade: string | null
   ramos: string[] | null
-  email_publico: string | null
-  site: string | null
-  telefone: string | null
   ponto: { lat: number; lng: number } | null
 }
 
@@ -89,14 +85,6 @@ function esc(texto: string): string {
   return texto.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 }
 
-function urlSegura(url: string): string | null {
-  const limpo = url.trim()
-  if (!limpo) return null
-  if (/^https?:\/\//i.test(limpo)) return limpo
-  if (/^[a-z][a-z0-9+.-]*:/i.test(limpo)) return null // outros esquemas (javascript:, etc.)
-  return `https://${limpo}`
-}
-
 function pontoValido(p: CooperativaMapa['ponto']): p is { lat: number; lng: number } {
   return !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng)
 }
@@ -130,11 +118,6 @@ export default function MapaCooperativas({ cooperativas }: { cooperativas: Coope
       linhas.push(`<strong><a href="/cooperativas/${encodeURIComponent(c.id)}">${esc(c.nome)}</a></strong>`)
       if (c.localidade) linhas.push(`📍 ${esc(c.localidade)}`)
       if (c.ramos && c.ramos.length > 0) linhas.push(esc(c.ramos.map((r) => t(`ramo.${r}`)).join(' · ')))
-      if (c.descricao) linhas.push(esc(c.descricao.length > 160 ? `${c.descricao.slice(0, 157)}…` : c.descricao))
-      if (c.email_publico) linhas.push(`✉️ <a href="mailto:${esc(c.email_publico)}">${esc(c.email_publico)}</a>`)
-      if (c.telefone) linhas.push(`📞 <a href="tel:${esc(c.telefone)}">${esc(c.telefone)}</a>`)
-      const site = c.site ? urlSegura(c.site) : null
-      if (site) linhas.push(`🔗 <a href="${esc(site)}" target="_blank" rel="noopener noreferrer">${esc(c.site as string)}</a>`)
       linhas.push(`<a href="/cooperativas/${encodeURIComponent(c.id)}">${esc(t('mapa.verPerfil'))}</a>`)
       return `<div style="min-width:190px;max-width:260px">${linhas.map((l) => `<div style="margin:0.25rem 0">${l}</div>`).join('')}</div>`
     }

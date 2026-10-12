@@ -28,6 +28,7 @@ const botaoGrelha: React.CSSProperties = {
 
 // Lista "As minhas cooperativas": cada cooperativa é um botão que abre o seu
 // perfil (/cooperativas/[id]), onde estão os restantes botões e os membros.
+// Mostra apenas o nome de cada cooperativa.
 export default function MinhasCooperativasPage() {
   const { t } = useLocale()
   const [cooperativas, setCooperativas] = useState<CooperativaLista[]>([])
@@ -117,32 +118,9 @@ export default function MinhasCooperativasPage() {
             key={c.id}
             href={`/cooperativas/${c.id}`}
             className="btn btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textAlign: 'left', width: '100%' }}
+            style={{ display: 'block', textAlign: 'left', width: '100%' }}
           >
-            {c.foto_url ? (
-              // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
-              <img src={c.foto_url} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: '50%', flexShrink: 0 }} />
-            ) : (
-              <span
-                aria-hidden="true"
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: '50%',
-                  background: 'var(--creme-escuro)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                {c.nome ? c.nome[0].toUpperCase() : '?'}
-              </span>
-            )}
-            <span>
-              <strong>{c.nome}</strong>
-              {c.descricao && <span style={{ display: 'block', fontSize: '0.9rem', fontWeight: 'normal' }}>{c.descricao}</span>}
-            </span>
+            <strong>{c.nome}</strong>
           </a>
         ))}
       </div>

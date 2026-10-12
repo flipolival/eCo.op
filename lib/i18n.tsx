@@ -585,8 +585,6 @@ const TRADUCOES: Traducoes = {
   'admincoop.estadoAtrasada': { pt: 'Atrasada', en: 'Overdue' },
   'admincoop.estadoCancelada': { pt: 'Cancelada', en: 'Cancelled' },
   'admincoop.nomesParecidos': { pt: 'Nomes parecidos: confirma se são a mesma cooperativa antes de fundir.', en: 'Similar names: check that they are the same cooperative before merging.' },
-  'admincoop.registadasTitulo': { pt: 'Cooperativas registadas', en: 'Registered cooperatives' },
-  'admincoop.registadasSubtitulo': { pt: 'Edita os dados e o logo de qualquer cooperativa, ou elimina-a.', en: 'Edit the details and logo of any cooperative, or delete it.' },
   'admincoop.editar': { pt: 'Editar', en: 'Edit' },
   'admincoop.eliminar': { pt: 'Eliminar', en: 'Delete' },
   'admincoop.cancelar': { pt: 'Cancelar', en: 'Cancel' },

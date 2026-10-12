@@ -119,8 +119,17 @@ export default function MinhasCooperativasPage() {
             key={c.id}
             href={`/cooperativas/${c.id}`}
             className="btn btn-secondary"
-            style={{ display: 'block', textAlign: 'left', width: '100%' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textAlign: 'left', width: '100%' }}
           >
+            {c.foto_url && (
+              // eslint-disable-next-line @next/next/no-img-element -- remote logo, host not configured for next/image
+              <img
+                src={c.foto_url}
+                alt=""
+                loading="lazy"
+                style={{ width: 48, height: 48, flexShrink: 0, objectFit: 'contain', background: '#fff', borderRadius: 8 }}
+              />
+            )}
             <strong>{c.nome}</strong>
           </a>
         ))}

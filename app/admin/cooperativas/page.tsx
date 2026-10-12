@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { agruparPossiveisDuplicadas } from '@/lib/nomeCooperativa'
-import { RAMOS_COOPERATIVA } from '@/lib/ramosCooperativa'
 
 type Pendente = { user_id: string; nome_exibicao: string; tipo: string; cooperativa_nome: string }
 type Interessado = { email: string; criado_em: string }
@@ -14,25 +13,7 @@ type Cooperativa = {
   estado: string
   stripe_subscription_id: string | null
   email_faturacao: string | null
-  descricao: string | null
-  localidade: string | null
-  email_publico: string | null
-  site: string | null
-  telefone: string | null
-  foto_url: string | null
-  ramos: string[] | null
 }
-type FormCooperativa = {
-  nome: string
-  descricao: string
-  localidade: string
-  email_publico: string
-  site: string
-  telefone: string
-  ramos: string[]
-  foto_url: string | null
-}
-type ResultadoLogo = { id: string; nome: string; estado: string; fonte?: string }
 
 export default function AdminCooperativasPage() {
   const { t } = useLocale()
@@ -48,13 +29,6 @@ export default function AdminCooperativasPage() {
   const [mensagemNegocio, setMensagemNegocio] = useState('')
   const [aImportar, setAImportar] = useState(false)
   const inputFicheiroRef = useRef<HTMLInputElement>(null)
-  const [editandoId, setEditandoId] = useState<string | null>(null)
-  const [form, setForm] = useState<FormCooperativa | null>(null)
-  const [novoLogo, setNovoLogo] = useState<File | null>(null)
-  const [aGuardarEdicao, setAGuardarEdicao] = useState(false)
-  const [aRecolherLogos, setARecolherLogos] = useState(false)
-  const [substituirLogos, setSubstituirLogos] = useState(false)
-  const [resultadosLogos, setResultadosLogos] = useState<ResultadoLogo[] | null>(null)
 
   async function carregar() {
     const supabase = createClient()
@@ -77,7 +51,7 @@ export default function AdminCooperativasPage() {
 
     const { data: coops } = await supabase
       .from('cooperativas')
-      .select('id, nome, estado, stripe_subscription_id, email_faturacao, descricao, localidade, email_publico, site, telefone, foto_url, ramos')
+      .select('id, nome, estado, stripe_subscription_id, email_faturacao')
       .order('nome')
     setCooperativas(coops || [])
 
@@ -117,109 +91,6 @@ export default function AdminCooperativasPage() {
       setErro(e?.message || 'Erro.')
     } finally {
       setAProcessar(null)
-    }
-  }
-
-  function iniciarEdicao(c: Cooperativa) {
-    setEditandoId(c.id)
-    setNovoLogo(null)
-    setErro('')
-    setForm({
-      nome: c.nome,
-      descricao: c.descricao || '',
-      localidade: c.localidade || '',
-      email_publico: c.email_publico || '',
-      site: c.site || '',
-      telefone: c.telefone || '',
-      ramos: c.ramos || [],
-      foto_url: c.foto_url,
-    })
-  }
-
-  function cancelarEdicao() {
-    setEditandoId(null)
-    setForm(null)
-    setNovoLogo(null)
-  }
-
-  async function guardarEdicao() {
-    if (!editandoId || !form) return
-    setAGuardarEdicao(true)
-    setErro('')
-    try {
-      let fotoUrl = form.foto_url
-      if (novoLogo) {
-        const supabase = createClient()
-        const extensao = (novoLogo.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '')
-        const caminho = `cooperativas/${editandoId}/logo-${Date.now()}.${extensao || 'png'}`
-        const { error: erroUpload } = await supabase.storage.from('avatares').upload(caminho, novoLogo)
-        if (erroUpload) {
-          setErro(t('editcoop.erroEnviarFoto') + erroUpload.message)
-          return
-        }
-        fotoUrl = supabase.storage.from('avatares').getPublicUrl(caminho).data.publicUrl
-      }
-      const resposta = await fetch('/api/admin/editar-cooperativa', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editandoId, ...form, foto_url: fotoUrl }),
-      })
-      const dados = await resposta.json()
-      if (!resposta.ok) {
-        setErro(dados.error || 'Erro.')
-        return
-      }
-      cancelarEdicao()
-      await carregar()
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
-    } finally {
-      setAGuardarEdicao(false)
-    }
-  }
-
-  async function eliminar(c: Cooperativa) {
-    const { count } = await createClient().from('cooperativa_membros').select('user_id', { count: 'exact', head: true }).eq('cooperativa_id', c.id)
-    if (!window.confirm(t('admincoop.confirmarEliminar', { nome: c.nome, n: count ?? 0 }))) return
-    setAProcessar(`eliminar|${c.id}`)
-    setErro('')
-    try {
-      const resposta = await fetch('/api/admin/eliminar-cooperativa', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: c.id }),
-      })
-      const dados = await resposta.json()
-      if (!resposta.ok) setErro(dados.error || 'Erro.')
-      else await carregar()
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
-    } finally {
-      setAProcessar(null)
-    }
-  }
-
-  async function recolherLogos() {
-    if (substituirLogos && !window.confirm(t('admincoop.confirmarSubstituirLogos'))) return
-    setARecolherLogos(true)
-    setErro('')
-    setResultadosLogos(null)
-    try {
-      const resposta = await fetch('/api/admin/recolher-logos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ substituir: substituirLogos }),
-      })
-      const dados = await resposta.json()
-      if (!resposta.ok) setErro(dados.error || 'Erro.')
-      else {
-        setResultadosLogos(dados.resultados || [])
-        await carregar()
-      }
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
-    } finally {
-      setARecolherLogos(false)
     }
   }
 
@@ -428,137 +299,6 @@ export default function AdminCooperativasPage() {
           </ul>
         </>
       )}
-
-      <h2 style={{ marginTop: '2rem' }}>{t('admincoop.registadasTitulo')}</h2>
-      <p>{t('admincoop.registadasSubtitulo')}</p>
-
-      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap', margin: '0.5rem 0 1rem' }}>
-        <button type="button" className="btn btn-primary" onClick={recolherLogos} disabled={aRecolherLogos}>
-          {aRecolherLogos ? t('admincoop.aRecolherLogos') : t('admincoop.recolherLogos')}
-        </button>
-        <label style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', fontSize: '0.9rem' }}>
-          <input type="checkbox" checked={substituirLogos} onChange={(e) => setSubstituirLogos(e.target.checked)} />
-          {t('admincoop.substituirLogos')}
-        </label>
-      </div>
-
-      {resultadosLogos && (
-        <ul style={{ fontSize: '0.85rem', margin: '0 0 1rem', paddingLeft: '1.2rem' }}>
-          {resultadosLogos.map((r) => (
-            <li key={r.id}>
-              <strong>{r.nome}</strong>: {t(`admincoop.logo.${r.estado}`)}
-              {r.estado === 'erro' && r.fonte ? ` (${r.fonte})` : ''}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <ul className="forum-lista-respostas">
-        {cooperativas.map((c) => (
-          <li key={c.id} className="forum-resposta">
-            {editandoId === c.id && form ? (
-              <div className="form" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <label>
-                  {t('admincoop.logo')}
-                  {(novoLogo || form.foto_url) && (
-                    // eslint-disable-next-line @next/next/no-img-element -- remote logo, host not configured for next/image
-                    <img
-                      src={novoLogo ? URL.createObjectURL(novoLogo) : form.foto_url || ''}
-                      alt={form.nome}
-                      style={{ display: 'block', width: 64, height: 64, objectFit: 'contain', background: '#fff', borderRadius: 8, margin: '0.25rem 0' }}
-                    />
-                  )}
-                  <input type="file" accept="image/*" onChange={(e) => setNovoLogo(e.target.files?.[0] || null)} />
-                </label>
-                {(form.foto_url || novoLogo) && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    style={{ alignSelf: 'flex-start' }}
-                    onClick={() => {
-                      setNovoLogo(null)
-                      setForm({ ...form, foto_url: null })
-                    }}
-                  >
-                    {t('admincoop.removerLogo')}
-                  </button>
-                )}
-                <label>
-                  {t('admincoop.nome')}
-                  <input type="text" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
-                </label>
-                <label>
-                  {t('editcoop.descricao')}
-                  <textarea rows={3} value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} />
-                </label>
-                <label>
-                  {t('editcoop.localidade')}
-                  <input type="text" value={form.localidade} onChange={(e) => setForm({ ...form, localidade: e.target.value })} />
-                </label>
-                <label>
-                  {t('editcoop.email')}
-                  <input type="email" value={form.email_publico} onChange={(e) => setForm({ ...form, email_publico: e.target.value })} />
-                </label>
-                <label>
-                  {t('editcoop.site')}
-                  <input type="url" value={form.site} placeholder="https://..." onChange={(e) => setForm({ ...form, site: e.target.value })} />
-                </label>
-                <label>
-                  {t('editcoop.telefone')}
-                  <input type="tel" value={form.telefone} onChange={(e) => setForm({ ...form, telefone: e.target.value })} />
-                </label>
-                <fieldset style={{ border: 'none', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1rem' }}>
-                  {RAMOS_COOPERATIVA.map((r) => (
-                    <label key={r} style={{ display: 'flex', gap: '0.3rem', alignItems: 'center', fontSize: '0.9rem' }}>
-                      <input
-                        type="checkbox"
-                        checked={form.ramos.includes(r)}
-                        onChange={(e) => setForm({ ...form, ramos: e.target.checked ? [...form.ramos, r] : form.ramos.filter((x) => x !== r) })}
-                      />
-                      {t(`ramo.${r}`)}
-                    </label>
-                  ))}
-                </fieldset>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button type="button" className="btn btn-primary" onClick={guardarEdicao} disabled={aGuardarEdicao}>
-                    {aGuardarEdicao ? t('editcoop.aGuardar') : t('editcoop.guardar')}
-                  </button>
-                  <button type="button" className="btn btn-secondary" onClick={cancelarEdicao} disabled={aGuardarEdicao}>
-                    {t('admincoop.cancelar')}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  {c.foto_url && (
-                    // eslint-disable-next-line @next/next/no-img-element -- remote logo, host not configured for next/image
-                    <img src={c.foto_url} alt="" style={{ width: 40, height: 40, objectFit: 'contain', background: '#fff', borderRadius: 6 }} />
-                  )}
-                  <div>
-                    <strong>{c.nome}</strong>
-                    {c.localidade && <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>📍 {c.localidade}</p>}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button type="button" className="btn btn-secondary" onClick={() => iniciarEdicao(c)} disabled={aProcessar !== null}>
-                    {t('admincoop.editar')}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
-                    onClick={() => eliminar(c)}
-                    disabled={aProcessar !== null}
-                  >
-                    {aProcessar === `eliminar|${c.id}` ? t('admincoop.aProcessar') : t('admincoop.eliminar')}
-                  </button>
-                </div>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
 
       <h2 style={{ marginTop: '2rem' }}>{t('admincoop.mensalidadesTitulo')}</h2>
       <p>{t('admincoop.mensalidadesSubtitulo')}</p>

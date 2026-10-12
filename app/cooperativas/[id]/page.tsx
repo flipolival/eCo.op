@@ -100,18 +100,20 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
   return (
     <section className="form-page">
-      {cooperativa.foto_url && (
-        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
-        <img
-          src={cooperativa.foto_url}
-          alt={cooperativa.nome}
-          style={{ width: 96, height: 96, objectFit: 'contain', background: '#fff', borderRadius: 12, marginBottom: '0.75rem' }}
-        />
-      )}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
-        <h1>{cooperativa.nome}</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', minWidth: 0 }}>
+          {cooperativa.foto_url && (
+            // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
+            <img
+              src={cooperativa.foto_url}
+              alt=""
+              style={{ width: 72, height: 72, flexShrink: 0, objectFit: 'contain', background: '#fff', borderRadius: 12 }}
+            />
+          )}
+          <h1 style={{ margin: 0 }}>{cooperativa.nome}</h1>
+        </div>
         {podeEditar && (
-          <div style={{ marginTop: '2.75rem' }}>
+          <div style={{ flexShrink: 0 }}>
             <BotaoPartilharConvite caminho={`/perfil/cooperativa/entrar?cooperativa=${id}`} />
           </div>
         )}

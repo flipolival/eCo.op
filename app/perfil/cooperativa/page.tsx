@@ -95,6 +95,7 @@ export default function MinhasCooperativasPage() {
   return (
     <section className="form-page">
       <h1>{t('coop.tituloLista')}</h1>
+      <p>{t('coop.introCooperativas')}</p>
 
       {cooperativas.length === 0 && pendentes.length === 0 && (
         <>

@@ -34,6 +34,7 @@ export default function MinhasCooperativasPage() {
   const [cooperativas, setCooperativas] = useState<CooperativaLista[]>([])
   const [pendentes, setPendentes] = useState<PedidoPendente[]>([])
   const [loading, setLoading] = useState(true)
+  const [admin, setAdmin] = useState<{ ehAdmin: boolean; pedidos: number }>({ ehAdmin: false, pedidos: 0 })
 
   useEffect(() => {
     async function carregar() {
@@ -85,6 +86,17 @@ export default function MinhasCooperativasPage() {
       if (perfil?.cooperativa_nome && !perfil.cooperativa_confirmada) juntar(perfil.cooperativa_nome, 'admin')
 
       setPendentes(lista)
+
+      // Se administro alguma cooperativa, mostra quantos pedidos de entrada esperam resposta.
+      try {
+        const r = await fetch('/api/cooperativa/pedidos-pendentes')
+        if (r.ok) {
+          const dados = await r.json()
+          setAdmin({ ehAdmin: !!dados.ehAdmin, pedidos: (dados.pedidos || []).length })
+        }
+      } catch {
+        // Sem esta informação a página funciona na mesma.
+      }
       setLoading(false)
     }
     carregar()
@@ -150,6 +162,13 @@ export default function MinhasCooperativasPage() {
           </a>
         ))}
       </div>
+
+      {admin.ehAdmin && (
+        <a href="/perfil/cooperativa/pedidos" className="btn btn-primary" style={{ ...botaoGrelha, margin: '0 0 1rem' }}>
+          {t('pedcoop.botao')}
+          {admin.pedidos > 0 ? ` (${admin.pedidos})` : ''}
+        </a>
+      )}
 
       <a href="/cooperativas" className="btn btn-secondary" style={{ ...botaoGrelha, margin: '0 0 1rem' }}>
         {t('mcoop.verRegistadas')}

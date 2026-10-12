@@ -3,13 +3,16 @@ import { randomBytes } from 'crypto'
 import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
+import { listarAdministradores } from '@/lib/pedidosCooperativa'
 
 /**
  * Pedido de entrada numa cooperativa já existente, de quem declara estar
  * oficialmente registado nela (com capital social). Fica a aguardar a
- * confirmação da cooperativa, que recebe um email com um link seguro
- * (token) para confirmar ou rejeitar. Se a cooperativa ainda não tiver
- * email na plataforma, o aviso vai para a equipa eCo.op.
+ * confirmação da própria cooperativa: os administradores da cooperativa são
+ * avisados na app (e confirmam em /perfil/cooperativa/pedidos) e, se houver
+ * email da cooperativa, este recebe também um link seguro (token) para
+ * confirmar ou rejeitar. Só quando a cooperativa não tem administradores nem
+ * email é que o aviso vai para a equipa eCo.op.
  */
 export async function POST(request: NextRequest) {
   const { cooperativaId } = await request.json()
@@ -49,9 +52,12 @@ export async function POST(request: NextRequest) {
   // Só um pedido pendente por cooperativa: o novo substitui o anterior.
   await supabase.from('cooperativa_pedidos').delete().eq('user_id', user.id).eq('cooperativa_id', cooperativa.id).eq('estado', 'pendente')
 
+  const administradores = await listarAdministradores(supabase, cooperativa.id)
+  const temAdministradores = administradores.length > 0
+
   const token = randomBytes(24).toString('hex')
-  const paraAdmin = !cooperativa.email_publico
-  const destinatario = cooperativa.email_publico || EMAIL_ADMIN
+  const paraAdmin = !cooperativa.email_publico && !temAdministradores
+  const destinatario = cooperativa.email_publico || (temAdministradores ? 'administradores da cooperativa' : EMAIL_ADMIN)
 
   const { error: erroPedido } = await supabase.from('cooperativa_pedidos').insert({
     user_id: user.id,
@@ -73,6 +79,30 @@ export async function POST(request: NextRequest) {
       .update({ cooperativa_nome: cooperativa.nome, cooperativa_confirmada: false, cooperativa_id: null })
       .eq('user_id', user.id)
     if (erroPerfil) return NextResponse.json({ error: erroPerfil.message }, { status: 500 })
+  }
+
+  // Avisa os administradores da cooperativa dentro da app.
+  if (temAdministradores) {
+    await Promise.all(
+      administradores.map((adminId) =>
+        fetch(`${siteUrl}/api/notificar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: adminId,
+            tipo: 'cooperativa_pedido_entrada',
+            titulo: `Novo pedido de entrada em ${cooperativa.nome}`,
+            mensagem: `${perfil?.nome_exibicao || 'Alguém'} pediu para entrar na cooperativa. Confirma ou rejeita o pedido.`,
+            link: '/perfil/cooperativa/pedidos',
+          }),
+        }).catch(() => null)
+      )
+    )
+  }
+
+  // Sem email da cooperativa mas com administradores: o aviso na app é suficiente.
+  if (!cooperativa.email_publico && temAdministradores) {
+    return NextResponse.json({ ok: true, enviado: true, paraAdmin: false })
   }
 
   const pessoa = escaparHtml(perfil?.nome_exibicao || 'Alguém')

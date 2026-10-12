@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
+import { listarAdministradores } from '@/lib/pedidosCooperativa'
 
 function obterClienteAdmin() {
   return createClient(
@@ -29,6 +30,9 @@ async function notificar(baseUrl: string, userId: string, tipo: string, titulo: 
 }
 
 /**
+ * Confirma ou rejeita o registo de uma cooperativa nova (quem a registou fica
+ * como primeiro administrador). Os pedidos de entrada em cooperativas que já
+ * têm administradores são geridos por eles, não por esta rota.
  * Confirma ou rejeita um pedido de cooperativa de alguém (cooperativaNome
  * identifica qual, já que uma pessoa pode ter vários pedidos; se faltar,
  * usa o pedido guardado no perfil). Só pode ser usada por uma conta marcada
@@ -62,6 +66,13 @@ export async function POST(request: NextRequest) {
 
   const agora = new Date().toISOString()
   const existente = await encontrarCooperativaPorNome(supabase, nome)
+
+  if (existente && (await listarAdministradores(supabase, existente.id)).length > 0) {
+    return NextResponse.json(
+      { error: 'Esta cooperativa já tem administradores: são eles que confirmam os pedidos de entrada.' },
+      { status: 403 }
+    )
+  }
 
   // O pedido guardado no perfil só conta se for desta cooperativa e ainda não confirmado.
   const pendenteNoPerfil =
@@ -105,6 +116,7 @@ export async function POST(request: NextRequest) {
     .maybeSingle()
 
   let cooperativaId = existente?.id
+  let criadaAgora = false
   if (!cooperativaId) {
     const { data: nova, error: erroNova } = await supabase
       .from('cooperativas')
@@ -126,6 +138,7 @@ export async function POST(request: NextRequest) {
       cooperativaId = igual.id
     } else {
       cooperativaId = nova.id
+      criadaAgora = true
     }
   }
   if (!cooperativaId) return NextResponse.json({ error: 'Não foi possível criar a cooperativa.' }, { status: 500 })
@@ -133,7 +146,10 @@ export async function POST(request: NextRequest) {
   // Passa a membro desta cooperativa (um trigger atualiza a cooperativa principal do perfil).
   const { error } = await supabase
     .from('cooperativa_membros')
-    .upsert({ user_id: targetUserId, cooperativa_id: cooperativaId }, { onConflict: 'user_id,cooperativa_id', ignoreDuplicates: true })
+    .upsert(
+      { user_id: targetUserId, cooperativa_id: cooperativaId, ...(criadaAgora ? { e_admin: true } : {}) },
+      { onConflict: 'user_id,cooperativa_id', ignoreDuplicates: true }
+    )
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   await supabase.from('cooperativa_registos').update({ estado: 'confirmado' }).eq('user_id', targetUserId).eq('estado', 'pendente').ilike('nome', nome)

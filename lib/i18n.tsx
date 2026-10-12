@@ -332,6 +332,14 @@ const TRADUCOES: Traducoes = {
   'coop.badgeMembro': { pt: 'Membro confirmado de', en: 'Confirmed member of' },
   'coop.rotulo': { pt: 'Cooperativa', en: 'Cooperative' },
   'coopprod.semProdutos': { pt: 'Esta cooperativa ainda não tem produtos publicados.', en: "This cooperative doesn't have any published products yet." },
+  'pedcoop.titulo': { pt: 'Pedidos de entrada', en: 'Join requests' },
+  'pedcoop.botao': { pt: 'Pedidos de entrada', en: 'Join requests' },
+  'pedcoop.subtitulo': { pt: 'Confirma ou rejeita os pedidos de quem quer entrar nas cooperativas que administras.', en: 'Confirm or reject requests from people who want to join the cooperatives you administer.' },
+  'pedcoop.semPedidos': { pt: 'Não há pedidos pendentes de momento.', en: 'There are no pending requests at the moment.' },
+  'pedcoop.semAcesso': { pt: 'Só os administradores de uma cooperativa podem ver esta página.', en: 'Only cooperative administrators can view this page.' },
+  'coop.administrador': { pt: 'Administrador', en: 'Administrator' },
+  'coop.tornarAdmin': { pt: 'Tornar administrador', en: 'Make administrator' },
+  'coop.removerAdmin': { pt: 'Deixar de ser administrador', en: 'Remove as administrator' },
   'coop.aguardaAdmin': { pt: 'A aguardar confirmação de um administrador.', en: 'Awaiting confirmation from an administrator.' },
 
   // Comunidades (grupos criados por utilizadores, com convite por código)
@@ -560,7 +568,7 @@ const TRADUCOES: Traducoes = {
 
   // Administração — cooperativas
   'admincoop.titulo': { pt: 'Pedidos de cooperativa', en: 'Cooperative requests' },
-  'admincoop.subtitulo': { pt: 'Confirma ou rejeita os pedidos de quem se identificou como membro de uma cooperativa.', en: 'Confirm or reject requests from people who identified as cooperative members.' },
+  'admincoop.subtitulo': { pt: 'Confirma ou rejeita o registo de novas cooperativas. Os pedidos de entrada numa cooperativa são confirmados pelos administradores dessa cooperativa.', en: 'Confirm or reject registrations of new cooperatives. Requests to join a cooperative are confirmed by that cooperative\'s administrators.' },
   'admincoop.semAcesso': { pt: 'Não tens permissões para ver esta página.', en: "You don't have permission to view this page." },
   'admincoop.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'admincoop.semPendentes': { pt: 'Não há pedidos pendentes de momento.', en: 'There are no pending requests at the moment.' },

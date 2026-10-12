@@ -60,6 +60,17 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const pendentes = [...mapa.values()].sort((a, b) => a.cooperativa_nome.localeCompare(b.cooperativa_nome))
+  // Pedidos de entrada em cooperativas que já têm administradores são geridos por eles.
+  const { data: comAdmins } = await supabase
+    .from('cooperativa_membros')
+    .select('cooperativas(nome)')
+    .eq('e_admin', true)
+  const nomesGeridos = new Set<string>()
+  for (const l of (comAdmins || []) as unknown as { cooperativas: { nome: string } | { nome: string }[] | null }[]) {
+    const c = Array.isArray(l.cooperativas) ? l.cooperativas[0] : l.cooperativas
+    if (c) nomesGeridos.add(c.nome.toLowerCase())
+  }
+
+  const pendentes = [...mapa.values()].filter((p) => !nomesGeridos.has(p.cooperativa_nome.toLowerCase())).sort((a, b) => a.cooperativa_nome.localeCompare(b.cooperativa_nome))
   return NextResponse.json({ pendentes })
 }

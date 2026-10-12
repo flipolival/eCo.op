@@ -41,6 +41,7 @@ export default function DiretorioCooperativasPage() {
   const [aRecolherLogos, setARecolherLogos] = useState(false)
   const [substituirLogos, setSubstituirLogos] = useState(false)
   const [resultadosLogos, setResultadosLogos] = useState<ResultadoLogo[] | null>(null)
+  const [pesquisaInternet, setPesquisaInternet] = useState(true)
 
   async function carregar() {
     const supabase = createClient()
@@ -78,6 +79,7 @@ export default function DiretorioCooperativasPage() {
       if (!resposta.ok) setErroAdmin(dados.error || 'Erro.')
       else {
         setResultadosLogos(dados.resultados || [])
+        setPesquisaInternet(dados.pesquisaInternet !== false)
         await carregar()
       }
     } catch (e: any) {
@@ -134,7 +136,11 @@ export default function DiretorioCooperativasPage() {
             </label>
           </div>
           {resultadosLogos && (
-            <ul style={{ fontSize: '0.85rem', margin: '0.75rem 0 0', paddingLeft: '1.2rem' }}>
+            <>
+            <p style={{ fontSize: '0.85rem', color: 'var(--texto-suave)', margin: '0.75rem 0 0' }}>
+              {pesquisaInternet ? t('admincoop.revisarLogos') : t('admincoop.pesquisaInternetOff')}
+            </p>
+            <ul style={{ fontSize: '0.85rem', margin: '0.5rem 0 0', paddingLeft: '1.2rem' }}>
               {resultadosLogos.map((r) => (
                 <li key={r.id}>
                   <strong>{r.nome}</strong>: {t(`admincoop.logo.${r.estado}`)}
@@ -142,6 +148,7 @@ export default function DiretorioCooperativasPage() {
                 </li>
               ))}
             </ul>
+            </>
           )}
         </div>
       )}

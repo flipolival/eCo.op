@@ -412,7 +412,6 @@ const TRADUCOES: Traducoes = {
   'editcomu.zonaPerigo': { pt: 'Eliminar comunidade', en: 'Delete community' },
   'editcomu.eliminarAviso': { pt: 'Elimina a comunidade para todos os membros, com as mensagens do grupo. As publicações partilhadas com ela continuam a existir, mas deixam de aparecer à comunidade. Não pode ser desfeito.', en: 'Deletes the community for all members, along with the group messages. Posts shared with it still exist but no longer appear to the community. This cannot be undone.' },
   'editcomu.eliminar': { pt: 'Eliminar comunidade', en: 'Delete community' },
-  'comuadm.fundador': { pt: '(fundador/a)', en: '(founder)' },
   'comuadm.administrador': { pt: '(administrador/a)', en: '(administrator)' },
   'comuadm.nomearAdmin': { pt: 'Nomear administrador', en: 'Appoint administrator' },
   'comuadm.retirarAdmin': { pt: 'Destituir administrador', en: 'Dismiss administrator' },

@@ -3,7 +3,7 @@ import { exigirAdmin } from '@/lib/adminSessao'
 
 /**
  * O administrador geral da eCo.op (perfis.eh_admin) remove um membro de uma
- * comunidade (mesmo sem ser membro dela). O fundador não pode ser removido.
+ * comunidade (mesmo sem ser membro dela).
  */
 export async function POST(request: NextRequest) {
   const { comunidadeId, userId } = await request.json()
@@ -15,11 +15,8 @@ export async function POST(request: NextRequest) {
   if (autorizacao.erro) return autorizacao.erro
   const { supabase } = autorizacao
 
-  const { data: comunidade } = await supabase.from('comunidades').select('criado_por').eq('id', comunidadeId).maybeSingle()
+  const { data: comunidade } = await supabase.from('comunidades').select('id').eq('id', comunidadeId).maybeSingle()
   if (!comunidade) return NextResponse.json({ error: 'Comunidade não encontrada.' }, { status: 404 })
-  if (comunidade.criado_por === userId) {
-    return NextResponse.json({ error: 'O fundador não pode ser removido.' }, { status: 400 })
-  }
 
   const { data, error } = await supabase
     .from('comunidade_membros')

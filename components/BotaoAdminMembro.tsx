@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { useLocale } from '@/lib/i18n'
 
 // Botões (pequenos, empilhados) para gerir um membro da cooperativa:
-// nomear administrador (fundador e administrador geral), destituir administrador (só o administrador geral)
-// e remover membro (fundador e administradores).
+// nomear administrador (administradores e administrador geral), destituir administrador (só o administrador geral)
+// e remover membro (administradores; só o administrador geral remove administradores).
 export default function BotaoAdminMembro({
   cooperativaId,
   userId,

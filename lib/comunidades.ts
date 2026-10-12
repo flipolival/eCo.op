@@ -48,7 +48,7 @@ export async function criarComunidade(
 
   const { error: erroMembro } = await supabase
     .from('comunidade_membros')
-    .insert({ comunidade_id: comunidade.id, user_id: userId })
+    .insert({ comunidade_id: comunidade.id, user_id: userId, e_admin: true })
 
   if (erroMembro) {
     return { erro: erroMembro.message }
@@ -201,9 +201,27 @@ export async function apagarComunidade(
 }
 
 /**
- * Nomeia um membro como administrador. Só o fundador consegue — a política de
- * RLS "Fundador nomeia administradores" garante-o. Destituir só o administrador
- * geral pode (rota /api/comunidade/destituir-admin).
+ * Verdadeiro se a pessoa for administradora da comunidade (comunidade_membros.e_admin).
+ */
+export async function souAdminDaComunidade(
+  supabase: SupabaseClient,
+  comunidadeId: string,
+  userId: string
+): Promise<boolean> {
+  const { data } = await supabase
+    .from('comunidade_membros')
+    .select('e_admin')
+    .eq('comunidade_id', comunidadeId)
+    .eq('user_id', userId)
+    .maybeSingle()
+  return !!data?.e_admin
+}
+
+/**
+ * Nomeia um membro como administrador. Qualquer administrador da comunidade
+ * consegue — a política de RLS "Administradores nomeiam administradores"
+ * garante-o. Destituir só o administrador geral pode (rota
+ * /api/comunidade/destituir-admin).
  */
 export async function definirAdministradorComunidade(
   supabase: SupabaseClient,
@@ -224,8 +242,8 @@ export async function definirAdministradorComunidade(
 }
 
 /**
- * Remove um membro da comunidade. O fundador remove qualquer membro; os
- * administradores removem membros que não sejam administradores (RLS).
+ * Remove um membro da comunidade. Os administradores removem membros que não
+ * sejam administradores (RLS).
  */
 export async function removerMembroComunidade(
   supabase: SupabaseClient,

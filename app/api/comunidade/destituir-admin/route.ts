@@ -3,8 +3,7 @@ import { exigirAdmin } from '@/lib/adminSessao'
 
 /**
  * Só o administrador geral da eCo.op (perfis.eh_admin) pode retirar o título
- * de administrador a um membro de uma comunidade. O fundador é sempre
- * administrador e não pode ser destituído.
+ * de administrador a um membro de uma comunidade.
  */
 export async function POST(request: NextRequest) {
   const { comunidadeId, userId } = await request.json()
@@ -16,11 +15,8 @@ export async function POST(request: NextRequest) {
   if (autorizacao.erro) return autorizacao.erro
   const { supabase } = autorizacao
 
-  const { data: comunidade } = await supabase.from('comunidades').select('criado_por').eq('id', comunidadeId).maybeSingle()
+  const { data: comunidade } = await supabase.from('comunidades').select('id').eq('id', comunidadeId).maybeSingle()
   if (!comunidade) return NextResponse.json({ error: 'Comunidade não encontrada.' }, { status: 404 })
-  if (comunidade.criado_por === userId) {
-    return NextResponse.json({ error: 'O fundador é sempre administrador.' }, { status: 400 })
-  }
 
   const { data, error } = await supabase
     .from('comunidade_membros')

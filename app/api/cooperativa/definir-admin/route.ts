@@ -3,9 +3,9 @@ import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 
 /**
- * O fundador da cooperativa (quem a registou) ou um administrador da eCo.op
- * nomeia outro membro como administrador; só o administrador geral o destitui. O fundador é sempre
- * administrador. A pessoa vem da sessão.
+ * Um administrador da cooperativa ou um administrador da eCo.op nomeia outro
+ * membro como administrador; só o administrador geral o destitui. A pessoa vem
+ * da sessão.
  */
 export async function POST(request: NextRequest) {
   const { cooperativaId, userId, eAdmin } = await request.json()
@@ -20,18 +20,23 @@ export async function POST(request: NextRequest) {
 
   const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
-  const { data: cooperativa } = await supabase.from('cooperativas').select('criado_por').eq('id', cooperativaId).maybeSingle()
+  const { data: cooperativa } = await supabase.from('cooperativas').select('id').eq('id', cooperativaId).maybeSingle()
   if (!cooperativa) return NextResponse.json({ error: 'Cooperativa não encontrada.' }, { status: 404 })
   const { data: perfilAdmin } = await supabase.from('perfis').select('eh_admin').eq('user_id', user.id).maybeSingle()
-  // Nomear: o fundador ou o administrador geral. Destituir: só o administrador geral.
+  // Nomear: um administrador da cooperativa ou o administrador geral. Destituir: só o administrador geral.
   if (!eAdmin && !perfilAdmin?.eh_admin) {
     return NextResponse.json({ error: 'Só o administrador geral pode destituir administradores.' }, { status: 403 })
   }
-  if (cooperativa.criado_por !== user.id && !perfilAdmin?.eh_admin) {
-    return NextResponse.json({ error: 'Só quem registou a cooperativa pode nomear administradores.' }, { status: 403 })
-  }
-  if (userId === cooperativa.criado_por) {
-    return NextResponse.json({ error: 'Quem registou a cooperativa é sempre administrador.' }, { status: 400 })
+  if (!perfilAdmin?.eh_admin) {
+    const { data: eu } = await supabase
+      .from('cooperativa_membros')
+      .select('e_admin')
+      .eq('cooperativa_id', cooperativaId)
+      .eq('user_id', user.id)
+      .maybeSingle()
+    if (!eu?.e_admin) {
+      return NextResponse.json({ error: 'Só administradores da cooperativa podem nomear administradores.' }, { status: 403 })
+    }
   }
 
   const { data: alvo } = await supabase

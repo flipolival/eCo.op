@@ -31,7 +31,7 @@ async function notificar(baseUrl: string, userId: string, tipo: string, titulo: 
 
 /**
  * Confirma ou rejeita o registo de uma cooperativa nova (quem a registou fica
- * como fundador e primeiro administrador) ou um pedido de entrada numa
+ * como primeiro administrador) ou um pedido de entrada numa
  * cooperativa que ainda não tem administradores. Os pedidos de entrada em
  * cooperativas que já têm administradores são geridos por eles, não por esta rota.
  * Confirma ou rejeita um pedido de cooperativa de alguém (cooperativaNome

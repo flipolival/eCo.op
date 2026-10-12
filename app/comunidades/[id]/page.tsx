@@ -108,10 +108,25 @@ export default function PerfilComunidadePage() {
     if (!comunidade) return
     if (!window.confirm(t('comuadm.confirmarRemover', { nome: m.nome_exibicao }))) return
     setErroAcao('')
-    const supabase = createClient()
-    const resultado = await removerMembroComunidade(supabase, comunidade.id, m.user_id)
-    if (resultado.erro) {
-      setErroAcao(resultado.erro)
+    let erro: string | undefined
+    if (ehAdminGeral) {
+      // O administrador geral (que pode nem ser membro) remove através de uma rota com permissões de serviço.
+      try {
+        const r = await fetch('/api/comunidade/remover-membro', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ comunidadeId: comunidade.id, userId: m.user_id }),
+        })
+        const dados = await r.json()
+        if (!r.ok) erro = dados.error || 'Erro.'
+      } catch (e: any) {
+        erro = e?.message || 'Erro.'
+      }
+    } else {
+      erro = (await removerMembroComunidade(createClient(), comunidade.id, m.user_id)).erro
+    }
+    if (erro) {
+      setErroAcao(erro)
       return
     }
     setMembros((atuais) => atuais.filter((x) => x.user_id !== m.user_id))
@@ -257,7 +272,7 @@ export default function PerfilComunidadePage() {
                       {t('comuadm.retirarAdmin')}
                     </button>
                   )}
-                  {(souFundador || (souAdmin && !m.e_admin)) && (
+                  {(souFundador || ehAdminGeral || (souAdmin && !m.e_admin)) && (
                     <button
                       type="button"
                       className="btn btn-secondary btn-mini"

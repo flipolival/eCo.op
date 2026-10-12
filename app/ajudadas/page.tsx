@@ -42,13 +42,15 @@ function JeiraConteudo() {
   const [pesquisa, setPesquisa] = useState('')
   const [periodoDe, setPeriodoDe] = useState('')
   const [periodoAte, setPeriodoAte] = useState('')
-  const [mostrarForm, setMostrarForm] = useState(false)
+  // Vindo do calendário (?novo=1&prazo=AAAA-MM-DD): abre logo o formulário com essa data.
+  const prazoParam = searchParams.get('prazo')
+  const [mostrarForm, setMostrarForm] = useState(searchParams.get('novo') === '1')
 
   const [titulo, setTitulo] = useState('')
   const [descricao, setDescricao] = useState('')
   const [ramo, setRamo] = useState<string>(RAMOS_JEIRA[0].valor)
   const [vagas, setVagas] = useState('1')
-  const [prazo, setPrazo] = useState('')
+  const [prazo, setPrazo] = useState(prazoParam && /^\d{4}-\d{2}-\d{2}$/.test(prazoParam) ? prazoParam : '')
   const [dataFim, setDataFim] = useState('')
   const [horaInicio, setHoraInicio] = useState('')
   const [horaFim, setHoraFim] = useState('')

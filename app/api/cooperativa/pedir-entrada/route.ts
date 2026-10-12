@@ -26,13 +26,9 @@ export async function POST(request: NextRequest) {
 
   const { data: perfil } = await supabase
     .from('perfis')
-    .select('nome_exibicao, cooperativa_confirmada, cooperativa_nome')
+    .select('nome_exibicao')
     .eq('user_id', user.id)
     .maybeSingle()
-
-  if (perfil?.cooperativa_confirmada) {
-    return NextResponse.json({ error: `Já és membro confirmado de ${perfil.cooperativa_nome}.` }, { status: 400 })
-  }
 
   const { data: cooperativa } = await supabase
     .from('cooperativas')
@@ -41,8 +37,17 @@ export async function POST(request: NextRequest) {
     .maybeSingle()
   if (!cooperativa) return NextResponse.json({ error: 'Cooperativa não encontrada.' }, { status: 404 })
 
-  // Só um pedido pendente de cada vez: o novo substitui os anteriores.
-  await supabase.from('cooperativa_pedidos').delete().eq('user_id', user.id).eq('estado', 'pendente')
+  // Já é membro desta cooperativa? (pode ser membro de outras)
+  const { data: jaMembro } = await supabase
+    .from('cooperativa_membros')
+    .select('cooperativa_id')
+    .eq('user_id', user.id)
+    .eq('cooperativa_id', cooperativa.id)
+    .maybeSingle()
+  if (jaMembro) return NextResponse.json({ error: `Já és membro confirmado de ${cooperativa.nome}.` }, { status: 400 })
+
+  // Só um pedido pendente por cooperativa: o novo substitui o anterior.
+  await supabase.from('cooperativa_pedidos').delete().eq('user_id', user.id).eq('cooperativa_id', cooperativa.id).eq('estado', 'pendente')
 
   const token = randomBytes(24).toString('hex')
   const paraAdmin = !cooperativa.email_publico
@@ -56,12 +61,19 @@ export async function POST(request: NextRequest) {
   })
   if (erroPedido) return NextResponse.json({ error: erroPedido.message }, { status: 500 })
 
-  // Fica pendente no perfil (compatível com o resto da app e com /admin/cooperativas).
-  const { error: erroPerfil } = await supabase
-    .from('perfis')
-    .update({ cooperativa_nome: cooperativa.nome, cooperativa_confirmada: false, cooperativa_id: null })
+  // Quem ainda não tem nenhuma cooperativa fica também com o pedido pendente no
+  // perfil (compatível com o resto da app e com /admin/cooperativas).
+  const { count: pertencas } = await supabase
+    .from('cooperativa_membros')
+    .select('cooperativa_id', { count: 'exact', head: true })
     .eq('user_id', user.id)
-  if (erroPerfil) return NextResponse.json({ error: erroPerfil.message }, { status: 500 })
+  if ((pertencas || 0) === 0) {
+    const { error: erroPerfil } = await supabase
+      .from('perfis')
+      .update({ cooperativa_nome: cooperativa.nome, cooperativa_confirmada: false, cooperativa_id: null })
+      .eq('user_id', user.id)
+    if (erroPerfil) return NextResponse.json({ error: erroPerfil.message }, { status: 500 })
+  }
 
   const pessoa = escaparHtml(perfil?.nome_exibicao || 'Alguém')
   const nomeCoop = escaparHtml(cooperativa.nome)

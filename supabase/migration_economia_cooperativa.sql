@@ -5,7 +5,7 @@
 --
 -- Ao contrário das comunidades, na cooperativa só contam as
 -- encomendas concluídas de publicações de membros confirmados da
--- cooperativa (perfis.cooperativa_id + cooperativa_confirmada = true),
+-- cooperativa (tabela cooperativa_membros),
 -- divididas em:
 --   produto   categorias do separador "Produtos"
 --   servico   categorias do separador "Serviços"
@@ -24,7 +24,7 @@
 -- Pré-requisitos: migration_economia_comunitaria.sql (categoria_ramo),
 -- migration_categorias_mercado_tipo.sql (categorias.tipo),
 -- migration_produtos_segunda_mao.sql (produtos.segunda_mao) e
--- migration_cooperativa_perfil_mensagens.sql.
+-- migration_cooperativas_multiplas.sql (cooperativa_membros).
 -- Executar no editor SQL do Supabase.
 -- ============================================================
 
@@ -45,10 +45,9 @@ begin
 
   return query
   with membros as (
-    select pf.user_id
-    from perfis pf
-    where pf.cooperativa_id = p_cooperativa_id
-      and pf.cooperativa_confirmada = true
+    select cm.user_id
+    from cooperativa_membros cm
+    where cm.cooperativa_id = p_cooperativa_id
   ),
   cats as (
     select pc.produto_id, pc.categoria_id from produto_categorias pc
@@ -109,10 +108,9 @@ begin
 
   return query
   with membros as (
-    select pf.user_id
-    from perfis pf
-    where pf.cooperativa_id = p_cooperativa_id
-      and pf.cooperativa_confirmada = true
+    select cm.user_id
+    from cooperativa_membros cm
+    where cm.cooperativa_id = p_cooperativa_id
   ),
   cats as (
     select pc.produto_id, pc.categoria_id from produto_categorias pc

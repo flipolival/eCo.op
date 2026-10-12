@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { loginComRetorno } from '@/lib/proximo'
+import { listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
 
 type CooperativaOpcao = {
   id: string
@@ -17,7 +18,9 @@ export default function EntrarCooperativaPage() {
   const { t } = useLocale()
   const [loading, setLoading] = useState(true)
   const [cooperativas, setCooperativas] = useState<CooperativaOpcao[]>([])
-  const [jaMembro, setJaMembro] = useState<string | null>(null)
+  // Cooperativas de que já sou membro: não aparecem na lista (pode-se pertencer a várias).
+  const [minhasIds, setMinhasIds] = useState<string[]>([])
+  const [conviteJaMembro, setConviteJaMembro] = useState<string | null>(null)
   const [escolhidaId, setEscolhidaId] = useState('')
   const [resposta, setResposta] = useState<'sim' | 'nao' | null>(null)
   const [aEnviar, setAEnviar] = useState(false)
@@ -33,12 +36,8 @@ export default function EntrarCooperativaPage() {
         return
       }
 
-      const { data: perfil } = await supabase
-        .from('perfis')
-        .select('cooperativa_nome, cooperativa_confirmada')
-        .eq('user_id', userData.user.id)
-        .maybeSingle()
-      if (perfil?.cooperativa_confirmada) setJaMembro(perfil.cooperativa_nome || t('coop.rotulo'))
+      const minhas = await listarCooperativasDoMembro(supabase, userData.user.id)
+      setMinhasIds(minhas.map((c) => c.id))
 
       const { data } = await supabase
         .from('cooperativas')
@@ -49,14 +48,17 @@ export default function EntrarCooperativaPage() {
 
       // Link de convite: /perfil/cooperativa/entrar?cooperativa=<id> já escolhe a cooperativa.
       const convidada = new URLSearchParams(window.location.search).get('cooperativa')
-      if (convidada && lista.some((c) => c.id === convidada)) setEscolhidaId(convidada)
+      const jaSou = minhas.find((c) => c.id === convidada)
+      if (jaSou) setConviteJaMembro(jaSou.nome)
+      else if (convidada && lista.some((c) => c.id === convidada)) setEscolhidaId(convidada)
       setLoading(false)
     }
     carregar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const escolhida = cooperativas.find((c) => c.id === escolhidaId) || null
+  const disponiveis = cooperativas.filter((c) => !minhasIds.includes(c.id))
+  const escolhida = disponiveis.find((c) => c.id === escolhidaId) || null
 
   function escolher(id: string) {
     setEscolhidaId(id)
@@ -96,9 +98,7 @@ export default function EntrarCooperativaPage() {
       </p>
       <h1>{t('mcoop.botaoEntrar')}</h1>
 
-      {jaMembro ? (
-        <p className="form-mensagem">{t('mcoop.jaEsMembro', { nome: jaMembro })}</p>
-      ) : resultado ? (
+      {resultado ? (
         <div className="produtor-box">
           <p style={{ marginTop: 0 }}>
             <strong>{t('mcoop.pedidoRegistado', { nome: escolhida?.nome || '' })}</strong>
@@ -111,11 +111,12 @@ export default function EntrarCooperativaPage() {
         </div>
       ) : (
         <div className="form">
+          {conviteJaMembro && <p className="form-mensagem">{t('mcoop.jaEsMembro', { nome: conviteJaMembro })}</p>}
           <label>
             {t('mcoop.escolheCooperativa')}
             <select value={escolhidaId} onChange={(e) => escolher(e.target.value)}>
               <option value="">{t('mcoop.escolhePlaceholder')}</option>
-              {cooperativas.map((c) => (
+              {disponiveis.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome}
                 </option>

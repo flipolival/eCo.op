@@ -21,15 +21,13 @@ language sql
 security definer
 stable
 as $$
+  -- Versão para várias cooperativas (ver migration_cooperativas_multiplas.sql).
   select exists (
     select 1
-    from public.perfis a
-    join public.perfis b on lower(a.cooperativa_nome) = lower(b.cooperativa_nome)
+    from public.cooperativa_membros a
+    join public.cooperativa_membros b on a.cooperativa_id = b.cooperativa_id
     where a.user_id = auth.uid()
       and b.user_id = dono_id
-      and a.cooperativa_confirmada = true
-      and b.cooperativa_confirmada = true
-      and a.cooperativa_nome is not null
   );
 $$;
 

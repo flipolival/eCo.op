@@ -3,14 +3,17 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import type { PontoMapa } from '@/lib/supabase'
+import { loginComRetorno } from '@/lib/proximo'
+import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
 
 export default function RegistarCooperativaPage() {
   const { t } = useLocale()
   const [loading, setLoading] = useState(true)
-  const [jaMembro, setJaMembro] = useState<string | null>(null)
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [localidade, setLocalidade] = useState('')
+  const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [descricao, setDescricao] = useState('')
   const [declaro, setDeclaro] = useState(false)
   const [aEnviar, setAEnviar] = useState(false)
@@ -22,15 +25,9 @@ export default function RegistarCooperativaPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        window.location.href = loginComRetorno()
         return
       }
-      const { data: perfil } = await supabase
-        .from('perfis')
-        .select('cooperativa_nome, cooperativa_confirmada')
-        .eq('user_id', userData.user.id)
-        .maybeSingle()
-      if (perfil?.cooperativa_confirmada) setJaMembro(perfil.cooperativa_nome || t('coop.rotulo'))
       setLoading(false)
     }
     carregar()
@@ -45,7 +42,7 @@ export default function RegistarCooperativaPage() {
       const r = await fetch('/api/cooperativa/registar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, email, localidade, descricao }),
+        body: JSON.stringify({ nome, email, localidade, descricao, ponto }),
       })
       const dados = await r.json()
       if (!r.ok) setErro(dados.error || t('mcoop.erroGenerico'))
@@ -65,9 +62,7 @@ export default function RegistarCooperativaPage() {
       </p>
       <h1>{t('mcoop.botaoRegistar')}</h1>
 
-      {jaMembro ? (
-        <p className="form-mensagem">{t('mcoop.jaEsMembro', { nome: jaMembro })}</p>
-      ) : enviado ? (
+      {enviado ? (
         <div className="produtor-box">
           <p style={{ marginTop: 0 }}>
             <strong>{t('mcoop.registoEnviado', { nome })}</strong>
@@ -89,9 +84,15 @@ export default function RegistarCooperativaPage() {
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </label>
           <label>
-            {t('mcoop.localidadeOpcional')}
-            <input value={localidade} onChange={(e) => setLocalidade(e.target.value)} />
+            {t('mcoop.localidade')}
+            <SelecionarPontoMapa
+              valorInicial={ponto}
+              onChange={setPonto}
+              localidade={localidade}
+              onLocalidadeChange={setLocalidade}
+            />
           </label>
+          <p style={{ color: 'var(--texto-suave)', margin: 0 }}>{t('mcoop.localidadeAjuda')}</p>
           <label>
             {t('mcoop.descricaoOpcional')}
             <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
@@ -100,7 +101,7 @@ export default function RegistarCooperativaPage() {
             <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} required style={{ marginTop: '0.3rem' }} />
             <span>{t('mcoop.declaro')}</span>
           </label>
-          <button type="submit" className="btn btn-primary" disabled={aEnviar || !declaro}>
+          <button type="submit" className="btn btn-primary" disabled={aEnviar || !declaro || !localidade.trim()}>
             {aEnviar ? t('mcoop.aEnviar') : t('mcoop.enviarRegisto')}
           </button>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

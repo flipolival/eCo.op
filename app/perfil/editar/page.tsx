@@ -38,6 +38,8 @@ function EditarPerfilConteudo() {
   const [regiao, setRegiao] = useState<PontoMapa[]>([])
   const [regiaoInicial, setRegiaoInicial] = useState<PontoMapa[] | null>(null)
   const [souCooperativa, setSouCooperativa] = useState(false)
+  // Quem já é membro confirmado gere as cooperativas em "As minhas cooperativas" (pode ter várias).
+  const [temCooperativaConfirmada, setTemCooperativaConfirmada] = useState(false)
   const [cooperativaNome, setCooperativaNome] = useState('')
   const [cooperativaNomeInicial, setCooperativaNomeInicial] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -89,6 +91,7 @@ function EditarPerfilConteudo() {
         setRegiaoInicial((perfil.regiao as PontoMapa[]) || null)
         setTelefone(perfil.telefone || '')
         setWebsite(perfil.website || '')
+        setTemCooperativaConfirmada(!!perfil.cooperativa_confirmada)
         if (perfil.cooperativa_nome) {
           setSouCooperativa(true)
           setCooperativaNome(perfil.cooperativa_nome)
@@ -457,27 +460,35 @@ function EditarPerfilConteudo() {
           {tipo === 'produtor' ? t('prod.regiaoAtuacao') : t('edp.minhaRegiao')}
           <DesenharRegiaoMapa valorInicial={regiaoInicial} onChange={setRegiao} />
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row', fontWeight: 'normal' }}>
-          <input type="checkbox" checked={souCooperativa} onChange={(e) => setSouCooperativa(e.target.checked)} style={{ width: 'auto' }} />
-          {t('coop.souMembro')}
-        </label>
-        {souCooperativa && (
-          <label>
-            {t('coop.nomeCooperativa')}
-            <input
-              type="text"
-              value={cooperativaNome}
-              onChange={(e) => setCooperativaNome(e.target.value)}
-              placeholder={t('coop.placeholderNome')}
-              required
-              list="lista-cooperativas"
-            />
-            <datalist id="lista-cooperativas">
-              {cooperativasSugeridas.map((nome) => (
-                <option key={nome} value={nome} />
-              ))}
-            </datalist>
-          </label>
+        {temCooperativaConfirmada ? (
+          <p>
+            {t('mcoop.geridasEmAsMinhas')} <a href="/perfil/cooperativa">{t('nav.minhasCooperativas')}</a>
+          </p>
+        ) : (
+          <>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexDirection: 'row', fontWeight: 'normal' }}>
+              <input type="checkbox" checked={souCooperativa} onChange={(e) => setSouCooperativa(e.target.checked)} style={{ width: 'auto' }} />
+              {t('coop.souMembro')}
+            </label>
+            {souCooperativa && (
+              <label>
+                {t('coop.nomeCooperativa')}
+                <input
+                  type="text"
+                  value={cooperativaNome}
+                  onChange={(e) => setCooperativaNome(e.target.value)}
+                  placeholder={t('coop.placeholderNome')}
+                  required
+                  list="lista-cooperativas"
+                />
+                <datalist id="lista-cooperativas">
+                  {cooperativasSugeridas.map((nome) => (
+                    <option key={nome} value={nome} />
+                  ))}
+                </datalist>
+              </label>
+            )}
+          </>
         )}
         <div className="form-row">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>

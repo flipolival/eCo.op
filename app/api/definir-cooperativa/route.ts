@@ -21,6 +21,15 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = obterClienteAdmin()
+
+  // Quem já é membro confirmado de alguma cooperativa gere as suas cooperativas
+  // em "As minhas cooperativas"; este campo antigo do perfil não lhes mexe.
+  const { count: pertencas } = await supabase
+    .from('cooperativa_membros')
+    .select('cooperativa_id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+  if ((pertencas || 0) > 0) return NextResponse.json({ ok: true, semAlteracao: true })
+
   const nomeLimpo = (cooperativaNome || '').trim() || null
 
   const { data: existente } = await supabase

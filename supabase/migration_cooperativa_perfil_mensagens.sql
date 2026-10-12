@@ -28,11 +28,12 @@ security definer
 set search_path = public
 stable
 as $$
+  -- Versão para várias cooperativas (ver migration_cooperativas_multiplas.sql).
+  -- Se ainda não existir a tabela, corre primeiro essa migração.
   select exists(
-    select 1 from perfis
+    select 1 from cooperativa_membros
     where user_id = auth.uid()
       and cooperativa_id = p_cooperativa_id
-      and cooperativa_confirmada = true
   );
 $$;
 

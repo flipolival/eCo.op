@@ -34,24 +34,31 @@ async function souMembroConfirmado(cooperativaId: string): Promise<boolean> {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return false
 
-  const { data: perfil } = await supabase
-    .from('perfis')
-    .select('cooperativa_id, cooperativa_confirmada')
+  const { data } = await supabase
+    .from('cooperativa_membros')
+    .select('cooperativa_id')
     .eq('user_id', user.id)
+    .eq('cooperativa_id', cooperativaId)
     .maybeSingle()
 
-  return !!(perfil?.cooperativa_confirmada && perfil.cooperativa_id === cooperativaId)
+  return !!data
 }
 
 async function getMembros(id: string): Promise<Membro[]> {
   const supabase = await createClientServer()
   const { data } = await supabase
-    .from('perfis')
-    .select('user_id, nome_exibicao, foto_url, tipo')
+    .from('cooperativa_membros')
+    .select('user_id, perfis(nome_exibicao, foto_url, tipo)')
     .eq('cooperativa_id', id)
-    .eq('cooperativa_confirmada', true)
-    .order('nome_exibicao')
-  return (data || []) as Membro[]
+
+  type Linha = { user_id: string; perfis: Omit<Membro, 'user_id'> | Omit<Membro, 'user_id'>[] | null }
+  return ((data || []) as unknown as Linha[])
+    .map((l) => {
+      const p = Array.isArray(l.perfis) ? l.perfis[0] : l.perfis
+      return p ? { user_id: l.user_id, ...p } : null
+    })
+    .filter((m): m is Membro => !!m)
+    .sort((a, b) => a.nome_exibicao.localeCompare(b.nome_exibicao))
 }
 
 const botaoGrelha: React.CSSProperties = {
@@ -108,13 +115,13 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
         {podeEditar && (
           <>
             <a
-              href="/perfil/cooperativa/mensagens"
+              href={`/perfil/cooperativa/mensagens?cooperativa=${id}`}
               className="btn btn-primary"
               style={{ ...botaoGrelha, background: 'var(--verde-oliva)', borderColor: 'var(--verde-oliva)' }}
             >
               <T k="coopmsg.falarComCooperativa" />
             </a>
-            <a href="/perfil/cooperativa/produtores" className="btn btn-secondary" style={botaoGrelha}>
+            <a href={`/perfil/cooperativa/produtores?cooperativa=${id}`} className="btn btn-secondary" style={botaoGrelha}>
               <T k="coop.botaoMensalidade" />
             </a>
             <a href={`/cooperativas/${id}/editar`} className="btn btn-secondary" style={botaoGrelha}>

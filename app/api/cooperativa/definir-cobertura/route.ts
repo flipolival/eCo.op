@@ -16,36 +16,32 @@ export async function POST(request: NextRequest) {
 
   const admin = obterClienteAdmin()
 
-  const { data: perfilRequester } = await admin
-    .from('perfis')
-    .select('cooperativa_id, cooperativa_confirmada')
+  const { data: linhaRequester } = await admin
+    .from('cooperativa_membros')
+    .select('user_id')
     .eq('user_id', requesterId)
+    .eq('cooperativa_id', cooperativaId)
     .maybeSingle()
-
-  const requesterEhMembro = !!(perfilRequester?.cooperativa_confirmada && perfilRequester.cooperativa_id === cooperativaId)
-  if (!requesterEhMembro) {
+  if (!linhaRequester) {
     return NextResponse.json({ error: 'Só membros confirmados desta cooperativa podem gerir a cobertura.' }, { status: 403 })
   }
 
-  const { data: perfilAlvo } = await admin
-    .from('perfis')
-    .select('cooperativa_id, cooperativa_confirmada, tipo')
+  const { data: linhaAlvo } = await admin
+    .from('cooperativa_membros')
+    .select('user_id, perfis!inner(tipo)')
     .eq('user_id', targetUserId)
+    .eq('cooperativa_id', cooperativaId)
+    .eq('perfis.tipo', 'produtor')
     .maybeSingle()
-
-  const alvoEhProdutorDaCooperativa = !!(
-    perfilAlvo?.cooperativa_confirmada &&
-    perfilAlvo.cooperativa_id === cooperativaId &&
-    perfilAlvo.tipo === 'produtor'
-  )
-  if (!alvoEhProdutorDaCooperativa) {
+  if (!linhaAlvo) {
     return NextResponse.json({ error: 'Este utilizador não é um produtor confirmado desta cooperativa.' }, { status: 400 })
   }
 
   const { error } = await admin
-    .from('perfis')
-    .update({ cooperativa_coberto: coberto })
+    .from('cooperativa_membros')
+    .update({ coberto: coberto })
     .eq('user_id', targetUserId)
+    .eq('cooperativa_id', cooperativaId)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 

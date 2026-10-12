@@ -1,3 +1,4 @@
+import { listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { listarMinhasComunidades } from '@/lib/comunidades'
 
@@ -12,38 +13,19 @@ export type GrupoMensagens = {
   href: string
 }
 
-/**
- * Cooperativas de que o utilizador é membro confirmado. Hoje cada perfil
- * só tem uma cooperativa (perfis.cooperativa_id), por isso a lista tem no
- * máximo um elemento, mas o resto da app já trata o caso de várias.
- */
+/** Cooperativas de que o utilizador é membro confirmado (pode ser mais do que uma). */
 export async function listarMinhasCooperativas(
   supabase: SupabaseClient,
   userId: string
 ): Promise<GrupoMensagens[]> {
-  const { data: perfil } = await supabase
-    .from('perfis')
-    .select('cooperativa_id, cooperativa_confirmada, cooperativa_nome')
-    .eq('user_id', userId)
-    .maybeSingle()
-
-  if (!perfil?.cooperativa_id || !perfil.cooperativa_confirmada) return []
-
-  const { data: coop } = await supabase
-    .from('cooperativas')
-    .select('id, nome, foto_url')
-    .eq('id', perfil.cooperativa_id)
-    .maybeSingle()
-
-  return [
-    {
-      tipo: 'cooperativa',
-      id: perfil.cooperativa_id,
-      nome: coop?.nome || perfil.cooperativa_nome || 'Cooperativa',
-      foto_url: coop?.foto_url || null,
-      href: '/perfil/cooperativa/mensagens',
-    },
-  ]
+  const cooperativas = await listarCooperativasDoMembro(supabase, userId)
+  return cooperativas.map((c) => ({
+    tipo: 'cooperativa' as const,
+    id: c.id,
+    nome: c.nome,
+    foto_url: c.foto_url || null,
+    href: `/perfil/cooperativa/mensagens?cooperativa=${c.id}`,
+  }))
 }
 
 /** Comunidades de que o utilizador é membro. */

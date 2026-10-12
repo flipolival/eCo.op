@@ -8,13 +8,11 @@ import type { Comunidade } from '@/lib/supabase'
 import {
   listarMembrosComunidade,
   obterComunidade,
-  regenerarCodigoConvite,
   sairDaComunidade,
   type MembroComunidade,
 } from '@/lib/comunidades'
 import { obterEconomiaComunitaria, type EconomiaPorRamo } from '@/lib/economiaComunitaria'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
-import BotaoConvite from '@/components/BotaoConvite'
 
 export default function PerfilComunidadePage() {
   const { t } = useLocale()
@@ -25,7 +23,6 @@ export default function PerfilComunidadePage() {
   const [economia, setEconomia] = useState<EconomiaPorRamo>({})
   const [erroEconomia, setErroEconomia] = useState('')
   const [loading, setLoading] = useState(true)
-  const [codigoCopiado, setCodigoCopiado] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -52,20 +49,6 @@ export default function PerfilComunidadePage() {
     }
     carregar()
   }, [params.id])
-
-  function copiarCodigo() {
-    if (!comunidade) return
-    navigator.clipboard.writeText(comunidade.codigo_convite).catch(() => {})
-    setCodigoCopiado(true)
-    setTimeout(() => setCodigoCopiado(false), 2000)
-  }
-
-  async function gerarNovoCodigo() {
-    if (!comunidade) return
-    const supabase = createClient()
-    const resultado = await regenerarCodigoConvite(supabase, comunidade.id)
-    if (resultado.codigo) setComunidade({ ...comunidade, codigo_convite: resultado.codigo })
-  }
 
   async function sair() {
     if (!comunidade || !userId) return
@@ -127,29 +110,16 @@ export default function PerfilComunidadePage() {
             {t('editcomu.editar')}
           </a>
         )}
+        <a href={`/comunidades/${comunidade.id}/convidar`} className="btn btn-secondary">
+          {t('comu.convidarNovoMembro')}
+        </a>
       </div>
 
-      <p style={{ margin: '1rem 0 0.5rem', color: 'var(--texto-suave)' }}>
-        {t('comu.codigoConvite')}: <strong style={{ letterSpacing: '0.05em' }}>{comunidade.codigo_convite}</strong>
-      </p>
-      <div className="botoes-acao-grupo">
-        <button type="button" className="btn btn-secondary" onClick={copiarCodigo}>
-          {codigoCopiado ? t('comu.copiado') : t('comu.copiarCodigo')}
-        </button>
-        <BotaoConvite
-          caminho={`/comunidades/entrar?codigo=${encodeURIComponent(comunidade.codigo_convite)}`}
-          nome={comunidade.nome}
-          textoChave="convite.textoComunidade"
-        />
-        {comunidade.criado_por === userId && (
-          <button type="button" className="btn btn-secondary" onClick={gerarNovoCodigo}>
-            {t('comu.novoCodigo')}
-          </button>
-        )}
+      <div className="botoes-acao-grupo" style={{ marginTop: '0.75rem' }}>
         <button
           type="button"
           className="btn btn-secondary"
-          style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
+          style={{ color: '#614051', borderColor: 'var(--cor-logo)', flex: '1 1 100%' }}
           onClick={sair}
         >
           {t('comu.sair')}

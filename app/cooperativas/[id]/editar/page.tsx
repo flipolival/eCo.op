@@ -29,6 +29,7 @@ export default function EditarCooperativaPage() {
   const [aGuardar, setAGuardar] = useState(false)
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState(false)
+  const [aEliminar, setAEliminar] = useState(false)
 
   useEffect(() => {
     async function carregar() {
@@ -150,6 +151,34 @@ export default function EditarCooperativaPage() {
     setAGuardar(false)
   }
 
+  async function eliminar() {
+    const supabase = createClient()
+    const { count } = await supabase
+      .from('cooperativa_membros')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('cooperativa_id', params.id)
+    if (!window.confirm(t('admincoop.confirmarEliminar', { nome, n: count ?? 0 }))) return
+    setAEliminar(true)
+    setErro('')
+    try {
+      const resposta = await fetch('/api/admin/eliminar-cooperativa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: params.id }),
+      })
+      const dados = await resposta.json()
+      if (!resposta.ok) {
+        setErro(dados.error || 'Erro.')
+        setAEliminar(false)
+        return
+      }
+      window.location.href = '/cooperativas'
+    } catch (e: any) {
+      setErro(e?.message || 'Erro.')
+      setAEliminar(false)
+    }
+  }
+
   if (loading) return <p>{t('perfil.aCarregar')}</p>
   if (!podeEditar) return <p>{t('editcoop.semAcesso')}</p>
 
@@ -207,9 +236,22 @@ export default function EditarCooperativaPage() {
         </button>
       </form>
 
-      <a href={`/cooperativas/${params.id}`} className="btn btn-secondary" style={{ marginTop: '1rem' }}>
-        {t('editcoop.verPerfil')}
-      </a>
+      <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
+        <a href={`/cooperativas/${params.id}`} className="btn btn-secondary" style={{ flex: '1 1 0', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', margin: 0 }}>
+          {t('editcoop.verPerfil')}
+        </a>
+        {ehAdminEcoop && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ ...{ flex: '1 1 0', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', margin: 0 }, color: '#614051', borderColor: 'var(--cor-logo)' }}
+            onClick={eliminar}
+            disabled={aEliminar}
+          >
+            {aEliminar ? t('editcoop.aEliminar') : t('editcoop.eliminar')}
+          </button>
+        )}
+      </div>
     </section>
   )
 }

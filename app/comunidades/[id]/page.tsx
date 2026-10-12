@@ -6,8 +6,11 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
 import {
+  apagarComunidade,
+  definirAdministradorComunidade,
   listarMembrosComunidade,
   obterComunidade,
+  removerMembroComunidade,
   sairDaComunidade,
   type MembroComunidade,
 } from '@/lib/comunidades'
@@ -23,6 +26,7 @@ export default function PerfilComunidadePage() {
   const [economia, setEconomia] = useState<EconomiaPorRamo>({})
   const [erroEconomia, setErroEconomia] = useState('')
   const [loading, setLoading] = useState(true)
+  const [erroAcao, setErroAcao] = useState('')
 
   useEffect(() => {
     async function carregar() {
@@ -56,6 +60,47 @@ export default function PerfilComunidadePage() {
     const supabase = createClient()
     const resultado = await sairDaComunidade(supabase, userId, comunidade.id)
     if (!resultado.erro) window.location.href = '/comunidades'
+  }
+
+  const souFundador = !!comunidade && comunidade.criado_por === userId
+  const souAdmin = souFundador || membros.some((m) => m.user_id === userId && m.e_admin)
+
+  async function alternarAdmin(m: MembroComunidade) {
+    if (!comunidade) return
+    setErroAcao('')
+    const supabase = createClient()
+    const resultado = await definirAdministradorComunidade(supabase, comunidade.id, m.user_id, !m.e_admin)
+    if (resultado.erro) {
+      setErroAcao(resultado.erro)
+      return
+    }
+    setMembros((atuais) => atuais.map((x) => (x.user_id === m.user_id ? { ...x, e_admin: !m.e_admin } : x)))
+  }
+
+  async function removerMembro(m: MembroComunidade) {
+    if (!comunidade) return
+    if (!window.confirm(t('comuadm.confirmarRemover', { nome: m.nome_exibicao }))) return
+    setErroAcao('')
+    const supabase = createClient()
+    const resultado = await removerMembroComunidade(supabase, comunidade.id, m.user_id)
+    if (resultado.erro) {
+      setErroAcao(resultado.erro)
+      return
+    }
+    setMembros((atuais) => atuais.filter((x) => x.user_id !== m.user_id))
+  }
+
+  async function eliminar() {
+    if (!comunidade) return
+    if (!window.confirm(t('editcomu.confirmarEliminar', { nome: comunidade.nome }))) return
+    setErroAcao('')
+    const supabase = createClient()
+    const resultado = await apagarComunidade(supabase, comunidade.id)
+    if (resultado.erro) {
+      setErroAcao(resultado.erro)
+      return
+    }
+    window.location.href = '/comunidades'
   }
 
   if (loading) return <p>{t('comu.aCarregar')}</p>
@@ -126,6 +171,20 @@ export default function PerfilComunidadePage() {
         </button>
       </div>
 
+      {souAdmin && (
+        <div className="botoes-acao-grupo" style={{ marginTop: '0.75rem' }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ color: '#614051', borderColor: 'var(--cor-logo)', flex: '1 1 100%' }}
+            onClick={eliminar}
+          >
+            {t('editcomu.eliminar')}
+          </button>
+        </div>
+      )}
+      {erroAcao && <p className="form-mensagem form-mensagem--erro">{erroAcao}</p>}
+
       <h2 style={{ marginTop: '2rem' }}>{t('comu.membrosTitulo')}</h2>
       {membros.length === 0 ? (
         <p className="empty-state">{t('comu.semMembros')}</p>
@@ -151,7 +210,33 @@ export default function PerfilComunidadePage() {
                   {m.nome_exibicao ? m.nome_exibicao[0].toUpperCase() : '?'}
                 </div>
               )}
-              <a href={`/utilizadores/${m.user_id}`}>{m.nome_exibicao}</a>
+              <span style={{ flex: 1 }}>
+                <a href={`/utilizadores/${m.user_id}`}>{m.nome_exibicao}</a>
+                {m.user_id === comunidade.criado_por ? (
+                  <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: 'var(--texto-suave)' }}>{t('comuadm.fundador')}</span>
+                ) : m.e_admin ? (
+                  <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: 'var(--texto-suave)' }}>{t('comuadm.administrador')}</span>
+                ) : null}
+              </span>
+              {m.user_id !== comunidade.criado_por && m.user_id !== userId && (
+                <span style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  {souFundador && (
+                    <button type="button" className="btn btn-secondary" onClick={() => alternarAdmin(m)}>
+                      {m.e_admin ? t('comuadm.retirarAdmin') : t('comuadm.nomearAdmin')}
+                    </button>
+                  )}
+                  {(souFundador || (souAdmin && !m.e_admin)) && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
+                      onClick={() => removerMembro(m)}
+                    >
+                      {t('comuadm.remover')}
+                    </button>
+                  )}
+                </span>
+              )}
             </li>
           ))}
         </ul>

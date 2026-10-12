@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
-import { listarAdministradores } from '@/lib/pedidosCooperativa'
 
 function obterClienteAdmin() {
   return createClient(
@@ -67,9 +66,11 @@ export async function POST(request: NextRequest) {
   const agora = new Date().toISOString()
   const existente = await encontrarCooperativaPorNome(supabase, nome)
 
-  if (existente && (await listarAdministradores(supabase, existente.id)).length > 0) {
+  // Esta rota só trata do registo de cooperativas novas: se a cooperativa já existe,
+  // os pedidos de entrada são confirmados pelos administradores dessa cooperativa.
+  if (existente) {
     return NextResponse.json(
-      { error: 'Esta cooperativa já tem administradores: são eles que confirmam os pedidos de entrada.' },
+      { error: 'Esta cooperativa já existe: os pedidos de entrada são confirmados pelos administradores da própria cooperativa.' },
       { status: 403 }
     )
   }
@@ -127,6 +128,7 @@ export async function POST(request: NextRequest) {
         descricao: registo?.descricao ?? null,
         ponto: registo?.ponto ?? null,
         ramos: registo?.ramos ?? [],
+        criado_por: targetUserId,
         foto_url: registo?.foto_url ?? null,
       })
       .select('id')

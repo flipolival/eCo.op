@@ -567,11 +567,11 @@ const TRADUCOES: Traducoes = {
   'flex.label': { pt: 'Flexível', en: 'Flexible' },
 
   // Administração — cooperativas
-  'admincoop.titulo': { pt: 'Pedidos de cooperativa', en: 'Cooperative requests' },
-  'admincoop.subtitulo': { pt: 'Confirma ou rejeita o registo de novas cooperativas. Os pedidos de entrada numa cooperativa são confirmados pelos administradores dessa cooperativa.', en: 'Confirm or reject registrations of new cooperatives. Requests to join a cooperative are confirmed by that cooperative\'s administrators.' },
+  'admincoop.titulo': { pt: 'Registo de novas cooperativas', en: 'New cooperative registrations' },
+  'admincoop.subtitulo': { pt: 'Confirma ou rejeita os pedidos de registo de novas cooperativas.', en: 'Confirm or reject requests to register new cooperatives.' },
   'admincoop.semAcesso': { pt: 'Não tens permissões para ver esta página.', en: "You don't have permission to view this page." },
   'admincoop.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
-  'admincoop.semPendentes': { pt: 'Não há pedidos pendentes de momento.', en: 'There are no pending requests at the moment.' },
+  'admincoop.semPendentes': { pt: 'Não há pedidos de registo pendentes de momento.', en: 'There are no pending registration requests at the moment.' },
   'admincoop.produtor': { pt: 'Produtor / Prestador', en: 'Producer/Provider' },
   'admincoop.negocio': { pt: 'Negócio', en: 'Business' },
   'admincoop.consumidor': { pt: 'Consumidor', en: 'Consumer' },

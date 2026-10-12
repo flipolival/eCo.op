@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
-import { ehAdministrador, listarAdministradores } from '@/lib/pedidosCooperativa'
 
 /**
- * Um administrador da cooperativa nomeia (ou deixa de nomear) outro membro como
- * administrador. A cooperativa nunca fica sem administradores. A pessoa vem da sessão.
+ * O fundador da cooperativa (quem a registou) nomeia (ou deixa de nomear) outro
+ * membro como administrador, como nas comunidades. O fundador é sempre
+ * administrador. A pessoa vem da sessão.
  */
 export async function POST(request: NextRequest) {
   const { cooperativaId, userId, eAdmin } = await request.json()
@@ -20,8 +20,13 @@ export async function POST(request: NextRequest) {
 
   const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
-  if (!(await ehAdministrador(supabase, user.id, cooperativaId))) {
-    return NextResponse.json({ error: 'Só os administradores da cooperativa podem gerir administradores.' }, { status: 403 })
+  const { data: cooperativa } = await supabase.from('cooperativas').select('criado_por').eq('id', cooperativaId).maybeSingle()
+  if (!cooperativa) return NextResponse.json({ error: 'Cooperativa não encontrada.' }, { status: 404 })
+  if (cooperativa.criado_por !== user.id) {
+    return NextResponse.json({ error: 'Só quem registou a cooperativa pode nomear administradores.' }, { status: 403 })
+  }
+  if (userId === cooperativa.criado_por) {
+    return NextResponse.json({ error: 'Quem registou a cooperativa é sempre administrador.' }, { status: 400 })
   }
 
   const { data: alvo } = await supabase
@@ -31,13 +36,6 @@ export async function POST(request: NextRequest) {
     .eq('user_id', userId)
     .maybeSingle()
   if (!alvo) return NextResponse.json({ error: 'Esta pessoa não é membro da cooperativa.' }, { status: 400 })
-
-  if (!eAdmin) {
-    const admins = await listarAdministradores(supabase, cooperativaId)
-    if (admins.length <= 1 && admins.includes(userId)) {
-      return NextResponse.json({ error: 'A cooperativa tem de ter pelo menos um administrador.' }, { status: 400 })
-    }
-  }
 
   const { error } = await supabase
     .from('cooperativa_membros')

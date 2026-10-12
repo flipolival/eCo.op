@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import T from '@/components/T'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
+import BotaoAdminMembro from '@/components/BotaoAdminMembro'
 import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
 import { obterEconomiaCooperativa } from '@/lib/economiaComunitaria'
 
@@ -45,17 +46,34 @@ async function souMembroConfirmado(cooperativaId: string): Promise<boolean> {
   return !!data
 }
 
-type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null }
+async function souAdministrador(cooperativaId: string): Promise<boolean> {
+  const supabase = await createClientServer()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return false
+
+  const { data } = await supabase
+    .from('cooperativa_membros')
+    .select('cooperativa_id')
+    .eq('user_id', user.id)
+    .eq('cooperativa_id', cooperativaId)
+    .eq('e_admin', true)
+    .maybeSingle()
+
+  return !!data
+}
+
+type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null; e_admin: boolean }
 
 async function listarMembros(cooperativaId: string): Promise<Membro[]> {
   const supabase = await createClientServer()
   const { data: linhas } = await supabase
     .from('cooperativa_membros')
-    .select('user_id, criado_em')
+    .select('user_id, criado_em, e_admin')
     .eq('cooperativa_id', cooperativaId)
     .order('criado_em', { ascending: true })
 
   const ids = (linhas || []).map((l: { user_id: string }) => l.user_id)
+  const admins = new Set((linhas || []).filter((l: { e_admin: boolean }) => l.e_admin).map((l: { user_id: string }) => l.user_id))
   if (ids.length === 0) return []
 
   const { data: perfis } = await supabase
@@ -68,6 +86,7 @@ async function listarMembros(cooperativaId: string): Promise<Membro[]> {
     user_id: uid,
     nome_exibicao: mapa.get(uid)?.nome_exibicao || 'Utilizador',
     foto_url: mapa.get(uid)?.foto_url || null,
+    e_admin: admins.has(uid),
   }))
 }
 
@@ -89,6 +108,8 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
   if (!cooperativa) return <p><T k="pubcoop.naoEncontrada" /></p>
 
   const podeEditar = await souMembroConfirmado(id)
+  const ehAdmin = podeEditar ? await souAdministrador(id) : false
+  const { data: { user: utilizadorAtual } } = await (await createClientServer()).auth.getUser()
 
   // O diagrama só é mostrado a membros confirmados (a função SQL também só lhes responde).
   const economia = podeEditar
@@ -184,6 +205,11 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             <a href={`/cooperativas/${id}/editar`} className="btn btn-secondary" style={botaoGrelha}>
               <T k="coop.botaoEditar" />
             </a>
+            {ehAdmin && (
+              <a href="/perfil/cooperativa/pedidos" className="btn btn-secondary" style={botaoGrelha}>
+                <T k="pedcoop.botao" />
+              </a>
+            )}
           </>
         )}
       </div>
@@ -218,6 +244,14 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
                     </div>
                   )}
                   <a href={`/utilizadores/${m.user_id}`}>{m.nome_exibicao}</a>
+                  {m.e_admin && (
+                    <span style={{ background: 'var(--creme-escuro)', borderRadius: 999, padding: '0.1rem 0.6rem', fontSize: '0.8rem' }}>
+                      <T k="coop.administrador" />
+                    </span>
+                  )}
+                  {ehAdmin && m.user_id !== utilizadorAtual?.id && (
+                    <BotaoAdminMembro cooperativaId={id} userId={m.user_id} eAdmin={m.e_admin} />
+                  )}
                 </li>
               ))}
             </ul>

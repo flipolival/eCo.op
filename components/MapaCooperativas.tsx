@@ -152,8 +152,17 @@ export default function MapaCooperativas({ cooperativas }: { cooperativas: Coope
       const ajustar = () => {
         if (camada.getLayers().length > 0) mapa.fitBounds(camada.getBounds().pad(0.2), { maxZoom: 11 })
       }
+      // Ícone próprio (SVG inline): o ícone por omissão do Leaflet depende de
+      // imagens externas e, quando não carregam, aparece só o texto "Marker".
+      const icone = L.divIcon({
+        className: '',
+        html: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1C8 1 1.5 7.4 1.5 15.3 1.5 26 16 41 16 41s14.5-15 14.5-25.7C30.5 7.4 24 1 16 1z" fill="#614051" stroke="#ffffff" stroke-width="2"/><circle cx="16" cy="15.5" r="5.5" fill="#ffffff"/></svg>',
+        iconSize: [32, 42],
+        iconAnchor: [16, 41],
+        popupAnchor: [0, -36],
+      })
       const marcar = (c: CooperativaMapa, par: Par) => {
-        L.marker(par).addTo(camada).bindPopup(conteudoPopup(c))
+        L.marker(par, { icon: icone, title: c.nome, alt: c.nome }).addTo(camada).bindPopup(conteudoPopup(c))
       }
 
       // 1.ª passagem (imediata): coordenadas guardadas e já em cache.

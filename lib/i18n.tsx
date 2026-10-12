@@ -291,6 +291,10 @@ const TRADUCOES: Traducoes = {
   'coop.placeholderNome': { pt: 'Ex: T\'inspirar', en: "E.g.: T'inspirar" },
   'coop.titulo': { pt: 'A minha cooperativa', en: 'My cooperative' },
   'coop.tituloLista': { pt: 'As minhas cooperativas', en: 'My cooperatives' },
+  'coop.introCooperativas': {
+    pt: 'As cooperativas são uma combinação de empresa e associação: empresa, porque têm uma atividade comercial; associação, porque são geridas democraticamente. Existem cerca de 3 milhões de cooperativas em todo o mundo. Se ainda não fazes parte de uma, pondera juntar-te à tua cooperativa local ou criar uma com os teus vizinhos.',
+    en: 'Cooperatives are a combination of a business and an association: a business, because they have a commercial activity; an association, because they are run democratically. There are around 3 million cooperatives worldwide. If you are not part of one yet, consider joining your local cooperative or starting one with your neighbours.',
+  },
   'coop.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'coop.naoIndicaste': {
     pt: 'Ainda não indicaste nenhuma cooperativa. Podes fazê-lo em Editar perfil.',

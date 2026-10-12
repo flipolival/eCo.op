@@ -220,16 +220,16 @@ export default function PerfilComunidadePage() {
                 ) : null}
               </span>
               {m.user_id !== comunidade.criado_por && m.user_id !== userId && (
-                <span style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                <span className="membro-acoes">
                   {souFundador && (
-                    <button type="button" className="btn btn-secondary" onClick={() => alternarAdmin(m)}>
+                    <button type="button" className="btn btn-secondary btn-mini" onClick={() => alternarAdmin(m)}>
                       {m.e_admin ? t('comuadm.retirarAdmin') : t('comuadm.nomearAdmin')}
                     </button>
                   )}
                   {(souFundador || (souAdmin && !m.e_admin)) && (
                     <button
                       type="button"
-                      className="btn btn-secondary"
+                      className="btn btn-secondary btn-mini"
                       style={{ color: '#614051', borderColor: 'var(--cor-logo)' }}
                       onClick={() => removerMembro(m)}
                     >

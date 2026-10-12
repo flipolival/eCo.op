@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
+import { caminhoSeguro } from '@/lib/proximo'
 
 // Rota para onde o link do email de confirmação aponta (ver `emailRedirectTo`
 // nos formulários de registo). O Supabase acrescenta um parâmetro `code` ao
@@ -8,7 +9,7 @@ import { createClient } from '@/lib/supabase-server'
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const proximoExplicito = searchParams.get('next')
+  const proximoExplicito = caminhoSeguro(searchParams.get('next'))
 
   if (code) {
     const supabase = await createClient()
@@ -28,7 +29,10 @@ export async function GET(request: Request) {
         if (produtor) proximo = '/produtor/dashboard'
       }
 
-      return NextResponse.redirect(`${origin}${proximo}?confirmado=1`)
+      // O destino pode já ter parâmetros (ex: ?codigo=...), por isso não se junta "?" à mão.
+      const destino = new URL(proximo, origin)
+      destino.searchParams.set('confirmado', '1')
+      return NextResponse.redirect(destino)
     }
   }
 

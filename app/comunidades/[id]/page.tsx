@@ -14,6 +14,7 @@ import {
 } from '@/lib/comunidades'
 import { obterEconomiaComunitaria, type EconomiaPorRamo } from '@/lib/economiaComunitaria'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
+import BotaoConvite from '@/components/BotaoConvite'
 
 export default function PerfilComunidadePage() {
   const { t } = useLocale()
@@ -135,6 +136,11 @@ export default function PerfilComunidadePage() {
         <button type="button" className="btn btn-secondary" onClick={copiarCodigo}>
           {codigoCopiado ? t('comu.copiado') : t('comu.copiarCodigo')}
         </button>
+        <BotaoConvite
+          caminho={`/comunidades/entrar?codigo=${encodeURIComponent(comunidade.codigo_convite)}`}
+          nome={comunidade.nome}
+          textoChave="convite.textoComunidade"
+        />
         {comunidade.criado_por === userId && (
           <button type="button" className="btn btn-secondary" onClick={gerarNovoCodigo}>
             {t('comu.novoCodigo')}

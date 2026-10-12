@@ -147,6 +147,10 @@ export default function MinhasCooperativasPage() {
         ))}
       </div>
 
+      <a href="/cooperativas" className="btn btn-secondary" style={{ ...botaoGrelha, margin: '0 0 1rem' }}>
+        {t('mcoop.verRegistadas')}
+      </a>
+
       <h2 style={{ marginTop: '2rem' }}>{t('mcoop.outrasAcoes')}</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem' }}>
         <a href="/perfil/cooperativa/entrar" className="btn btn-secondary" style={botaoGrelha}>

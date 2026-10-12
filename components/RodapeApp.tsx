@@ -27,6 +27,7 @@ export default function RodapeApp() {
           <Link href="/forum">{t('nav.forum')}</Link>
           <Link href="/#como-funciona">{t('footer.comoFunciona')}</Link>
           <a href="https://tinspirar.org" target="_blank" rel="noopener noreferrer">T&apos;inspirar</a>
+          <Link href="/cooperativas">{t('footer.cooperativasRegistadas')}</Link>
           <Link href="/contacto">{t('footer.contacto')}</Link>
         </div>
       </div>

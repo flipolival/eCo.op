@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
+import { normalizarRamos } from '@/lib/ramosCooperativa'
 
 /**
  * Pedido para registar uma cooperativa nova na eCo.op. Fica pendente até um
@@ -15,6 +16,7 @@ export async function POST(request: NextRequest) {
   const email = String(corpo.email || '').trim()
   const localidade = String(corpo.localidade || '').trim()
   const descricao = String(corpo.descricao || '').trim() || null
+  const ramos = normalizarRamos(corpo.ramos)
   const ponto =
     corpo.ponto && Number.isFinite(corpo.ponto.lat) && Number.isFinite(corpo.ponto.lng)
       ? { lat: Number(corpo.ponto.lat), lng: Number(corpo.ponto.lng) }
@@ -22,6 +24,7 @@ export async function POST(request: NextRequest) {
 
   if (!nome || !email) return NextResponse.json({ error: 'Indica o nome e o email da cooperativa.' }, { status: 400 })
   if (!localidade) return NextResponse.json({ error: 'Indica a localidade da cooperativa.' }, { status: 400 })
+  if (ramos.length === 0) return NextResponse.json({ error: 'Escolhe pelo menos um ramo da cooperativa.' }, { status: 400 })
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: 'O email da cooperativa não parece válido.' }, { status: 400 })
   }
@@ -49,7 +52,7 @@ export async function POST(request: NextRequest) {
   await supabase.from('cooperativa_registos').delete().eq('user_id', user.id).eq('estado', 'pendente').ilike('nome', nome)
   const { error: erroRegisto } = await supabase
     .from('cooperativa_registos')
-    .insert({ user_id: user.id, nome, email, localidade, descricao, ponto })
+    .insert({ user_id: user.id, nome, email, localidade, descricao, ponto, ramos })
   if (erroRegisto) return NextResponse.json({ error: erroRegisto.message }, { status: 500 })
 
   // Quem ainda não tem nenhuma cooperativa fica também com o pedido pendente no perfil.
@@ -71,7 +74,7 @@ export async function POST(request: NextRequest) {
     html: `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
       <h2 style="color: #2b3018;">Novo registo de cooperativa</h2>
       <p><strong>${escaparHtml(perfil?.nome_exibicao || 'Alguém')}</strong> pediu para registar a cooperativa <strong>${escaparHtml(nome)}</strong>.</p>
-      <p>Email da cooperativa: ${escaparHtml(email)}<br>Localidade: ${escaparHtml(localidade)}${ponto ? ` (${ponto.lat.toFixed(4)}, ${ponto.lng.toFixed(4)})` : ''}</p>
+      <p>Email da cooperativa: ${escaparHtml(email)}<br>Ramos: ${escaparHtml(ramos.join(', '))}<br>Localidade: ${escaparHtml(localidade)}${ponto ? ` (${ponto.lat.toFixed(4)}, ${ponto.lng.toFixed(4)})` : ''}</p>
       <p><a href="${siteUrl}/admin/cooperativas" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block;">Rever pedidos</a></p>
     </div>`,
   })

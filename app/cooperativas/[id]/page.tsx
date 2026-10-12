@@ -16,6 +16,7 @@ type Cooperativa = {
   site: string | null
   telefone: string | null
   foto_url: string | null
+  ramos: string[] | null
 }
 type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null; tipo: string }
 
@@ -23,7 +24,7 @@ async function getCooperativa(id: string): Promise<Cooperativa | null> {
   const supabase = createClient()
   const { data } = await supabase
     .from('cooperativas')
-    .select('id, nome, descricao, localidade, email_publico, site, telefone, foto_url')
+    .select('id, nome, descricao, localidade, email_publico, site, telefone, foto_url, ramos')
     .eq('id', id)
     .maybeSingle()
   return data as Cooperativa | null
@@ -98,6 +99,16 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
       <h1>{cooperativa.nome}</h1>
 
       {cooperativa.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{cooperativa.descricao}</p>}
+
+      {cooperativa.ramos && cooperativa.ramos.length > 0 && (
+        <p style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', margin: '0.5rem 0' }}>
+          {cooperativa.ramos.map((ramo) => (
+            <span key={ramo} style={{ background: 'var(--creme-escuro)', borderRadius: 999, padding: '0.15rem 0.7rem', fontSize: '0.85rem' }}>
+              <T k={`ramo.${ramo}`} />
+            </span>
+          ))}
+        </p>
+      )}
 
       <ul style={{ listStyle: 'none', padding: 0, margin: '1rem 0', color: 'var(--texto-suave)' }}>
         {cooperativa.localidade && <li>📍 {cooperativa.localidade}</li>}

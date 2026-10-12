@@ -6,6 +6,7 @@ import { useLocale } from '@/lib/i18n'
 import type { PontoMapa } from '@/lib/supabase'
 import { loginComRetorno } from '@/lib/proximo'
 import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
+import { RAMOS_COOPERATIVA, type RamoCooperativa } from '@/lib/ramosCooperativa'
 
 export default function RegistarCooperativaPage() {
   const { t } = useLocale()
@@ -15,6 +16,7 @@ export default function RegistarCooperativaPage() {
   const [localidade, setLocalidade] = useState('')
   const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [descricao, setDescricao] = useState('')
+  const [ramos, setRamos] = useState<RamoCooperativa[]>([])
   const [declaro, setDeclaro] = useState(false)
   const [aEnviar, setAEnviar] = useState(false)
   const [erro, setErro] = useState('')
@@ -34,6 +36,10 @@ export default function RegistarCooperativaPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  function alternarRamo(ramo: RamoCooperativa) {
+    setRamos((atuais) => (atuais.includes(ramo) ? atuais.filter((r) => r !== ramo) : [...atuais, ramo]))
+  }
+
   async function submeter(e: React.FormEvent) {
     e.preventDefault()
     setAEnviar(true)
@@ -42,7 +48,7 @@ export default function RegistarCooperativaPage() {
       const r = await fetch('/api/cooperativa/registar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, email, localidade, descricao, ponto }),
+        body: JSON.stringify({ nome, email, localidade, descricao, ponto, ramos }),
       })
       const dados = await r.json()
       if (!r.ok) setErro(dados.error || t('mcoop.erroGenerico'))
@@ -97,11 +103,23 @@ export default function RegistarCooperativaPage() {
             {t('mcoop.descricaoOpcional')}
             <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
           </label>
+          <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+            <legend style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>{t('mcoop.ramos')}</legend>
+            <p style={{ color: 'var(--texto-suave)', margin: '0 0 0.5rem' }}>{t('mcoop.ramosAjuda')}</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(14rem, 1fr))', gap: '0.4rem' }}>
+              {RAMOS_COOPERATIVA.map((ramo) => (
+                <label key={ramo} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <input type="checkbox" checked={ramos.includes(ramo)} onChange={() => alternarRamo(ramo)} />
+                  <span>{t(`ramo.${ramo}`)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
             <input type="checkbox" checked={declaro} onChange={(e) => setDeclaro(e.target.checked)} required style={{ marginTop: '0.3rem' }} />
             <span>{t('mcoop.declaro')}</span>
           </label>
-          <button type="submit" className="btn btn-primary" disabled={aEnviar || !declaro || !localidade.trim()}>
+          <button type="submit" className="btn btn-primary" disabled={aEnviar || !declaro || !localidade.trim() || ramos.length === 0}>
             {aEnviar ? t('mcoop.aEnviar') : t('mcoop.enviarRegisto')}
           </button>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

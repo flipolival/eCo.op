@@ -7,6 +7,7 @@ import type { PontoMapa } from '@/lib/supabase'
 import { loginComRetorno } from '@/lib/proximo'
 import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
 import { RAMOS_COOPERATIVA, type RamoCooperativa } from '@/lib/ramosCooperativa'
+import RecortarFoto from '@/components/RecortarFoto'
 
 export default function RegistarCooperativaPage() {
   const { t } = useLocale()
@@ -17,6 +18,10 @@ export default function RegistarCooperativaPage() {
   const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [descricao, setDescricao] = useState('')
   const [ramos, setRamos] = useState<RamoCooperativa[]>([])
+  const [userId, setUserId] = useState<string | null>(null)
+  const [novaFoto, setNovaFoto] = useState<File | null>(null)
+  const [previaFoto, setPreviaFoto] = useState<string | null>(null)
+  const [ficheiroParaRecortar, setFicheiroParaRecortar] = useState<File | null>(null)
   const [declaro, setDeclaro] = useState(false)
   const [aEnviar, setAEnviar] = useState(false)
   const [erro, setErro] = useState('')
@@ -30,6 +35,7 @@ export default function RegistarCooperativaPage() {
         window.location.href = loginComRetorno()
         return
       }
+      setUserId(userData.user.id)
       setLoading(false)
     }
     carregar()
@@ -40,15 +46,40 @@ export default function RegistarCooperativaPage() {
     setRamos((atuais) => (atuais.includes(ramo) ? atuais.filter((r) => r !== ramo) : [...atuais, ramo]))
   }
 
+  function aoEscolherFoto(ficheiro: File | null) {
+    if (ficheiro) setFicheiroParaRecortar(ficheiro)
+  }
+
+  function aoConfirmarRecorte(ficheiroFinal: File) {
+    setNovaFoto(ficheiroFinal)
+    setPreviaFoto(URL.createObjectURL(ficheiroFinal))
+    setFicheiroParaRecortar(null)
+  }
+
   async function submeter(e: React.FormEvent) {
     e.preventDefault()
     setAEnviar(true)
     setErro('')
     try {
+      // A cooperativa ainda não existe (só é criada quando um administrador
+      // confirma), por isso o logo fica numa pasta do próprio utilizador.
+      let fotoUrl: string | null = null
+      if (novaFoto && userId) {
+        const supabase = createClient()
+        const nomeFicheiro = `cooperativas/registos/${userId}/${Date.now()}.jpg`
+        const { error: erroUploadFoto } = await supabase.storage.from('avatares').upload(nomeFicheiro, novaFoto)
+        if (erroUploadFoto) {
+          setErro(t('editcoop.erroEnviarFoto') + erroUploadFoto.message)
+          setAEnviar(false)
+          return
+        }
+        fotoUrl = supabase.storage.from('avatares').getPublicUrl(nomeFicheiro).data.publicUrl
+      }
+
       const r = await fetch('/api/cooperativa/registar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, email, localidade, descricao, ponto, ramos }),
+        body: JSON.stringify({ nome, email, localidade, descricao, ponto, ramos, fotoUrl }),
       })
       const dados = await r.json()
       if (!r.ok) setErro(dados.error || t('mcoop.erroGenerico'))
@@ -81,6 +112,27 @@ export default function RegistarCooperativaPage() {
       ) : (
         <form onSubmit={submeter} className="form">
           <p style={{ color: 'var(--texto-suave)' }}>{t('mcoop.registoIntro')}</p>
+          {ficheiroParaRecortar && (
+            <RecortarFoto
+              ficheiro={ficheiroParaRecortar}
+              onConfirmar={aoConfirmarRecorte}
+              onCancelar={() => setFicheiroParaRecortar(null)}
+            />
+          )}
+          {!ficheiroParaRecortar && previaFoto && (
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the chosen photo */}
+              <img
+                src={previaFoto}
+                alt={t('editcoop.foto')}
+                style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%' }}
+              />
+            </div>
+          )}
+          <label>
+            {t('editcoop.foto')}
+            <input type="file" accept="image/*" onChange={(e) => aoEscolherFoto(e.target.files?.[0] || null)} />
+          </label>
           <label>
             {t('coop.nomeCooperativa')}
             <input value={nome} onChange={(e) => setNome(e.target.value)} required placeholder={t('coop.placeholderNome')} />

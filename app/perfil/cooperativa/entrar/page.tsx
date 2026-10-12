@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { loginComRetorno } from '@/lib/proximo'
 
 type CooperativaOpcao = {
   id: string
@@ -28,7 +29,7 @@ export default function EntrarCooperativaPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        window.location.href = loginComRetorno()
         return
       }
 
@@ -43,7 +44,12 @@ export default function EntrarCooperativaPage() {
         .from('cooperativas')
         .select('id, nome, email_publico, telefone, site')
         .order('nome')
-      setCooperativas((data as CooperativaOpcao[]) || [])
+      const lista = (data as CooperativaOpcao[]) || []
+      setCooperativas(lista)
+
+      // Link de convite: /perfil/cooperativa/entrar?cooperativa=<id> já escolhe a cooperativa.
+      const convidada = new URLSearchParams(window.location.search).get('cooperativa')
+      if (convidada && lista.some((c) => c.id === convidada)) setEscolhidaId(convidada)
       setLoading(false)
     }
     carregar()

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { useLocale } from '@/lib/i18n'
+import { caminhoSeguro } from '@/lib/proximo'
 import RecortarFoto from '@/components/RecortarFoto'
 
 
@@ -33,6 +34,13 @@ export default function RegistoConsumidorPage() {
   const [erro, setErro] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  // Destino pedido por um link (ex: convite para uma comunidade), lido no browser.
+  const [proximo, setProximo] = useState<string | null>(null)
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- só é possível ler o endereço no browser
+    setProximo(caminhoSeguro(new URLSearchParams(window.location.search).get('next')))
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -52,6 +60,8 @@ export default function RegistoConsumidorPage() {
       email,
       password,
       options: {
+        // Com um convite, o link do email de confirmação volta ao convite.
+        ...(proximo ? { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(proximo)}` } : {}),
         data: {
           nome_exibicao: nome,
           tipo,
@@ -102,7 +112,7 @@ export default function RegistoConsumidorPage() {
 
     // Se a confirmação por email estiver desativada, já há sessão iniciada
     if (authData.session) {
-      router.push(tipo === 'produtor' ? '/produtor/dashboard' : '/forum')
+      router.push(proximo || (tipo === 'produtor' ? '/produtor/dashboard' : '/forum'))
       return
     }
 
@@ -114,6 +124,7 @@ export default function RegistoConsumidorPage() {
     <section className="form-page">
       <h1>{t('reg.criarConta')}</h1>
       <p>{t('reg.subtitulo')}</p>
+      {proximo && <p className="form-mensagem">{t('login.paraContinuar')}</p>}
 
       <form onSubmit={handleSubmit} className="form">
         <label>

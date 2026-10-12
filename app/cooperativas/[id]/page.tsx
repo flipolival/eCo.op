@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import T from '@/components/T'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
+import BotaoConvite from '@/components/BotaoConvite'
 import { obterEconomiaCooperativa } from '@/lib/economiaComunitaria'
 
 export const dynamic = 'force-dynamic'
@@ -119,6 +120,12 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             <a href={`/cooperativas/${id}/editar`} className="btn btn-secondary" style={botaoGrelha}>
               <T k="coop.botaoEditar" />
             </a>
+            <BotaoConvite
+              caminho={`/perfil/cooperativa/entrar?cooperativa=${id}`}
+              nome={cooperativa.nome}
+              textoChave="convite.textoCooperativa"
+              style={botaoGrelha}
+            />
           </>
         )}
       </div>

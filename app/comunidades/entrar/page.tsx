@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { entrarNaComunidade } from '@/lib/comunidades'
+import { loginComRetorno } from '@/lib/proximo'
 
 export default function EntrarComunidadePage() {
   const { t } = useLocale()
@@ -12,16 +13,27 @@ export default function EntrarComunidadePage() {
   const [codigoEntrar, setCodigoEntrar] = useState('')
   const [aEntrar, setAEntrar] = useState(false)
   const [erroEntrar, setErroEntrar] = useState('')
+  // Nome da comunidade do convite, quando o link já traz o código.
+  const [nomeConvite, setNomeConvite] = useState<string | null>(null)
 
   useEffect(() => {
     async function carregar() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        window.location.href = loginComRetorno()
         return
       }
       setUserId(userData.user.id)
+
+      // Link de convite: /comunidades/entrar?codigo=XXXX
+      const codigo = new URLSearchParams(window.location.search).get('codigo')?.trim().toUpperCase()
+      if (codigo) {
+        setCodigoEntrar(codigo)
+        const { data } = await supabase.rpc('obter_comunidade_por_codigo', { p_codigo: codigo }).maybeSingle()
+        const nome = (data as { nome?: string } | null)?.nome
+        if (nome) setNomeConvite(nome)
+      }
       setLoading(false)
     }
     carregar()
@@ -56,6 +68,7 @@ export default function EntrarComunidadePage() {
 
       <form onSubmit={submeterEntrar} className="form">
         <h1>{t('comu.entrarComCodigo')}</h1>
+        {nomeConvite && <p className="form-mensagem">{t('comu.conviteParaEntrar', { nome: nomeConvite })}</p>}
         <label>
           {t('comu.codigoConvite')}
           <input

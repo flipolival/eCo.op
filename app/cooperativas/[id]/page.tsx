@@ -105,7 +105,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
         <img
           src={cooperativa.foto_url}
           alt={cooperativa.nome}
-          style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%', marginBottom: '0.75rem' }}
+          style={{ width: 96, height: 96, objectFit: 'contain', background: '#fff', borderRadius: 12, marginBottom: '0.75rem' }}
         />
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>

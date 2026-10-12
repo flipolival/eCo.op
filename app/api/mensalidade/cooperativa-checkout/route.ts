@@ -5,7 +5,7 @@ import { stripe } from '@/lib/stripe'
 /**
  * Só para administradores: define o contacto de faturação de uma
  * cooperativa e inicia a subscrição Stripe (10€ por cada bloco de 5
- * produtores confirmados). Chamada a partir de /admin/cooperativas.
+ * produtores confirmados). Chamada a partir de /admin/mensalidades-cooperativas.
  */
 export async function POST(request: NextRequest) {
   const { adminUserId, cooperativaId, emailFaturacao } = await request.json()
@@ -91,8 +91,8 @@ async function processar(adminUserId: string, cooperativaId: string, emailFatura
       trial_end: trialEndUnix > agoraUnix + 60 ? trialEndUnix : undefined,
       metadata: { tipo: 'cooperativa', cooperativa_id: cooperativaId },
     },
-    success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/cooperativas?mensalidade=ok`,
-    cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/cooperativas?mensalidade=cancelado`,
+    success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/mensalidades-cooperativas?mensalidade=ok`,
+    cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/mensalidades-cooperativas?mensalidade=cancelado`,
   })
 
   return NextResponse.json({ url: sessao.url })

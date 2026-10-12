@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { agruparPossiveisDuplicadas } from '@/lib/nomeCooperativa'
@@ -21,7 +22,6 @@ export default function AdminCooperativasPage() {
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null)
   const [pendentes, setPendentes] = useState<Pendente[]>([])
   const [cooperativas, setCooperativas] = useState<Cooperativa[]>([])
-  const [emailsPorCooperativa, setEmailsPorCooperativa] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [aProcessar, setAProcessar] = useState<string | null>(null)
   const [erro, setErro] = useState('')
@@ -117,34 +117,6 @@ export default function AdminCooperativasPage() {
     }
   }
 
-  async function iniciarCobranca(cooperativaId: string) {
-    if (!adminUserId) return
-    const emailFaturacao = (emailsPorCooperativa[cooperativaId] || '').trim()
-    if (!emailFaturacao) {
-      setErro('Indica o email de faturação.')
-      return
-    }
-    setAProcessar(cooperativaId)
-    setErro('')
-    try {
-      const resposta = await fetch('/api/mensalidade/cooperativa-checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adminUserId, cooperativaId, emailFaturacao }),
-      })
-      const dados = await resposta.json()
-      if (!resposta.ok) {
-        setErro(dados.error || 'Erro.')
-      } else if (dados.url) {
-        window.location.assign(dados.url)
-      }
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
-    } finally {
-      setAProcessar(null)
-    }
-  }
-
   function exportarCsvInteressados() {
     const linhas = ['email,criado_em']
     for (const i of interessados) {
@@ -205,13 +177,6 @@ export default function AdminCooperativasPage() {
       setAImportar(false)
       if (inputFicheiroRef.current) inputFicheiroRef.current.value = ''
     }
-  }
-
-  function textoEstado(estado: string) {
-    if (estado === 'ativa') return t('admincoop.estadoAtiva')
-    if (estado === 'atrasada') return t('admincoop.estadoAtrasada')
-    if (estado === 'cancelada') return t('admincoop.estadoCancelada')
-    return t('admincoop.estadoTeste')
   }
 
   function nomeTipo(tipo: string) {
@@ -302,39 +267,9 @@ export default function AdminCooperativasPage() {
 
       <h2 style={{ marginTop: '2rem' }}>{t('admincoop.mensalidadesTitulo')}</h2>
       <p>{t('admincoop.mensalidadesSubtitulo')}</p>
-
-      <ul className="forum-lista-respostas">
-        {cooperativas.map((c) => (
-          <li key={c.id} className="forum-resposta">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div>
-                <strong>{c.nome}</strong>
-                <p style={{ margin: '0.2rem 0 0', fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-                  {c.stripe_subscription_id ? textoEstado(c.estado) : t('admincoop.semStripe')}
-                </p>
-              </div>
-              {!c.stripe_subscription_id && (
-                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                  <input
-                    type="email"
-                    placeholder={t('admincoop.emailFaturacao')}
-                    value={emailsPorCooperativa[c.id] || c.email_faturacao || ''}
-                    onChange={(e) => setEmailsPorCooperativa((s) => ({ ...s, [c.id]: e.target.value }))}
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => iniciarCobranca(c.id)}
-                    disabled={aProcessar === c.id}
-                  >
-                    {aProcessar === c.id ? t('admincoop.aProcessar') : t('admincoop.iniciarCobranca')}
-                  </button>
-                </div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <Link href="/admin/mensalidades-cooperativas" className="btn btn-primary">
+        {t('admincoop.verMensalidades')}
+      </Link>
 
       <h2 style={{ marginTop: '2rem' }}>{t('adminneg.titulo')}</h2>
       <p>{t('adminneg.subtitulo')}</p>

@@ -62,6 +62,15 @@ async function souAdministrador(cooperativaId: string): Promise<boolean> {
   return !!data
 }
 
+async function souFundador(cooperativaId: string): Promise<boolean> {
+  const supabase = await createClientServer()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return false
+
+  const { data } = await supabase.from('cooperativas').select('criado_por').eq('id', cooperativaId).maybeSingle()
+  return !!data && data.criado_por === user.id
+}
+
 type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null; e_admin: boolean }
 
 async function listarMembros(cooperativaId: string): Promise<Membro[]> {
@@ -109,6 +118,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
   const podeEditar = await souMembroConfirmado(id)
   const ehAdmin = podeEditar ? await souAdministrador(id) : false
+  const ehFundador = podeEditar ? await souFundador(id) : false
   const { data: { user: utilizadorAtual } } = await (await createClientServer()).auth.getUser()
 
   // O diagrama só é mostrado a membros confirmados (a função SQL também só lhes responde).
@@ -249,7 +259,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
                       <T k="coop.administrador" />
                     </span>
                   )}
-                  {ehAdmin && m.user_id !== utilizadorAtual?.id && (
+                  {ehFundador && m.user_id !== utilizadorAtual?.id && (
                     <BotaoAdminMembro cooperativaId={id} userId={m.user_id} eAdmin={m.e_admin} />
                   )}
                 </li>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
+import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
 
 function obterClienteAdmin() {
   return createClient(
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
   }
 
   const agora = new Date().toISOString()
-  const { data: existente } = await supabase.from('cooperativas').select('id').ilike('nome', nome).maybeSingle()
+  const existente = await encontrarCooperativaPorNome(supabase, nome)
 
   // O pedido guardado no perfil só conta se for desta cooperativa e ainda não confirmado.
   const pendenteNoPerfil =
@@ -117,9 +118,16 @@ export async function POST(request: NextRequest) {
       })
       .select('id')
       .single()
-    if (erroNova) return NextResponse.json({ error: erroNova.message }, { status: 500 })
-    cooperativaId = nova.id
+    if (erroNova) {
+      // Nome repetido (índice único): usa a cooperativa que já existe.
+      const igual = erroNova.code === '23505' ? await encontrarCooperativaPorNome(supabase, nome) : null
+      if (!igual) return NextResponse.json({ error: erroNova.message }, { status: 500 })
+      cooperativaId = igual.id
+    } else {
+      cooperativaId = nova.id
+    }
   }
+  if (!cooperativaId) return NextResponse.json({ error: 'Não foi possível criar a cooperativa.' }, { status: 500 })
 
   // Passa a membro desta cooperativa (um trigger atualiza a cooperativa principal do perfil).
   const { error } = await supabase

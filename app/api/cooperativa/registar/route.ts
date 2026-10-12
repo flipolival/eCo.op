@@ -3,6 +3,7 @@ import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
 import { normalizarRamos } from '@/lib/ramosCooperativa'
+import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
 
 /**
  * Pedido para registar uma cooperativa nova na eCo.op. Fica pendente até um
@@ -43,7 +44,8 @@ export async function POST(request: NextRequest) {
     .eq('user_id', user.id)
     .maybeSingle()
 
-  const { data: existente } = await supabase.from('cooperativas').select('id').ilike('nome', nome).maybeSingle()
+  // Compara sem maiúsculas, acentos nem tipo de apóstrofo (T'inspirar = T’Inspirar).
+  const existente = await encontrarCooperativaPorNome(supabase, nome)
   if (existente) {
     return NextResponse.json({ error: 'Já existe uma cooperativa com este nome. Usa "Entrar numa cooperativa".', existe: true }, { status: 409 })
   }

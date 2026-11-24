@@ -953,3 +953,15 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   .home-hero h1 { font-size: 1.6rem; }
   .home-seccoes .secoes-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Botão "Criar conta" no cabeçalho, ao lado do ícone de login. Sobrepõe a
+   regra circular de 2.2rem de .nav-topo-direita a. */
+.nav-topo-direita a.nav-criar-conta {
+  width: auto;
+  height: 2.2rem;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: #fff;
+}

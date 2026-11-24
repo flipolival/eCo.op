@@ -1,8 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { categorizarPesquisa, type CategoriaPesquisa } from '@/lib/pesquisaGeral'
 import {
@@ -19,23 +18,6 @@ export default function HomePage() {
   const router = useRouter()
   const [termo, setTermo] = useState('')
   const [opcoes, setOpcoes] = useState<CategoriaPesquisa[] | null>(null)
-  const [autenticado, setAutenticado] = useState<boolean | null>(null)
-  const [tipo, setTipo] = useState<string | null>(null)
-
-  useEffect(() => {
-    const supabase = createClient()
-    supabase.auth.getUser().then(({ data }) => {
-      setAutenticado(!!data.user)
-      if (data.user) {
-        supabase
-          .from('perfis')
-          .select('tipo')
-          .eq('user_id', data.user.id)
-          .maybeSingle()
-          .then(({ data: perfil }) => setTipo(perfil?.tipo || null))
-      }
-    })
-  }, [])
 
   const SECCOES = [
     { href: '/produtos', titulo: t('home.seccoes.mercado.titulo'), icone: <IconeCarrinho /> },
@@ -69,43 +51,6 @@ export default function HomePage() {
       <section className="hero home-hero">
         <h1>{t('home.hero.titulo')}</h1>
         <p>{t('home.hero.texto')}</p>
-        <div
-          className="cta-group botoes-centrais"
-          style={{
-            width: '100vw',
-            marginLeft: 'calc(50% - 50vw)',
-            marginRight: 'calc(50% - 50vw)',
-            padding: '0 1rem',
-            boxSizing: 'border-box',
-          }}
-        >
-          {autenticado === false && (
-            <a className="btn btn-primary" href="/registo">
-              {t('home.hero.criarConta')}
-            </a>
-          )}
-          {(autenticado === false || tipo === 'consumidor') && (
-            <div className="botoes-centrais-linha">
-              <a
-                className="btn btn-secondary"
-                href={autenticado ? '/perfil/editar?tipo=produtor' : '/produtor/registo'}
-              >
-                <span>
-                  {t('home.hero.venderAquiLinha1')}
-                  <br />
-                  {t('home.hero.venderAquiLinha2')}
-                </span>
-              </a>
-              <a
-                className="btn btn-secondary"
-                href="/negocio"
-                style={{ color: 'var(--cor-logo)', borderColor: 'var(--cor-logo)' }}
-              >
-                {t('home.hero.tenhoNegocio')}
-              </a>
-            </div>
-          )}
-        </div>
       </section>
 
       <section className="how-it-works home-seccoes">

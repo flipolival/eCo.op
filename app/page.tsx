@@ -66,7 +66,7 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero home-hero">
         <h1>{t('home.hero.titulo')}</h1>
         <p>{t('home.hero.texto')}</p>
         <div
@@ -108,7 +108,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="how-it-works">
+      <section className="how-it-works home-seccoes">
         <h2>{t('home.seccoes.titulo')}</h2>
         <div className="secoes-grid">
           {SECCOES.map((secao) => (
@@ -122,7 +122,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="pesquisa-geral">
+      <section className="pesquisa-geral home-pesquisa">
         <h2>{t('home.pesquisa.titulo')}</h2>
         <form onSubmit={submeterPesquisa}>
           <input
@@ -155,7 +155,7 @@ export default function HomePage() {
         )}
       </section>
 
-      <section className="about">
+      <section className="about home-sobre">
         <h2>{t('home.inicio.titulo')}</h2>
         <p>{t('home.inicio.texto')}</p>
         <a href="/sobre" className="btn btn-secondary">{t('home.saberMais')}</a>

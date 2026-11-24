@@ -931,24 +931,24 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 /* Página inicial compacta: menos espaço vertical entre secções para que
    mais conteúdo fique visível logo à entrada. Limitado às classes home-*,
    para não afetar outras páginas (ex.: /sobre usa .about). */
-.home-hero { padding: 1rem 1rem 0.25rem; }
-.home-hero h1 { font-size: 2rem; margin: 0 auto 0.4rem; }
-.home-hero p { margin: 0 auto 0.75rem; }
+.home-hero { padding: 1rem 1rem 0.5rem; }
+.home-hero h1 { font-size: 2.2rem; margin: 0 auto 0.6rem; }
+.home-hero p { margin: 0 auto 1.1rem; }
 .home-hero .botoes-centrais,
-.home-hero .botoes-centrais-linha { gap: 0.5rem; }
+.home-hero .botoes-centrais-linha { gap: 0.75rem; }
 .home-hero .botoes-centrais .btn,
-.home-hero .botoes-centrais-linha .btn { height: 3rem; }
-.home-seccoes { padding: 0.75rem 0; }
+.home-hero .botoes-centrais-linha .btn { height: 3.3rem; }
+.home-seccoes { padding: 1.5rem 0; }
 .home-seccoes h2 { margin: 0; }
-.home-seccoes .secoes-grid { gap: 0.6rem; margin-top: 0.6rem; }
-.home-seccoes .secao-card { padding: 0.75rem 1rem; gap: 0.3rem; }
-.home-pesquisa { padding-bottom: 0.75rem; }
-.home-pesquisa h2 { margin: 0 0 0.5rem; }
+.home-seccoes .secoes-grid { gap: 1rem; margin-top: 1rem; }
+.home-seccoes .secao-card { padding: 1rem 1.25rem; gap: 0.45rem; }
+.home-pesquisa { padding-bottom: 1.5rem; }
+.home-pesquisa h2 { margin: 0 0 0.75rem; }
 .home-pesquisa input[type="text"],
-.home-pesquisa button[type="submit"] { padding-top: 0.65rem; padding-bottom: 0.65rem; }
-.home-sobre { padding: 0.75rem 0 0.5rem; }
-.home-sobre h2 { margin: 0 0 0.4rem; }
-.home-sobre p { margin: 0 0 0.6rem; }
+.home-pesquisa button[type="submit"] { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.home-sobre { padding: 1.25rem 0 0.75rem; }
+.home-sobre h2 { margin: 0 0 0.6rem; }
+.home-sobre p { margin: 0 0 0.9rem; }
 @media (max-width: 640px) {
   .home-hero h1 { font-size: 1.6rem; }
   .home-seccoes .secoes-grid { grid-template-columns: repeat(2, 1fr); }

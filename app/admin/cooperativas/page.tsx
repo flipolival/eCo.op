@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { agruparPossiveisDuplicadas } from '@/lib/nomeCooperativa'
@@ -267,9 +266,9 @@ export default function AdminCooperativasPage() {
 
       <h2 style={{ marginTop: '2rem' }}>{t('admincoop.mensalidadesTitulo')}</h2>
       <p>{t('admincoop.mensalidadesSubtitulo')}</p>
-      <Link href="/admin/mensalidades-cooperativas" className="btn btn-primary">
+      <a href="/admin/mensalidades" className="btn btn-primary">
         {t('admincoop.verMensalidades')}
-      </Link>
+      </a>
 
       <h2 style={{ marginTop: '2rem' }}>{t('adminneg.titulo')}</h2>
       <p>{t('adminneg.subtitulo')}</p>

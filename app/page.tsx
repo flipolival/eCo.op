@@ -38,12 +38,12 @@ export default function HomePage() {
   }, [])
 
   const SECCOES = [
-    { href: '/produtos', titulo: t('home.seccoes.mercado.titulo'), descricao: t('home.seccoes.mercado.desc'), icone: <IconeCarrinho /> },
-    { href: '/banco-servicos', titulo: t('home.seccoes.banco.titulo'), descricao: t('home.seccoes.banco.desc'), icone: <IconeRelogio /> },
-    { href: '/biblioteca', titulo: t('home.seccoes.biblioteca.titulo'), descricao: t('home.seccoes.biblioteca.desc'), icone: <IconeCaixa /> },
-    { href: '/cadeia-circular', titulo: t('home.seccoes.roteiro.titulo'), descricao: t('home.seccoes.roteiro.desc'), icone: <IconeReciclagem /> },
-    { href: '/ajudadas', titulo: t('home.seccoes.jeira.titulo'), descricao: t('home.seccoes.jeira.desc'), icone: <IconeJeira /> },
-    { href: '/forum', titulo: t('home.forum.titulo'), descricao: t('home.forum.desc'), icone: <IconeConversa /> },
+    { href: '/produtos', titulo: t('home.seccoes.mercado.titulo'), icone: <IconeCarrinho /> },
+    { href: '/banco-servicos', titulo: t('home.seccoes.banco.titulo'), icone: <IconeRelogio /> },
+    { href: '/biblioteca', titulo: t('home.seccoes.biblioteca.titulo'), icone: <IconeCaixa /> },
+    { href: '/cadeia-circular', titulo: t('home.seccoes.roteiro.titulo'), icone: <IconeReciclagem /> },
+    { href: '/ajudadas', titulo: t('home.seccoes.jeira.titulo'), icone: <IconeJeira /> },
+    { href: '/forum', titulo: t('home.forum.titulo'), icone: <IconeConversa /> },
   ]
 
   function irPara(categoria: CategoriaPesquisa) {
@@ -108,6 +108,20 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="how-it-works">
+        <h2>{t('home.seccoes.titulo')}</h2>
+        <div className="secoes-grid">
+          {SECCOES.map((secao) => (
+            <a key={secao.href} href={secao.href} className="secao-card">
+              <h3>
+                <span className="secao-card-icone">{secao.icone}</span>
+                {secao.titulo}
+              </h3>
+            </a>
+          ))}
+        </div>
+      </section>
+
       <section className="pesquisa-geral">
         <h2>{t('home.pesquisa.titulo')}</h2>
         <form onSubmit={submeterPesquisa}>
@@ -139,21 +153,6 @@ export default function HomePage() {
             </div>
           </div>
         )}
-      </section>
-
-      <section className="how-it-works">
-        <h2>{t('home.seccoes.titulo')}</h2>
-        <div className="secoes-grid">
-          {SECCOES.map((secao) => (
-            <a key={secao.href} href={secao.href} className="secao-card">
-              <h3>
-                <span className="secao-card-icone">{secao.icone}</span>
-                {secao.titulo}
-              </h3>
-              <p>{secao.descricao}</p>
-            </a>
-          ))}
-        </div>
       </section>
 
       <section className="about">

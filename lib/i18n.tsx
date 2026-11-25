@@ -1,8 +1,9 @@
 'use client'
 
+import { ES } from '@/lib/i18n-es'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-export type Idioma = 'pt' | 'en'
+export type Idioma = 'pt' | 'en' | 'es'
 
 /** Valores a substituir nos marcadores {nome} de uma tradução. */
 export type ParametrosT = Record<string, string | number>
@@ -10,7 +11,7 @@ export type ParametrosT = Record<string, string | number>
 const CHAVE_IDIOMA = 'eco-op-idioma'
 
 /** Locale BCP-47 usado em datas, números e moeda para cada idioma da app. */
-const LOCALES: Record<Idioma, string> = { pt: 'pt-PT', en: 'en-US' }
+const LOCALES: Record<Idioma, string> = { pt: 'pt-PT', en: 'en-US', es: 'es-ES' }
 
 type Traducoes = Record<string, { pt: string; en: string }>
 
@@ -142,6 +143,100 @@ const TRADUCOES: Traducoes = {
     pt: 'Se tiveres comentários ou sugestões de melhoria, podes criar um tópico no {forum}, sob a categoria "Feedback sobre a eCo.op". Iremos responder antes que seja tarde demais.',
     en: 'If you have comments or suggestions for improvement, you can create a topic on the {forum}, under the "Feedback sobre a eCo.op" category. We will reply before it\'s too late.',
   },
+  // Página "Como funciona" (FAQ)
+  'faq.titulo': { pt: 'Como funciona', en: 'How it works' },
+  'faq.intro': { pt: 'Perguntas frequentes sobre a eCo.op. Clica numa pergunta para ver a resposta.', en: 'Frequently asked questions about eCo.op. Click a question to see the answer.' },
+  'faq.maisDuvidas': { pt: 'Não encontraste o que procuravas? Escreve-nos na página de', en: "Didn't find what you were looking for? Write to us on the" },
+  'faq.contactoLink': { pt: 'Contacto', en: 'Contact page' },
+  'faq.g.geral': { pt: "Geral", en: "General" },
+  'faq.q1': { pt: "O que é a eCo.op?", en: "What is eCo.op?" },
+  'faq.a1': {
+    pt: "A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo menos dos mercados capitalistas e reforçando laços de proximidade, solidariedade e apoio mútuo. Permite comprar e vender sem intermediários, trocar serviços, emprestar e pedir emprestado, e dar um destino útil a materiais que seriam desperdiçados.",
+    en: "eCo.op (Cooperative Economy) is a platform for communities that want to organise themselves more fairly, depending less on capitalist markets and strengthening bonds of proximity, solidarity and mutual support. It lets you buy and sell without middlemen, exchange services, lend and borrow, and give a useful purpose to materials that would otherwise be wasted.",
+  },
+  'faq.q2': { pt: "Quem está por trás da eCo.op?", en: "Who is behind eCo.op?" },
+  'faq.a2': {
+    pt: "A eCo.op é um projeto da T'inspirar, uma cooperativa integral sediada em Tomar, sem fins lucrativos, que faz parte da Rede de Cooperativas Integrais. Os cooperadores decidem democraticamente, em Assembleia Geral, o destino do fundo comum.",
+    en: "eCo.op is a project by T'inspirar, a non-profit integral cooperative based in Tomar, Portugal, which is part of the Rede de Cooperativas Integrais (Integral Cooperatives Network). The cooperators decide democratically, at the General Assembly, how the common fund is used.",
+  },
+  'faq.q3': { pt: "Quanto custa usar a eCo.op?", en: "How much does eCo.op cost?" },
+  'faq.a3': {
+    pt: "A aplicação está ainda em período de teste, por isso o uso é completamente gratuito. Quando a mensalidade for ativada, as contas de produtor / prestador custarão 3€ por mês, após um período de 2 meses de teste gratuito. 5% desse valor reverte diretamente para a cooperativa T'inspirar. As contas de consumidor continuarão a ser gratuitas.",
+    en: "The app is still in its trial period, so using it is completely free. When the membership fee is activated, producer / provider accounts will cost €3 per month, after a free trial period of 2 months. 5% of that amount goes directly to the T'inspirar cooperative. Consumer accounts will remain free.",
+  },
+  'faq.q4': { pt: "Como posso escolher o que vejo na app?", en: "How can I choose what I see in the app?" },
+  'faq.a4': {
+    pt: "Podes decidir que secções queres ver no teu menu e que notificações queres receber. Podes ainda trocar mensagens diretas com outros utilizadores.",
+    en: "You can decide which sections you want to see in your menu and which notifications you want to receive. You can also exchange direct messages with other users.",
+  },
+  'faq.g.boletos': { pt: "Boletos", en: "Boletos" },
+  'faq.q5': { pt: "O que são os boletos?", en: "What are boletos?" },
+  'faq.a5': {
+    pt: "O boleto (β) é a moeda comunitária da plataforma. Cada conta começa com 100 β de oferta. Quando prestas um serviço ou emprestas algo, ganhas boletos; quando recebes um serviço ou pedes algo emprestado, gastas boletos. Também podem ser trocados por alguns produtos do Mercado, a 1 β = 1 €.",
+    en: "The boleto (β) is the platform's community currency. Every account starts with 100 β as a welcome gift. When you provide a service or lend something, you earn boletos; when you receive a service or borrow something, you spend boletos. They can also be exchanged for some Marketplace products, at 1 β = €1.",
+  },
+  'faq.q6': { pt: "Porque é que os boletos perdem valor?", en: "Why do boletos lose value?" },
+  'faq.a6': {
+    pt: "Os boletos \"oxidam\": perdem 1% do seu valor a cada 24 horas parados. O objetivo é incentivar a troca em vez da acumulação.",
+    en: "Boletos \"rust\": they lose 1% of their value every 24 hours left unused. The goal is to encourage exchange over hoarding.",
+  },
+  'faq.q7': { pt: "Posso ficar com saldo negativo?", en: "Can my balance go negative?" },
+  'faq.a7': {
+    pt: "Sim, até um mínimo de -10 boletos. Na vida há momentos em que podemos contribuir menos para a comunidade e outros em que podemos contribuir mais!",
+    en: "Yes, down to a minimum of -10 boletos. In life there are times when we can contribute less to the community and others when we can contribute more!",
+  },
+  'faq.g.seccoes': { pt: "As secções", en: "The sections" },
+  'faq.q8': { pt: "Como funciona o Mercado?", en: "How does the Marketplace work?" },
+  'faq.a8': {
+    pt: "No Mercado podes vender produtos e serviços, de vegetais da horta a carpintaria, de artesanato a roupa em segunda mão. Quem vende define o meio de pagamento (dinheiro ou boletos), combina diretamente a entrega e esclarece outros detalhes. Não há intermediários nem comissões sobre as vendas, e também são aceites doações.",
+    en: "In the Marketplace you can sell products and services, from garden vegetables to carpentry, from crafts to second-hand clothes. Sellers choose the payment method (cash or boletos), arrange delivery directly and clarify other details. There are no middlemen or sales commissions, and donations are welcome too.",
+  },
+  'faq.q9': { pt: "Como funciona o Banco de Serviços?", en: "How does the Service Bank work?" },
+  'faq.a9': {
+    pt: "É o espaço onde se trocam serviços por boletos. 1 hora de trabalho equivale a 10 β.",
+    en: "It is where services are exchanged for boletos. 1 hour of work equals 10 β.",
+  },
+  'faq.q10': { pt: "O que é a Biblioteca de Coisas?", en: "What is the Library of Things?" },
+  'faq.a10': {
+    pt: "Facilita a gestão de empréstimos entre membros. É possível estipular uma taxa, em boletos, para compensar o desgaste.",
+    en: "It makes it easy to manage loans between members. A fee, in boletos, can be set to compensate for wear and tear.",
+  },
+  'faq.q11': { pt: "O que é o Roteiro de Materiais?", en: "What is the Materials Route?" },
+  'faq.a11': {
+    pt: "É o espaço da economia circular: matérias-primas são doadas ou vendidas a baixo custo, outras pessoas transformam-nas em algo novo, e o ciclo continua. Ao indicar a proveniência dos materiais, é possível traçar no mapa o seu percurso pelo território.",
+    en: "It is the circular economy space: raw materials are donated or sold cheaply, other people turn them into something new, and the cycle continues. By stating where materials come from, their journey across the territory can be traced on the map.",
+  },
+  'faq.q12': { pt: "O que são as Ajudadas?", en: "What are Mingas?" },
+  'faq.a12': {
+    pt: "São o centro de apoio mútuo: podes organizar ou voluntariar-te para participar em sessões de trabalho coletivo. São uma oportunidade para aprender, conhecer pessoas e fortalecer redes de entreajuda.",
+    en: "They are the mutual-help centre: you can organise or volunteer to take part in collective work sessions. They are a chance to learn, meet people and strengthen mutual-support networks.",
+  },
+  'faq.q13': { pt: "Para que serve o Fórum?", en: "What is the Forum for?" },
+  'faq.a13': {
+    pt: "Para os membros trocarem ideias, experiências, conhecimentos e imagens. Também é o sítio para deixar comentários e sugestões de melhoria à eCo.op, na categoria \"Feedback sobre a eCo.op\".",
+    en: "For members to exchange ideas, experiences, knowledge and images. It is also the place to leave comments and suggestions for improving eCo.op, in the \"Feedback sobre a eCo.op\" category.",
+  },
+  'faq.g.comunidades': { pt: "Comunidades e cooperativas", en: "Communities and cooperatives" },
+  'faq.q14': { pt: "O que são as comunidades e como entro numa?", en: "What are communities and how do I join one?" },
+  'faq.a14': {
+    pt: "Uma comunidade serve para organizar uma economia partilhada e acompanhar a sua evolução. Podes criar a tua e convidar amigos, família e vizinhos com um código de convite, ou entrar numa comunidade com o código que te enviaram. Ao publicares, podes escolher partilhar só com a tua comunidade, com o mundo, ou com ambos.",
+    en: "A community is for organising a shared economy and following how it evolves. You can create your own and invite friends, family and neighbours with an invite code, or join one with the code you were sent. When you publish, you can choose to share only with your community, with the world, or with both.",
+  },
+  'faq.q15': { pt: "Posso ligar a minha cooperativa à eCo.op?", en: "Can I link my cooperative to eCo.op?" },
+  'faq.a15': {
+    pt: "Sim. Na página \"As minhas cooperativas\" podes entrar numa cooperativa já registada ou registar a tua. As cooperativas registadas aparecem no diretório e no mapa.",
+    en: "Yes. On the \"My cooperatives\" page you can join a cooperative that is already registered or register yours. Registered cooperatives appear in the directory and on the map.",
+  },
+
+  'contacto.form.titulo': { pt: 'Ou envia-nos uma mensagem', en: 'Or send us a message' },
+  'contacto.form.nome': { pt: 'Nome', en: 'Name' },
+  'contacto.form.email': { pt: 'Email', en: 'Email' },
+  'contacto.form.assunto': { pt: 'Assunto', en: 'Subject' },
+  'contacto.form.mensagem': { pt: 'Mensagem', en: 'Message' },
+  'contacto.form.enviar': { pt: 'Enviar mensagem', en: 'Send message' },
+  'contacto.form.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
+  'contacto.form.sucesso': { pt: 'Mensagem enviada. Obrigado! Respondemos assim que possível.', en: 'Message sent. Thank you! We will reply as soon as possible.' },
+  'contacto.form.erro': { pt: 'Não foi possível enviar a mensagem. Tenta novamente ou escreve-nos para apoio@ecoop-app.com.', en: 'The message could not be sent. Please try again or write to us at apoio@ecoop-app.com.' },
   'contacto.forumLink': { pt: 'Fórum', en: 'Forum' },
   'contacto.despedida': { pt: 'Abraços solidários,', en: 'Solidarity hugs,' },
   'contacto.equipa': { pt: 'Equipa eCo.op', en: 'The eCo.op Team' },
@@ -912,7 +1007,7 @@ const TRADUCOES: Traducoes = {
   'mens.atrasada': { pt: 'Pagamento em atraso — algumas funcionalidades ficam bloqueadas até regularizares', en: 'Payment overdue — some features are blocked until you settle it' },
   'mens.cancelada': { pt: 'Mensalidade cancelada', en: 'Membership fee cancelled' },
   'mens.viaCoperativa': { pt: 'A tua mensalidade é paga através da cooperativa {nome}', en: 'Your membership fee is paid through the {nome} cooperative' },
-  'mens.subscrever': { pt: 'Subscrever agora (5€/mês)', en: 'Subscribe now (€5/month)' },
+  'mens.subscrever': { pt: 'Subscrever agora (3€/mês)', en: 'Subscribe now (€3/month)' },
   'mens.aRedirecionar': { pt: 'A abrir o pagamento...', en: 'Opening checkout...' },
 
   // Minhas Encomendas
@@ -1954,7 +2049,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const guardado = window.localStorage.getItem(CHAVE_IDIOMA)
-      if (guardado === 'pt' || guardado === 'en') {
+      if (guardado === 'pt' || guardado === 'en' || guardado === 'es') {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- só no cliente, depois da hidratação
         setIdiomaState(guardado)
       }
@@ -1987,7 +2082,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
         }
         return chave
       }
-      return interpolar(entrada[idioma], params)
+      return interpolar(idioma === 'es' ? ES[chave] ?? entrada.pt : entrada[idioma], params)
     },
     [idioma]
   )

@@ -1,10 +1,10 @@
 // Formatação de datas e horas usada em toda a aplicação.
 //
 // Datas: sempre no formato dd-mm-aaaa.
-// Horas: formato 24h (HH:mm) em português; em inglês mantém-se o
+// Horas: formato 24h (HH:mm) em português e espanhol; em inglês mantém-se o
 // formato 12h com AM/PM, mais comum para falantes dessa língua.
 
-export type IdiomaData = 'pt' | 'en'
+export type IdiomaData = 'pt' | 'en' | 'es'
 
 function paraDate(valor: string | Date): Date {
   return typeof valor === 'string' ? new Date(valor) : valor
@@ -19,7 +19,7 @@ export function formatarData(valor: string | Date): string {
   return `${dia}-${mes}-${ano}`
 }
 
-/** Formata apenas a hora: 24h em português, 12h (AM/PM) em inglês. */
+/** Formata apenas a hora: 24h em português e espanhol, 12h (AM/PM) em inglês. */
 export function formatarHora(valor: string | Date, idioma: IdiomaData = 'pt'): string {
   const d = paraDate(valor)
   if (idioma === 'en') {

@@ -1,4 +1,4 @@
-export type IdiomaData = 'pt' | 'en' | 'es''use client'
+'use client'
 
 import { ES } from '@/lib/i18n-es'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -17,7 +17,8 @@ type Traducoes = Record<string, { pt: string; en: string }>
 
 /**
  * Dicionário de traduções. Cada chave é uma frase/rótulo usado na app;
- * o valor tem a versão em português e em inglês. Começámos por cobrir
+ * o valor tem a versão em português e em inglês (o espanhol vive em
+ * i18n-es.ts e, se faltar uma chave, cai para português). Começámos por cobrir
  * o menu, a página inicial e o rodapé — o mecanismo (LocaleProvider +
  * useT) está pronto para se estender a qualquer outra página, bastando
  * acrescentar mais entradas aqui e usar t('chave') nesse sítio.
@@ -2023,7 +2024,7 @@ type LocaleContextType = {
   setIdioma: (idioma: Idioma) => void
   /** Traduz uma chave. Aceita parâmetros opcionais: t('adminneg.total', { n: 3 }). */
   t: (chave: string, params?: ParametrosT) => string
-  /** Locale BCP-47 do idioma ativo ('pt-PT' | 'en-US'), para toLocaleDateString, Intl, etc. */
+  /** Locale BCP-47 do idioma ativo ('pt-PT' | 'en-US' | 'es-ES'), para toLocaleDateString, Intl, etc. */
   locale: string
 }
 
@@ -2082,7 +2083,8 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
         }
         return chave
       }
-      return interpolar(idioma === 'es' ? ES[chave] ?? entrada.pt : entrada[idioma], params)
+      const textoEs = Object.prototype.hasOwnProperty.call(ES, chave) ? ES[chave] : undefined
+      return interpolar(idioma === 'es' ? textoEs ?? entrada.pt : entrada[idioma], params)
     },
     [idioma]
   )

@@ -1,110 +1,112 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
-import { categorizarPesquisa, type CategoriaPesquisa } from '@/lib/pesquisaGeral'
-import {
-  IconeCarrinho,
-  IconeRelogio,
-  IconeCaixa,
-  IconeReciclagem,
-  IconeConversa,
-  IconeJeira,
-} from '@/components/Icones'
 
-export default function HomePage() {
+export default function ContactoPage() {
   const { t } = useLocale()
-  const router = useRouter()
-  const [termo, setTermo] = useState('')
-  const [opcoes, setOpcoes] = useState<CategoriaPesquisa[] | null>(null)
+  const [nome, setNome] = useState('')
+  const [email, setEmail] = useState('')
+  const [assunto, setAssunto] = useState('')
+  const [mensagem, setMensagem] = useState('')
+  const [website, setWebsite] = useState('') // armadilha para robôs
+  const [aEnviar, setAEnviar] = useState(false)
+  const [enviado, setEnviado] = useState(false)
+  const [erro, setErro] = useState('')
 
-  const SECCOES = [
-    { href: '/produtos', titulo: t('home.seccoes.mercado.titulo'), icone: <IconeCarrinho /> },
-    { href: '/banco-servicos', titulo: t('home.seccoes.banco.titulo'), icone: <IconeRelogio /> },
-    { href: '/biblioteca', titulo: t('home.seccoes.biblioteca.titulo'), icone: <IconeCaixa /> },
-    { href: '/cadeia-circular', titulo: t('home.seccoes.roteiro.titulo'), icone: <IconeReciclagem /> },
-    { href: '/ajudadas', titulo: t('home.seccoes.jeira.titulo'), icone: <IconeJeira /> },
-    { href: '/forum', titulo: t('home.forum.titulo'), icone: <IconeConversa /> },
-  ]
+  // Se a pessoa tem sessão iniciada, já traz o email preenchido.
+  useEffect(() => {
+    createClient()
+      .auth.getUser()
+      .then(({ data }) => {
+        if (data.user?.email) setEmail((atual) => atual || data.user!.email!)
+      })
+  }, [])
 
-  function irPara(categoria: CategoriaPesquisa) {
-    const termoLimpo = termo.trim()
-    const destino = categoria.suportaPesquisaUrl && termoLimpo
-      ? `${categoria.href}?pesquisa=${encodeURIComponent(termoLimpo)}`
-      : categoria.href
-    router.push(destino)
-  }
-
-  function submeterPesquisa(e: React.FormEvent) {
+  async function enviar(e: React.FormEvent) {
     e.preventDefault()
-    const encontradas = categorizarPesquisa(termo)
-    if (encontradas.length === 1) {
-      irPara(encontradas[0])
-      return
+    setAEnviar(true)
+    setErro('')
+    try {
+      const resposta = await fetch('/api/contacto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, email, assunto, mensagem, website }),
+      })
+      if (resposta.ok) {
+        setEnviado(true)
+        setAssunto('')
+        setMensagem('')
+      } else {
+        setErro(t('contacto.form.erro'))
+      }
+    } catch {
+      setErro(t('contacto.form.erro'))
+    } finally {
+      setAEnviar(false)
     }
-    setOpcoes(encontradas)
   }
 
   return (
-    <>
-      <section className="hero home-hero">
-        <h1>{t('home.hero.titulo')}</h1>
-        <p>{t('home.hero.texto')}</p>
-      </section>
+    <section className="form-page">
+      <div style={{ textAlign: 'center' }}>
+        <h1>{t('contacto.titulo')}</h1>
+        <p>
+          {t('contacto.texto')} <a href="mailto:apoio@ecoop-app.com">apoio@ecoop-app.com</a>
+        </p>
+      </div>
 
-      <section className="how-it-works home-seccoes">
-        <h2>{t('home.seccoes.titulo')}</h2>
-        <div className="secoes-grid">
-          {SECCOES.map((secao) => (
-            <a key={secao.href} href={secao.href} className="secao-card">
-              <h3>
-                <span className="secao-card-icone">{secao.icone}</span>
-                {secao.titulo}
-              </h3>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section className="pesquisa-geral home-pesquisa">
-        <h2>{t('home.pesquisa.titulo')}</h2>
-        <form onSubmit={submeterPesquisa}>
+      <h2>{t('contacto.form.titulo')}</h2>
+      {enviado ? (
+        <p className="form-mensagem">{t('contacto.form.sucesso')}</p>
+      ) : (
+        <form onSubmit={enviar} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+          <label>
+            {t('contacto.form.nome')}
+            <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} required maxLength={100} />
+          </label>
+          <label>
+            {t('contacto.form.email')}
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={200} />
+          </label>
+          <label>
+            {t('contacto.form.assunto')}
+            <input type="text" value={assunto} onChange={(e) => setAssunto(e.target.value)} maxLength={150} />
+          </label>
+          <label>
+            {t('contacto.form.mensagem')}
+            <textarea rows={6} value={mensagem} onChange={(e) => setMensagem(e.target.value)} required maxLength={5000} />
+          </label>
           <input
             type="text"
-            value={termo}
-            onChange={(e) => {
-              setTermo(e.target.value)
-              setOpcoes(null)
-            }}
-            placeholder={t('home.pesquisa.placeholder')}
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
           />
-          <button type="submit" className="btn btn-primary">{t('home.pesquisa.botao')}</button>
+          <button type="submit" className="btn btn-primary" disabled={aEnviar}>
+            {aEnviar ? t('contacto.form.aEnviar') : t('contacto.form.enviar')}
+          </button>
         </form>
+      )}
 
-        {opcoes && opcoes.length === 0 && (
-          <p className="form-mensagem" style={{ marginTop: '1rem' }}>{t('home.pesquisa.semResultado')}</p>
-        )}
-
-        {opcoes && opcoes.length > 1 && (
-          <div style={{ marginTop: '1rem' }}>
-            <p style={{ margin: '0 0 0.75rem' }}>{t('home.pesquisa.escolheOnde')}</p>
-            <div className="botoes-acao-grupo" style={{ justifyContent: 'center', margin: '0 auto' }}>
-              {opcoes.map((categoria) => (
-                <button key={categoria.valor} type="button" className="btn btn-secondary" onClick={() => irPara(categoria)}>
-                  {categoria.nome}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
-      <section className="about home-sobre">
-        <h2>{t('home.inicio.titulo')}</h2>
-        <p>{t('home.inicio.texto')}</p>
-        <a href="/sobre" className="btn btn-secondary">{t('home.saberMais')}</a>
-      </section>
-    </>
+      <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+        <p>
+          {t('contacto.feedback').split('{forum}')[0]}
+          <a href="/forum/novo">{t('contacto.forumLink')}</a>
+          {t('contacto.feedback').split('{forum}')[1]}
+        </p>
+        <p>
+          {t('contacto.despedida')}
+          <br />
+          {t('contacto.equipa')}
+        </p>
+      </div>
+    </section>
   )
 }

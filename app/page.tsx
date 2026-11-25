@@ -101,9 +101,26 @@ export default function HomePage() {
       </section>
 
       <section className="about home-sobre">
-        <h2>{t('home.inicio.titulo')}</h2>
-        <p>{t('home.inicio.texto')}</p>
-        <a href="/sobre" className="btn btn-secondary">{t('home.saberMais')}</a>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gap: '2rem',
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ textAlign: 'left' }}>
+            <h2>{t('home.inicio.titulo')}</h2>
+            <p>{t('home.inicio.texto')}</p>
+            <a href="/sobre" className="btn btn-secondary">{t('home.saberMais')}</a>
+          </div>
+          <img
+            src="/foto-inicio.jpg"
+            alt={t('home.inicio.fotoAlt')}
+            loading="lazy"
+            style={{ width: '100%', height: 'auto', borderRadius: '0.75rem', display: 'block' }}
+          />
+        </div>
       </section>
     </>
   )

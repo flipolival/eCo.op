@@ -17,8 +17,7 @@ type Traducoes = Record<string, { pt: string; en: string }>
 
 /**
  * Dicionário de traduções. Cada chave é uma frase/rótulo usado na app;
- * o valor tem a versão em português e em inglês (o espanhol vive em
- * i18n-es.ts e, se faltar uma chave, cai para português). Começámos por cobrir
+ * o valor tem a versão em português e em inglês. Começámos por cobrir
  * o menu, a página inicial e o rodapé — o mecanismo (LocaleProvider +
  * useT) está pronto para se estender a qualquer outra página, bastando
  * acrescentar mais entradas aqui e usar t('chave') nesse sítio.
@@ -251,6 +250,10 @@ const TRADUCOES: Traducoes = {
   'home.inicio.texto': {
     pt: 'A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo cada vez menos dos mercados capitalistas e reforçando laços de proximidade, solidariedade e apoio mútuo. Permite comprar e vender sem intermediários, investir o nosso tempo a ajudar outras pessoas, emprestar e pedir emprestado, e dar um destino útil a materiais que de outra forma seriam desperdiçados.',
     en: 'eCo.op (Cooperative Economy) is a platform for communities that want to organize themselves more fairly, depending less and less on capitalist markets and strengthening bonds of proximity, solidarity, and mutual support. It allows buying and selling without middlemen, investing our time in helping others, lending and borrowing, and giving a useful purpose to materials that would otherwise be wasted.',
+  },
+  'home.inicio.fotoAlt': {
+    pt: 'Grupo de pessoas a participar numa dinâmica ao ar livre, em fila e em pares, a sorrir',
+    en: 'A group of people taking part in an outdoor activity, in a line and in pairs, smiling',
   },
 
   // Página "Saber mais" — "Como funciona a eCo.op"
@@ -2024,7 +2027,7 @@ type LocaleContextType = {
   setIdioma: (idioma: Idioma) => void
   /** Traduz uma chave. Aceita parâmetros opcionais: t('adminneg.total', { n: 3 }). */
   t: (chave: string, params?: ParametrosT) => string
-  /** Locale BCP-47 do idioma ativo ('pt-PT' | 'en-US' | 'es-ES'), para toLocaleDateString, Intl, etc. */
+  /** Locale BCP-47 do idioma ativo ('pt-PT' | 'en-US'), para toLocaleDateString, Intl, etc. */
   locale: string
 }
 
@@ -2083,8 +2086,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
         }
         return chave
       }
-      const textoEs = Object.prototype.hasOwnProperty.call(ES, chave) ? ES[chave] : undefined
-      return interpolar(idioma === 'es' ? textoEs ?? entrada.pt : entrada[idioma], params)
+      return interpolar(idioma === 'es' ? ES[chave] ?? entrada.pt : entrada[idioma], params)
     },
     [idioma]
   )

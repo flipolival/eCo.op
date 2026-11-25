@@ -26,6 +26,16 @@ export default function SeletorIdioma({ className }: { className?: string }) {
       >
         EN
       </button>
+      <span aria-hidden="true">·</span>
+      <button
+        type="button"
+        onClick={() => setIdioma('es')}
+        aria-current={idioma === 'es' ? 'true' : undefined}
+        className="seletor-idioma-botao"
+        style={{ fontWeight: idioma === 'es' ? 700 : 400, textDecoration: idioma === 'es' ? 'underline' : 'none' }}
+      >
+        ES
+      </button>
     </div>
   )
 }

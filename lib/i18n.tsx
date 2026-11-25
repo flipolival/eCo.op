@@ -1,4 +1,4 @@
-'use client'
+export type IdiomaData = 'pt' | 'en' | 'es''use client'
 
 import { ES } from '@/lib/i18n-es'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'

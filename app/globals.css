@@ -960,7 +960,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 .home-pesquisa h2 { margin: 0 0 0.75rem; }
 .home-pesquisa input[type="text"],
 .home-pesquisa button[type="submit"] { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-.home-sobre { padding: 1.25rem 0 0.75rem; }
+.home-sobre { padding: 3rem 0 0.75rem; }
 .home-sobre h2 { margin: 0 0 0.6rem; }
 .home-sobre p { margin: 0 0 0.9rem; }
 @media (max-width: 640px) {

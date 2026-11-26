@@ -4,10 +4,18 @@ node_modules/
 android_sdk/
 *.apk
 *.aab
-.env.local
+*.idsig
+.env*
+!.env.example
 
 # Ficheiros gerados pelo Gradle/Android Studio — nunca devem ir para o git
 build/
 .gradle/
 *.cxx/
 *.keystore
+*.zip
+
+# Gerados pelo Next.js, TypeScript e Vercel
+.vercel/
+*.tsbuildinfo
+next-env.d.ts

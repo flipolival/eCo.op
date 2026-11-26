@@ -1525,4 +1525,18 @@ export const ES: Record<string, string> = {
   "adminneg.csvVazio": "No hemos encontrado ningún correo en el archivo.",
   "adminneg.erroGenerico": "Se ha producido un error. Inténtalo de nuevo.",
   "home.inicio.fotoAlt": "Un grupo de personas participando en una dinámica al aire libre, en fila y por parejas, sonriendo",
+  // Restauradas: chaves usadas no código que tinham sido apagadas
+  "membros.ocultar": "Ocultar lista",
+  "membros.mostrar": "Mostrar lista",
+  "pedcoop.titulo": "Solicitudes de ingreso",
+  "pedcoop.subtitulo": "Confirma o rechaza las solicitudes de quienes quieren entrar en las cooperativas que administras.",
+  "pedcoop.semPedidos": "No hay solicitudes pendientes por el momento.",
+  "pedcoop.semAcesso": "Solo quienes administran una cooperativa pueden ver esta página.",
+  "coop.tornarAdmin": "Nombrar administrador/a",
+  "coop.removerAdmin": "Quitar administración",
+  "coop.removerMembro": "Quitar miembro",
+  "coop.confirmarRemoverMembro": "¿Quitar a {nome} de esta cooperativa?",
+  "admincoop.semCooperativas": "Todavía no hay cooperativas.",
+  "editcoop.eliminar": "Eliminar cooperativa",
+  "editcoop.aEliminar": "Eliminando...",
 }

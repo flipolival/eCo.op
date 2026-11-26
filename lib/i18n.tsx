@@ -2020,6 +2020,20 @@ const TRADUCOES: Traducoes = {
     pt: 'Quero ser avisado/a quando alguém procurar algo que ainda não existe na plataforma',
     en: "Notify me when someone searches for something that isn't on the platform yet",
   },
+  // Restauradas: chaves usadas no código que tinham sido apagadas
+  'membros.ocultar': { pt: 'Ocultar lista', en: 'Hide list' },
+  'membros.mostrar': { pt: 'Mostrar lista', en: 'Show list' },
+  'pedcoop.titulo': { pt: 'Pedidos de entrada', en: 'Join requests' },
+  'pedcoop.subtitulo': { pt: 'Confirma ou rejeita os pedidos de quem quer entrar nas cooperativas que administras.', en: 'Confirm or reject requests from people who want to join the cooperatives you administer.' },
+  'pedcoop.semPedidos': { pt: 'Não há pedidos pendentes de momento.', en: 'There are no pending requests at the moment.' },
+  'pedcoop.semAcesso': { pt: 'Só os administradores de uma cooperativa podem ver esta página.', en: 'Only cooperative administrators can view this page.' },
+  'coop.tornarAdmin': { pt: 'Nomear administrador', en: 'Appoint administrator' },
+  'coop.removerAdmin': { pt: 'Destituir administrador', en: 'Dismiss administrator' },
+  'coop.removerMembro': { pt: 'Remover membro', en: 'Remove member' },
+  'coop.confirmarRemoverMembro': { pt: 'Remover {nome} desta cooperativa?', en: 'Remove {nome} from this cooperative?' },
+  'admincoop.semCooperativas': { pt: 'Ainda não há cooperativas.', en: 'There are no cooperatives yet.' },
+  'editcoop.eliminar': { pt: 'Eliminar cooperativa', en: 'Delete cooperative' },
+  'editcoop.aEliminar': { pt: 'A eliminar...', en: 'Deleting...' },
 }
 
 type LocaleContextType = {

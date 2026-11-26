@@ -106,20 +106,29 @@ export default function HomePage() {
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
             gap: '2rem',
-            alignItems: 'center',
+            alignItems: 'stretch',
           }}
         >
-          <div style={{ textAlign: 'left' }}>
+          <div style={{ textAlign: 'left', alignSelf: 'center' }}>
             <h2>{t('home.inicio.titulo')}</h2>
             <p>{t('home.inicio.texto')}</p>
             <a href="/sobre" className="btn btn-secondary">{t('home.saberMais')}</a>
           </div>
-          <img
-            src="/foto-inicio.jpg"
-            alt={t('home.inicio.fotoAlt')}
-            loading="lazy"
-            style={{ width: '100%', height: 'auto', borderRadius: '0.75rem', display: 'block' }}
-          />
+          <div style={{ position: 'relative', minHeight: '260px' }}>
+            <img
+              src="/foto-inicio.jpg"
+              alt={t('home.inicio.fotoAlt')}
+              loading="lazy"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                borderRadius: '0.75rem',
+              }}
+            />
+          </div>
         </div>
       </section>
     </>

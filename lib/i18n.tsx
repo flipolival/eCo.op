@@ -951,6 +951,11 @@ const TRADUCOES: Traducoes = {
   'comueco.materiais': { pt: 'Materiais exclusivos (Roteiro de Materiais)', en: 'Exclusive materials (Materials Route)' },
   'comueco.topicos': { pt: 'Tópicos exclusivos (Fórum)', en: 'Exclusive topics (Forum)' },
   'comueco.mercado': { pt: 'Bens e serviços exclusivos (Mercado)', en: 'Exclusive goods and services (Marketplace)' },
+  // Filtro "exclusivo" das secções
+  'filtroexcl.rotulo': { pt: 'Mostrar:', en: 'Show:' },
+  'filtroexcl.todas': { pt: 'Todas as publicações', en: 'All posts' },
+  'filtroexcl.comunidade': { pt: 'Só da comunidade {nome}', en: 'Only from the {nome} community' },
+  'filtroexcl.cooperativa': { pt: 'Só da cooperativa {nome}', en: 'Only from the {nome} cooperative' },
   // Economia Cooperativa
   'coopeco.botao': { pt: 'Economia Cooperativa', en: 'Cooperative Economy' },
   'coopeco.titulo': { pt: 'Economia Cooperativa', en: 'Cooperative Economy' },

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase-server'
 import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
+import FiltroExclusivo from '@/components/FiltroExclusivo'
 import type { ForumTopico, ForumCategoria } from '@/lib/supabase'
 import T from '@/components/T'
 import FiltroForum from '@/components/FiltroForum'
@@ -101,6 +102,7 @@ export default async function ForumPage({
   return (
     <section className="forum-page">
       <AvisoFiltroComunidade />
+      <FiltroExclusivo />
       <div className="forum-header">
         <div>
           <h1><T k="forum.titulo" /></h1>

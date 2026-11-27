@@ -8,6 +8,7 @@ import type { Comunidade } from '@/lib/supabase'
 import { obterComunidade } from '@/lib/comunidades'
 import { obterEconomiaComunitaria, type EconomiaPorRamo } from '@/lib/economiaComunitaria'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
+import { IconeCarrinho, IconeRelogio, IconeCaixa, IconeReciclagem, IconeJeira, IconeConversa } from '@/components/Icones'
 
 // Economia Comunitária de uma comunidade: atalhos para o que foi partilhado
 // exclusivamente com ela em cada secção, e as estatísticas de atividade.
@@ -42,13 +43,14 @@ export default function EconomiaComunidadePage() {
   if (loading) return <p>{t('comu.aCarregar')}</p>
   if (!comunidade) return <p>{t('comu.naoEncontrada')}</p>
 
+  // Mesma ordem e mesmos símbolos do menu principal, 2 por linha.
   const atalhos = [
-    { href: `/ajudadas?comunidade=${comunidade.id}`, emoji: '🌾', rotulo: t('comueco.ajudadas') },
-    { href: `/banco-servicos?comunidade=${comunidade.id}`, emoji: '🤝', rotulo: t('comueco.servicos') },
-    { href: `/biblioteca?comunidade=${comunidade.id}`, emoji: '🔧', rotulo: t('comueco.coisas') },
-    { href: `/cadeia-circular?comunidade=${comunidade.id}`, emoji: '♻️', rotulo: t('comueco.materiais') },
-    { href: `/forum?comunidade=${comunidade.id}`, emoji: '💬', rotulo: t('comueco.topicos') },
-    { href: `/produtos?comunidade=${comunidade.id}`, emoji: '🛒', rotulo: t('comueco.mercado') },
+    { href: `/produtos?comunidade=${comunidade.id}`, icone: <IconeCarrinho />, rotulo: t('comueco.mercado') },
+    { href: `/banco-servicos?comunidade=${comunidade.id}`, icone: <IconeRelogio />, rotulo: t('comueco.servicos') },
+    { href: `/biblioteca?comunidade=${comunidade.id}`, icone: <IconeCaixa />, rotulo: t('comueco.coisas') },
+    { href: `/cadeia-circular?comunidade=${comunidade.id}`, icone: <IconeReciclagem />, rotulo: t('comueco.materiais') },
+    { href: `/ajudadas?comunidade=${comunidade.id}`, icone: <IconeJeira />, rotulo: t('comueco.ajudadas') },
+    { href: `/forum?comunidade=${comunidade.id}`, icone: <IconeConversa />, rotulo: t('comueco.topicos') },
   ]
 
   return (
@@ -60,11 +62,16 @@ export default function EconomiaComunidadePage() {
       <p style={{ margin: '0 0 0.25rem', fontWeight: 600 }}>{comunidade.nome}</p>
       <p style={{ color: 'var(--texto-suave)' }}>{t('comueco.intro')}</p>
 
-      <div style={{ display: 'grid', gap: '0.6rem', margin: '1rem 0 2rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', margin: '1rem 0 2rem' }}>
         {atalhos.map((a) => (
-          <a key={a.href} href={a.href} className="btn btn-secondary" style={{ justifyContent: 'flex-start', textAlign: 'left' }}>
-            <span aria-hidden="true" style={{ marginRight: '0.5rem' }}>{a.emoji}</span>
-            {a.rotulo}
+          <a
+            key={a.href}
+            href={a.href}
+            className="btn btn-secondary"
+            style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', textAlign: 'left', padding: '0.7rem 0.9rem', fontSize: '0.9rem', lineHeight: 1.25, minWidth: 0 }}
+          >
+            <span aria-hidden="true" style={{ display: 'flex', flex: '0 0 auto', fontSize: '1.25rem' }}>{a.icone}</span>
+            <span>{a.rotulo}</span>
           </a>
         ))}
       </div>

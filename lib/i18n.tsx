@@ -95,7 +95,7 @@ const TRADUCOES: Traducoes = {
   },
   'home.seccoes.banco.titulo': { pt: 'Banco de Serviços', en: 'Service Bank' },
   'home.seccoes.banco.desc': {
-    pt: 'Ajuda e sê ajudada/o por outros membros da comunidade através da troca de boletos — de boleias a todo o tipo de serviços.',
+    pt: 'Ajuda e sê ajudada/o por outros membros da comunidade através da troca de boletos (moeda alternativa) — de boleias a todo o tipo de serviços.',
     en: 'Help and be helped by other community members by trading boletos — from carpooling to all kinds of services.',
   },
   'home.seccoes.biblioteca.titulo': { pt: 'Biblioteca de Coisas', en: 'Library of Things' },
@@ -824,7 +824,7 @@ const TRADUCOES: Traducoes = {
   'cruz.verTudoBanco': { pt: 'Ver tudo no Banco de Serviços →', en: 'View all in the Service Bank →' },
   'cesto.titulo': { pt: 'O teu Cesto de Boletos', en: 'Your Boletos Basket' },
   'cesto.verHistorico': { pt: 'Ver cesto e histórico', en: 'View basket and history' },
-  'banco.intro': { pt: 'Ajuda e sê ajudada/o por outros membros da comunidade através da troca de boletos — de boleias a todo o tipo de serviços. Todos os serviços valem {valor} boletos/hora. Os boletos perdem 1% do seu valor a cada 24h, para incentivar a troca em vez da acumulação.', en: 'Help and be helped by other community members by exchanging boletos — from carpooling to all kinds of services. All services are worth {valor} boletos/hour. Boletos lose 1% of their value every 24h, to encourage exchange over hoarding.' },
+  'banco.intro': { pt: 'Ajuda e sê ajudada/o por outros membros da comunidade através da troca de boletos (moeda alternativa) — de boleias a todo o tipo de serviços. Todos os serviços valem {valor} boletos/hora. Os boletos perdem 1% do seu valor a cada 24h, para incentivar a troca em vez da acumulação.', en: 'Help and be helped by other community members by exchanging boletos (alternative currency) — from carpooling to all kinds of services. All services are worth {valor} boletos/hour. Boletos lose 1% of their value every 24h, to encourage exchange over hoarding.' },
   'bib.intro': { pt: 'Empresta e pede emprestado a outras pessoas — desde ferramentas a quartos, e tantas outras coisas. Quem empresta pode definir uma taxa de desgaste, cobrada em boletos — a moeda interna que perde 1% de valor a cada 24h.', en: 'Lend and borrow from other people — from tools to rooms, and so many other things. Lenders can set a wear fee, charged in boletos — the internal currency that loses 1% of its value every 24h.' },
   'roteiro.intro': { pt: 'Liga matérias-primas doadas ou a baixo custo a quem as transforma ou reaproveita — das sementes ao composto, da madeira às aparas. Ajuda-nos a fechar o ciclo da economia circular.', en: 'Connects donated or low-cost raw materials with those who transform or reuse them — from seeds to compost, from wood to shavings. Help us close the loop of the circular economy.' },
   'roteiro.dicaLocal': { pt: 'Escreve a localidade, ou desenha diretamente no mapa a área dentro da qual podes entregar/recolher — pelo menos uma das duas é obrigatória.', en: 'Enter the locality, or draw directly on the map the area within which you can deliver/collect — at least one of the two is required.' },

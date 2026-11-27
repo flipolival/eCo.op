@@ -306,7 +306,6 @@ export default function BancoServicosPage() {
   return (
     <section className="produtos-page">
       <AvisoFiltroComunidade />
-      <FiltroExclusivo />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('banco.titulo')}</h1>
@@ -498,6 +497,7 @@ export default function BancoServicosPage() {
             ))}
           </select>
         </label>
+        <FiltroExclusivo />
       </div>
 
       <FiltroRegiaoGenerico

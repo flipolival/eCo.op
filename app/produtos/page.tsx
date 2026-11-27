@@ -284,7 +284,6 @@ export default async function ProdutosPage({
   return (
     <section className="produtos-page">
       <AvisoFiltroComunidade />
-      <FiltroExclusivo />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1><T k="produtos.titulo" /></h1>

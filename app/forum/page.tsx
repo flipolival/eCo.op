@@ -102,7 +102,6 @@ export default async function ForumPage({
   return (
     <section className="forum-page">
       <AvisoFiltroComunidade />
-      <FiltroExclusivo />
       <div className="forum-header">
         <div>
           <h1><T k="forum.titulo" /></h1>

@@ -6,6 +6,7 @@ import { useLocale } from '@/lib/i18n'
 import T from '@/components/T'
 import type { ForumCategoria } from '@/lib/supabase'
 import Link from 'next/link'
+import FiltroExclusivo from './FiltroExclusivo'
 
 const DEBOUNCE_MS = 500
 
@@ -74,6 +75,7 @@ export default function FiltroForum({
           ))}
         </select>
       </label>
+      <FiltroExclusivo />
       <div style={{ display: 'flex', gap: '1rem', flex: '1 1 340px' }}>
         <label style={{ flex: '1 1 160px' }}>
           <T k="forum.de" />

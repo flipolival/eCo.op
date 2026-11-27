@@ -188,7 +188,6 @@ function JeiraConteudo() {
   return (
     <section className="produtos-page">
       {cooperativaParam && <AvisoFiltroComunidade />}
-      <FiltroExclusivo />
       <div className="forum-header">
         <div>
           <h1>{t('jeira.titulo')}</h1>
@@ -311,6 +310,7 @@ function JeiraConteudo() {
             ))}
           </select>
         </label>
+        <FiltroExclusivo />
         <div style={{ display: 'flex', gap: '0.75rem', flex: '2 1 340px' }}>
           <label style={{ flex: 1 }}>
             {t('jeira.periodoDe')}

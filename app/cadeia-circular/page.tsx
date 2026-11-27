@@ -307,7 +307,6 @@ export default function CadeiaCircularPage() {
   return (
     <section className="produtos-page">
       <AvisoFiltroComunidade />
-      <FiltroExclusivo />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('roteiro.titulo')}</h1>
@@ -564,6 +563,10 @@ export default function CadeiaCircularPage() {
             {ETAPA_NOME[e.valor]}
           </button>
         ))}
+      </div>
+
+      <div className="form" style={{ maxWidth: '560px', marginTop: 0, marginBottom: '1rem' }}>
+        <FiltroExclusivo />
       </div>
 
       <FiltroRegiaoGenerico

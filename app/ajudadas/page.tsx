@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade, PontoMapa, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasComunidades } from '@/lib/comunidades'
+import { membrosDaCooperativa } from '@/lib/comunidadeFiltro'
+import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
 import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
 import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
@@ -33,6 +35,7 @@ function JeiraConteudo() {
   const { t } = useLocale()
   const searchParams = useSearchParams()
   const comunidadeParam = searchParams.get('comunidade')
+  const cooperativaParam = searchParams.get('cooperativa')
   const ramoParam = searchParams.get('ramo')
 
   const [userId, setUserId] = useState<string | null>(null)
@@ -86,7 +89,8 @@ function JeiraConteudo() {
     const lista = await listarProjetosJeira(supabase, {
       ramo: filtroRamo || undefined,
       comunidadeId: comunidadeParam || undefined,
-      apenasAtivos: !comunidadeParam,
+      cooperativaMembros: cooperativaParam ? await membrosDaCooperativa(supabase, cooperativaParam) : undefined,
+      apenasAtivos: !comunidadeParam && !cooperativaParam,
     })
     setProjetos(lista)
     setLoading(false)
@@ -96,7 +100,7 @@ function JeiraConteudo() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carrega dados; o setState só corre depois dos await
     carregar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtroRamo, comunidadeParam])
+  }, [filtroRamo, comunidadeParam, cooperativaParam])
 
   async function publicar(e: React.FormEvent) {
     e.preventDefault()
@@ -182,6 +186,7 @@ function JeiraConteudo() {
 
   return (
     <section className="produtos-page">
+      {cooperativaParam && <AvisoFiltroComunidade />}
       <div className="forum-header">
         <div>
           <h1>{t('jeira.titulo')}</h1>

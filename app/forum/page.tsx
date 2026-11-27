@@ -21,7 +21,7 @@ async function getCategorias(): Promise<ForumCategoria[]> {
   })
 }
 
-async function getTopicos(categoriaId?: string, pesquisa?: string, dataInicio?: string, dataFim?: string, comunidadeId?: string): Promise<ForumTopico[]> {
+async function getTopicos(categoriaId?: string, pesquisa?: string, dataInicio?: string, dataFim?: string, comunidadeId?: string, cooperativaId?: string): Promise<ForumTopico[]> {
   const supabase = await createClient()
   let query = supabase
     .from('forum_topicos')
@@ -32,7 +32,12 @@ async function getTopicos(categoriaId?: string, pesquisa?: string, dataInicio?: 
   }
 
   // Fórum público: sem tópicos exclusivos de comunidades. Com ?comunidade=<id>: só os dessa comunidade.
-  query = comunidadeId ? query.eq('comunidade_id', comunidadeId) : query.is('comunidade_id', null)
+  // Com ?cooperativa=<id>: só os dessa cooperativa. O fórum público não mostra tópicos exclusivos de cooperativas.
+  query = comunidadeId
+    ? query.eq('comunidade_id', comunidadeId)
+    : cooperativaId
+      ? query.eq('cooperativa_id', cooperativaId)
+      : query.is('comunidade_id', null).is('cooperativa_id', null)
 
   // Filtro por intervalo de datas de criação do tópico.
   // dataFim é ajustado para incluir o dia inteiro (até às 23:59:59).
@@ -78,7 +83,7 @@ async function getTopicos(categoriaId?: string, pesquisa?: string, dataInicio?: 
 export default async function ForumPage({
   searchParams,
 }: {
-  searchParams: Promise<{ categoria?: string; pesquisa?: string; data_inicio?: string; data_fim?: string; comunidade?: string }>
+  searchParams: Promise<{ categoria?: string; pesquisa?: string; data_inicio?: string; data_fim?: string; comunidade?: string; cooperativa?: string }>
 }) {
   const resolvedSearchParams = await searchParams
   const categoriaId = resolvedSearchParams.categoria || ''
@@ -86,10 +91,11 @@ export default async function ForumPage({
   const dataInicio = resolvedSearchParams.data_inicio || ''
   const dataFim = resolvedSearchParams.data_fim || ''
   const comunidade = resolvedSearchParams.comunidade || ''
+  const cooperativa = resolvedSearchParams.cooperativa || ''
 
   const [categorias, topicos] = await Promise.all([
     getCategorias(),
-    getTopicos(categoriaId, pesquisa, dataInicio, dataFim, comunidade || undefined),
+    getTopicos(categoriaId, pesquisa, dataInicio, dataFim, comunidade || undefined, cooperativa || undefined),
   ])
 
   return (
@@ -100,7 +106,7 @@ export default async function ForumPage({
           <h1><T k="forum.titulo" /></h1>
           <p><T k="forum.descricao" /></p>
         </div>
-        <Link className="btn btn-primary" href={comunidade ? `/forum/novo?comunidade=${comunidade}` : '/forum/novo'}><T k="forum.criarTopicoCurto" /></Link>
+        <Link className="btn btn-primary" href={comunidade ? `/forum/novo?comunidade=${comunidade}` : cooperativa ? `/forum/novo?cooperativa=${cooperativa}` : '/forum/novo'}><T k="forum.criarTopicoCurto" /></Link>
       </div>
 
       <FiltroForum
@@ -118,7 +124,7 @@ export default async function ForumPage({
               ? <T k="forum.nenhumTopico" />
               : <T k="forum.aindaNaoHa" />}
           </p>
-          <Link href={comunidade ? `/forum/novo?comunidade=${comunidade}` : '/forum/novo'} className="btn btn-primary"><T k="forum.criarTopico" /></Link>
+          <Link href={comunidade ? `/forum/novo?comunidade=${comunidade}` : cooperativa ? `/forum/novo?cooperativa=${cooperativa}` : '/forum/novo'} className="btn btn-primary"><T k="forum.criarTopico" /></Link>
         </div>
       )}
 

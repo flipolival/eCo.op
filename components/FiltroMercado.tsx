@@ -43,6 +43,8 @@ export default function FiltroMercado({
     }
     const comunidade = new URLSearchParams(window.location.search).get('comunidade')
     if (comunidade) params.set('comunidade', comunidade)
+    const cooperativa = new URLSearchParams(window.location.search).get('cooperativa')
+    if (cooperativa) params.set('cooperativa', cooperativa)
     const query = params.toString()
     router.push(query ? `/produtos?${query}` : '/produtos')
   }

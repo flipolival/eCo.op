@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { comunidadeDaUrl, soDaComunidade } from '@/lib/comunidadeFiltro'
+import { comunidadeDaUrl, soDaComunidade, cooperativaDaUrl, membrosDaCooperativa, soDaCooperativa } from '@/lib/comunidadeFiltro'
 import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
 import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
@@ -106,13 +106,18 @@ export default function BancoServicosPage() {
     }
 
     const comunidadeFiltro = comunidadeDaUrl()
-    const { data } = await soDaComunidade(
+    const cooperativaFiltro = cooperativaDaUrl()
+    const membrosCoop = cooperativaFiltro ? await membrosDaCooperativa(supabase, cooperativaFiltro) : null
+    const { data } = await soDaCooperativa(
+      soDaComunidade(
       supabase
         .from('boletos_servicos')
         .select('*')
         .eq('ativo', true)
         .order('criado_em', { ascending: false }),
       comunidadeFiltro
+    ),
+      membrosCoop
     )
 
     let lista = (data as unknown as ServicoBoleto[]) || []
@@ -134,7 +139,7 @@ export default function BancoServicosPage() {
     }
 
     // Numa lista filtrada por comunidade não se misturam resultados de outras secções.
-    if (comunidadeFiltro) {
+    if (comunidadeFiltro || cooperativaFiltro) {
       setLoading(false)
       return
     }

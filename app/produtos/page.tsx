@@ -6,7 +6,7 @@ import FiltroMercado from '@/components/FiltroMercado'
 import AbasMercado from '@/components/AbasMercado'
 import T from '@/components/T'
 import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
-import { soDaComunidade } from '@/lib/comunidadeFiltro'
+import { soDaComunidade, membrosDaCooperativa } from '@/lib/comunidadeFiltro'
 import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
@@ -24,7 +24,7 @@ export const dynamic = 'force-dynamic'
 
 // Esta página corre no servidor. Em produção, troca para o cliente
 // com service role ou usa Server Components com @supabase/ssr no servidor.
-async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?: string, precoMax?: string, tipo?: TipoProduto, comunidadeId?: string): Promise<Produto[]> {
+async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?: string, precoMax?: string, tipo?: TipoProduto, comunidadeId?: string, cooperativaId?: string): Promise<Produto[]> {
   const supabase = await createClient()
 
   // Quando há filtro de categoria, vai primeiro buscar os ids dos produtos
@@ -47,6 +47,19 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
 
   // ?comunidade=<id>: só o que foi partilhado exclusivamente com essa comunidade.
   query = soDaComunidade(query, comunidadeId)
+
+  // ?cooperativa=<id>: só o que foi partilhado exclusivamente com essa cooperativa
+  // (visível só para ela e publicado por um dos seus membros).
+  if (cooperativaId) {
+    const membros = await membrosDaCooperativa(supabase, cooperativaId)
+    const { data: produtoresDosMembros } = await supabase.from('produtores').select('id').in('user_id', membros)
+    const idsProdutores = (produtoresDosMembros || []).map((p: { id: string }) => p.id)
+    const partes: string[] = []
+    if (membros.length > 0) partes.push(`user_id.in.(${membros.join(',')})`)
+    if (idsProdutores.length > 0) partes.push(`produtor_id.in.(${idsProdutores.join(',')})`)
+    if (partes.length === 0) return []
+    query = query.eq('visivel_apenas_cooperativa', true).or(partes.join(','))
+  }
 
   if (idsComCategoria) {
     query = query.in('id', idsComCategoria)
@@ -243,7 +256,7 @@ async function getSaldoUtilizador(): Promise<{ userId: string | null; saldo: num
 export default async function ProdutosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ categoria?: string; localidade?: string; pesquisa?: string; preco_max?: string; tipo?: string; comunidade?: string }>
+  searchParams: Promise<{ categoria?: string; localidade?: string; pesquisa?: string; preco_max?: string; tipo?: string; comunidade?: string; cooperativa?: string }>
 }) {
   const resolvedSearchParams = await searchParams
   const categoriaId = resolvedSearchParams.categoria || ''
@@ -251,18 +264,19 @@ export default async function ProdutosPage({
   const pesquisa = resolvedSearchParams.pesquisa || ''
   const precoMax = resolvedSearchParams.preco_max || ''
   const comunidade = resolvedSearchParams.comunidade || ''
+  const cooperativa = resolvedSearchParams.cooperativa || ''
   const tipo: TipoProduto =
     resolvedSearchParams.tipo === 'servicos' || resolvedSearchParams.tipo === 'segunda-mao'
       ? resolvedSearchParams.tipo
       : 'produtos'
 
   const [produtos, categorias, materiaisRelacionados, itensBibliotecaRelacionados, servicosBancoRelacionados, projetosAjudadasRelacionados, { userId, saldo, diasSemUso }] = await Promise.all([
-    getProdutos(categoriaId, localidade, pesquisa, precoMax, tipo, comunidade || undefined),
+    getProdutos(categoriaId, localidade, pesquisa, precoMax, tipo, comunidade || undefined, cooperativa || undefined),
     getCategorias(),
-    tipo === 'produtos' && !comunidade ? getMateriaisRelacionados(pesquisa) : Promise.resolve([]),
-    tipo === 'produtos' && !comunidade ? getItensBibliotecaRelacionados(pesquisa) : Promise.resolve([]),
-    tipo === 'servicos' && !comunidade ? getServicosBancoRelacionados(pesquisa) : Promise.resolve([]),
-    tipo === 'servicos' && !comunidade ? getProjetosAjudadasRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'produtos' && !comunidade && !cooperativa ? getMateriaisRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'produtos' && !comunidade && !cooperativa ? getItensBibliotecaRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'servicos' && !comunidade && !cooperativa ? getServicosBancoRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'servicos' && !comunidade && !cooperativa ? getProjetosAjudadasRelacionados(pesquisa) : Promise.resolve([]),
     getSaldoUtilizador(),
   ])
 
@@ -308,6 +322,7 @@ export default async function ProdutosPage({
         pesquisa={pesquisa}
         precoMax={precoMax}
         comunidade={comunidade}
+        cooperativa={cooperativa}
       />
 
       <FiltroMercado

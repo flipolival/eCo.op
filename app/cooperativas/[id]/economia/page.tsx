@@ -7,6 +7,7 @@ import { useLocale } from '@/lib/i18n'
 import { ehMembroConfirmado } from '@/lib/cooperativasMembro'
 import { obterEconomiaCooperativa, type EconomiaPorRamo } from '@/lib/economiaComunitaria'
 import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
+import { IconeCarrinho, IconeRelogio, IconeCaixa, IconeReciclagem, IconeJeira, IconeConversa } from '@/components/Icones'
 
 // Economia Cooperativa: atalhos para o que foi partilhado exclusivamente com a
 // cooperativa em cada secção, e as estatísticas de atividade. Só para membros
@@ -47,13 +48,14 @@ export default function EconomiaCooperativaPage() {
   if (acesso === null) return <p>{t('comu.aCarregar')}</p>
   if (acesso === false) return <p>{t('coopeco.semAcesso')}</p>
 
+  // Mesma ordem e mesmos símbolos do menu principal, 2 por linha.
   const atalhos = [
-    { href: `/ajudadas?cooperativa=${params.id}`, emoji: '🌾', rotulo: t('coopeco.ajudadas') },
-    { href: `/banco-servicos?cooperativa=${params.id}`, emoji: '🤝', rotulo: t('comueco.servicos') },
-    { href: `/biblioteca?cooperativa=${params.id}`, emoji: '🔧', rotulo: t('comueco.coisas') },
-    { href: `/cadeia-circular?cooperativa=${params.id}`, emoji: '♻️', rotulo: t('comueco.materiais') },
-    { href: `/forum?cooperativa=${params.id}`, emoji: '💬', rotulo: t('comueco.topicos') },
-    { href: `/produtos?cooperativa=${params.id}`, emoji: '🛒', rotulo: t('comueco.mercado') },
+    { href: `/produtos?cooperativa=${params.id}`, icone: <IconeCarrinho />, rotulo: t('comueco.mercado') },
+    { href: `/banco-servicos?cooperativa=${params.id}`, icone: <IconeRelogio />, rotulo: t('comueco.servicos') },
+    { href: `/biblioteca?cooperativa=${params.id}`, icone: <IconeCaixa />, rotulo: t('comueco.coisas') },
+    { href: `/cadeia-circular?cooperativa=${params.id}`, icone: <IconeReciclagem />, rotulo: t('comueco.materiais') },
+    { href: `/ajudadas?cooperativa=${params.id}`, icone: <IconeJeira />, rotulo: t('coopeco.ajudadas') },
+    { href: `/forum?cooperativa=${params.id}`, icone: <IconeConversa />, rotulo: t('comueco.topicos') },
   ]
 
   return (
@@ -65,11 +67,16 @@ export default function EconomiaCooperativaPage() {
       <p style={{ margin: '0 0 0.25rem', fontWeight: 600 }}>{nome}</p>
       <p style={{ color: 'var(--texto-suave)' }}>{t('coopeco.intro')}</p>
 
-      <div style={{ display: 'grid', gap: '0.6rem', margin: '1rem 0 2rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', margin: '1rem 0 2rem' }}>
         {atalhos.map((a) => (
-          <a key={a.href} href={a.href} className="btn btn-secondary" style={{ justifyContent: 'flex-start', textAlign: 'left' }}>
-            <span aria-hidden="true" style={{ marginRight: '0.5rem' }}>{a.emoji}</span>
-            {a.rotulo}
+          <a
+            key={a.href}
+            href={a.href}
+            className="btn btn-secondary"
+            style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', textAlign: 'left', padding: '0.7rem 0.9rem', fontSize: '0.9rem', lineHeight: 1.25, minWidth: 0 }}
+          >
+            <span aria-hidden="true" style={{ display: 'flex', flex: '0 0 auto', fontSize: '1.25rem' }}>{a.icone}</span>
+            <span>{a.rotulo}</span>
           </a>
         ))}
       </div>

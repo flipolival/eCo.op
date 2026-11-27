@@ -50,12 +50,12 @@ export default function EconomiaCooperativaPage() {
 
   // Mesma ordem e mesmos símbolos do menu principal, 2 por linha.
   const atalhos = [
-    { href: `/produtos?cooperativa=${params.id}`, icone: <IconeCarrinho />, rotulo: t('comueco.mercado') },
-    { href: `/banco-servicos?cooperativa=${params.id}`, icone: <IconeRelogio />, rotulo: t('comueco.servicos') },
-    { href: `/biblioteca?cooperativa=${params.id}`, icone: <IconeCaixa />, rotulo: t('comueco.coisas') },
-    { href: `/cadeia-circular?cooperativa=${params.id}`, icone: <IconeReciclagem />, rotulo: t('comueco.materiais') },
-    { href: `/ajudadas?cooperativa=${params.id}`, icone: <IconeJeira />, rotulo: t('coopeco.ajudadas') },
-    { href: `/forum?cooperativa=${params.id}`, icone: <IconeConversa />, rotulo: t('comueco.topicos') },
+    { href: `/produtos?cooperativa=${params.id}`, icone: <IconeCarrinho />, rotulo: t('nav.mercado') },
+    { href: `/banco-servicos?cooperativa=${params.id}`, icone: <IconeRelogio />, rotulo: t('nav.bancoServicos') },
+    { href: `/biblioteca?cooperativa=${params.id}`, icone: <IconeCaixa />, rotulo: t('nav.biblioteca') },
+    { href: `/cadeia-circular?cooperativa=${params.id}`, icone: <IconeReciclagem />, rotulo: t('nav.roteiro') },
+    { href: `/ajudadas?cooperativa=${params.id}`, icone: <IconeJeira />, rotulo: t('nav.jeira') },
+    { href: `/forum?cooperativa=${params.id}`, icone: <IconeConversa />, rotulo: t('nav.forum') },
   ]
 
   return (

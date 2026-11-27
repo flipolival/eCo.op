@@ -1,8 +1,9 @@
 'use client'
 
+import { ES } from '@/lib/i18n-es'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-export type Idioma = 'pt' | 'en'
+export type Idioma = 'pt' | 'en' | 'es'
 
 /** Valores a substituir nos marcadores {nome} de uma tradução. */
 export type ParametrosT = Record<string, string | number>
@@ -10,9 +11,14 @@ export type ParametrosT = Record<string, string | number>
 const CHAVE_IDIOMA = 'eco-op-idioma'
 
 /** Locale BCP-47 usado em datas, números e moeda para cada idioma da app. */
-const LOCALES: Record<Idioma, string> = { pt: 'pt-PT', en: 'en-US' }
+const LOCALES: Record<Idioma, string> = { pt: 'pt-PT', en: 'en-US', es: 'es-ES' }
 
 type Traducoes = Record<string, { pt: string; en: string }>
+
+/** Texto de uma chave no idioma pedido. Em espanhol, o que ainda não está traduzido aparece em português. */
+function textoDe(entrada: { pt: string; en: string }, idioma: Idioma, chave: string): string {
+  return idioma === 'es' ? (ES[chave] ?? entrada.pt) : entrada[idioma]
+}
 
 /**
  * Dicionário de traduções. Cada chave é uma frase/rótulo usado na app;
@@ -2167,12 +2173,12 @@ export function tAtual(chave: string, params?: ParametrosT): string {
   let idioma: Idioma = 'pt'
   try {
     const guardado = typeof window !== 'undefined' ? window.localStorage.getItem(CHAVE_IDIOMA) : null
-    if (guardado === 'en') idioma = 'en'
+    if (guardado === 'en' || guardado === 'es') idioma = guardado
   } catch {
     // localStorage indisponível: português
   }
   const entrada = TRADUCOES[chave]
-  return interpolar(entrada ? entrada[idioma] : chave, params)
+  return interpolar(entrada ? textoDe(entrada, idioma, chave) : chave, params)
 }
 
 const LocaleContext = createContext<LocaleContextType>({
@@ -2189,7 +2195,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const guardado = window.localStorage.getItem(CHAVE_IDIOMA)
-      if (guardado === 'pt' || guardado === 'en') {
+      if (guardado === 'pt' || guardado === 'en' || guardado === 'es') {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- só no cliente, depois da hidratação
         setIdiomaState(guardado)
       }
@@ -2222,7 +2228,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
         }
         return chave
       }
-      return interpolar(entrada[idioma], params)
+      return interpolar(textoDe(entrada, idioma, chave), params)
     },
     [idioma]
   )

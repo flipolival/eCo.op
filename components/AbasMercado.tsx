@@ -9,13 +9,14 @@ type Props = {
   pesquisa: string
   precoMax: string
   comunidade?: string
+  cooperativa?: string
 }
 
 // Três separadores do Mercado: Produtos, Serviços e 2ª mão, sempre pela
 // mesma ordem para todos os utilizadores. Preserva os filtros de
 // localidade, pesquisa e preço ao trocar de separador, mas não a
 // categoria — cada separador tem as suas próprias categorias.
-export default function AbasMercado({ tipo, localidade, pesquisa, precoMax, comunidade }: Props) {
+export default function AbasMercado({ tipo, localidade, pesquisa, precoMax, comunidade, cooperativa }: Props) {
   const { t } = useLocale()
 
   function href(aba: TipoProduto) {
@@ -25,6 +26,7 @@ export default function AbasMercado({ tipo, localidade, pesquisa, precoMax, comu
     if (pesquisa) params.set('pesquisa', pesquisa)
     if (precoMax) params.set('preco_max', precoMax)
     if (comunidade) params.set('comunidade', comunidade)
+    if (cooperativa) params.set('cooperativa', cooperativa)
     const query = params.toString()
     return query ? `/produtos?${query}` : '/produtos'
   }

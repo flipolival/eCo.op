@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { obterComunidade } from '@/lib/comunidades'
-import { comunidadeDaUrl } from '@/lib/comunidadeFiltro'
+import { comunidadeDaUrl, cooperativaDaUrl } from '@/lib/comunidadeFiltro'
 import { useLocale } from '@/lib/i18n'
 
 // Aviso mostrado no topo das listas quando estão filtradas por uma comunidade
@@ -13,6 +13,7 @@ import { useLocale } from '@/lib/i18n'
 export default function AvisoFiltroComunidade() {
   const { t } = useLocale()
   const [id, setId] = useState<string | null>(null)
+  const [cooperativaId, setCooperativaId] = useState<string | null>(null)
   const [nome, setNome] = useState('')
   const [caminho, setCaminho] = useState('')
 
@@ -20,13 +21,24 @@ export default function AvisoFiltroComunidade() {
     const comunidadeId = comunidadeDaUrl()
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lê o endereço do browser, só existe depois de montar
     setId(comunidadeId)
+    const daCooperativa = cooperativaDaUrl()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lê o endereço do browser, só existe depois de montar
+    setCooperativaId(daCooperativa)
     setCaminho(window.location.pathname)
     if (comunidadeId) {
       obterComunidade(createClient(), comunidadeId).then((c) => setNome(c?.nome || ''))
+    } else if (daCooperativa) {
+      createClient()
+        .from('cooperativas')
+        .select('nome')
+        .eq('id', daCooperativa)
+        .maybeSingle()
+        .then(({ data }) => setNome(data?.nome || ''))
     }
   }, [])
 
-  if (!id) return null
+  if (!id && !cooperativaId) return null
+  const daCooperativa = !id && !!cooperativaId
 
   return (
     <p
@@ -38,9 +50,11 @@ export default function AvisoFiltroComunidade() {
         fontSize: '0.9rem',
       }}
     >
-      👥 {t('comueco.mostrandoSo')} <strong>{nome}</strong>.{' '}
+      {daCooperativa ? '🏛️' : '👥'} {t(daCooperativa ? 'coopeco.mostrandoSo' : 'comueco.mostrandoSo')} <strong>{nome}</strong>.{' '}
       <Link href={caminho}>{t('comueco.verTudo')}</Link> ·{' '}
-      <Link href={`/comunidades/${id}/economia`}>{t('comueco.voltar')}</Link>
+      <Link href={daCooperativa ? `/cooperativas/${cooperativaId}/economia` : `/comunidades/${id}/economia`}>
+        {t(daCooperativa ? 'coopeco.voltar' : 'comueco.voltar')}
+      </Link>
     </p>
   )
 }

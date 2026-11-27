@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { comunidadeDaUrl, soDaComunidade } from '@/lib/comunidadeFiltro'
+import { comunidadeDaUrl, soDaComunidade, cooperativaDaUrl, membrosDaCooperativa, soDaCooperativa } from '@/lib/comunidadeFiltro'
 import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
@@ -101,13 +101,18 @@ export default function CadeiaCircularPage() {
     }
 
     const comunidadeFiltro = comunidadeDaUrl()
-    const { data } = await soDaComunidade(
+    const cooperativaFiltro = cooperativaDaUrl()
+    const membrosCoop = cooperativaFiltro ? await membrosDaCooperativa(supabase, cooperativaFiltro) : null
+    const { data } = await soDaCooperativa(
+      soDaComunidade(
       supabase
         .from('materiais_circulares')
         .select('*')
         .eq('ativo', true)
         .order('criado_em', { ascending: false }),
       comunidadeFiltro
+    ),
+      membrosCoop
     )
 
     const lista = (data as unknown as MaterialCircular[]) || []
@@ -123,7 +128,7 @@ export default function CadeiaCircularPage() {
     setMateriais(lista)
 
     // Numa lista filtrada por comunidade não se misturam resultados de outras secções.
-    if (comunidadeFiltro) {
+    if (comunidadeFiltro || cooperativaFiltro) {
       setLoading(false)
       return
     }

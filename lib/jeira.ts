@@ -61,6 +61,8 @@ export function intervaloDatas(
 type FiltrosProjetos = {
   ramo?: string
   comunidadeId?: string | null
+  /** Ids dos membros de uma cooperativa: só as Ajudadas exclusivas dela. */
+  cooperativaMembros?: string[] | null
   apenasAtivos?: boolean
 }
 
@@ -72,6 +74,7 @@ export async function listarProjetosJeira(
 
   if (filtros.ramo) query = query.eq('ramo', filtros.ramo)
   if (filtros.comunidadeId) query = query.contains('partilha_comunidades', [filtros.comunidadeId])
+  if (filtros.cooperativaMembros) query = query.eq('visivel_apenas_cooperativa', true).in('criado_por', filtros.cooperativaMembros)
   if (filtros.apenasAtivos) query = query.in('estado', ['aberto', 'em_curso'])
 
   const { data } = await query

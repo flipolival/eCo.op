@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import type { Comunidade, ForumCategoria } from '@/lib/supabase'
 import { listarMinhasComunidades } from '@/lib/comunidades'
-import { comunidadeDaUrl } from '@/lib/comunidadeFiltro'
+import { comunidadeDaUrl, cooperativaDaUrl } from '@/lib/comunidadeFiltro'
+import { listarCooperativasDoMembro, type MinhaCooperativa } from '@/lib/cooperativasMembro'
 import SeletorAnexoForum from '@/components/SeletorAnexoForum'
 import NovaCategoriaForum from '@/components/NovaCategoriaForum'
 import EditorMensagemForum from '@/components/EditorMensagemForum'
@@ -18,6 +19,8 @@ export default function NovoTopicoPage() {
   const [categoriaId, setCategoriaId] = useState('')
   const [comunidades, setComunidades] = useState<Comunidade[]>([])
   const [comunidadeId, setComunidadeId] = useState('')
+  const [cooperativas, setCooperativas] = useState<MinhaCooperativa[]>([])
+  const [cooperativaId, setCooperativaId] = useState('')
   const [titulo, setTitulo] = useState('')
   const [conteudo, setConteudo] = useState('')
   const [ficheiro, setFicheiro] = useState<File | null>(null)
@@ -35,6 +38,11 @@ export default function NovoTopicoPage() {
         // Vindo da Economia Comunitária (?comunidade=<id>), já vem escolhida.
         const daUrl = comunidadeDaUrl()
         if (daUrl && minhas.some((c) => c.id === daUrl)) setComunidadeId(daUrl)
+        const minhasCoop = await listarCooperativasDoMembro(supabase, userData.user.id)
+        setCooperativas(minhasCoop)
+        // Vindo da Economia Cooperativa (?cooperativa=<id>), já vem escolhida.
+        const daUrlCoop = cooperativaDaUrl()
+        if (daUrlCoop && minhasCoop.some((c) => c.id === daUrlCoop)) setCooperativaId(daUrlCoop)
       }
       const { data } = await supabase.from('forum_categorias').select('*').order('nome')
       const categorias = (data as ForumCategoria[]) || []
@@ -88,6 +96,7 @@ export default function NovoTopicoPage() {
         autor_id: userData.user.id,
         categoria_id: categoriaId || null,
         comunidade_id: comunidadeId || null,
+        cooperativa_id: cooperativaId || null,
         titulo,
         conteudo,
         anexo_url: anexo?.url || null,
@@ -143,13 +152,24 @@ export default function NovoTopicoPage() {
             }}
           />
         </div>
-        {comunidades.length > 0 && (
+        {(comunidades.length > 0 || cooperativas.length > 0) && (
           <label>
             {t('comueco.publicarPara')}
-            <select value={comunidadeId} onChange={(e) => setComunidadeId(e.target.value)}>
+            <select
+              value={comunidadeId ? `c:${comunidadeId}` : cooperativaId ? `k:${cooperativaId}` : ''}
+              onChange={(e) => {
+                // Um tópico é para uma comunidade OU para uma cooperativa, nunca para as duas.
+                const valor = e.target.value
+                setComunidadeId(valor.startsWith('c:') ? valor.slice(2) : '')
+                setCooperativaId(valor.startsWith('k:') ? valor.slice(2) : '')
+              }}
+            >
               <option value="">{t('comueco.todos')}</option>
               {comunidades.map((c) => (
-                <option key={c.id} value={c.id}>{t('comueco.exclusivoDe', { nome: c.nome })}</option>
+                <option key={c.id} value={`c:${c.id}`}>{t('comueco.exclusivoDe', { nome: c.nome })}</option>
+              ))}
+              {cooperativas.map((c) => (
+                <option key={c.id} value={`k:${c.id}`}>{t('coopeco.exclusivoDe', { nome: c.nome })}</option>
               ))}
             </select>
           </label>

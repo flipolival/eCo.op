@@ -1,9 +1,7 @@
 import { createClient } from '@/lib/supabase'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import T from '@/components/T'
-import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
 import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
-import { obterEconomiaCooperativa } from '@/lib/economiaComunitaria'
 
 export const dynamic = 'force-dynamic'
 
@@ -90,11 +88,6 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
   const podeEditar = await souMembroConfirmado(id)
 
-  // O diagrama só é mostrado a membros confirmados (a função SQL também só lhes responde).
-  const economia = podeEditar
-    ? await obterEconomiaCooperativa(await createClientServer(), id)
-    : null
-
   // A lista de membros só é mostrada a membros confirmados da cooperativa.
   const membros = podeEditar ? await listarMembros(id) : []
 
@@ -171,6 +164,9 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
         {podeEditar && (
           <>
+            <a href={`/cooperativas/${id}/economia`} className="btn btn-primary" style={botaoGrelha}>
+              <T k="coopeco.botao" />
+            </a>
             <a
               href={`/perfil/cooperativa/mensagens?cooperativa=${id}`}
               className="btn btn-primary"
@@ -221,18 +217,6 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
                 </li>
               ))}
             </ul>
-          )}
-        </>
-      )}
-
-      {economia && (
-        <>
-          <h2 style={{ marginTop: '2rem' }}><T k="econcoop.titulo" /></h2>
-          <p style={{ color: 'var(--texto-suave)' }}><T k="econcoop.subtitulo" /></p>
-          {economia.erro ? (
-            <p className="form-mensagem form-mensagem--erro"><T k="econcoop.erro" /></p>
-          ) : (
-            <DiagramaEconomiaComunitaria dados={economia.dados} cooperativaId={id} entidade="cooperativa" />
           )}
         </>
       )}

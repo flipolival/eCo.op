@@ -533,8 +533,8 @@ export default function CadeiaCircularPage() {
 
       <h2 style={{ marginTop: '2rem' }}>{t('roteiro.disponiveis')}</h2>
 
-      <div className="form" style={{ maxWidth: '560px', marginTop: 0, marginBottom: '1rem' }}>
-        <label>
+      <div className="form" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: '1rem', marginTop: 0, marginBottom: '1rem' }}>
+        <label style={{ flex: '2 1 260px' }}>
           {t('roteiro.pesquisar')}
           <input
             type="text"
@@ -543,6 +543,7 @@ export default function CadeiaCircularPage() {
             placeholder={t('ph.exPesquisaMateriais')}
           />
         </label>
+        <FiltroExclusivo />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '1.5rem' }}>
@@ -563,10 +564,6 @@ export default function CadeiaCircularPage() {
             {ETAPA_NOME[e.valor]}
           </button>
         ))}
-      </div>
-
-      <div className="form" style={{ maxWidth: '560px', marginTop: 0, marginBottom: '1rem' }}>
-        <FiltroExclusivo />
       </div>
 
       <FiltroRegiaoGenerico

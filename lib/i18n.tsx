@@ -1,9 +1,8 @@
 'use client'
 
-import { ES } from '@/lib/i18n-es'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-export type Idioma = 'pt' | 'en' | 'es'
+export type Idioma = 'pt' | 'en'
 
 /** Valores a substituir nos marcadores {nome} de uma tradução. */
 export type ParametrosT = Record<string, string | number>
@@ -11,7 +10,7 @@ export type ParametrosT = Record<string, string | number>
 const CHAVE_IDIOMA = 'eco-op-idioma'
 
 /** Locale BCP-47 usado em datas, números e moeda para cada idioma da app. */
-const LOCALES: Record<Idioma, string> = { pt: 'pt-PT', en: 'en-US', es: 'es-ES' }
+const LOCALES: Record<Idioma, string> = { pt: 'pt-PT', en: 'en-US' }
 
 type Traducoes = Record<string, { pt: string; en: string }>
 
@@ -143,100 +142,6 @@ const TRADUCOES: Traducoes = {
     pt: 'Se tiveres comentários ou sugestões de melhoria, podes criar um tópico no {forum}, sob a categoria "Feedback sobre a eCo.op". Iremos responder antes que seja tarde demais.',
     en: 'If you have comments or suggestions for improvement, you can create a topic on the {forum}, under the "Feedback sobre a eCo.op" category. We will reply before it\'s too late.',
   },
-  // Página "Como funciona" (FAQ)
-  'faq.titulo': { pt: 'Como funciona', en: 'How it works' },
-  'faq.intro': { pt: 'Perguntas frequentes sobre a eCo.op. Clica numa pergunta para ver a resposta.', en: 'Frequently asked questions about eCo.op. Click a question to see the answer.' },
-  'faq.maisDuvidas': { pt: 'Não encontraste o que procuravas? Escreve-nos na página de', en: "Didn't find what you were looking for? Write to us on the" },
-  'faq.contactoLink': { pt: 'Contacto', en: 'Contact page' },
-  'faq.g.geral': { pt: "Geral", en: "General" },
-  'faq.q1': { pt: "O que é a eCo.op?", en: "What is eCo.op?" },
-  'faq.a1': {
-    pt: "A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo menos dos mercados capitalistas e reforçando laços de proximidade, solidariedade e apoio mútuo. Permite comprar e vender sem intermediários, trocar serviços, emprestar e pedir emprestado, e dar um destino útil a materiais que seriam desperdiçados.",
-    en: "eCo.op (Cooperative Economy) is a platform for communities that want to organise themselves more fairly, depending less on capitalist markets and strengthening bonds of proximity, solidarity and mutual support. It lets you buy and sell without middlemen, exchange services, lend and borrow, and give a useful purpose to materials that would otherwise be wasted.",
-  },
-  'faq.q2': { pt: "Quem está por trás da eCo.op?", en: "Who is behind eCo.op?" },
-  'faq.a2': {
-    pt: "A eCo.op é um projeto da T'inspirar, uma cooperativa integral sediada em Tomar, sem fins lucrativos, que faz parte da Rede de Cooperativas Integrais. Os cooperadores decidem democraticamente, em Assembleia Geral, o destino do fundo comum.",
-    en: "eCo.op is a project by T'inspirar, a non-profit integral cooperative based in Tomar, Portugal, which is part of the Rede de Cooperativas Integrais (Integral Cooperatives Network). The cooperators decide democratically, at the General Assembly, how the common fund is used.",
-  },
-  'faq.q3': { pt: "Quanto custa usar a eCo.op?", en: "How much does eCo.op cost?" },
-  'faq.a3': {
-    pt: "A aplicação está ainda em período de teste, por isso o uso é completamente gratuito. Quando a mensalidade for ativada, as contas de produtor / prestador custarão 3€ por mês, após um período de 2 meses de teste gratuito. 5% desse valor reverte diretamente para a cooperativa T'inspirar. As contas de consumidor continuarão a ser gratuitas.",
-    en: "The app is still in its trial period, so using it is completely free. When the membership fee is activated, producer / provider accounts will cost €3 per month, after a free trial period of 2 months. 5% of that amount goes directly to the T'inspirar cooperative. Consumer accounts will remain free.",
-  },
-  'faq.q4': { pt: "Como posso escolher o que vejo na app?", en: "How can I choose what I see in the app?" },
-  'faq.a4': {
-    pt: "Podes decidir que secções queres ver no teu menu e que notificações queres receber. Podes ainda trocar mensagens diretas com outros utilizadores.",
-    en: "You can decide which sections you want to see in your menu and which notifications you want to receive. You can also exchange direct messages with other users.",
-  },
-  'faq.g.boletos': { pt: "Boletos", en: "Boletos" },
-  'faq.q5': { pt: "O que são os boletos?", en: "What are boletos?" },
-  'faq.a5': {
-    pt: "O boleto (β) é a moeda comunitária da plataforma. Cada conta começa com 100 β de oferta. Quando prestas um serviço ou emprestas algo, ganhas boletos; quando recebes um serviço ou pedes algo emprestado, gastas boletos. Também podem ser trocados por alguns produtos do Mercado, a 1 β = 1 €.",
-    en: "The boleto (β) is the platform's community currency. Every account starts with 100 β as a welcome gift. When you provide a service or lend something, you earn boletos; when you receive a service or borrow something, you spend boletos. They can also be exchanged for some Marketplace products, at 1 β = €1.",
-  },
-  'faq.q6': { pt: "Porque é que os boletos perdem valor?", en: "Why do boletos lose value?" },
-  'faq.a6': {
-    pt: "Os boletos \"oxidam\": perdem 1% do seu valor a cada 24 horas parados. O objetivo é incentivar a troca em vez da acumulação.",
-    en: "Boletos \"rust\": they lose 1% of their value every 24 hours left unused. The goal is to encourage exchange over hoarding.",
-  },
-  'faq.q7': { pt: "Posso ficar com saldo negativo?", en: "Can my balance go negative?" },
-  'faq.a7': {
-    pt: "Sim, até um mínimo de -10 boletos. Na vida há momentos em que podemos contribuir menos para a comunidade e outros em que podemos contribuir mais!",
-    en: "Yes, down to a minimum of -10 boletos. In life there are times when we can contribute less to the community and others when we can contribute more!",
-  },
-  'faq.g.seccoes': { pt: "As secções", en: "The sections" },
-  'faq.q8': { pt: "Como funciona o Mercado?", en: "How does the Marketplace work?" },
-  'faq.a8': {
-    pt: "No Mercado podes vender produtos e serviços, de vegetais da horta a carpintaria, de artesanato a roupa em segunda mão. Quem vende define o meio de pagamento (dinheiro ou boletos), combina diretamente a entrega e esclarece outros detalhes. Não há intermediários nem comissões sobre as vendas, e também são aceites doações.",
-    en: "In the Marketplace you can sell products and services, from garden vegetables to carpentry, from crafts to second-hand clothes. Sellers choose the payment method (cash or boletos), arrange delivery directly and clarify other details. There are no middlemen or sales commissions, and donations are welcome too.",
-  },
-  'faq.q9': { pt: "Como funciona o Banco de Serviços?", en: "How does the Service Bank work?" },
-  'faq.a9': {
-    pt: "É o espaço onde se trocam serviços por boletos. 1 hora de trabalho equivale a 10 β.",
-    en: "It is where services are exchanged for boletos. 1 hour of work equals 10 β.",
-  },
-  'faq.q10': { pt: "O que é a Biblioteca de Coisas?", en: "What is the Library of Things?" },
-  'faq.a10': {
-    pt: "Facilita a gestão de empréstimos entre membros. É possível estipular uma taxa, em boletos, para compensar o desgaste.",
-    en: "It makes it easy to manage loans between members. A fee, in boletos, can be set to compensate for wear and tear.",
-  },
-  'faq.q11': { pt: "O que é o Roteiro de Materiais?", en: "What is the Materials Route?" },
-  'faq.a11': {
-    pt: "É o espaço da economia circular: matérias-primas são doadas ou vendidas a baixo custo, outras pessoas transformam-nas em algo novo, e o ciclo continua. Ao indicar a proveniência dos materiais, é possível traçar no mapa o seu percurso pelo território.",
-    en: "It is the circular economy space: raw materials are donated or sold cheaply, other people turn them into something new, and the cycle continues. By stating where materials come from, their journey across the territory can be traced on the map.",
-  },
-  'faq.q12': { pt: "O que são as Ajudadas?", en: "What are Mingas?" },
-  'faq.a12': {
-    pt: "São o centro de apoio mútuo: podes organizar ou voluntariar-te para participar em sessões de trabalho coletivo. São uma oportunidade para aprender, conhecer pessoas e fortalecer redes de entreajuda.",
-    en: "They are the mutual-help centre: you can organise or volunteer to take part in collective work sessions. They are a chance to learn, meet people and strengthen mutual-support networks.",
-  },
-  'faq.q13': { pt: "Para que serve o Fórum?", en: "What is the Forum for?" },
-  'faq.a13': {
-    pt: "Para os membros trocarem ideias, experiências, conhecimentos e imagens. Também é o sítio para deixar comentários e sugestões de melhoria à eCo.op, na categoria \"Feedback sobre a eCo.op\".",
-    en: "For members to exchange ideas, experiences, knowledge and images. It is also the place to leave comments and suggestions for improving eCo.op, in the \"Feedback sobre a eCo.op\" category.",
-  },
-  'faq.g.comunidades': { pt: "Comunidades e cooperativas", en: "Communities and cooperatives" },
-  'faq.q14': { pt: "O que são as comunidades e como entro numa?", en: "What are communities and how do I join one?" },
-  'faq.a14': {
-    pt: "Uma comunidade serve para organizar uma economia partilhada e acompanhar a sua evolução. Podes criar a tua e convidar amigos, família e vizinhos com um código de convite, ou entrar numa comunidade com o código que te enviaram. Ao publicares, podes escolher partilhar só com a tua comunidade, com o mundo, ou com ambos.",
-    en: "A community is for organising a shared economy and following how it evolves. You can create your own and invite friends, family and neighbours with an invite code, or join one with the code you were sent. When you publish, you can choose to share only with your community, with the world, or with both.",
-  },
-  'faq.q15': { pt: "Posso ligar a minha cooperativa à eCo.op?", en: "Can I link my cooperative to eCo.op?" },
-  'faq.a15': {
-    pt: "Sim. Na página \"As minhas cooperativas\" podes entrar numa cooperativa já registada ou registar a tua. As cooperativas registadas aparecem no diretório e no mapa.",
-    en: "Yes. On the \"My cooperatives\" page you can join a cooperative that is already registered or register yours. Registered cooperatives appear in the directory and on the map.",
-  },
-
-  'contacto.form.titulo': { pt: 'Ou envia-nos uma mensagem', en: 'Or send us a message' },
-  'contacto.form.nome': { pt: 'Nome', en: 'Name' },
-  'contacto.form.email': { pt: 'Email', en: 'Email' },
-  'contacto.form.assunto': { pt: 'Assunto', en: 'Subject' },
-  'contacto.form.mensagem': { pt: 'Mensagem', en: 'Message' },
-  'contacto.form.enviar': { pt: 'Enviar mensagem', en: 'Send message' },
-  'contacto.form.aEnviar': { pt: 'A enviar...', en: 'Sending...' },
-  'contacto.form.sucesso': { pt: 'Mensagem enviada. Obrigado! Respondemos assim que possível.', en: 'Message sent. Thank you! We will reply as soon as possible.' },
-  'contacto.form.erro': { pt: 'Não foi possível enviar a mensagem. Tenta novamente ou escreve-nos para apoio@ecoop-app.com.', en: 'The message could not be sent. Please try again or write to us at apoio@ecoop-app.com.' },
   'contacto.forumLink': { pt: 'Fórum', en: 'Forum' },
   'contacto.despedida': { pt: 'Abraços solidários,', en: 'Solidarity hugs,' },
   'contacto.equipa': { pt: 'Equipa eCo.op', en: 'The eCo.op Team' },
@@ -250,10 +155,6 @@ const TRADUCOES: Traducoes = {
   'home.inicio.texto': {
     pt: 'A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo cada vez menos dos mercados capitalistas e reforçando laços de proximidade, solidariedade e apoio mútuo. Permite comprar e vender sem intermediários, investir o nosso tempo a ajudar outras pessoas, emprestar e pedir emprestado, e dar um destino útil a materiais que de outra forma seriam desperdiçados.',
     en: 'eCo.op (Cooperative Economy) is a platform for communities that want to organize themselves more fairly, depending less and less on capitalist markets and strengthening bonds of proximity, solidarity, and mutual support. It allows buying and selling without middlemen, investing our time in helping others, lending and borrowing, and giving a useful purpose to materials that would otherwise be wasted.',
-  },
-  'home.inicio.fotoAlt': {
-    pt: 'Grupo de pessoas a participar numa dinâmica ao ar livre, em fila e em pares, a sorrir',
-    en: 'A group of people taking part in an outdoor activity, in a line and in pairs, smiling',
   },
 
   // Página "Saber mais" — "Como funciona a eCo.op"
@@ -869,6 +770,195 @@ const TRADUCOES: Traducoes = {
   },
   'forum.aPublicar': { pt: 'A publicar...', en: 'Publishing...' },
   'forum.publicarTopico': { pt: 'Publicar tópico', en: 'Publish topic' },
+  'forum.descricao': {
+    pt: 'Espaço dedicado à partilha de experiências e conhecimentos. Também podes ajudar a melhorar a eCo.op deixando comentários e sugestões sobre a aplicação.',
+    en: 'A space dedicated to sharing experiences and knowledge. You can also help improve eCo.op by leaving comments and suggestions about the app.',
+  },
+  'forum.criarTopicoCurto': { pt: 'Criar tópico', en: 'Create topic' },
+  'forum.precisaSessaoResponder': { pt: 'Precisas de ter sessão iniciada para responder.', en: 'You need to be logged in to reply.' },
+  'forum.precisaSessaoCriar': { pt: 'Precisas de ter sessão iniciada para criar um tópico.', en: 'You need to be logged in to create a topic.' },
+  'forum.precisaSessaoImagens': { pt: 'Precisas de iniciar sessão para adicionar imagens.', en: 'You need to log in to add images.' },
+  'forum.escreveMensagem': { pt: 'Escreve uma mensagem antes de publicar.', en: 'Write a message before publishing.' },
+  'forum.topicoNaoEncontrado': { pt: 'Tópico não encontrado.', en: 'Topic not found.' },
+  'forum.placeholderResposta': { pt: 'Podes colar ou arrastar imagens diretamente para aqui', en: 'You can paste or drag images directly here' },
+  'forum.notifTitulo': { pt: 'Nova resposta ao teu tópico', en: 'New reply to your topic' },
+  'forum.notifMensagem': { pt: '{nome} respondeu a "{titulo}"', en: '{nome} replied to "{titulo}"' },
+  'forum.alguem': { pt: 'Alguém', en: 'Someone' },
+
+  'sino.titulo': { pt: 'Notificações', en: 'Notifications' },
+  'sino.marcarTodas': { pt: 'Marcar todas como lidas', en: 'Mark all as read' },
+  'sino.vazio': { pt: 'Ainda não tens notificações.', en: 'You have no notifications yet.' },
+  'sino.verTodas': { pt: 'Ver todas as notificações', en: 'View all notifications' },
+  'push.aviso': { pt: '🔔 Queres receber notificações da eCo.op neste dispositivo?', en: '🔔 Would you like to receive eCo.op notifications on this device?' },
+  'push.agoraNao': { pt: 'Agora não', en: 'Not now' },
+  'geral.voltarPaginaAnterior': { pt: 'Voltar à página anterior', en: 'Back to previous page' },
+  'conf.reenviado': { pt: 'Email de confirmação reenviado. Verifica a tua caixa de entrada (e o spam).', en: 'Confirmation email resent. Check your inbox (and spam folder).' },
+  'conf.aReenviar': { pt: 'A reenviar...', en: 'Resending...' },
+  'conf.reenviar': { pt: 'Reenviar email de confirmação', en: 'Resend confirmation email' },
+  'conf.erroReenviar': { pt: 'Não foi possível reenviar o email. Tenta novamente.', en: 'Could not resend the email. Please try again.' },
+  'geral.removerFoto': { pt: 'Remover foto', en: 'Remove photo' },
+  'coment.recebidosTitulo': { pt: 'Comentários de produtores / prestadores sobre ti', en: 'Reviews about you from producers / providers' },
+  'coment.recebidosVazio': { pt: 'Ainda não tens comentários de produtores / prestadores.', en: 'You have no reviews from producers / providers yet.' },
+  'coment.eliminarConfirmar': { pt: 'Eliminar este comentário?', en: 'Delete this review?' },
+  'coment.feitosTitulo': { pt: 'Comentários que fizeste sobre clientes', en: 'Reviews you wrote about customers' },
+  'coment.feitosVazio': { pt: 'Ainda não comentaste nenhum cliente. Podes fazê-lo em "Encomendas recebidas", depois de uma encomenda ser marcada como entregue.', en: 'You haven\'t reviewed any customers yet. You can do so in "Received orders", once an order is marked as delivered.' },
+  'geral.aGuardar': { pt: 'A guardar...', en: 'Saving...' },
+  'forum.imagemAnexada': { pt: 'Imagem anexada', en: 'Attached image' },
+  'forum.ficheiroGrande': { pt: 'O ficheiro tem de ter menos de {mb}MB.', en: 'The file must be smaller than {mb}MB.' },
+  'forum.anexoOpcional': { pt: 'Anexo (opcional — imagem ou ficheiro pequeno, até {mb}MB)', en: 'Attachment (optional — image or small file, up to {mb}MB)' },
+
+  'cruz.encontramosNo': { pt: '🔄 Também encontrámos no', en: '🔄 Also found in the' },
+  'cruz.encontramosNa': { pt: '🔄 Também encontrámos na', en: '🔄 Also found in the' },
+  'cruz.tambemNo': { pt: '🔄 Também no', en: '🔄 Also in the' },
+  'cruz.tambemNa': { pt: '🔄 Também na', en: '🔄 Also in the' },
+  'cruz.para': { pt: 'para', en: 'for' },
+  'cruz.verTudoMercado': { pt: 'Ver tudo no Mercado →', en: 'View all in the Marketplace →' },
+  'cruz.verTudoBiblioteca': { pt: 'Ver tudo na Biblioteca de Coisas →', en: 'View all in the Library of Things →' },
+  'cruz.verTudoRoteiro': { pt: 'Ver tudo no Roteiro de Materiais →', en: 'View all in the Materials Route →' },
+  'cruz.verTudoBanco': { pt: 'Ver tudo no Banco de Serviços →', en: 'View all in the Service Bank →' },
+  'cesto.titulo': { pt: 'O teu Cesto de Boletos', en: 'Your Boletos Basket' },
+  'cesto.verHistorico': { pt: 'Ver cesto e histórico', en: 'View basket and history' },
+  'banco.intro': { pt: 'Ajuda e sê ajudada/o por outros membros da comunidade através da troca de boletos — de boleias a todo o tipo de serviços. Todos os serviços valem {valor} boletos/hora. Os boletos perdem 1% do seu valor a cada 24h, para incentivar a troca em vez da acumulação.', en: 'Help and be helped by other community members by exchanging boletos — from carpooling to all kinds of services. All services are worth {valor} boletos/hour. Boletos lose 1% of their value every 24h, to encourage exchange over hoarding.' },
+  'bib.intro': { pt: 'Empresta e pede emprestado a outras pessoas — desde ferramentas a quartos, e tantas outras coisas. Quem empresta pode definir uma taxa de desgaste, cobrada em boletos — a moeda interna que perde 1% de valor a cada 24h.', en: 'Lend and borrow from other people — from tools to rooms, and so many other things. Lenders can set a wear fee, charged in boletos — the internal currency that loses 1% of its value every 24h.' },
+  'roteiro.intro': { pt: 'Liga matérias-primas doadas ou a baixo custo a quem as transforma ou reaproveita — das sementes ao composto, da madeira às aparas. Ajuda-nos a fechar o ciclo da economia circular.', en: 'Connects donated or low-cost raw materials with those who transform or reuse them — from seeds to compost, from wood to shavings. Help us close the loop of the circular economy.' },
+  'roteiro.dicaLocal': { pt: 'Escreve a localidade, ou desenha diretamente no mapa a área dentro da qual podes entregar/recolher — pelo menos uma das duas é obrigatória.', en: 'Enter the locality, or draw directly on the map the area within which you can deliver/collect — at least one of the two is required.' },
+  'erro.publicar': { pt: 'Não foi possível publicar:', en: 'Could not publish:' },
+  'erro.publicarPedido': { pt: 'Não foi possível publicar o pedido:', en: 'Could not publish the request:' },
+  'erro.publicarServico': { pt: 'Não foi possível publicar o serviço:', en: 'Could not publish the service:' },
+  'erro.publicarItem': { pt: 'Não foi possível publicar o item:', en: 'Could not publish the item:' },
+  'erro.enviarProposta': { pt: 'Não foi possível enviar a proposta:', en: 'Could not send the proposal:' },
+  'erro.enviarPedido': { pt: 'Não foi possível enviar o pedido:', en: 'Could not send the request:' },
+  'erro.guardar': { pt: 'Não foi possível guardar:', en: 'Could not save:' },
+  'erro.eliminar': { pt: 'Não foi possível eliminar:', en: 'Could not delete:' },
+  'erro.fotos': { pt: 'Erro ao enviar uma das fotos:', en: 'Error uploading one of the photos:' },
+  'erro.guardarAlteracoes': { pt: 'Erro ao guardar as alterações:', en: 'Error saving changes:' },
+  'erro.confirmarTroca': { pt: 'Não foi possível confirmar a troca.', en: 'Could not confirm the exchange.' },
+  'erro.confirmarEmprestimo': { pt: 'Não foi possível confirmar a receção do empréstimo.', en: 'Could not confirm receipt of the loan.' },
+  'erro.confirmarRececao': { pt: 'Não foi possível confirmar a receção.', en: 'Could not confirm receipt.' },
+  'erro.criarConta': { pt: 'Erro ao criar conta.', en: 'Error creating account.' },
+  'erro.entrar': { pt: 'Erro ao entrar.', en: 'Error logging in.' },
+  'erro.desconhecido': { pt: 'erro desconhecido', en: 'unknown error' },
+  'push.erroAtivar': { pt: 'Não foi possível ativar as notificações:', en: 'Could not enable notifications:' },
+  'push.erroDesativar': { pt: 'Não foi possível desativar:', en: 'Could not disable:' },
+  'ph.exBraga': { pt: 'Ex: Braga', en: 'E.g. Braga' },
+  'ph.exPorto': { pt: 'Ex: Porto', en: 'E.g. Porto' },
+  'ph.exLisboa': { pt: 'Ex: Lisboa', en: 'E.g. Lisbon' },
+  'ph.exMatematica': { pt: 'Ex: Explicações de matemática', en: 'E.g. Maths tutoring' },
+  'ph.explicaOferta': { pt: 'Explica o que ofereces, experiência, etc.', en: 'Explain what you offer, your experience, etc.' },
+  'ph.exPesquisaServicos': { pt: 'Ex: explicações, jardinagem...', en: 'E.g. tutoring, gardening...' },
+  'ph.exBerbequim': { pt: 'Ex: Berbequim Bosch', en: 'E.g. Bosch drill' },
+  'ph.estadoItem': { pt: 'Estado do item, condições de uso, etc.', en: 'Item condition, terms of use, etc.' },
+  'ph.exPesquisaItens': { pt: 'Ex: berbequim, escada...', en: 'E.g. drill, ladder...' },
+  'ph.exMilho': { pt: 'Ex: milho-crioulo', en: 'E.g. heirloom corn' },
+  'ph.exOutono': { pt: 'Ex: Outono', en: 'E.g. Autumn' },
+  'ph.exPesquisaMateriais': { pt: 'Ex: madeira, têxtil...', en: 'E.g. wood, textiles...' },
+  'ph.exRecolha': { pt: 'Ex: recolha em casa, ou entrego na zona de...', en: 'E.g. pick-up at home, or I deliver in the area of...' },
+  'ph.exFiltroForum': { pt: 'Ex: adubo, PDR, receita...', en: 'E.g. fertiliser, PDR, recipe...' },
+  'vazio.servicosCategoria': { pt: 'Ainda não há serviços publicados nesta categoria.', en: 'There are no services published in this category yet.' },
+  'vazio.itensCategoria': { pt: 'Ainda não há itens publicados nesta categoria.', en: 'There are no items published in this category yet.' },
+  'vazio.publicacoesEtapa': { pt: 'Ainda não há publicações nesta etapa. Sê o primeiro a contribuir!', en: 'There are no posts at this stage yet. Be the first to contribute!' },
+  'pedidos.introServicos': { pt: 'Ajuda que a comunidade precisa — se puderes ajudar, responde diretamente.', en: 'Help the community needs — if you can help, reply directly.' },
+  'pedidos.introItens': { pt: 'Coisas que a comunidade precisa emprestadas — se tiveres o que procuram, responde diretamente.', en: 'Things the community needs to borrow — if you have what they are looking for, reply directly.' },
+  'pedidos.introMateriais': { pt: 'Materiais que a comunidade precisa — se tiveres o que procuram, responde diretamente.', en: 'Materials the community needs — if you have what they are looking for, reply directly.' },
+  'msg.ouMensagemDireta': { pt: 'Ou envia uma mensagem direta', en: 'Or send a direct message' },
+  'roteiro.indicaLocalidadeGuardar': { pt: 'Indica a localidade, ou desenha a região no mapa, antes de guardar.', en: 'Enter the locality, or draw the area on the map, before saving.' },
+  'roteiro.indicaLocalidadePublicar': { pt: 'Indica a localidade, ou desenha a tua região no mapa, antes de publicar.', en: 'Enter the locality, or draw your area on the map, before publishing.' },
+  'geral.desativada': { pt: 'Desativada', en: 'Deactivated' },
+  'cat.madeira': { pt: 'Madeira', en: 'Wood' },
+  'cat.textil': { pt: 'Têxtil', en: 'Textile' },
+  'cat.plastico': { pt: 'Plástico', en: 'Plastic' },
+  'cat.metal': { pt: 'Metal', en: 'Metal' },
+  'cat.vidro': { pt: 'Vidro', en: 'Glass' },
+  'cat.organico': { pt: 'Orgânico', en: 'Organic' },
+  'cat.papelCartao': { pt: 'Papel/Cartão', en: 'Paper/Cardboard' },
+  'cat.sementes': { pt: 'Sementes', en: 'Seeds' },
+
+  'filtro.desenha3': { pt: 'Desenha pelo menos 3 pontos no mapa para definires a região.', en: 'Draw at least 3 points on the map to define the area.' },
+  'filtro.aAplicar': { pt: 'A aplicar filtro...', en: 'Applying filter...' },
+  'filtro.verMinhaRegiao': { pt: 'Ver na minha região', en: 'View in my area' },
+  'filtro.verApenasMinhaRegiao': { pt: 'Ver apenas na minha região', en: 'View only in my area' },
+  'filtro.defineRegiaoTitulo': { pt: 'Define a tua região para poderes usar este atalho', en: 'Set your area to use this shortcut' },
+  'filtro.definirPerfil': { pt: 'Definir a minha região no perfil', en: 'Set my area in my profile' },
+  'filtro.definirPainel': { pt: 'Definir a minha região no painel', en: 'Set my area in my dashboard' },
+  'filtro.fecharMapa': { pt: 'Fechar mapa', en: 'Close map' },
+  'filtro.outraRegiao': { pt: 'Filtrar por outra região no mapa', en: 'Filter by another area on the map' },
+  'filtro.limpar': { pt: 'Limpar filtro de região', en: 'Clear area filter' },
+  'filtro.aplicar': { pt: 'Aplicar filtro de região', en: 'Apply area filter' },
+  'filtro.editarRegiao': { pt: 'Editar a minha região', en: 'Edit my area' },
+  'filtro.mostrandoGenerico': { pt: 'A mostrar apenas {n} resultado(s) dentro da região desenhada.', en: 'Showing only {n} result(s) within the drawn area.' },
+  'filtro.semLocGenerico': { pt: 'Não foi possível localizar {n} publicação(ões), por isso não entram neste filtro.', en: 'Could not locate {n} post(s), so they are not included in this filter.' },
+  'filtro.mostrandoProdutos': { pt: 'A mostrar apenas produtos de produtores dentro da região desenhada ({n} produto(s)).', en: 'Showing only products from producers within the drawn area ({n} product(s)).' },
+  'filtro.semLocProdutos': { pt: 'Não foi possível localizar {n} produtor(es) no mapa, por isso não entram neste filtro.', en: 'Could not locate {n} producer(s) on the map, so they are not included in this filter.' },
+  'push.naoSuporta': { pt: 'O teu browser/dispositivo não suporta notificações push.', en: 'Your browser/device does not support push notifications.' },
+  'push.estadoPermissao': { pt: 'Estado da permissão neste dispositivo:', en: 'Permission status on this device:' },
+  'push.concedida': { pt: 'concedida', en: 'granted' },
+  'push.recusada': { pt: 'recusada', en: 'denied' },
+  'push.naoPedida': { pt: 'ainda não pedida', en: 'not requested yet' },
+  'push.desconhecido': { pt: 'desconhecido', en: 'unknown' },
+  'push.recusadoAjuda': { pt: 'O browser/Android já tem isto marcado como recusado — por segurança, nenhum site consegue voltar a perguntar sozinho depois disso. Tens de ativar manualmente: no Android, vai a Definições → Apps → eCo.op → Notificações (ou, se estiveres no Chrome normal em vez da app instalada, toca no ⓘ ou 🔒 junto ao endereço → Permissões do site → Notificações → Permitir), e depois volta aqui e clica no botão abaixo outra vez.', en: 'The browser/Android has this marked as denied — for security, no site can ask again on its own after that. You need to enable it manually: on Android, go to Settings → Apps → eCo.op → Notifications (or, if you are in regular Chrome instead of the installed app, tap the ⓘ or 🔒 next to the address → Site permissions → Notifications → Allow), then come back here and click the button below again.' },
+  'push.desativarBtn': { pt: 'Desativar notificações push neste dispositivo', en: 'Disable push notifications on this device' },
+  'push.ativarBtn': { pt: 'Ativar notificações push neste dispositivo', en: 'Enable push notifications on this device' },
+  'push.precisasSessao': { pt: 'Precisas de ter sessão iniciada.', en: 'You need to be logged in.' },
+  'push.aAtivar': { pt: 'A ativar...', en: 'Enabling...' },
+  'push.ativar': { pt: 'Ativar', en: 'Enable' },
+  'naoEncontrado.produto': { pt: 'Não encontrámos nenhum produto para', en: 'We could not find any product for' },
+  'naoEncontrado.servico': { pt: 'Não encontrámos nenhum serviço para', en: 'We could not find any service for' },
+  'naoEncontrado.segundaMao': { pt: 'Não encontrámos nenhum artigo em segunda mão para', en: 'We could not find any second-hand item for' },
+  'naoEncontrado.obrigado': { pt: 'Obrigado! Avisámos os produtores / prestadores interessados desta procura.', en: 'Thank you! We have notified the interested producers / providers about this search.' },
+  'naoEncontrado.semProdutores': { pt: 'Ainda não há produtores a receber este tipo de aviso, mas guardámos a tua procura para referência futura.', en: 'There are no producers receiving this type of alert yet, but we have saved your search for future reference.' },
+  'naoEncontrado.aAvisar': { pt: 'A avisar...', en: 'Notifying...' },
+  'naoEncontrado.avisar': { pt: 'Avisar produtores desta procura', en: 'Notify producers about this search' },
+  'naoEncontrado.erro': { pt: 'Não foi possível enviar o aviso. Tenta novamente.', en: 'Could not send the alert. Please try again.' },
+  'disp.titulo': { pt: 'Disponibilidade semanal', en: 'Weekly availability' },
+  'disp.ate': { pt: 'até', en: 'to' },
+  'disp.aplicarTitulo': { pt: 'Aplica este horário a todos os dias da semana', en: 'Apply this schedule to every day of the week' },
+  'disp.aplicarTodos': { pt: 'Aplicar a todos os dias', en: 'Apply to all days' },
+  'cesto.alt1': { pt: 'Cesto de boletos fresco, sem sinais de oxidação', en: 'Fresh boletos basket, with no signs of oxidation' },
+  'cesto.leg1': { pt: 'Os teus boletos estão frescos.', en: 'Your boletos are fresh.' },
+  'cesto.alt2': { pt: 'Cesto de boletos com início de oxidação azulada', en: 'Boletos basket with the start of bluish oxidation' },
+  'cesto.leg2': { pt: 'Há mais de uma semana sem usares os teus boletos — começam a perder valor.', en: 'More than a week without using your boletos — they are starting to lose value.' },
+  'cesto.alt3': { pt: 'Cesto de boletos bastante oxidado, com tons azuis pronunciados', en: 'Heavily oxidised boletos basket, with pronounced blue tones' },
+  'cesto.leg3': { pt: 'Há mais de um mês sem uso — já perderam bastante valor.', en: 'More than a month without use — they have lost a lot of value.' },
+  'cesto.alt4': { pt: 'Cesto de boletos quase totalmente oxidado', en: 'Almost completely oxidised boletos basket' },
+  'cesto.leg4': { pt: 'Há mais de 3 meses sem uso — quase todo o valor foi perdido. Usa-os antes que se percam de vez!', en: 'More than 3 months without use — almost all the value has been lost. Use them before they are gone for good!' },
+  'forum.ficheiroAnexado': { pt: 'Ficheiro anexado', en: 'Attached file' },
+  'pag.anterior': { pt: '← Anterior', en: '← Previous' },
+  'pag.seguinte': { pt: 'Seguinte →', en: 'Next →' },
+  'pag.pagina': { pt: 'Página', en: 'Page' },
+  'pag.de': { pt: 'de', en: 'of' },
+  'grelha.itensVazio': { pt: 'Ainda não há itens na Biblioteca de Coisas para mostrar aqui.', en: 'There are no items in the Library of Things to show here yet.' },
+  'grelha.materiaisVazio': { pt: 'Ainda não há materiais em circulação para mostrar aqui.', en: 'There are no materials in circulation to show here yet.' },
+  'grelha.produtosVazio': { pt: 'Ainda não há produtos / serviços no Mercado para mostrar aqui.', en: 'There are no products / services in the Marketplace to show here yet.' },
+  'grelha.servicosVazio': { pt: 'Ainda não há serviços no Banco de Serviços para mostrar aqui.', en: 'There are no services in the Service Bank to show here yet.' },
+  'grelha.quantidade': { pt: 'Quantidade:', en: 'Quantity:' },
+  'geral.aCombinar': { pt: 'A combinar', en: 'To be agreed' },
+  'taxa.porEmprestimo': { pt: '/ empréstimo', en: '/ loan' },
+  'taxa.porDia': { pt: '/ dia', en: '/ day' },
+  'taxa.porSemana': { pt: '/ semana', en: '/ week' },
+  'taxa.porMes': { pt: '/ mês', en: '/ month' },
+  'pg.nenhumServico': { pt: 'Nenhum serviço encontrado com estes filtros.', en: 'No services found with these filters.' },
+  'pg.nenhumSegundaMao': { pt: 'Nenhum artigo em segunda mão encontrado com estes filtros.', en: 'No second-hand items found with these filters.' },
+  'pg.nenhumProduto': { pt: 'Nenhum produto encontrado com estes filtros.', en: 'No products found with these filters.' },
+  'pg.aindaServicos': { pt: 'Ainda não há serviços publicados. Volta em breve.', en: 'There are no services published yet. Check back soon.' },
+  'pg.aindaSegundaMao': { pt: 'Ainda não há artigos em segunda mão publicados. Volta em breve.', en: 'There are no second-hand items published yet. Check back soon.' },
+  'pg.aindaProdutos': { pt: 'Ainda não há produtos publicados. Volta em breve — os produtores estão a preparar os seus catálogos.', en: 'There are no products published yet. Check back soon — producers are preparing their catalogues.' },
+  'pg.sempreDisponivel': { pt: 'Sempre disponível', en: 'Always available' },
+
+  'comueco.intro': { pt: 'Tudo o que foi partilhado exclusivamente com esta comunidade.', en: 'Everything shared exclusively with this community.' },
+  'comueco.ajudadas': { pt: 'Ajudadas exclusivas da comunidade', en: 'Community-exclusive Mingas' },
+  'comueco.servicos': { pt: 'Serviços exclusivos (Banco de Serviços)', en: 'Exclusive services (Service Bank)' },
+  'comueco.coisas': { pt: 'Coisas exclusivas (Biblioteca de Coisas)', en: 'Exclusive items (Library of Things)' },
+  'comueco.materiais': { pt: 'Materiais exclusivos (Roteiro de Materiais)', en: 'Exclusive materials (Materials Route)' },
+  'comueco.topicos': { pt: 'Tópicos exclusivos (Fórum)', en: 'Exclusive topics (Forum)' },
+  'comueco.mercado': { pt: 'Bens e serviços exclusivos (Mercado)', en: 'Exclusive goods and services (Marketplace)' },
+  'comueco.estatisticas': { pt: 'Estatísticas', en: 'Statistics' },
+  'comueco.voltar': { pt: 'Voltar à Economia Comunitária', en: 'Back to Community Economy' },
+  'comueco.voltarComunidade': { pt: '← Voltar à comunidade', en: '← Back to community' },
+  'comueco.mostrandoSo': { pt: 'A mostrar apenas o que foi partilhado exclusivamente com a comunidade', en: 'Showing only what was shared exclusively with the community' },
+  'comueco.verTudo': { pt: 'Ver tudo', en: 'View all' },
+  'comueco.publicarPara': { pt: 'Publicar para', en: 'Publish to' },
+  'comueco.todos': { pt: 'Todos (fórum público)', en: 'Everyone (public forum)' },
+  'comueco.exclusivoDe': { pt: 'Só para a comunidade {nome}', en: 'Only for the {nome} community' },
 
   // Mensagens
   'msg.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
@@ -1011,7 +1101,7 @@ const TRADUCOES: Traducoes = {
   'mens.atrasada': { pt: 'Pagamento em atraso — algumas funcionalidades ficam bloqueadas até regularizares', en: 'Payment overdue — some features are blocked until you settle it' },
   'mens.cancelada': { pt: 'Mensalidade cancelada', en: 'Membership fee cancelled' },
   'mens.viaCoperativa': { pt: 'A tua mensalidade é paga através da cooperativa {nome}', en: 'Your membership fee is paid through the {nome} cooperative' },
-  'mens.subscrever': { pt: 'Subscrever agora (3€/mês)', en: 'Subscribe now (€3/month)' },
+  'mens.subscrever': { pt: 'Subscrever agora (5€/mês)', en: 'Subscribe now (€5/month)' },
   'mens.aRedirecionar': { pt: 'A abrir o pagamento...', en: 'Opening checkout...' },
 
   // Minhas Encomendas
@@ -2020,20 +2110,6 @@ const TRADUCOES: Traducoes = {
     pt: 'Quero ser avisado/a quando alguém procurar algo que ainda não existe na plataforma',
     en: "Notify me when someone searches for something that isn't on the platform yet",
   },
-  // Restauradas: chaves usadas no código que tinham sido apagadas
-  'membros.ocultar': { pt: 'Ocultar lista', en: 'Hide list' },
-  'membros.mostrar': { pt: 'Mostrar lista', en: 'Show list' },
-  'pedcoop.titulo': { pt: 'Pedidos de entrada', en: 'Join requests' },
-  'pedcoop.subtitulo': { pt: 'Confirma ou rejeita os pedidos de quem quer entrar nas cooperativas que administras.', en: 'Confirm or reject requests from people who want to join the cooperatives you administer.' },
-  'pedcoop.semPedidos': { pt: 'Não há pedidos pendentes de momento.', en: 'There are no pending requests at the moment.' },
-  'pedcoop.semAcesso': { pt: 'Só os administradores de uma cooperativa podem ver esta página.', en: 'Only cooperative administrators can view this page.' },
-  'coop.tornarAdmin': { pt: 'Nomear administrador', en: 'Appoint administrator' },
-  'coop.removerAdmin': { pt: 'Destituir administrador', en: 'Dismiss administrator' },
-  'coop.removerMembro': { pt: 'Remover membro', en: 'Remove member' },
-  'coop.confirmarRemoverMembro': { pt: 'Remover {nome} desta cooperativa?', en: 'Remove {nome} from this cooperative?' },
-  'admincoop.semCooperativas': { pt: 'Ainda não há cooperativas.', en: 'There are no cooperatives yet.' },
-  'editcoop.eliminar': { pt: 'Eliminar cooperativa', en: 'Delete cooperative' },
-  'editcoop.aEliminar': { pt: 'A eliminar...', en: 'Deleting...' },
 }
 
 type LocaleContextType = {
@@ -2043,6 +2119,11 @@ type LocaleContextType = {
   t: (chave: string, params?: ParametrosT) => string
   /** Locale BCP-47 do idioma ativo ('pt-PT' | 'en-US'), para toLocaleDateString, Intl, etc. */
   locale: string
+  /**
+   * Traduz um texto em português que já conhecemos (ex.: nome de uma categoria
+   * guardado na base de dados). Se não houver tradução, devolve o texto tal e qual.
+   */
+  tt: (textoPt: string) => string
 }
 
 function interpolar(texto: string, params?: ParametrosT): string {
@@ -2054,11 +2135,37 @@ function interpolar(texto: string, params?: ParametrosT): string {
 
 const chavesEmFalta = new Set<string>()
 
+/** Mapa texto-em-português → inglês, para traduzir texto que vem de constantes ou da base de dados. */
+const PT_PARA_EN: Map<string, string> = (() => {
+  const mapa = new Map<string, string>()
+  for (const entrada of Object.values(TRADUCOES)) {
+    if (!mapa.has(entrada.pt)) mapa.set(entrada.pt, entrada.en)
+  }
+  return mapa
+})()
+
+/**
+ * Tradução fora de componentes React (funções de módulo, onde não dá para
+ * usar o hook useLocale): lê o idioma guardado no browser. Só no cliente.
+ */
+export function tAtual(chave: string, params?: ParametrosT): string {
+  let idioma: Idioma = 'pt'
+  try {
+    const guardado = typeof window !== 'undefined' ? window.localStorage.getItem(CHAVE_IDIOMA) : null
+    if (guardado === 'en') idioma = 'en'
+  } catch {
+    // localStorage indisponível: português
+  }
+  const entrada = TRADUCOES[chave]
+  return interpolar(entrada ? entrada[idioma] : chave, params)
+}
+
 const LocaleContext = createContext<LocaleContextType>({
   idioma: 'pt',
   setIdioma: () => {},
   t: (chave, params) => interpolar(chave, params),
   locale: LOCALES.pt,
+  tt: (textoPt) => textoPt,
 })
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
@@ -2067,7 +2174,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const guardado = window.localStorage.getItem(CHAVE_IDIOMA)
-      if (guardado === 'pt' || guardado === 'en' || guardado === 'es') {
+      if (guardado === 'pt' || guardado === 'en') {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- só no cliente, depois da hidratação
         setIdiomaState(guardado)
       }
@@ -2100,13 +2207,19 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
         }
         return chave
       }
-      return interpolar(idioma === 'es' ? ES[chave] ?? entrada.pt : entrada[idioma], params)
+      return interpolar(entrada[idioma], params)
     },
     [idioma]
   )
 
   const value = useMemo(
-    () => ({ idioma, setIdioma, t, locale: LOCALES[idioma] }),
+    () => ({
+      idioma,
+      setIdioma,
+      t,
+      locale: LOCALES[idioma],
+      tt: (textoPt: string) => (idioma === 'en' ? PT_PARA_EN.get(textoPt) ?? textoPt : textoPt),
+    }),
     [idioma, setIdioma, t]
   )
 

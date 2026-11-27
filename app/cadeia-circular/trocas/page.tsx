@@ -97,7 +97,7 @@ export default function TrocasCadeiaCircularPage() {
             `Roteiro de Materiais: ${troca.materiais_circulares?.titulo || 'material'}`
           )
         } catch (e: any) {
-          setErro(e.message || 'Não foi possível confirmar a troca.')
+          setErro(e.message || t('erro.confirmarTroca'))
           return
         }
       }

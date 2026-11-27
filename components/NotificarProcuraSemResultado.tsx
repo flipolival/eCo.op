@@ -1,14 +1,15 @@
 'use client'
 
 import { useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase'
 import type { TipoProduto } from '@/lib/categorias'
 
 // Texto de "sem resultados" adequado ao separador do Mercado em que se pesquisou
 const TEXTO_NAO_ENCONTRADO: Record<TipoProduto, string> = {
-  produtos: 'Não encontrámos nenhum produto para',
-  servicos: 'Não encontrámos nenhum serviço para',
-  'segunda-mao': 'Não encontrámos nenhum artigo em segunda mão para',
+  produtos: 'naoEncontrado.produto',
+  servicos: 'naoEncontrado.servico',
+  'segunda-mao': 'naoEncontrado.segundaMao',
 }
 
 export default function NotificarProcuraSemResultado({
@@ -18,6 +19,7 @@ export default function NotificarProcuraSemResultado({
   termo: string
   tipoMercado?: TipoProduto
 }) {
+  const { t } = useLocale()
   const [estado, setEstado] = useState<'inicial' | 'a_enviar' | 'enviado' | 'erro' | 'sem_produtores'>('inicial')
 
   async function handleNotificar() {
@@ -67,26 +69,26 @@ export default function NotificarProcuraSemResultado({
   }
 
   if (estado === 'enviado') {
-    return <p className="form-mensagem">Obrigado! Avisámos os produtores / prestadores interessados desta procura.</p>
+    return <p className="form-mensagem">{t('naoEncontrado.obrigado')}</p>
   }
 
   if (estado === 'sem_produtores') {
     return (
       <p className="form-mensagem">
-        Ainda não há produtores a receber este tipo de aviso, mas guardámos a tua procura para referência futura.
+        {t('naoEncontrado.semProdutores')}
       </p>
     )
   }
 
   return (
     <div className="empty-state">
-      <p>{TEXTO_NAO_ENCONTRADO[tipoMercado]} &quot;{termo}&quot;.</p>
+      <p>{t(TEXTO_NAO_ENCONTRADO[tipoMercado])} &quot;{termo}&quot;.</p>
       <button className="btn btn-secondary" onClick={handleNotificar} disabled={estado === 'a_enviar'}>
-        {estado === 'a_enviar' ? 'A avisar...' : 'Avisar produtores desta procura'}
+        {estado === 'a_enviar' ? t('naoEncontrado.aAvisar') : t('naoEncontrado.avisar')}
       </button>
       {estado === 'erro' && (
         <p className="form-mensagem form-mensagem--erro">
-          Não foi possível enviar o aviso. Tenta novamente.
+          {t('naoEncontrado.erro')}
         </p>
       )}
     </div>

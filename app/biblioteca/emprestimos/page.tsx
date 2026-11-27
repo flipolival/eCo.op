@@ -90,7 +90,7 @@ export default function EmprestimosPage() {
           `Empréstimo: ${emprestimo.biblioteca_itens?.titulo || 'item'}`
         )
       } catch (e: any) {
-        setErro(e.message || 'Não foi possível confirmar a receção do empréstimo.')
+        setErro(e.message || t('erro.confirmarEmprestimo'))
         return
       }
     }

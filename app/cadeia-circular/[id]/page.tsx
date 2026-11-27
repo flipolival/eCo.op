@@ -100,7 +100,7 @@ export default function MaterialCircularDetalhePage() {
     })
 
     if (error) {
-      setErro('Não foi possível enviar o pedido: ' + error.message)
+      setErro(t('erro.enviarPedido') + ' ' + error.message)
       setAPedir(false)
       return
     }
@@ -242,7 +242,7 @@ export default function MaterialCircularDetalhePage() {
 
       {!souAutor && (
         <a href={`/mensagens/${material.user_id}`} className="btn btn-secondary" style={{ marginTop: '1rem', display: 'inline-block' }}>
-          Ou envia uma mensagem direta
+          {t('msg.ouMensagemDireta')}
         </a>
       )}
     </section>

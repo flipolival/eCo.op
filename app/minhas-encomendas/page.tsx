@@ -109,7 +109,7 @@ export default function MinhasEncomendasPage() {
             `Compra: ${encomenda.produtos?.titulo || 'produto'}`
           )
         } catch (e: any) {
-          setErro(e.message || 'Não foi possível confirmar a receção.')
+          setErro(e.message || t('erro.confirmarRececao'))
           setAConfirmar(null)
           return
         }

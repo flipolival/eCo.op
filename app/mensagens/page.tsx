@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Mensagem } from '@/lib/supabase'
-import { useLocale } from '@/lib/i18n'
+import { useLocale, tAtual } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
 import {
   destinoFalarCom,
@@ -64,7 +64,7 @@ async function carregarConversasGrupo(
   for (const g of grupos) {
     const ultima = ultimaPorGrupo.get(g.id)
     if (!ultima) continue
-    const autor = ultima.autor_id === userId ? textoTu : nomes.get(ultima.autor_id) || 'Utilizador'
+    const autor = ultima.autor_id === userId ? textoTu : nomes.get(ultima.autor_id) || tAtual('prod.utilizador')
     conversas.push({
       chave: `${g.tipo}-${g.id}`,
       tipo: g.tipo,
@@ -140,7 +140,7 @@ export default function MensagensPage() {
         const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', idsOutros)
         const mapaPerfis = new Map((perfis || []).map((p: any) => [p.user_id, p]))
         for (const [id, conversa] of porOutroUser) {
-          conversa.nome = mapaPerfis.get(id)?.nome_exibicao || 'Utilizador'
+          conversa.nome = mapaPerfis.get(id)?.nome_exibicao || t('prod.utilizador')
           conversa.naoLidas = naoLidasPorUser.get(id) || 0
         }
       }

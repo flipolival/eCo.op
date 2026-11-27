@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase'
 import type { ComentarioUtilizador, Perfil } from '@/lib/supabase'
 import { formatarData } from '@/lib/formatarData'
 
 export default function GerirComentariosClientes({ produtorId }: { produtorId: string }) {
+  const { t } = useLocale()
   const [comentarios, setComentarios] = useState<(ComentarioUtilizador & { perfilCliente?: Perfil })[]>([])
   const [loading, setLoading] = useState(true)
   const [aEditarId, setAEditarId] = useState<string | null>(null)
@@ -67,7 +69,7 @@ export default function GerirComentariosClientes({ produtorId }: { produtorId: s
   }
 
   async function eliminar(id: string) {
-    const confirmar = window.confirm('Eliminar este comentário?')
+    const confirmar = window.confirm(t('coment.eliminarConfirmar'))
     if (!confirmar) return
 
     const supabase = createClient()
@@ -79,10 +81,10 @@ export default function GerirComentariosClientes({ produtorId }: { produtorId: s
 
   return (
     <div className="produtor-box">
-      <h2>Comentários que fizeste sobre clientes</h2>
+      <h2>{t('coment.feitosTitulo')}</h2>
       {comentarios.length === 0 ? (
         <p className="empty-state">
-          Ainda não comentaste nenhum cliente. Podes fazê-lo em &quot;Encomendas recebidas&quot;, depois de uma encomenda ser marcada como entregue.
+          {t('coment.feitosVazio')}
         </p>
       ) : (
         <ul className="forum-lista-respostas">
@@ -98,7 +100,7 @@ export default function GerirComentariosClientes({ produtorId }: { produtorId: s
                   <textarea rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} />
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button className="btn btn-primary" onClick={() => guardar(c.id)} disabled={aGuardar}>
-                      {aGuardar ? 'A guardar...' : 'Guardar'}
+                      {aGuardar ? t('geral.aGuardar') : 'Guardar'}
                     </button>
                     <button className="btn btn-secondary" onClick={() => setAEditarId(null)} disabled={aGuardar}>
                       Cancelar

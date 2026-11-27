@@ -7,8 +7,9 @@ import { useLocale } from '@/lib/i18n'
 type Pedido = { pessoa: string | null; cooperativa: string; estado: 'pendente' | 'confirmado' | 'rejeitado' }
 
 export default function ConfirmarMembroPage() {
+  const { t } = useLocale()
   return (
-    <Suspense fallback={<p>A carregar...</p>}>
+    <Suspense fallback={<p>{t('segmao.aCarregar')}</p>}>
       <ConfirmarMembroConteudo />
     </Suspense>
   )

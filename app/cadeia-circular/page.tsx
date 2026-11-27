@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { comunidadeDaUrl, soDaComunidade } from '@/lib/comunidadeFiltro'
+import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
@@ -98,11 +100,15 @@ export default function CadeiaCircularPage() {
       setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
     }
 
-    const { data } = await supabase
-      .from('materiais_circulares')
-      .select('*')
-      .eq('ativo', true)
-      .order('criado_em', { ascending: false })
+    const comunidadeFiltro = comunidadeDaUrl()
+    const { data } = await soDaComunidade(
+      supabase
+        .from('materiais_circulares')
+        .select('*')
+        .eq('ativo', true)
+        .order('criado_em', { ascending: false }),
+      comunidadeFiltro
+    )
 
     const lista = (data as unknown as MaterialCircular[]) || []
     const ids = [...new Set(lista.map((m) => m.user_id))]
@@ -115,6 +121,12 @@ export default function CadeiaCircularPage() {
     }
 
     setMateriais(lista)
+
+    // Numa lista filtrada por comunidade não se misturam resultados de outras secções.
+    if (comunidadeFiltro) {
+      setLoading(false)
+      return
+    }
 
     // Resultados relacionados das outras secções — mesma lógica já usada
     // no Mercado, para mostrar no fim da página.
@@ -166,7 +178,7 @@ export default function CadeiaCircularPage() {
     }
 
     if (!partilhaMundo && partilhaComunidades.length === 0 && !apenasCooperativa) {
-      setErro('Escolhe pelo menos uma opção de partilha.')
+      setErro(t('comu.escolheUmaOpcao'))
       setAPublicar(false)
       return
     }
@@ -214,7 +226,7 @@ export default function CadeiaCircularPage() {
       .single()
 
     if (error || !novoMaterial) {
-      setErro('Não foi possível publicar: ' + (error?.message || ''))
+      setErro(t('erro.publicar') + ' ' + (error?.message || ''))
       setAPublicar(false)
       return
     }
@@ -268,7 +280,7 @@ export default function CadeiaCircularPage() {
     }
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('segmao.aCarregar')}</p>
 
   const materiaisFiltrados = materiais
     .filter((m) => m.user_id !== userId)
@@ -288,24 +300,23 @@ export default function CadeiaCircularPage() {
 
   return (
     <section className="produtos-page">
+      <AvisoFiltroComunidade />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('roteiro.titulo')}</h1>
           <p>
-            Liga matérias-primas doadas ou a baixo custo a quem as transforma ou
-            reaproveita — das sementes ao composto, da madeira às aparas. Ajuda-nos
-            a fechar o ciclo da economia circular.
+            {t('roteiro.intro')}
           </p>
         </div>
         {userId && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', width: '380px' }}>
             <CestoBoletos diasSemUso={diasSemUso} compacto mostrarLegenda={false} />
             <div style={{ textAlign: 'left' }}>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>O teu Cesto de Boletos</p>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>{t('cesto.titulo')}</p>
               <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
                 {saldo?.toFixed(2)} boletos
               </p>
-              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</Link>
+              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>{t('cesto.verHistorico')}</Link>
             </div>
           </div>
         )}
@@ -381,18 +392,18 @@ export default function CadeiaCircularPage() {
             <div className="form-row">
               <label>
                 {t('roteiro.variedade')}
-                <input value={variedade} onChange={(e) => setVariedade(e.target.value)} placeholder="Ex: milho-crioulo" />
+                <input value={variedade} onChange={(e) => setVariedade(e.target.value)} placeholder={t('ph.exMilho')} />
               </label>
               <label>
                 {t('roteiro.epocaPlantio')}
-                <input value={epocaPlantio} onChange={(e) => setEpocaPlantio(e.target.value)} placeholder="Ex: Outono" />
+                <input value={epocaPlantio} onChange={(e) => setEpocaPlantio(e.target.value)} placeholder={t('ph.exOutono')} />
               </label>
             </div>
           )}
 
           <div className="form-row">
             <label>
-              Formas de pagamento aceites
+              {t('prod.formasPagamento')}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.4rem' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexDirection: 'row', fontWeight: 'normal', flexBasis: '100%' }}>
                   <input
@@ -432,11 +443,11 @@ export default function CadeiaCircularPage() {
 
           <div className="form-row">
             <label>
-              Quantidade
+              {t('rmp.quantidade')}
               <input type="number" step="0.01" min="0" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} />
             </label>
             <label>
-              Unidade
+              {t('prod.unidade')}
               <select value={unidade} onChange={(e) => setUnidade(e.target.value)}>
                 <option value="kg">kg</option>
                 <option value="unidade">unidade</option>
@@ -456,8 +467,7 @@ export default function CadeiaCircularPage() {
               onLocalidadeChange={setLocalidade}
             />
             <small style={{ color: 'var(--texto-suave)' }}>
-              Escreve a localidade, ou desenha diretamente no mapa a área dentro da qual podes
-              entregar/recolher — pelo menos uma das duas é obrigatória.
+              {t('roteiro.dicaLocal')}
             </small>
           </label>
 
@@ -465,7 +475,7 @@ export default function CadeiaCircularPage() {
             <label>
               {t('roteiro.vemDe')}
               <select value={origemId} onChange={(e) => setOrigemId(e.target.value)}>
-                <option value="">Não continua nenhuma publicação existente</option>
+                <option value="">{t('rmp.naoContinua')}</option>
                 {ETAPAS.filter((e) => ETAPAS.findIndex((x) => x.valor === e.valor) < ETAPAS.findIndex((x) => x.valor === etapa) || (etapa === 'transformacao' && e.valor === 'transformacao')).map((etapaPrecedente) => {
                   const opcoes = materiais
                     .filter((m) => m.etapa === etapaPrecedente.valor)
@@ -524,7 +534,7 @@ export default function CadeiaCircularPage() {
             type="text"
             value={pesquisa}
             onChange={(e) => setPesquisa(e.target.value)}
-            placeholder="Ex: madeira, têxtil..."
+            placeholder={t('ph.exPesquisaMateriais')}
           />
         </label>
       </div>
@@ -584,7 +594,7 @@ export default function CadeiaCircularPage() {
                   )}
                 </div>
               ) : (
-                <p className="empty-state">Ainda não há publicações nesta etapa. Sê o primeiro a contribuir!</p>
+                <p className="empty-state">{t('vazio.publicacoesEtapa')}</p>
               )
             )}
 
@@ -608,7 +618,7 @@ export default function CadeiaCircularPage() {
                       <h3>{material.titulo}</h3>
                       <p className="produto-preco">
                         {material.eh_doacao
-                          ? 'Doação'
+                          ? t('enc.doacao')
                           : material.preco != null
                           ? material.aceita_dinheiro && material.aceita_boletos
                             ? `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}β`
@@ -659,11 +669,11 @@ export default function CadeiaCircularPage() {
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {temPesquisa
-              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span></>}
+              ? <>{t('cruz.encontramosNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.mercado')}</span> {t('cruz.para')} &ldquo;{pesquisa}&rdquo;</>
+              : <>{t('cruz.tambemNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.mercado')}</span></>}
           </p>
           <GrelhaProdutosMercado produtos={produtosParaMostrar} />
-          <Link href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</Link>
+          <Link href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>{t('cruz.verTudoMercado')}</Link>
         </div>
       )}
 
@@ -671,11 +681,11 @@ export default function CadeiaCircularPage() {
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {temPesquisa
-              ? <>🔄 Também encontrámos na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span></>}
+              ? <>{t('cruz.encontramosNa')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.biblioteca')}</span> {t('cruz.para')} &ldquo;{pesquisa}&rdquo;</>
+              : <>{t('cruz.tambemNa')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.biblioteca')}</span></>}
           </p>
           <GrelhaItensBiblioteca itens={itensParaMostrar} />
-          <Link href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</Link>
+          <Link href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>{t('cruz.verTudoBiblioteca')}</Link>
         </div>
       )}
 
@@ -683,11 +693,11 @@ export default function CadeiaCircularPage() {
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {temPesquisa
-              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span></>}
+              ? <>{t('cruz.encontramosNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.bancoServicos')}</span> {t('cruz.para')} &ldquo;{pesquisa}&rdquo;</>
+              : <>{t('cruz.tambemNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.bancoServicos')}</span></>}
           </p>
           <GrelhaServicosBanco servicos={servicosParaMostrar} />
-          <Link href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</Link>
+          <Link href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>{t('cruz.verTudoBanco')}</Link>
         </div>
       )}
     </section>

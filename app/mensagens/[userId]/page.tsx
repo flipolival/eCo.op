@@ -47,7 +47,7 @@ export default function ConversaPage() {
       .select('nome_exibicao')
       .eq('user_id', params.userId)
       .maybeSingle()
-    setOutroNome(perfilOutro?.nome_exibicao || 'Utilizador')
+    setOutroNome(perfilOutro?.nome_exibicao || t('prod.utilizador'))
 
     const { data } = await supabase
       .from('mensagens')
@@ -137,7 +137,7 @@ export default function ConversaPage() {
     setAEnviar(false)
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('segmao.aCarregar')}</p>
 
   return (
     <section className="forum-topico-detalhe">
@@ -174,7 +174,7 @@ export default function ConversaPage() {
 
       <form onSubmit={handleEnviar} className="form" style={{ marginTop: '1rem' }}>
         <label>
-          Mensagem
+          {t('forum.mensagem')}
           <EditorMensagemForum
             value={novaMensagem}
             onChange={setNovaMensagem}

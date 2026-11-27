@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Produtor } from '@/lib/supabase'
-import { useLocale } from '@/lib/i18n'
+import { useLocale, tAtual } from '@/lib/i18n'
 
 // Carrega o Leaflet (mapa) via CDN, só no browser — evita ter de
 // adicionar a dependência ao projeto e mantém o bundle mais leve.
@@ -24,7 +24,7 @@ function carregarLeaflet(): Promise<any> {
     script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
     script.async = true
     script.onload = () => resolve(janela.L)
-    script.onerror = () => reject(new Error('Não foi possível carregar o mapa.'))
+    script.onerror = () => reject(new Error(tAtual('dir.mapaErro')))
     document.head.appendChild(script)
   })
 }

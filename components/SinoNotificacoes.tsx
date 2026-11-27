@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
+import { useLocale } from '@/lib/i18n'
 import { IconeSino } from './Icones'
 import { createClient } from '@/lib/supabase'
 import type { Notificacao } from '@/lib/supabase'
 
 export default function SinoNotificacoes({ variante = 'compacto' }: { variante?: 'compacto' | 'botao' } = {}) {
+  const { t } = useLocale()
   const [notificacoes, setNotificacoes] = useState<Notificacao[]>([])
   const [aberto, setAberto] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
@@ -111,9 +113,9 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
             fontWeight: 500,
             font: 'inherit',
           }}
-          aria-label="Notificações"
+          aria-label={t('sino.titulo')}
         >
-          <IconeSino /> Notificações
+          <IconeSino /> {t('sino.titulo')}
           {naoLidas > 0 && (
             <span
               style={{
@@ -140,7 +142,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
             position: 'relative',
             padding: '0.3rem 0.5rem',
           }}
-          aria-label="Notificações"
+          aria-label={t('sino.titulo')}
         >
           <IconeSino />
           {naoLidas > 0 && (
@@ -182,20 +184,20 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', borderBottom: '1px solid var(--borda)' }}>
-            <strong style={{ fontSize: '0.9rem' }}>Notificações</strong>
+            <strong style={{ fontSize: '0.9rem' }}>{t('sino.titulo')}</strong>
             {naoLidas > 0 && (
               <button
                 onClick={marcarTodasComoLidas}
                 style={{ background: 'none', border: 'none', color: 'var(--verde-oliva)', fontSize: '0.8rem', cursor: 'pointer' }}
               >
-                Marcar todas como lidas
+                {t('sino.marcarTodas')}
               </button>
             )}
           </div>
 
           {notificacoes.length === 0 && (
             <p style={{ padding: '1rem', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-              Ainda não tens notificações.
+              {t('sino.vazio')}
             </p>
           )}
 
@@ -218,7 +220,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
           ))}
 
           <div style={{ padding: '0.6rem', textAlign: 'center' }}>
-            <a href="/notificacoes" style={{ fontSize: '0.8rem' }}>Ver todas as notificações</a>
+            <a href="/notificacoes" style={{ fontSize: '0.8rem' }}>{t('sino.verTodas')}</a>
           </div>
         </div>
       )}

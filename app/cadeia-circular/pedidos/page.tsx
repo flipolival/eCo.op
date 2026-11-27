@@ -30,7 +30,7 @@ export default function PedidosRoteiroPage() {
       <div className="forum-header">
         <div>
           <h1>{t('qp.pedidosComunidade')}</h1>
-          <p>Materiais que a comunidade precisa — se tiveres o que procuram, responde diretamente.</p>
+          <p>{t('pedidos.introMateriais')}</p>
         </div>
         <button className="btn btn-primary" onClick={() => setMostrarForm(true)}>{t('qp.criarPedido')}</button>
       </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual } from '@/lib/boletos'
 import type { ServicoBoleto } from '@/lib/supabase'
@@ -17,6 +18,7 @@ const CATEGORIAS = [
 ]
 
 export default function BancoBoletosPage() {
+  const { t, tt } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [saldo, setSaldo] = useState<number | null>(null)
   const [servicos, setServicos] = useState<ServicoBoleto[]>([])
@@ -89,7 +91,7 @@ export default function BancoBoletosPage() {
     setAPublicar(false)
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('segmao.aCarregar')}</p>
 
   const servicosFiltrados = filtroCategoria
     ? servicos.filter((s) => s.categoria === filtroCategoria)
@@ -122,34 +124,34 @@ export default function BancoBoletosPage() {
           <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
             <option value="">Todas</option>
             {CATEGORIAS.map((c) => (
-              <option key={c.valor} value={c.valor}>{c.nome}</option>
+              <option key={c.valor} value={c.valor}>{tt(c.nome)}</option>
             ))}
           </select>
         </label>
         <button className="btn btn-primary" onClick={() => setMostrarForm(!mostrarForm)}>
-          {mostrarForm ? 'Cancelar' : 'Oferecer um serviço'}
+          {mostrarForm ? t('jeira.cancelar') : t('banco.oferecerServico')}
         </button>
         <Link
           href="/banco-boletos/trocas"
           className="btn btn-secondary"
           style={{ background: 'var(--verde-oliva)', color: 'white', borderColor: 'var(--verde-oliva)' }}
         >
-          As minhas trocas
+          {t('bst.titulo')}
         </Link>
       </div>
 
       {mostrarForm && (
         <form onSubmit={publicarServico} className="form dashboard-novo-produto">
           <label>
-            Título do serviço
-            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder="Ex: Explicações de matemática" />
+            {t('banco.tituloServico')}
+            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder={t('ph.exMatematica')} />
           </label>
           <div className="form-row">
             <label>
-              Categoria
+              {t('produtos.categoria')}
               <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                 {CATEGORIAS.map((c) => (
-                  <option key={c.valor} value={c.valor}>{c.nome}</option>
+                  <option key={c.valor} value={c.valor}>{tt(c.nome)}</option>
                 ))}
               </select>
             </label>
@@ -159,17 +161,17 @@ export default function BancoBoletosPage() {
             </label>
           </div>
           <label>
-            Descrição
+            {t('editcomu.descricao')}
             <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Explica o que ofereces, disponibilidade, etc." />
           </label>
           <button type="submit" className="btn btn-primary" disabled={aPublicar}>
-            {aPublicar ? 'A publicar...' : 'Publicar serviço'}
+            {aPublicar ? t('jeira.aPublicar') : t('banco.publicarServico')}
           </button>
         </form>
       )}
 
       {servicosFiltrados.length === 0 && (
-        <p className="empty-state">Ainda não há serviços publicados nesta categoria.</p>
+        <p className="empty-state">{t('vazio.servicosCategoria')}</p>
       )}
 
       <div className="produtos-grid">

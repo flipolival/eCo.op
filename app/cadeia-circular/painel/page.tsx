@@ -96,7 +96,7 @@ export default function PainelCadeiaCircularPage() {
             `Roteiro de Materiais: ${troca.materiais_circulares?.titulo || 'material'}`
           )
         } catch (e: any) {
-          setErro(e.message || 'Não foi possível confirmar a troca.')
+          setErro(e.message || t('erro.confirmarTroca'))
           return
         }
       }
@@ -216,7 +216,7 @@ export default function PainelCadeiaCircularPage() {
                 </a>
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   {NOMES_ETAPA[material.etapa] || material.etapa} · {material.categoria} ·{' '}
-                  {material.ativo ? 'Ativa' : 'Desativada'}
+                  {material.ativo ? t('admincoop.estadoAtiva') : 'Desativada'}
                 </p>
               </div>
             </div>

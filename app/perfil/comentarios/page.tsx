@@ -152,7 +152,7 @@ export default function ComentariosPage() {
   }
 
   async function eliminarProdutores(id: string) {
-    if (!window.confirm('Eliminar este comentário?')) return
+    if (!window.confirm(t('coment.eliminarConfirmar'))) return
     const supabase = createClient()
     await supabase.from('comentarios_produtor').delete().eq('id', id)
     setFeitosSobreProdutores((prev) => prev.filter((c) => c.id !== id))

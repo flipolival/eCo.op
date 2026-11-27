@@ -19,7 +19,7 @@ const CATEGORIAS: Record<string, string> = {
 }
 
 export default function PainelBibliotecaPage() {
-  const { t, idioma } = useLocale()
+  const { t, tt, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = { pendente: t('bibe.pendente'), aceite: t('bibe.aceite'), aguarda_confirmacao: t('bibe.aguardaConfirmacao'), emprestado: t('bibe.emprestado'), devolvido: t('bibe.devolvido'), cancelada: t('bibe.cancelada') }
 
   const [userId, setUserId] = useState<string | null>(null)
@@ -97,7 +97,7 @@ export default function PainelBibliotecaPage() {
           `Empréstimo: ${emprestimo.biblioteca_itens?.titulo || 'item'}`
         )
       } catch (e: any) {
-        setErro(e.message || 'Não foi possível confirmar a receção do empréstimo.')
+        setErro(e.message || t('erro.confirmarEmprestimo'))
         return
       }
     }
@@ -229,7 +229,7 @@ export default function PainelBibliotecaPage() {
                 />
               )}
               <div>
-                <strong>{item.titulo}</strong> · {CATEGORIAS[item.categoria] || item.categoria}
+                <strong>{item.titulo}</strong> · {tt(CATEGORIAS[item.categoria] || item.categoria)}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   {item.taxa_desgaste > 0 ? `${item.taxa_desgaste}β/${t('bibmi.emprestimo')}` : t('bibmi.gratis')} ·{' '}
                   {item.disponivel ? t('bibmi.disponivel') : t('bibmi.indisponivel')}

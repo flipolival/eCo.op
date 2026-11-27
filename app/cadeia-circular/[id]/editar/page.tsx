@@ -175,7 +175,7 @@ export default function EditarMaterialPage() {
       .eq('id', params.id)
 
     if (error) {
-      setErro('Não foi possível guardar: ' + error.message)
+      setErro(t('erro.guardar') + ' ' + error.message)
       setAGuardar(false)
       return
     }
@@ -194,7 +194,7 @@ export default function EditarMaterialPage() {
     const { error } = await supabase.from('materiais_circulares').delete().eq('id', params.id)
 
     if (error) {
-      setErro('Não foi possível eliminar: ' + error.message)
+      setErro(t('erro.eliminar') + ' ' + error.message)
       return
     }
 
@@ -242,11 +242,11 @@ export default function EditarMaterialPage() {
           <div className="form-row">
             <label>
               {t('roteiro.variedade')}
-              <input value={variedade} onChange={(e) => setVariedade(e.target.value)} placeholder="Ex: milho-crioulo" />
+              <input value={variedade} onChange={(e) => setVariedade(e.target.value)} placeholder={t('ph.exMilho')} />
             </label>
             <label>
               {t('roteiro.epocaPlantio')}
-              <input value={epocaPlantio} onChange={(e) => setEpocaPlantio(e.target.value)} placeholder="Ex: Outono" />
+              <input value={epocaPlantio} onChange={(e) => setEpocaPlantio(e.target.value)} placeholder={t('ph.exOutono')} />
             </label>
           </div>
         )}

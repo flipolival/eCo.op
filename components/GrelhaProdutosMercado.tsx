@@ -1,4 +1,8 @@
+'use client'
+
 import type { Produto } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
+import T from '@/components/T'
 
 function precoDoProduto(produto: Produto): string {
   if (produto.eh_doacao) return 'Doação'
@@ -7,8 +11,9 @@ function precoDoProduto(produto: Produto): string {
 }
 
 export default function GrelhaProdutosMercado({ produtos }: { produtos: Produto[] }) {
+  const { t, tt } = useLocale()
   if (produtos.length === 0) {
-    return <p className="empty-state">Ainda não há produtos / serviços no Mercado para mostrar aqui.</p>
+    return <p className="empty-state">{t('grelha.produtosVazio')}</p>
   }
 
   return (
@@ -23,12 +28,12 @@ export default function GrelhaProdutosMercado({ produtos }: { produtos: Produto[
               <div className="produto-imagem-placeholder" aria-hidden="true">🌿</div>
             )}
             <span className="produto-badge" style={{ background: 'var(--verde-oliva)', color: 'white' }}>
-              Mercado
+              <T k="nav.mercado" />
             </span>
           </div>
           <div className="produto-info">
             <h3>{produto.titulo}</h3>
-            <p className="produto-preco">{precoDoProduto(produto)}</p>
+            <p className="produto-preco">{tt(precoDoProduto(produto))}</p>
           </div>
         </a>
       ))}

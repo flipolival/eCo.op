@@ -172,7 +172,7 @@ export default function ProdutosProdutorPage() {
         .upload(nomeFicheiro, ficheiro)
 
       if (erroUploadFoto) {
-        setErroEdicao('Erro ao enviar uma das fotos: ' + erroUploadFoto.message)
+        setErroEdicao(t('erro.fotos') + ' ' + erroUploadFoto.message)
         setAGuardarEdicao(false)
         return
       }
@@ -216,7 +216,7 @@ export default function ProdutosProdutorPage() {
       .single()
 
     if (error) {
-      setErroEdicao('Erro ao guardar as alterações: ' + error.message)
+      setErroEdicao(t('erro.guardarAlteracoes') + ' ' + error.message)
       setAGuardarEdicao(false)
       return
     }
@@ -247,7 +247,7 @@ export default function ProdutosProdutorPage() {
     setIdEmEdicao(null)
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('segmao.aCarregar')}</p>
 
   return (
     <section className="dashboard">

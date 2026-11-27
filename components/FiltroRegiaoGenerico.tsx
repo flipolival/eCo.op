@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 import type { PontoMapa } from '@/lib/supabase'
 import { createClient } from '@/lib/supabase'
 import { pontoDentroDoPoligono } from '@/lib/geografia'
@@ -33,6 +34,7 @@ export default function FiltroRegiaoGenerico<T>({
   renderLista,
   onRegiaoAtivaChange,
 }: Props<T>) {
+  const { t } = useLocale()
   const [mapaAberto, setMapaAberto] = useState(false)
   const [pontos, setPontos] = useState<PontoMapa[]>([])
   const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
@@ -71,7 +73,7 @@ export default function FiltroRegiaoGenerico<T>({
   async function aplicarFiltroRegiao(regiao?: PontoMapa[]) {
     const regiaoAUsar = regiao || pontos
     if (regiaoAUsar.length < 3) {
-      setErro('Desenha pelo menos 3 pontos no mapa para definires a região.')
+      setErro(t('filtro.desenha3'))
       return
     }
 
@@ -160,20 +162,20 @@ export default function FiltroRegiaoGenerico<T>({
       <div className="form-row" style={{ margin: '1rem 0' }}>
         {!aCarregarPerfil && minhaRegiao && !regiaoAtiva && (
           <button type="button" className="btn btn-primary" onClick={usarMinhaRegiao} disabled={aFiltrar}>
-            {aFiltrar ? 'A aplicar filtro...' : 'Ver na minha região'}
+            {aFiltrar ? t('filtro.aAplicar') : t('filtro.verMinhaRegiao')}
           </button>
         )}
         {!aCarregarPerfil && !minhaRegiao && (
-          <a href="/perfil/editar" className="btn btn-secondary" style={{ fontSize: '0.95rem' }} title="Define a tua região para poderes usar este atalho">
-            Definir a minha região no perfil
+          <a href="/perfil/editar" className="btn btn-secondary" style={{ fontSize: '0.95rem' }} title={t('filtro.defineRegiaoTitulo')}>
+            {t('filtro.definirPerfil')}
           </a>
         )}
         <button type="button" className="btn btn-secondary" onClick={() => setMapaAberto((v) => !v)}>
-          {mapaAberto ? 'Fechar mapa' : 'Filtrar por outra região no mapa'}
+          {mapaAberto ? t('filtro.fecharMapa') : t('filtro.outraRegiao')}
         </button>
         {regiaoAtiva && (
           <button type="button" className="btn btn-secondary" onClick={limparFiltroRegiao}>
-            Limpar filtro de região
+            {t('filtro.limpar')}
           </button>
         )}
       </div>
@@ -183,7 +185,7 @@ export default function FiltroRegiaoGenerico<T>({
           <DesenharRegiaoMapa valorInicial={pontos} onChange={setPontos} />
           <div className="form-row" style={{ marginTop: '0.5rem' }}>
             <button type="button" className="btn btn-primary" onClick={() => aplicarFiltroRegiao()} disabled={aFiltrar}>
-              {aFiltrar ? 'A aplicar filtro...' : 'Aplicar filtro de região'}
+              {aFiltrar ? t('filtro.aAplicar') : t('filtro.aplicar')}
             </button>
           </div>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
@@ -192,10 +194,10 @@ export default function FiltroRegiaoGenerico<T>({
 
       {regiaoAtiva && (
         <p className="form-mensagem">
-          A mostrar apenas {listaAMostrar.length} resultado(s) dentro da região desenhada.
-          {semLocalizacao > 0 && ` Não foi possível localizar ${semLocalizacao} publicação(ões), por isso não entram neste filtro.`}
+          {t('filtro.mostrandoGenerico', { n: listaAMostrar.length })}
+          {semLocalizacao > 0 && ' ' + t('filtro.semLocGenerico', { n: semLocalizacao })}
           {' '}
-          <a href="/perfil/editar">Editar a minha região</a>
+          <a href="/perfil/editar">{t('filtro.editarRegiao')}</a>
         </p>
       )}
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/lib/i18n'
 /**
  * Gere as fotos de uma publicação (serviço, item da Biblioteca de
  * Coisas, ou material do Roteiro): mostra as já guardadas (com botão
@@ -17,6 +18,7 @@ export default function GestorFotosPublicacao({
   ficheirosNovos: File[]
   onChangeFicheirosNovos: (ficheiros: File[]) => void
 }) {
+  const { t } = useLocale()
   function handleSelecionar(e: React.ChangeEvent<HTMLInputElement>) {
     const novos = Array.from(e.target.files || [])
     onChangeFicheirosNovos([...ficheirosNovos, ...novos])
@@ -38,7 +40,7 @@ export default function GestorFotosPublicacao({
               <button
                 type="button"
                 onClick={() => onRemoverExistente(url)}
-                aria-label="Remover foto"
+                aria-label={t('geral.removerFoto')}
                 style={{
                   position: 'absolute',
                   top: -6,
@@ -68,7 +70,7 @@ export default function GestorFotosPublicacao({
               <button
                 type="button"
                 onClick={() => removerNovo(i)}
-                aria-label="Remover foto"
+                aria-label={t('geral.removerFoto')}
                 style={{
                   position: 'absolute',
                   top: -6,

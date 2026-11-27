@@ -112,7 +112,7 @@ export default function ProdutosPedidosPage() {
     const { error } = await supabase.from('avisos_produtos').insert({ termo, user_id: userId })
 
     if (error) {
-      setErroCriar('Não foi possível publicar o pedido: ' + error.message)
+      setErroCriar(t('erro.publicarPedido') + ' ' + error.message)
       setACriar(false)
       return
     }

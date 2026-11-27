@@ -88,7 +88,7 @@ export default function QuadroPedidos({
   textoVerMais,
   tituloInicial,
 }: Props) {
-  const { t } = useLocale()
+  const { t, tt } = useLocale()
   const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -185,7 +185,7 @@ export default function QuadroPedidos({
     setAPublicar(false)
 
     if (error) {
-      setErro('Não foi possível publicar o pedido: ' + error.message)
+      setErro(t('erro.publicarPedido') + ' ' + error.message)
       return
     }
 
@@ -263,7 +263,7 @@ export default function QuadroPedidos({
       .single()
 
     if (error || !servicoNovo) {
-      setErro('Não foi possível publicar o serviço: ' + (error?.message || ''))
+      setErro(t('erro.publicarServico') + ' ' + (error?.message || ''))
       setAResponder(false)
       return
     }
@@ -280,7 +280,7 @@ export default function QuadroPedidos({
     })
 
     if (erroTroca) {
-      setErro('Não foi possível enviar a proposta: ' + erroTroca.message)
+      setErro(t('erro.enviarProposta') + ' ' + erroTroca.message)
       setAResponder(false)
       return
     }
@@ -307,7 +307,7 @@ export default function QuadroPedidos({
 
   async function handleOferecerItem(pedido: Pedido) {
     if (!userId) {
-      setErro('Precisas de iniciar sessão para responder.')
+      setErro(t('qp.precisaSessaoResponder'))
       return
     }
     if (!ofertaTitulo.trim()) {
@@ -328,7 +328,7 @@ export default function QuadroPedidos({
     })
 
     if (error) {
-      setErro('Não foi possível publicar o item: ' + error.message)
+      setErro(t('erro.publicarItem') + ' ' + error.message)
       setAResponder(false)
       return
     }
@@ -355,7 +355,7 @@ export default function QuadroPedidos({
 
   async function handleResponder(pedido: Pedido) {
     if (!userId) {
-      setErro('Precisas de iniciar sessão para responder.')
+      setErro(t('qp.precisaSessaoResponder'))
       return
     }
     setAResponder(true)
@@ -400,7 +400,7 @@ export default function QuadroPedidos({
               {t('qp.categoria')}
               <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                 {categorias.map((c) => (
-                  <option key={c.valor} value={c.valor}>{c.nome}</option>
+                  <option key={c.valor} value={c.valor}>{tt(c.nome)}</option>
                 ))}
               </select>
             </label>
@@ -436,7 +436,7 @@ export default function QuadroPedidos({
                   <div className="produto-info">
                     <p style={{ margin: 0, fontWeight: 600 }}>{pedido.titulo}</p>
                     <p className="forum-topico-categoria">
-                      {categorias.find((c) => c.valor === pedido.categoria)?.nome || pedido.categoria}
+                      {tt(categorias.find((c) => c.valor === pedido.categoria)?.nome || pedido.categoria)}
                     </p>
                     {pedido.descricao && (
                       <p style={{ margin: '0.3rem 0', fontSize: '0.9rem' }}>{pedido.descricao}</p>
@@ -481,7 +481,7 @@ export default function QuadroPedidos({
               <div className="produto-info">
                 <p style={{ margin: 0, fontWeight: 600 }}>{pedido.titulo}</p>
                 <p className="forum-topico-categoria">
-                  {categorias.find((c) => c.valor === pedido.categoria)?.nome || pedido.categoria}
+                  {tt(categorias.find((c) => c.valor === pedido.categoria)?.nome || pedido.categoria)}
                 </p>
                 {pedido.descricao && (
                   <p style={{ margin: '0.3rem 0', fontSize: '0.9rem' }}>{pedido.descricao}</p>
@@ -510,9 +510,9 @@ export default function QuadroPedidos({
                             <input value={pedido.titulo} disabled />
                           </label>
                           <label>
-                            Categoria
+                            {t('produtos.categoria')}
                             <input
-                              value={categorias.find((c) => c.valor === pedido.categoria)?.nome || pedido.categoria}
+                              value={tt(categorias.find((c) => c.valor === pedido.categoria)?.nome || pedido.categoria)}
                               disabled
                             />
                           </label>
@@ -527,7 +527,7 @@ export default function QuadroPedidos({
                             {t('qp.categoria')}
                             <select value={ofertaCategoria} onChange={(e) => setOfertaCategoria(e.target.value)}>
                               {categorias.map((c) => (
-                                <option key={c.valor} value={c.valor}>{c.nome}</option>
+                                <option key={c.valor} value={c.valor}>{tt(c.nome)}</option>
                               ))}
                             </select>
                           </label>
@@ -633,7 +633,7 @@ export default function QuadroPedidos({
                           {aResponder ? t('qp.aEnviar') : t('qp.enviarResposta')}
                         </button>
                         <button className="btn btn-secondary" onClick={() => setPedidoAResponder(null)}>
-                          Cancelar
+                          {t('jeira.cancelar')}
                         </button>
                       </div>
                     </div>

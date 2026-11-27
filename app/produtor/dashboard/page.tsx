@@ -80,7 +80,7 @@ export default function DashboardProdutorPage() {
     carregar()
   }, [])
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('segmao.aCarregar')}</p>
 
   async function handleAlternarNotificarProcura(valor: boolean) {
     if (!produtorId) return

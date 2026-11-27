@@ -1,3 +1,6 @@
+'use client'
+
+import { useLocale } from '@/lib/i18n'
 type Props = {
   url?: string | null
   nome?: string | null
@@ -5,6 +8,7 @@ type Props = {
 }
 
 export default function AnexoForum({ url, nome, tipo }: Props) {
+  const { t } = useLocale()
   if (!url) return null
 
   const ehImagem = tipo?.startsWith('image/')
@@ -15,7 +19,7 @@ export default function AnexoForum({ url, nome, tipo }: Props) {
         {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
         <img
           src={url}
-          alt={nome || 'Imagem anexada'}
+          alt={nome || t('forum.imagemAnexada')}
           style={{ maxWidth: '260px', maxHeight: '260px', borderRadius: '8px', border: '1px solid var(--borda)', display: 'block' }}
         />
       </a>
@@ -30,7 +34,7 @@ export default function AnexoForum({ url, nome, tipo }: Props) {
       className="btn btn-secondary"
       style={{ display: 'inline-block', marginTop: '0.6rem', fontSize: '0.85rem' }}
     >
-      📎 {nome || 'Ficheiro anexado'}
+      📎 {nome || t('forum.ficheiroAnexado')}
     </a>
   )
 }

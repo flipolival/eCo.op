@@ -16,7 +16,7 @@ const CATEGORIAS: Record<string, string> = {
 }
 
 export default function MeusItensPage() {
-  const { t } = useLocale()
+  const { t, tt } = useLocale()
   const [itens, setItens] = useState<ItemBiblioteca[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -67,7 +67,7 @@ export default function MeusItensPage() {
                 />
               )}
               <div>
-                <strong>{item.titulo}</strong> · {CATEGORIAS[item.categoria] || item.categoria}
+                <strong>{item.titulo}</strong> · {tt(CATEGORIAS[item.categoria] || item.categoria)}
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   {item.taxa_desgaste > 0 ? `${item.taxa_desgaste}β/${t('bibmi.emprestimo')}` : t('bibmi.gratis')} ·{' '}
                   {item.disponivel ? t('bibmi.disponivel') : t('bibmi.indisponivel')}

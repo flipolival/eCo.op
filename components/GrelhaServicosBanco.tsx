@@ -1,8 +1,13 @@
+'use client'
+
 import type { ServicoBoleto } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
+import T from '@/components/T'
 
 export default function GrelhaServicosBanco({ servicos }: { servicos: ServicoBoleto[] }) {
+  const { t } = useLocale()
   if (servicos.length === 0) {
-    return <p className="empty-state">Ainda não há serviços no Banco de Serviços para mostrar aqui.</p>
+    return <p className="empty-state">{t('grelha.servicosVazio')}</p>
   }
 
   return (
@@ -19,7 +24,7 @@ export default function GrelhaServicosBanco({ servicos }: { servicos: ServicoBol
               </div>
             )}
             <span className="produto-badge" style={{ background: 'var(--verde-oliva)', color: 'white' }}>
-              Banco de Serviços
+              <T k="nav.bancoServicos" />
             </span>
           </div>
           <div className="produto-info">

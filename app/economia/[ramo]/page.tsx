@@ -28,8 +28,9 @@ const COR_TIPO: Record<TipoEconomia, string> = {
 }
 
 export default function AtividadesRamoPage() {
+  const { t } = useLocale()
   return (
-    <Suspense fallback={<p>A carregar...</p>}>
+    <Suspense fallback={<p>{t('segmao.aCarregar')}</p>}>
       <AtividadesRamoConteudo />
     </Suspense>
   )
@@ -107,7 +108,7 @@ function AtividadesRamoConteudo() {
       </h1>
 
       {loading ? (
-        <p>A carregar...</p>
+        <p>{t('segmao.aCarregar')}</p>
       ) : erro ? (
         <p className="form-mensagem form-mensagem--erro">{t('econ.atividades.erro')}</p>
       ) : atividades.length === 0 ? (

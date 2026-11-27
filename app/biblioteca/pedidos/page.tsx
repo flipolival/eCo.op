@@ -44,7 +44,7 @@ export default function PedidosBibliotecaPage() {
       <div className="forum-header">
         <div>
           <h1>{t('qp.pedidosComunidade')}</h1>
-          <p>Coisas que a comunidade precisa emprestadas — se tiveres o que procuram, responde diretamente.</p>
+          <p>{t('pedidos.introItens')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <button className="btn btn-primary" onClick={() => setMostrarForm(true)}>{t('qp.criarPedido')}</button>

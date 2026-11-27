@@ -45,12 +45,12 @@ export default function EconomiaComunidadePage() {
 
   // Mesma ordem e mesmos símbolos do menu principal, 2 por linha.
   const atalhos = [
-    { href: `/produtos?comunidade=${comunidade.id}`, icone: <IconeCarrinho />, rotulo: t('comueco.mercado') },
-    { href: `/banco-servicos?comunidade=${comunidade.id}`, icone: <IconeRelogio />, rotulo: t('comueco.servicos') },
-    { href: `/biblioteca?comunidade=${comunidade.id}`, icone: <IconeCaixa />, rotulo: t('comueco.coisas') },
-    { href: `/cadeia-circular?comunidade=${comunidade.id}`, icone: <IconeReciclagem />, rotulo: t('comueco.materiais') },
-    { href: `/ajudadas?comunidade=${comunidade.id}`, icone: <IconeJeira />, rotulo: t('comueco.ajudadas') },
-    { href: `/forum?comunidade=${comunidade.id}`, icone: <IconeConversa />, rotulo: t('comueco.topicos') },
+    { href: `/produtos?comunidade=${comunidade.id}`, icone: <IconeCarrinho />, rotulo: t('nav.mercado') },
+    { href: `/banco-servicos?comunidade=${comunidade.id}`, icone: <IconeRelogio />, rotulo: t('nav.bancoServicos') },
+    { href: `/biblioteca?comunidade=${comunidade.id}`, icone: <IconeCaixa />, rotulo: t('nav.biblioteca') },
+    { href: `/cadeia-circular?comunidade=${comunidade.id}`, icone: <IconeReciclagem />, rotulo: t('nav.roteiro') },
+    { href: `/ajudadas?comunidade=${comunidade.id}`, icone: <IconeJeira />, rotulo: t('nav.jeira') },
+    { href: `/forum?comunidade=${comunidade.id}`, icone: <IconeConversa />, rotulo: t('nav.forum') },
   ]
 
   return (

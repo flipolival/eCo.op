@@ -13,8 +13,6 @@ import {
   sairDaComunidade,
   type MembroComunidade,
 } from '@/lib/comunidades'
-import { obterEconomiaComunitaria, type EconomiaPorRamo } from '@/lib/economiaComunitaria'
-import DiagramaEconomiaComunitaria from '@/components/DiagramaEconomiaComunitaria'
 import MembrosRecolhiveis from '@/components/MembrosRecolhiveis'
 
 export default function PerfilComunidadePage() {
@@ -23,8 +21,6 @@ export default function PerfilComunidadePage() {
   const [userId, setUserId] = useState<string | null>(null)
   const [comunidade, setComunidade] = useState<Comunidade | null>(null)
   const [membros, setMembros] = useState<MembroComunidade[]>([])
-  const [economia, setEconomia] = useState<EconomiaPorRamo>({})
-  const [erroEconomia, setErroEconomia] = useState('')
   const [loading, setLoading] = useState(true)
   const [erroAcao, setErroAcao] = useState('')
   const [ehAdminGeral, setEhAdminGeral] = useState(false)
@@ -40,16 +36,13 @@ export default function PerfilComunidadePage() {
       }
       setUserId(userData.user.id)
 
-      const [dadosComunidade, listaMembros, resultadoEconomia] = await Promise.all([
+      const [dadosComunidade, listaMembros] = await Promise.all([
         obterComunidade(supabase, params.id),
         listarMembrosComunidade(supabase, params.id),
-        obterEconomiaComunitaria(supabase, params.id),
       ])
 
       setComunidade(dadosComunidade)
       setMembros(listaMembros)
-      setEconomia(resultadoEconomia.dados)
-      setErroEconomia(resultadoEconomia.erro || '')
       setLoading(false)
     }
     carregar()
@@ -174,8 +167,8 @@ export default function PerfilComunidadePage() {
         <a href={`/comunidades/${comunidade.id}/mensagens`} className="btn btn-primary">
           {t('comumsg.falarComComunidade')}
         </a>
-        <a href={`/ajudadas?comunidade=${comunidade.id}`} className="btn btn-secondary">
-          {t('jeira.titulo')}
+        <a href={`/comunidades/${comunidade.id}/economia`} className="btn btn-secondary">
+          {t('econ.titulo')}
         </a>
         {souAdmin && (
           <a href={`/comunidades/${comunidade.id}/editar`} className="btn btn-secondary">
@@ -260,14 +253,6 @@ export default function PerfilComunidadePage() {
         </ul>
       )}
       </MembrosRecolhiveis>
-
-      <h2 style={{ marginTop: '2rem' }}>{t('econ.titulo')}</h2>
-      <p style={{ color: 'var(--texto-suave)' }}>{t('econ.subtitulo')}</p>
-      {erroEconomia ? (
-        <p className="form-mensagem form-mensagem--erro">{t('econ.erro')}</p>
-      ) : (
-        <DiagramaEconomiaComunitaria dados={economia} comunidadeId={comunidade.id} />
-      )}
     </section>
   )
 }

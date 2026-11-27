@@ -41,6 +41,8 @@ export default function FiltroMercado({
       const valor = (dados.get(campo) as string)?.trim()
       if (valor) params.set(campo, valor)
     }
+    const comunidade = new URLSearchParams(window.location.search).get('comunidade')
+    if (comunidade) params.set('comunidade', comunidade)
     const query = params.toString()
     router.push(query ? `/produtos?${query}` : '/produtos')
   }
@@ -76,7 +78,7 @@ export default function FiltroMercado({
           type="text"
           name="localidade"
           defaultValue={localidade}
-          placeholder="Ex: Braga, Sintra..."
+          placeholder={t('produtos.localidadePlaceholder')}
           onChange={aplicarComDebounce}
         />
       </label>

@@ -144,7 +144,7 @@ export default function MensagensCooperativaPage() {
                   }}
                 >
                   <p style={{ margin: '0 0 0.3rem', fontWeight: 600, fontSize: '0.85rem' }}>
-                    {nomesPorUserId[m.autor_id] || 'Utilizador'}
+                    {nomesPorUserId[m.autor_id] || t('prod.utilizador')}
                   </p>
                   <TextoComLinks texto={m.conteudo} />
                   <p style={{ margin: '0.4rem 0 0', fontSize: '0.75rem', color: 'var(--texto-suave)' }}>

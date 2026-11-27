@@ -89,7 +89,7 @@ export default function TrocasBoletosPage() {
           `Troca: ${troca.boletos_servicos?.titulo || 'serviço'}`
         )
       } catch (e: any) {
-        setErro(e.message || 'Não foi possível confirmar a troca.')
+        setErro(e.message || t('erro.confirmarTroca'))
         return
       }
     }

@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase'
 import type { ComentarioUtilizador } from '@/lib/supabase'
 import { formatarData } from '@/lib/formatarData'
 
 export default function ComentariosRecebidos({ userId }: { userId: string }) {
+  const { t } = useLocale()
   const [comentarios, setComentarios] = useState<ComentarioUtilizador[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -34,9 +36,9 @@ export default function ComentariosRecebidos({ userId }: { userId: string }) {
 
   return (
     <div className="produtor-box">
-      <h2>Comentários de produtores / prestadores sobre ti</h2>
+      <h2>{t('coment.recebidosTitulo')}</h2>
       {comentarios.length === 0 ? (
-        <p className="empty-state">Ainda não tens comentários de produtores / prestadores.</p>
+        <p className="empty-state">{t('coment.recebidosVazio')}</p>
       ) : (
         <ul className="forum-lista-respostas">
           {comentarios.map((c) => (

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { geocodificarLocalidade } from '@/lib/geografia'
 import type { MaterialCircular, PontoMapa } from '@/lib/supabase'
-import { useLocale } from '@/lib/i18n'
+import { useLocale, tAtual } from '@/lib/i18n'
 
 function carregarLeaflet(): Promise<any> {
   return new Promise((resolve, reject) => {
@@ -23,7 +23,7 @@ function carregarLeaflet(): Promise<any> {
     script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
     script.async = true
     script.onload = () => resolve(janela.L)
-    script.onerror = () => reject(new Error('Não foi possível carregar o mapa.'))
+    script.onerror = () => reject(new Error(tAtual('dir.mapaErro')))
     document.head.appendChild(script)
   })
 }

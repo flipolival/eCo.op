@@ -57,7 +57,7 @@ export default function RegistoNegocioPage() {
     })
 
     if (authError || !authData.user) {
-      setErro(authError?.message || 'Erro ao criar conta.')
+      setErro(authError?.message || t('erro.criarConta'))
       setLoading(false)
       return
     }

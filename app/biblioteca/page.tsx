@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { comunidadeDaUrl, soDaComunidade } from '@/lib/comunidadeFiltro'
+import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
 import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import CestoBoletos from '@/components/CestoBoletos'
@@ -31,7 +33,7 @@ const CATEGORIAS_BASE = [
 ]
 
 export default function BibliotecaPage() {
-  const { t } = useLocale()
+  const { t, tt } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [saldo, setSaldo] = useState<number | null>(null)
   const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
@@ -90,11 +92,15 @@ export default function BibliotecaPage() {
       setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
     }
 
-    const { data } = await supabase
-      .from('biblioteca_itens')
-      .select('*')
-      .eq('disponivel', true)
-      .order('criado_em', { ascending: false })
+    const comunidadeFiltro = comunidadeDaUrl()
+    const { data } = await soDaComunidade(
+      supabase
+        .from('biblioteca_itens')
+        .select('*')
+        .eq('disponivel', true)
+        .order('criado_em', { ascending: false }),
+      comunidadeFiltro
+    )
 
     let lista = (data as unknown as ItemBiblioteca[]) || []
     const ids = [...new Set(lista.map((i) => i.user_id))]
@@ -112,6 +118,12 @@ export default function BibliotecaPage() {
       .order('nome')
     if (categoriasDb && categoriasDb.length > 0) {
       setCategorias(categoriasDb)
+    }
+
+    // Numa lista filtrada por comunidade não se misturam resultados de outras secções.
+    if (comunidadeFiltro) {
+      setLoading(false)
+      return
     }
 
     // Resultados relacionados das outras secções — mesma lógica já usada
@@ -155,7 +167,7 @@ export default function BibliotecaPage() {
       return
     }
     if (!partilhaMundo && partilhaComunidades.length === 0 && !apenasCooperativa) {
-      setErroForm('Escolhe pelo menos uma opção de partilha.')
+      setErroForm(t('comu.escolheUmaOpcao'))
       return
     }
 
@@ -197,7 +209,7 @@ export default function BibliotecaPage() {
       .single()
 
     if (error || !itemCriado) {
-      setErroForm('Não foi possível publicar: ' + (error?.message || ''))
+      setErroForm(t('erro.publicar') + ' ' + (error?.message || ''))
       setAPublicar(false)
       return
     }
@@ -229,7 +241,7 @@ export default function BibliotecaPage() {
     setAPublicar(false)
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('segmao.aCarregar')}</p>
 
   const itensFiltrados = itens
     .filter((i) => i.user_id !== userId)
@@ -249,25 +261,23 @@ export default function BibliotecaPage() {
 
   return (
     <section className="produtos-page">
+      <AvisoFiltroComunidade />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('bib.titulo')}</h1>
           <p>
-            Empresta e pede emprestado a outras pessoas — desde ferramentas a
-            quartos, e tantas outras coisas. Quem empresta pode definir uma
-            taxa de desgaste, cobrada em boletos — a moeda interna que perde
-            1% de valor a cada 24h.
+            {t('bib.intro')}
           </p>
         </div>
         {userId && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', width: '380px' }}>
             <CestoBoletos diasSemUso={diasSemUso} compacto mostrarLegenda={false} />
             <div style={{ textAlign: 'left' }}>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>O teu Cesto de Boletos</p>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>{t('cesto.titulo')}</p>
               <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
                 {saldo?.toFixed(2)} boletos
               </p>
-              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</Link>
+              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>{t('cesto.verHistorico')}</Link>
             </div>
           </div>
         )}
@@ -301,18 +311,18 @@ export default function BibliotecaPage() {
         <form onSubmit={publicarItem} className="form dashboard-novo-produto">
           <label>
             {t('bib.tituloItem')}
-            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder="Ex: Berbequim Bosch" />
+            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder={t('ph.exBerbequim')} />
           </label>
           <label>
             {t('bib.descricao')}
-            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Estado do item, condições de uso, etc." />
+            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder={t('ph.estadoItem')} />
           </label>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
             <label style={{ flex: '1 1 200px' }}>
               {t('bib.categoria')}
               <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                 {categorias.map((c) => (
-                  <option key={c.valor} value={c.valor}>{c.nome}</option>
+                  <option key={c.valor} value={c.valor}>{tt(c.nome)}</option>
                 ))}
               </select>
             </label>
@@ -341,7 +351,7 @@ export default function BibliotecaPage() {
             <div className="form-row">
               <label>
                 {t('bib.localidade')}
-                <input value={localidade} onChange={(e) => setLocalidade(e.target.value)} placeholder="Ex: Lisboa" />
+                <input value={localidade} onChange={(e) => setLocalidade(e.target.value)} placeholder={t('ph.exLisboa')} />
               </label>
               <label>
                 {t('bib.capacidadePessoas')}
@@ -396,7 +406,7 @@ export default function BibliotecaPage() {
             type="text"
             value={pesquisa}
             onChange={(e) => setPesquisa(e.target.value)}
-            placeholder="Ex: berbequim, escada..."
+            placeholder={t('ph.exPesquisaItens')}
           />
         </label>
         <label style={{ flex: '1 1 200px' }}>
@@ -404,7 +414,7 @@ export default function BibliotecaPage() {
           <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
             <option value="">{t('bib.todasCategorias')}</option>
             {categorias.map((c) => (
-              <option key={c.valor} value={c.valor}>{c.nome}</option>
+              <option key={c.valor} value={c.valor}>{tt(c.nome)}</option>
             ))}
           </select>
         </label>
@@ -450,7 +460,7 @@ export default function BibliotecaPage() {
                   )}
                 </div>
               ) : (
-                <p className="empty-state">Ainda não há itens publicados nesta categoria.</p>
+                <p className="empty-state">{t('vazio.itensCategoria')}</p>
               )
             )}
 
@@ -466,7 +476,7 @@ export default function BibliotecaPage() {
                         <div className="produto-imagem-placeholder" aria-hidden="true">📦</div>
                       )}
                       <span className="produto-badge">
-                        {categorias.find((c) => c.valor === item.categoria)?.nome || item.categoria}
+                        {tt(categorias.find((c) => c.valor === item.categoria)?.nome || item.categoria)}
                       </span>
                     </div>
                     <div className="produto-info">
@@ -474,7 +484,7 @@ export default function BibliotecaPage() {
                       <p className="produto-preco">
                         {item.taxa_desgaste > 0
                           ? `${item.taxa_desgaste}β${item.tipo_taxa === 'total' ? ' / empréstimo' : item.tipo_taxa === 'dia' ? ' / dia' : item.tipo_taxa === 'semana' ? ' / semana' : ' / mês'}`
-                          : 'Grátis'}
+                          : t('bibd.gratis')}
                       </p>
                       {item.localidade && (
                         <p className="produto-local">📍 {item.localidade}</p>
@@ -495,7 +505,7 @@ export default function BibliotecaPage() {
                       className="btn btn-secondary"
                       style={{ position: 'absolute', top: '0.75rem', right: '0.75rem', fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
                     >
-                      Editar
+                      {t('admincoop.editar')}
                     </a>
                   )}
                 </div>
@@ -528,11 +538,11 @@ export default function BibliotecaPage() {
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {temPesquisa
-              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span></>}
+              ? <>{t('cruz.encontramosNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.mercado')}</span> {t('cruz.para')} &ldquo;{pesquisa}&rdquo;</>
+              : <>{t('cruz.tambemNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.mercado')}</span></>}
           </p>
           <GrelhaProdutosMercado produtos={produtosParaMostrar} />
-          <Link href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</Link>
+          <Link href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>{t('cruz.verTudoMercado')}</Link>
         </div>
       )}
 
@@ -540,11 +550,11 @@ export default function BibliotecaPage() {
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {temPesquisa
-              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span></>}
+              ? <>{t('cruz.encontramosNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.bancoServicos')}</span> {t('cruz.para')} &ldquo;{pesquisa}&rdquo;</>
+              : <>{t('cruz.tambemNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.bancoServicos')}</span></>}
           </p>
           <GrelhaServicosBanco servicos={servicosParaMostrar} />
-          <Link href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</Link>
+          <Link href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>{t('cruz.verTudoBanco')}</Link>
         </div>
       )}
 
@@ -552,11 +562,11 @@ export default function BibliotecaPage() {
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {temPesquisa
-              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span></>}
+              ? <>{t('cruz.encontramosNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.roteiro')}</span> {t('cruz.para')} &ldquo;{pesquisa}&rdquo;</>
+              : <>{t('cruz.tambemNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.roteiro')}</span></>}
           </p>
           <GrelhaMateriaisRoteiro materiais={materiaisParaMostrar} />
-          <Link href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</Link>
+          <Link href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>{t('cruz.verTudoRoteiro')}</Link>
         </div>
       )}
     </section>

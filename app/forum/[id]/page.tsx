@@ -99,7 +99,7 @@ export default function TopicoPage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      setErro('Precisas de ter sessão iniciada para responder.')
+      setErro(t('forum.precisaSessaoResponder'))
       setEnviando(false)
       return
     }
@@ -151,8 +151,8 @@ export default function TopicoPage() {
       await enviarNotificacao({
         userId: topico.autor_id,
         tipo: 'resposta_topico',
-        titulo: 'Nova resposta ao teu tópico',
-        mensagem: `${perfil?.nome_exibicao || 'Alguém'} respondeu a "${topico.titulo}"`,
+        titulo: t('forum.notifTitulo'),
+        mensagem: t('forum.notifMensagem', { nome: perfil?.nome_exibicao || t('forum.alguem'), titulo: topico.titulo }),
         link: `/forum/${params.id}`,
       })
     }
@@ -227,19 +227,19 @@ export default function TopicoPage() {
     setRespostas(respostas.filter((r) => r.id !== respostaId))
   }
 
-  if (loading) return <p>A carregar...</p>
-  if (!topico) return <p>Tópico não encontrado.</p>
+  if (loading) return <p>{t('msg.aCarregar')}</p>
+  if (!topico) return <p>{t('forum.topicoNaoEncontrado')}</p>
 
   const souAutorDoTopico = userId && userId === topico.autor_id
 
   return (
     <section className="forum-topico-detalhe">
-      <span className="forum-topico-categoria">{topico.forum_categorias?.nome || 'Geral'}</span>
+      <span className="forum-topico-categoria">{topico.forum_categorias?.nome || t('forum.geral')}</span>
 
       {aEditarTopico ? (
         <div className="form">
           <label>
-            Título
+            {t('forum.tituloCampo')}
             <input value={tituloEditado} onChange={(e) => setTituloEditado(e.target.value)} />
           </label>
           <label>
@@ -340,7 +340,7 @@ export default function TopicoPage() {
           <EditorMensagemForum
             value={novaResposta}
             onChange={setNovaResposta}
-            placeholder="Podes colar ou arrastar imagens diretamente para aqui"
+            placeholder={t('forum.placeholderResposta')}
             minHeight={110}
             onErro={setErro}
           />

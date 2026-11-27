@@ -5,6 +5,8 @@ import BotaoMeuPainel from '@/components/BotaoMeuPainel'
 import FiltroMercado from '@/components/FiltroMercado'
 import AbasMercado from '@/components/AbasMercado'
 import T from '@/components/T'
+import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
+import { soDaComunidade } from '@/lib/comunidadeFiltro'
 import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 import GrelhaItensBiblioteca from '@/components/GrelhaItensBiblioteca'
@@ -22,7 +24,7 @@ export const dynamic = 'force-dynamic'
 
 // Esta página corre no servidor. Em produção, troca para o cliente
 // com service role ou usa Server Components com @supabase/ssr no servidor.
-async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?: string, precoMax?: string, tipo?: TipoProduto): Promise<Produto[]> {
+async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?: string, precoMax?: string, tipo?: TipoProduto, comunidadeId?: string): Promise<Produto[]> {
   const supabase = await createClient()
 
   // Quando há filtro de categoria, vai primeiro buscar os ids dos produtos
@@ -42,6 +44,9 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
     .from('produtos')
     .select('*, produtores(*), produto_categorias(categorias(*))')
     .eq('ativo', true)
+
+  // ?comunidade=<id>: só o que foi partilhado exclusivamente com essa comunidade.
+  query = soDaComunidade(query, comunidadeId)
 
   if (idsComCategoria) {
     query = query.in('id', idsComCategoria)
@@ -238,30 +243,32 @@ async function getSaldoUtilizador(): Promise<{ userId: string | null; saldo: num
 export default async function ProdutosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ categoria?: string; localidade?: string; pesquisa?: string; preco_max?: string; tipo?: string }>
+  searchParams: Promise<{ categoria?: string; localidade?: string; pesquisa?: string; preco_max?: string; tipo?: string; comunidade?: string }>
 }) {
   const resolvedSearchParams = await searchParams
   const categoriaId = resolvedSearchParams.categoria || ''
   const localidade = resolvedSearchParams.localidade || ''
   const pesquisa = resolvedSearchParams.pesquisa || ''
   const precoMax = resolvedSearchParams.preco_max || ''
+  const comunidade = resolvedSearchParams.comunidade || ''
   const tipo: TipoProduto =
     resolvedSearchParams.tipo === 'servicos' || resolvedSearchParams.tipo === 'segunda-mao'
       ? resolvedSearchParams.tipo
       : 'produtos'
 
   const [produtos, categorias, materiaisRelacionados, itensBibliotecaRelacionados, servicosBancoRelacionados, projetosAjudadasRelacionados, { userId, saldo, diasSemUso }] = await Promise.all([
-    getProdutos(categoriaId, localidade, pesquisa, precoMax, tipo),
+    getProdutos(categoriaId, localidade, pesquisa, precoMax, tipo, comunidade || undefined),
     getCategorias(),
-    tipo === 'produtos' ? getMateriaisRelacionados(pesquisa) : Promise.resolve([]),
-    tipo === 'produtos' ? getItensBibliotecaRelacionados(pesquisa) : Promise.resolve([]),
-    tipo === 'servicos' ? getServicosBancoRelacionados(pesquisa) : Promise.resolve([]),
-    tipo === 'servicos' ? getProjetosAjudadasRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'produtos' && !comunidade ? getMateriaisRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'produtos' && !comunidade ? getItensBibliotecaRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'servicos' && !comunidade ? getServicosBancoRelacionados(pesquisa) : Promise.resolve([]),
+    tipo === 'servicos' && !comunidade ? getProjetosAjudadasRelacionados(pesquisa) : Promise.resolve([]),
     getSaldoUtilizador(),
   ])
 
   return (
     <section className="produtos-page">
+      <AvisoFiltroComunidade />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1><T k="produtos.titulo" /></h1>
@@ -271,11 +278,11 @@ export default async function ProdutosPage({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', width: '380px' }}>
             <CestoBoletos diasSemUso={diasSemUso} compacto mostrarLegenda={false} />
             <div style={{ textAlign: 'left' }}>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>O teu Cesto de Boletos</p>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}><T k="cesto.titulo" /></p>
               <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
                 {saldo?.toFixed(2)} boletos
               </p>
-              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</Link>
+              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}><T k="cesto.verHistorico" /></Link>
             </div>
           </div>
         )}
@@ -300,6 +307,7 @@ export default async function ProdutosPage({
         localidade={localidade}
         pesquisa={pesquisa}
         precoMax={precoMax}
+        comunidade={comunidade}
       />
 
       <FiltroMercado
@@ -322,11 +330,11 @@ export default async function ProdutosPage({
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {pesquisa
-              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span></>}
+              ? <><T k="cruz.encontramosNo" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="nav.roteiro" /></span> <T k="cruz.para" /> &ldquo;{pesquisa}&rdquo;</>
+              : <><T k="cruz.tambemNo" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="nav.roteiro" /></span></>}
           </p>
           <GrelhaMateriaisRoteiro materiais={materiaisRelacionados.slice(0, 3)} />
-          <Link href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</Link>
+          <Link href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}><T k="cruz.verTudoRoteiro" /></Link>
         </div>
       )}
 
@@ -334,11 +342,11 @@ export default async function ProdutosPage({
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {pesquisa
-              ? <>🔄 Também encontrámos na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span></>}
+              ? <><T k="cruz.encontramosNa" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="nav.biblioteca" /></span> <T k="cruz.para" /> &ldquo;{pesquisa}&rdquo;</>
+              : <><T k="cruz.tambemNa" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="nav.biblioteca" /></span></>}
           </p>
           <GrelhaItensBiblioteca itens={itensBibliotecaRelacionados.slice(0, 3)} />
-          <Link href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</Link>
+          <Link href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}><T k="cruz.verTudoBiblioteca" /></Link>
         </div>
       )}
 
@@ -346,11 +354,11 @@ export default async function ProdutosPage({
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {pesquisa
-              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Banco de Serviços</span></>}
+              ? <><T k="cruz.encontramosNo" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="nav.bancoServicos" /></span> <T k="cruz.para" /> &ldquo;{pesquisa}&rdquo;</>
+              : <><T k="cruz.tambemNo" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="nav.bancoServicos" /></span></>}
           </p>
           <GrelhaServicosBanco servicos={servicosBancoRelacionados.slice(0, 3)} />
-          <Link href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Banco de Serviços →</Link>
+          <Link href="/banco-servicos" style={{ display: 'inline-block', marginTop: '0.75rem' }}><T k="cruz.verTudoBanco" /></Link>
         </div>
       )}
 
@@ -358,7 +366,7 @@ export default async function ProdutosPage({
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {pesquisa
-              ? <>🔄 <T k="produtos.tambemEncontramosAjudadas" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="jeira.titulo" /></span> para &ldquo;{pesquisa}&rdquo;</>
+              ? <>🔄 <T k="produtos.tambemEncontramosAjudadas" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="jeira.titulo" /></span> <T k="cruz.para" /> &ldquo;{pesquisa}&rdquo;</>
               : <>🔄 <T k="produtos.tambemAjudadas" /> <span style={{ color: 'var(--verde-oliva)' }}><T k="jeira.titulo" /></span></>}
           </p>
           <GrelhaProjetosJeira projetos={projetosAjudadasRelacionados.slice(0, 3)} />

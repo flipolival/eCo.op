@@ -35,6 +35,8 @@ export default function FiltroForum({
       const valor = (dados.get(campo) as string)?.trim()
       if (valor) params.set(campo, valor)
     }
+    const comunidade = new URLSearchParams(window.location.search).get('comunidade')
+    if (comunidade) params.set('comunidade', comunidade)
     const query = params.toString()
     router.push(query ? `/forum?${query}` : '/forum')
   }
@@ -57,7 +59,7 @@ export default function FiltroForum({
           type="text"
           name="pesquisa"
           defaultValue={pesquisa}
-          placeholder="Ex: adubo, PDR, receita..."
+          placeholder={t('ph.exFiltroForum')}
           onChange={aplicarComDebounce}
         />
       </label>

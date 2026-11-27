@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/lib/i18n'
 type Props = {
   paginaAtual: number
   totalPaginas: number
@@ -7,6 +8,7 @@ type Props = {
 }
 
 export default function Paginacao({ paginaAtual, totalPaginas, onChange }: Props) {
+  const { t } = useLocale()
   if (totalPaginas <= 1) return null
 
   return (
@@ -17,10 +19,10 @@ export default function Paginacao({ paginaAtual, totalPaginas, onChange }: Props
         disabled={paginaAtual <= 1}
         onClick={() => onChange(paginaAtual - 1)}
       >
-        ← Anterior
+        {t('pag.anterior')}
       </button>
       <span style={{ fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-        Página {paginaAtual} de {totalPaginas}
+        {t('pag.pagina')} {paginaAtual} {t('pag.de')} {totalPaginas}
       </span>
       <button
         type="button"
@@ -28,7 +30,7 @@ export default function Paginacao({ paginaAtual, totalPaginas, onChange }: Props
         disabled={paginaAtual >= totalPaginas}
         onClick={() => onChange(paginaAtual + 1)}
       >
-        Seguinte →
+        {t('pag.seguinte')}
       </button>
     </div>
   )

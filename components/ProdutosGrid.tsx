@@ -69,15 +69,15 @@ export default function ProdutosGrid({
       <p className="empty-state">
         {temFiltros
           ? tipoMercado === 'servicos'
-            ? 'Nenhum serviço encontrado com estes filtros.'
+            ? t('pg.nenhumServico')
             : tipoMercado === 'segunda-mao'
-              ? 'Nenhum artigo em segunda mão encontrado com estes filtros.'
-              : 'Nenhum produto encontrado com estes filtros.'
+              ? t('pg.nenhumSegundaMao')
+              : t('pg.nenhumProduto')
           : tipoMercado === 'servicos'
-            ? 'Ainda não há serviços publicados. Volta em breve.'
+            ? t('pg.aindaServicos')
             : tipoMercado === 'segunda-mao'
-              ? 'Ainda não há artigos em segunda mão publicados. Volta em breve.'
-              : 'Ainda não há produtos publicados. Volta em breve — os produtores estão a preparar os seus catálogos.'}
+              ? t('pg.aindaSegundaMao')
+              : t('pg.aindaProdutos')}
       </p>
     )
   }
@@ -149,19 +149,19 @@ export default function ProdutosGrid({
             )}
             <p className="produto-preco">
               {produto.eh_doacao
-                ? 'Oferta (grátis)'
+                ? t('produtos.oferta')
                 : produto.preco
                 ? produto.aceita_dinheiro && produto.aceita_boletos
                   ? `${produto.preco.toFixed(2)}€ ou ${produto.preco.toFixed(2)}β / ${produto.unidade}`
                   : produto.aceita_boletos
                   ? `${produto.preco.toFixed(2)}β / ${produto.unidade}`
                   : `${produto.preco.toFixed(2)}€ / ${produto.unidade}`
-                : 'Preço a combinar'}
+                : t('produtos.precoCombinar')}
             </p>
             <p className="produto-quantidade">
               {produto.quantidade_disponivel != null
                 ? `${produto.quantidade_disponivel} ${produto.unidade} disponíve${produto.quantidade_disponivel === 1 ? 'l' : 'is'}`
-                : 'Sempre disponível'}
+                : t('pg.sempreDisponivel')}
               {produto.produtores?.localidade
                 ? ` · ${produto.produtores.localidade}`
                 : produto.perfis?.localidade

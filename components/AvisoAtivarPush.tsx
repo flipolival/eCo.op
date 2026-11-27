@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase'
 import { ativarPushNotifications } from '@/lib/pushHelpers'
 
@@ -14,6 +15,7 @@ const CHAVE_DISPENSADO = 'eco-op-push-aviso-dispensado'
  * isso este pedido tem de partir sempre de um gesto real.
  */
 export default function AvisoAtivarPush() {
+  const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [mostrar, setMostrar] = useState(false)
   const [aProcessar, setAProcessar] = useState(false)
@@ -60,13 +62,13 @@ export default function AvisoAtivarPush() {
 
   return (
     <div className="aviso-push-banner">
-      <span>🔔 Queres receber notificações da eCo.op neste dispositivo?</span>
+      <span>{t('push.aviso')}</span>
       <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
         <button type="button" className="btn btn-primary" onClick={ativar} disabled={aProcessar}>
-          {aProcessar ? 'A ativar...' : 'Ativar'}
+          {aProcessar ? t('push.aAtivar') : t('push.ativar')}
         </button>
         <button type="button" className="btn btn-secondary" onClick={dispensar}>
-          Agora não
+          {t('push.agoraNao')}
         </button>
       </div>
       {erro && <p className="form-mensagem form-mensagem--erro" style={{ width: '100%', marginTop: '0.4rem' }}>{erro}</p>}

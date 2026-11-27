@@ -17,6 +17,7 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function TrocasBoletosPage() {
+  const { t } = useLocale()
   const { idioma } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [recebidas, setRecebidas] = useState<TrocaBoleto[]>([])
@@ -88,7 +89,7 @@ export default function TrocasBoletosPage() {
           `Troca: ${troca.boletos_servicos?.titulo || 'serviço'}`
         )
       } catch (e: any) {
-        setErro(e.message || 'Não foi possível confirmar a troca.')
+        setErro(e.message || t('erro.confirmarTroca'))
         return
       }
     }
@@ -110,18 +111,18 @@ export default function TrocasBoletosPage() {
     await carregar()
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('segmao.aCarregar')}</p>
 
   return (
     <section className="dashboard">
       <div className="forum-header">
-        <h1>As minhas trocas</h1>
+        <h1>{t('bst.titulo')}</h1>
       </div>
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
       <h2>Pedidos recebidos (és o prestador)</h2>
-      {recebidas.length === 0 && <p className="empty-state">Ainda não recebeste nenhum pedido.</p>}
+      {recebidas.length === 0 && <p className="empty-state">{t('bibe.aindaNaoRecebeste')}</p>}
       <ul className="dashboard-produtos-lista">
         {recebidas.map((troca) => (
           <li key={troca.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
@@ -137,16 +138,16 @@ export default function TrocasBoletosPage() {
             </div>
             {troca.estado === 'pendente' && (
               <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>Aceitar</button>
-                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>Recusar</button>
+                <button className="btn btn-secondary" onClick={() => atualizarEstado(troca, 'aceite')}>{t('jeira.aceitar')}</button>
+                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>{t('jeira.recusar')}</button>
               </div>
             )}
             {troca.estado === 'aceite' && (
-              <button className="btn btn-primary" onClick={() => atualizarEstado(troca, 'aguarda_confirmacao')}>Marcar como concluída</button>
+              <button className="btn btn-primary" onClick={() => atualizarEstado(troca, 'aguarda_confirmacao')}>{t('bst.marcarConcluida')}</button>
             )}
             {troca.estado === 'aguarda_confirmacao' && (
               <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                A aguardar confirmação de receção por parte de quem pediu.
+                {t('bibe.aguardaRececao')}
               </p>
             )}
           </li>
@@ -154,7 +155,7 @@ export default function TrocasBoletosPage() {
       </ul>
 
       <h2 style={{ marginTop: '2rem' }}>Pedidos que fizeste</h2>
-      {enviadas.length === 0 && <p className="empty-state">Ainda não pediste nenhuma troca.</p>}
+      {enviadas.length === 0 && <p className="empty-state">{t('bst.aindaNaoPediste')}</p>}
       <ul className="dashboard-produtos-lista">
         {enviadas.map((troca) => (
           <li key={troca.id} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
@@ -171,11 +172,11 @@ export default function TrocasBoletosPage() {
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 {troca.estado === 'aguarda_confirmacao' && (
                   <button className="btn btn-primary" onClick={() => atualizarEstado(troca, 'concluida')}>
-                    Confirmar que recebi o serviço
+                    {t('bst.confirmarRecebi')}
                   </button>
                 )}
                 <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(troca, 'cancelada')}>
-                  Cancelar
+                  {t('jeira.cancelar')}
                 </button>
               </div>
             )}

@@ -66,7 +66,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
                 </a>
                 <p style={{ margin: '0.2rem 0', color: 'var(--texto-suave)', fontSize: '0.85rem' }}>
                   {NOMES_ETAPA[material.etapa] || material.etapa} · {material.categoria} ·{' '}
-                  {material.ativo ? 'Ativa' : 'Desativada'}
+                  {material.ativo ? t('admincoop.estadoAtiva') : 'Desativada'}
                 </p>
               </div>
             </div>

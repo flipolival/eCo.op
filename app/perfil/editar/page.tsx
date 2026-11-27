@@ -9,8 +9,9 @@ import { useLocale } from '@/lib/i18n'
 import RecortarFoto from '@/components/RecortarFoto'
 
 export default function EditarPerfilPage() {
+  const { t } = useLocale()
   return (
-    <Suspense fallback={<p>A carregar...</p>}>
+    <Suspense fallback={<p>{t('segmao.aCarregar')}</p>}>
       <EditarPerfilConteudo />
     </Suspense>
   )
@@ -393,7 +394,7 @@ function EditarPerfilConteudo() {
             {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
             <img
               src={previaFoto || fotoUrl || ''}
-              alt="Foto de perfil"
+              alt={t('edp.fotoPerfil')}
               style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '50%' }}
             />
           </div>
@@ -419,7 +420,7 @@ function EditarPerfilConteudo() {
           <input
             value={localidade}
             onChange={(e) => setLocalidade(e.target.value)}
-            placeholder="Ex: Braga, Sintra..."
+            placeholder={t('produtos.localidadePlaceholder')}
           />
         </label>
         <label>

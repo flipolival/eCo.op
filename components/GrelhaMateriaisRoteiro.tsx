@@ -1,4 +1,8 @@
+'use client'
+
 import type { MaterialCircular } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
+import T from '@/components/T'
 
 const ETAPA_NOME: Record<string, string> = {
   materia_prima: 'Matéria-prima',
@@ -15,8 +19,9 @@ function precoDoMaterial(material: MaterialCircular): string {
 }
 
 export default function GrelhaMateriaisRoteiro({ materiais }: { materiais: MaterialCircular[] }) {
+  const { t, tt } = useLocale()
   if (materiais.length === 0) {
-    return <p className="empty-state">Ainda não há materiais em circulação para mostrar aqui.</p>
+    return <p className="empty-state">{t('grelha.materiaisVazio')}</p>
   }
 
   return (
@@ -31,15 +36,15 @@ export default function GrelhaMateriaisRoteiro({ materiais }: { materiais: Mater
               <div className="produto-imagem-placeholder" aria-hidden="true">♻️</div>
             )}
             <span className="produto-badge" style={{ background: 'var(--verde-oliva)', color: 'white' }}>
-              Roteiro de Materiais
+              <T k="nav.roteiro" />
             </span>
           </div>
           <div className="produto-info">
-            <p className="forum-topico-categoria">{ETAPA_NOME[material.etapa] || material.etapa} · {material.categoria}</p>
+            <p className="forum-topico-categoria">{tt(ETAPA_NOME[material.etapa] || material.etapa)} · {tt(material.categoria)}</p>
             <h3>{material.titulo}</h3>
-            <p className="produto-preco">{precoDoMaterial(material)}</p>
+            <p className="produto-preco">{tt(precoDoMaterial(material))}</p>
             {material.quantidade != null && (
-              <p className="produto-quantidade">Quantidade: {material.quantidade} {material.unidade}</p>
+              <p className="produto-quantidade">{t('grelha.quantidade')} {material.quantidade} {material.unidade}</p>
             )}
             {material.localidade && <p className="produto-local">{material.localidade}</p>}
           </div>

@@ -61,7 +61,7 @@ export default function RegistoProdutorPage() {
     })
 
     if (authError || !authData.user) {
-      setMensagem(authError?.message || 'Erro ao criar conta.')
+      setMensagem(authError?.message || t('erro.criarConta'))
       setLoading(false)
       return
     }

@@ -21,8 +21,9 @@ import {
 import Link from 'next/link'
 
 export default function JeiraPage() {
+  const { t } = useLocale()
   return (
-    <Suspense fallback={<p>A carregar...</p>}>
+    <Suspense fallback={<p>{t('segmao.aCarregar')}</p>}>
       <JeiraConteudo />
     </Suspense>
   )

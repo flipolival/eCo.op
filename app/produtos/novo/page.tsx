@@ -166,7 +166,7 @@ export default function NovoProdutoPage() {
             .upload(nomeFicheiro, ficheiro)
 
           if (erroUploadFoto) {
-            setErro('Erro ao enviar uma das fotos: ' + erroUploadFoto.message)
+            setErro(t('erro.fotos') + ' ' + erroUploadFoto.message)
             setAEnviar(false)
             return
           }
@@ -536,7 +536,7 @@ export default function NovoProdutoPage() {
         <label>
           {t('prod.infoEntrega')}
           <input
-            placeholder="Ex: recolha em casa, ou entrego na zona de..."
+            placeholder={t('ph.exRecolha')}
             value={infoEntrega}
             onChange={(e) => setInfoEntrega(e.target.value)}
           />

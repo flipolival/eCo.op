@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/lib/i18n'
 export type SlotDia = {
   ativo: boolean
   horaInicio: string
@@ -25,6 +26,7 @@ export default function SeletorDisponibilidadeSemanal({
   slots: SlotsSemana
   onChange: (novosSlots: SlotsSemana) => void
 }) {
+  const { t, tt } = useLocale()
   function atualizarDia(dia: number, alteracoes: Partial<SlotDia>) {
     onChange({ ...slots, [dia]: { ...slots[dia], ...alteracoes } })
   }
@@ -41,7 +43,7 @@ export default function SeletorDisponibilidadeSemanal({
 
   return (
     <div>
-      <label style={{ display: 'block', marginBottom: '0.5rem' }}>Disponibilidade semanal</label>
+      <label style={{ display: 'block', marginBottom: '0.5rem' }}>{t('disp.titulo')}</label>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
         {DIAS.map((nomeDia, dia) => (
           <div key={dia} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.4rem', minWidth: '110px' }}>
@@ -51,7 +53,7 @@ export default function SeletorDisponibilidadeSemanal({
                 checked={slots[dia]?.ativo || false}
                 onChange={(e) => atualizarDia(dia, { ativo: e.target.checked })}
               />
-              {nomeDia}
+              {tt(nomeDia)}
             </label>
             {slots[dia]?.ativo && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
@@ -61,7 +63,7 @@ export default function SeletorDisponibilidadeSemanal({
                   onChange={(e) => atualizarDia(dia, { horaInicio: e.target.value })}
                   style={{ width: '110px' }}
                 />
-                <span style={{ fontSize: '0.8rem', color: 'var(--texto-suave)' }}>até</span>
+                <span style={{ fontSize: '0.8rem', color: 'var(--texto-suave)' }}>{t('disp.ate')}</span>
                 <input
                   type="time"
                   value={slots[dia]?.horaFim || '18:00'}
@@ -73,9 +75,9 @@ export default function SeletorDisponibilidadeSemanal({
                   className="btn btn-secondary"
                   style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
                   onClick={() => replicarParaTodos(dia)}
-                  title="Aplica este horário a todos os dias da semana"
+                  title={t('disp.aplicarTitulo')}
                 >
-                  Aplicar a todos os dias
+                  {t('disp.aplicarTodos')}
                 </button>
               </div>
             )}

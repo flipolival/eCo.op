@@ -45,7 +45,7 @@ export default function PedidosBancoServicosPage() {
       <div className="forum-header">
         <div>
           <h1>{t('qp.pedidosComunidade')}</h1>
-          <p>Ajuda que a comunidade precisa — se puderes ajudar, responde diretamente.</p>
+          <p>{t('pedidos.introServicos')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <button className="btn btn-primary" onClick={() => setMostrarForm(true)}>{t('qp.criarPedido')}</button>

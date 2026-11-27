@@ -178,7 +178,7 @@ export default function EditarItemPage() {
           <div className="form-row">
             <label>
               {t('bib.localidade')}
-              <input value={localidade} onChange={(e) => setLocalidade(e.target.value)} placeholder="Ex: Lisboa" />
+              <input value={localidade} onChange={(e) => setLocalidade(e.target.value)} placeholder={t('ph.exLisboa')} />
             </label>
             <label>
               {t('bib.capacidadePessoas')}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 
 const TAMANHO_MAXIMO_MB = 5
 
@@ -9,6 +10,7 @@ type Props = {
 }
 
 export default function SeletorAnexoForum({ onFicheiro }: Props) {
+  const { t } = useLocale()
   const [nomeFicheiro, setNomeFicheiro] = useState('')
   const [erro, setErro] = useState('')
 
@@ -23,7 +25,7 @@ export default function SeletorAnexoForum({ onFicheiro }: Props) {
     }
 
     if (ficheiro.size > TAMANHO_MAXIMO_MB * 1024 * 1024) {
-      setErro(`O ficheiro tem de ter menos de ${TAMANHO_MAXIMO_MB}MB.`)
+      setErro(t('forum.ficheiroGrande', { mb: TAMANHO_MAXIMO_MB }))
       e.target.value = ''
       setNomeFicheiro('')
       onFicheiro(null)
@@ -36,7 +38,7 @@ export default function SeletorAnexoForum({ onFicheiro }: Props) {
 
   return (
     <label>
-      Anexo (opcional — imagem ou ficheiro pequeno, até {TAMANHO_MAXIMO_MB}MB)
+      {t('forum.anexoOpcional', { mb: TAMANHO_MAXIMO_MB })}
       <input type="file" onChange={handleChange} />
       {nomeFicheiro && <small>Selecionado: {nomeFicheiro}</small>}
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

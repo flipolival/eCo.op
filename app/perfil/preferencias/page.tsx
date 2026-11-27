@@ -172,7 +172,7 @@ export default function PreferenciasPage() {
       .upsert({ user_id: userId, ...seccoes }, { onConflict: 'user_id' })
 
     if (error) {
-      setErroSeccoes('Não foi possível guardar: ' + error.message)
+      setErroSeccoes(t('erro.guardar') + ' ' + error.message)
       setAGuardarSeccoes(false)
       return
     }
@@ -216,7 +216,7 @@ export default function PreferenciasPage() {
       .upsert({ user_id: userId, ...notif }, { onConflict: 'user_id' })
 
     if (error) {
-      setErroNotif('Não foi possível guardar: ' + error.message)
+      setErroNotif(t('erro.guardar') + ' ' + error.message)
       setAGuardarNotif(false)
       return
     }

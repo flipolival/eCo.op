@@ -80,7 +80,7 @@ export default function RegistoConsumidorPage() {
     })
 
     if (authError || !authData.user) {
-      setErro(authError?.message || 'Erro ao criar conta.')
+      setErro(authError?.message || t('erro.criarConta'))
       setLoading(false)
       return
     }
@@ -116,7 +116,7 @@ export default function RegistoConsumidorPage() {
       return
     }
 
-    setMensagem('Conta criada com sucesso! Verifica o teu email para confirmar a conta, depois inicia sessão.')
+    setMensagem(t('regn.contaCriada'))
     setLoading(false)
   }
 

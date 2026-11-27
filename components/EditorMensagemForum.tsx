@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
+import { useLocale } from '@/lib/i18n'
 
 const REGEX_IMAGEM_MD = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g
 
@@ -66,6 +67,7 @@ export default function EditorMensagemForum({
   minHeight?: number
   onErro?: (mensagem: string) => void
 }) {
+  const { t } = useLocale()
   const ref = useRef<HTMLDivElement>(null)
   const ultimoValorSincronizado = useRef<string>('__nunca__')
 
@@ -93,7 +95,7 @@ export default function EditorMensagemForum({
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      onErro?.('Precisas de iniciar sessão para adicionar imagens.')
+      onErro?.(t('forum.precisaSessaoImagens'))
       return
     }
 

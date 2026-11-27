@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 import type { Produto, PontoMapa } from '@/lib/supabase'
 import { createClient } from '@/lib/supabase'
 import { geocodificarLocalidade, pontoDentroDoPoligono } from '@/lib/geografia'
@@ -26,6 +27,7 @@ export default function FiltroRegiaoProdutos({
   termoPesquisa,
   tipoMercado,
 }: Props) {
+  const { t } = useLocale()
   const [mapaAberto, setMapaAberto] = useState(false)
   const [pontos, setPontos] = useState<PontoMapa[]>([])
   const [regiaoAtiva, setRegiaoAtiva] = useState<PontoMapa[] | null>(null)
@@ -83,7 +85,7 @@ export default function FiltroRegiaoProdutos({
   async function aplicarFiltroRegiao(regiao?: PontoMapa[]) {
     const regiaoAUsar = regiao || pontos
     if (regiaoAUsar.length < 3) {
-      setErro('Desenha pelo menos 3 pontos no mapa para definires a região.')
+      setErro(t('filtro.desenha3'))
       return
     }
 
@@ -148,7 +150,7 @@ export default function FiltroRegiaoProdutos({
       <div className="botoes-linha-centrada">
         {!aCarregarPerfil && minhaRegiao && !regiaoAtiva && (
           <button type="button" className="btn btn-primary" onClick={usarMinhaRegiao} disabled={aFiltrar}>
-            {aFiltrar ? 'A aplicar filtro...' : 'Ver apenas na minha região'}
+            {aFiltrar ? t('filtro.aAplicar') : t('filtro.verApenasMinhaRegiao')}
           </button>
         )}
         {!aCarregarPerfil && !minhaRegiao && (
@@ -156,17 +158,17 @@ export default function FiltroRegiaoProdutos({
             href="/perfil/editar"
             className="btn btn-primary"
             style={{ fontSize: '0.95rem', textAlign: 'center', color: 'white', fontWeight: 700 }}
-            title="Define a tua região para poderes usar este atalho"
+            title={t('filtro.defineRegiaoTitulo')}
           >
-            {ehProdutor ? 'Definir a minha região no painel' : 'Definir a minha região no perfil'}
+            {ehProdutor ? t('filtro.definirPainel') : t('filtro.definirPerfil')}
           </a>
         )}
         <button type="button" className="btn btn-secondary" onClick={() => setMapaAberto((v) => !v)}>
-          {mapaAberto ? 'Fechar mapa' : 'Filtrar por outra região no mapa'}
+          {mapaAberto ? t('filtro.fecharMapa') : t('filtro.outraRegiao')}
         </button>
         {regiaoAtiva && (
           <button type="button" className="btn btn-secondary" onClick={limparFiltroRegiao}>
-            Limpar filtro de região
+            {t('filtro.limpar')}
           </button>
         )}
       </div>
@@ -176,7 +178,7 @@ export default function FiltroRegiaoProdutos({
           <DesenharRegiaoMapa valorInicial={pontos} onChange={setPontos} />
           <div className="botoes-linha-centrada" style={{ margin: '0.5rem auto 0' }}>
             <button type="button" className="btn btn-primary" onClick={() => aplicarFiltroRegiao()} disabled={aFiltrar}>
-              {aFiltrar ? 'A aplicar filtro...' : 'Aplicar filtro de região'}
+              {aFiltrar ? t('filtro.aAplicar') : t('filtro.aplicar')}
             </button>
           </div>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
@@ -185,10 +187,10 @@ export default function FiltroRegiaoProdutos({
 
       {regiaoAtiva && (
         <p className="form-mensagem">
-          A mostrar apenas produtos de produtores dentro da região desenhada ({listaAMostrar.length} produto(s)).
-          {semLocalizacao > 0 && ` Não foi possível localizar ${semLocalizacao} produtor(es) no mapa, por isso não entram neste filtro.`}
+          {t('filtro.mostrandoProdutos', { n: listaAMostrar.length })}
+          {semLocalizacao > 0 && ' ' + t('filtro.semLocProdutos', { n: semLocalizacao })}
           {' '}
-          <a href="/perfil/editar">Editar a minha região</a>
+          <a href="/perfil/editar">{t('filtro.editarRegiao')}</a>
         </p>
       )}
 

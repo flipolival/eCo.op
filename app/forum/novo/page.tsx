@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
-import type { ForumCategoria } from '@/lib/supabase'
+import type { Comunidade, ForumCategoria } from '@/lib/supabase'
+import { listarMinhasComunidades } from '@/lib/comunidades'
+import { comunidadeDaUrl } from '@/lib/comunidadeFiltro'
 import SeletorAnexoForum from '@/components/SeletorAnexoForum'
 import NovaCategoriaForum from '@/components/NovaCategoriaForum'
 import EditorMensagemForum from '@/components/EditorMensagemForum'
@@ -14,6 +16,8 @@ export default function NovoTopicoPage() {
   const { t } = useLocale()
   const [categorias, setCategorias] = useState<ForumCategoria[]>([])
   const [categoriaId, setCategoriaId] = useState('')
+  const [comunidades, setComunidades] = useState<Comunidade[]>([])
+  const [comunidadeId, setComunidadeId] = useState('')
   const [titulo, setTitulo] = useState('')
   const [conteudo, setConteudo] = useState('')
   const [ficheiro, setFicheiro] = useState<File | null>(null)
@@ -24,6 +28,14 @@ export default function NovoTopicoPage() {
   useEffect(() => {
     async function carregar() {
       const supabase = createClient()
+      const { data: userData } = await supabase.auth.getUser()
+      if (userData.user) {
+        const minhas = await listarMinhasComunidades(supabase, userData.user.id)
+        setComunidades(minhas)
+        // Vindo da Economia Comunitária (?comunidade=<id>), já vem escolhida.
+        const daUrl = comunidadeDaUrl()
+        if (daUrl && minhas.some((c) => c.id === daUrl)) setComunidadeId(daUrl)
+      }
       const { data } = await supabase.from('forum_categorias').select('*').order('nome')
       const categorias = (data as ForumCategoria[]) || []
       setCategorias(
@@ -45,7 +57,7 @@ export default function NovoTopicoPage() {
     setErro(null)
 
     if (!conteudo.trim()) {
-      setErro('Escreve uma mensagem antes de publicar.')
+      setErro(t('forum.escreveMensagem'))
       setLoading(false)
       return
     }
@@ -54,7 +66,7 @@ export default function NovoTopicoPage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      setErro('Precisas de ter sessão iniciada para criar um tópico.')
+      setErro(t('forum.precisaSessaoCriar'))
       setLoading(false)
       return
     }
@@ -75,6 +87,7 @@ export default function NovoTopicoPage() {
       .insert({
         autor_id: userData.user.id,
         categoria_id: categoriaId || null,
+        comunidade_id: comunidadeId || null,
         titulo,
         conteudo,
         anexo_url: anexo?.url || null,
@@ -130,6 +143,17 @@ export default function NovoTopicoPage() {
             }}
           />
         </div>
+        {comunidades.length > 0 && (
+          <label>
+            {t('comueco.publicarPara')}
+            <select value={comunidadeId} onChange={(e) => setComunidadeId(e.target.value)}>
+              <option value="">{t('comueco.todos')}</option>
+              {comunidades.map((c) => (
+                <option key={c.id} value={c.id}>{t('comueco.exclusivoDe', { nome: c.nome })}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           {t('forum.tituloCampo')}
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required />

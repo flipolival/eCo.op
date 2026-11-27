@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
@@ -8,6 +9,7 @@ import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import type { ServicoBoleto } from '@/lib/supabase'
 
 export default function ServicoDetalhePage() {
+  const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const [servico, setServico] = useState<ServicoBoleto | null>(null)
   const [loading, setLoading] = useState(true)
@@ -96,8 +98,8 @@ export default function ServicoDetalhePage() {
     setAEnviar(false)
   }
 
-  if (loading) return <p>A carregar...</p>
-  if (!servico) return <p>Serviço não encontrado.</p>
+  if (loading) return <p>{t('segmao.aCarregar')}</p>
+  if (!servico) return <p>{t('bsd.naoEncontrado')}</p>
 
   const custoTotal = (parseFloat(horas) || 0) * servico.boletos_por_hora
 
@@ -109,25 +111,25 @@ export default function ServicoDetalhePage() {
       {servico.descricao && <p>{servico.descricao}</p>}
 
       {userId === servico.user_id ? (
-        <p className="form-mensagem">Este é o teu próprio serviço.</p>
+        <p className="form-mensagem">{t('bsd.proprioServico')}</p>
       ) : enviado ? (
         <p className="form-mensagem">
-          Pedido enviado! Vais ser notificado quando o prestador responder.
+          {t('bsd.pedidoEnviado')}
         </p>
       ) : (
         <form onSubmit={pedirTroca} className="form produtor-box">
-          <h2>Pedir este serviço</h2>
+          <h2>{t('bsd.pedirServico')}</h2>
           <label>
-            Quantas horas precisas?
+            {t('bsd.quantasHoras')}
             <input type="number" step="0.5" min="0.5" value={horas} onChange={(e) => setHoras(e.target.value)} required />
           </label>
           <p>Custo total: <strong>{custoTotal.toFixed(2)} boletos</strong></p>
           <label>
             Mensagem (opcional)
-            <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder="Ex: disponibilidade, detalhes do pedido..." />
+            <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder={t('bsd.placeholderMensagem')} />
           </label>
           <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-            {aEnviar ? 'A enviar...' : 'Pedir troca'}
+            {aEnviar ? t('negocio.emConstrucao.aEnviar') : 'Pedir troca'}
           </button>
           {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         </form>

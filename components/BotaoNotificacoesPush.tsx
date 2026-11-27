@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useLocale } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase'
 import { ativarPushNotifications } from '@/lib/pushHelpers'
 
 export default function BotaoNotificacoesPush() {
+  const { t } = useLocale()
   const [suportado, setSuportado] = useState(true)
   const [subscrito, setSubscrito] = useState(false)
   const [aProcessar, setAProcessar] = useState(false)
@@ -35,7 +37,7 @@ export default function BotaoNotificacoesPush() {
     try {
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        setErro('Precisas de ter sessão iniciada.')
+        setErro(t('push.precisasSessao'))
         return
       }
 
@@ -48,7 +50,7 @@ export default function BotaoNotificacoesPush() {
 
       setSubscrito(true)
     } catch (e: any) {
-      setErro('Não foi possível ativar as notificações: ' + (e?.message || 'erro desconhecido'))
+      setErro(t('push.erroAtivar') + ' ' + (e?.message || t('erro.desconhecido')))
     } finally {
       setAProcessar(false)
     }
@@ -89,7 +91,7 @@ export default function BotaoNotificacoesPush() {
 
       setSubscrito(false)
     } catch (e: any) {
-      setErro('Não foi possível desativar: ' + (e?.message || 'erro desconhecido'))
+      setErro(t('push.erroDesativar') + ' ' + (e?.message || t('erro.desconhecido')))
     } finally {
       setAProcessar(false)
     }
@@ -98,7 +100,7 @@ export default function BotaoNotificacoesPush() {
   if (!suportado) {
     return (
       <p style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-        O teu browser/dispositivo não suporta notificações push.
+        {t('push.naoSuporta')}
       </p>
     )
   }
@@ -106,16 +108,12 @@ export default function BotaoNotificacoesPush() {
   return (
     <div>
       <p style={{ fontSize: '0.8rem', color: 'var(--texto-suave)', margin: '0 0 0.5rem' }}>
-        Estado da permissão neste dispositivo: <strong>{permissao === 'granted' ? 'concedida' : permissao === 'denied' ? 'recusada' : permissao === 'default' ? 'ainda não pedida' : 'desconhecido'}</strong>
+        {t('push.estadoPermissao')} <strong>{permissao === 'granted' ? t('push.concedida') : permissao === 'denied' ? t('push.recusada') : permissao === 'default' ? t('push.naoPedida') : t('push.desconhecido')}</strong>
       </p>
 
       {permissao === 'denied' && (
         <p className="form-mensagem form-mensagem--erro" style={{ marginBottom: '0.5rem' }}>
-          O browser/Android já tem isto marcado como <strong>recusado</strong> — por segurança, nenhum site
-          consegue voltar a perguntar sozinho depois disso. Tens de ativar manualmente: no Android, vai a
-          Definições → Apps → eCo.op → Notificações (ou, se estiveres no Chrome normal em vez da app instalada,
-          toca no ⓘ ou 🔒 junto ao endereço → Permissões do site → Notificações → Permitir), e depois volta
-          aqui e clica no botão abaixo outra vez.
+          {t('push.recusadoAjuda')}
         </p>
       )}
 
@@ -125,7 +123,7 @@ export default function BotaoNotificacoesPush() {
         onClick={subscrito ? desativar : ativar}
         disabled={aProcessar}
       >
-        {aProcessar ? 'A processar...' : subscrito ? 'Desativar notificações push neste dispositivo' : 'Ativar notificações push neste dispositivo'}
+        {aProcessar ? t('admincoop.aProcessar') : subscrito ? t('push.desativarBtn') : t('push.ativarBtn')}
       </button>
       {erro && <p className="form-mensagem form-mensagem--erro" style={{ marginTop: '0.5rem' }}>{erro}</p>}
     </div>

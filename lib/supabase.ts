@@ -120,6 +120,7 @@ export type ForumTopico = {
   id: string
   autor_id: string
   categoria_id: string | null
+  comunidade_id?: string | null
   titulo: string
   conteudo: string
   fixado: boolean

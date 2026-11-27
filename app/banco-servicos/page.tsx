@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { comunidadeDaUrl, soDaComunidade } from '@/lib/comunidadeFiltro'
+import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
 import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import CestoBoletos from '@/components/CestoBoletos'
@@ -39,7 +41,7 @@ const CATEGORIAS_BASE = [
 const VALOR_FIXO_HORA = 10
 
 export default function BancoServicosPage() {
-  const { t } = useLocale()
+  const { t, tt } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [saldo, setSaldo] = useState<number | null>(null)
   const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
@@ -103,11 +105,15 @@ export default function BancoServicosPage() {
       setComunidades(await listarMinhasComunidades(supabase, userData.user.id))
     }
 
-    const { data } = await supabase
-      .from('boletos_servicos')
-      .select('*')
-      .eq('ativo', true)
-      .order('criado_em', { ascending: false })
+    const comunidadeFiltro = comunidadeDaUrl()
+    const { data } = await soDaComunidade(
+      supabase
+        .from('boletos_servicos')
+        .select('*')
+        .eq('ativo', true)
+        .order('criado_em', { ascending: false }),
+      comunidadeFiltro
+    )
 
     let lista = (data as unknown as ServicoBoleto[]) || []
     const ids = [...new Set(lista.map((s) => s.user_id))]
@@ -125,6 +131,12 @@ export default function BancoServicosPage() {
       .order('nome')
     if (categoriasDb && categoriasDb.length > 0) {
       setCategorias(categoriasDb)
+    }
+
+    // Numa lista filtrada por comunidade não se misturam resultados de outras secções.
+    if (comunidadeFiltro) {
+      setLoading(false)
+      return
     }
 
     // Resultados relacionados das outras secções — mesma lógica já usada
@@ -168,7 +180,7 @@ export default function BancoServicosPage() {
       return
     }
     if (!partilhaMundo && partilhaComunidades.length === 0 && !apenasCooperativa) {
-      setErroForm('Escolhe pelo menos uma opção de partilha.')
+      setErroForm(t('comu.escolheUmaOpcao'))
       return
     }
 
@@ -215,7 +227,7 @@ export default function BancoServicosPage() {
       .single()
 
     if (error || !servicoCriado) {
-      setErroForm('Não foi possível publicar: ' + (error?.message || ''))
+      setErroForm(t('erro.publicar') + ' ' + (error?.message || ''))
       setAPublicar(false)
       return
     }
@@ -267,7 +279,7 @@ export default function BancoServicosPage() {
     setAPublicar(false)
   }
 
-  if (loading) return <p>A carregar...</p>
+  if (loading) return <p>{t('segmao.aCarregar')}</p>
 
   const servicosFiltrados = servicos
     .filter((s) => s.user_id !== userId)
@@ -287,25 +299,23 @@ export default function BancoServicosPage() {
 
   return (
     <section className="produtos-page">
+      <AvisoFiltroComunidade />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('banco.titulo')}</h1>
           <p>
-            Ajuda e sê ajudada/o por outros membros da comunidade através da troca de
-            boletos — de boleias a todo o tipo de serviços. Todos os serviços valem{' '}
-            {VALOR_FIXO_HORA} boletos/hora. Os boletos perdem 1% do seu valor a cada 24h,
-            para incentivar a troca em vez da acumulação.
+            {t('banco.intro', { valor: VALOR_FIXO_HORA })}
           </p>
         </div>
         {userId && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', width: '380px' }}>
             <CestoBoletos diasSemUso={diasSemUso} compacto mostrarLegenda={false} />
             <div style={{ textAlign: 'left' }}>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>O teu Cesto de Boletos</p>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--texto-suave)' }}>{t('cesto.titulo')}</p>
               <p style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'var(--terra)' }}>
                 {saldo?.toFixed(2)} boletos
               </p>
-              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>Ver cesto e histórico</Link>
+              <Link href="/banco-boletos/carteira" style={{ fontSize: '0.85rem' }}>{t('cesto.verHistorico')}</Link>
             </div>
           </div>
         )}
@@ -339,18 +349,18 @@ export default function BancoServicosPage() {
         <form onSubmit={publicarServico} className="form dashboard-novo-produto">
           <label>
             {t('banco.tituloServico')}
-            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder="Ex: Explicações de matemática" />
+            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} required placeholder={t('ph.exMatematica')} />
           </label>
           <label>
             {t('banco.descricao')}
-            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Explica o que ofereces, experiência, etc." />
+            <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder={t('ph.explicaOferta')} />
           </label>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
             <label style={{ flex: '1 1 200px' }}>
               {t('banco.categoria')}
               <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                 {categorias.map((c) => (
-                  <option key={c.valor} value={c.valor}>{c.nome}</option>
+                  <option key={c.valor} value={c.valor}>{tt(c.nome)}</option>
                 ))}
               </select>
             </label>
@@ -366,11 +376,11 @@ export default function BancoServicosPage() {
               <div className="form-row">
                 <label>
                   {t('banco.origem')}
-                  <input value={origem} onChange={(e) => setOrigem(e.target.value)} placeholder="Ex: Braga" required />
+                  <input value={origem} onChange={(e) => setOrigem(e.target.value)} placeholder={t('ph.exBraga')} required />
                 </label>
                 <label>
                   {t('banco.destino')}
-                  <input value={destino} onChange={(e) => setDestino(e.target.value)} placeholder="Ex: Porto" required />
+                  <input value={destino} onChange={(e) => setDestino(e.target.value)} placeholder={t('ph.exPorto')} required />
                 </label>
               </div>
               <div className="form-row">
@@ -469,7 +479,7 @@ export default function BancoServicosPage() {
             type="text"
             value={pesquisa}
             onChange={(e) => setPesquisa(e.target.value)}
-            placeholder="Ex: explicações, jardinagem..."
+            placeholder={t('ph.exPesquisaServicos')}
           />
         </label>
         <label style={{ flex: '1 1 200px' }}>
@@ -477,7 +487,7 @@ export default function BancoServicosPage() {
           <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
             <option value="">{t('banco.todasCategorias')}</option>
             {categorias.map((c) => (
-              <option key={c.valor} value={c.valor}>{c.nome}</option>
+              <option key={c.valor} value={c.valor}>{tt(c.nome)}</option>
             ))}
           </select>
         </label>
@@ -523,7 +533,7 @@ export default function BancoServicosPage() {
                   )}
                 </div>
               ) : (
-                <p className="empty-state">Ainda não há serviços publicados nesta categoria.</p>
+                <p className="empty-state">{t('vazio.servicosCategoria')}</p>
               )
             )}
 
@@ -541,7 +551,7 @@ export default function BancoServicosPage() {
                         </div>
                       )}
                       <span className="produto-badge">
-                        {categorias.find((c) => c.valor === servico.categoria)?.nome || servico.categoria}
+                        {tt(categorias.find((c) => c.valor === servico.categoria)?.nome || servico.categoria)}
                       </span>
                     </div>
                     <div className="produto-info">
@@ -587,7 +597,7 @@ export default function BancoServicosPage() {
                       className="btn btn-secondary"
                       style={{ position: 'absolute', top: '0.75rem', right: '0.75rem', fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
                     >
-                      Editar
+                      {t('admincoop.editar')}
                     </a>
                   )}
                 </div>
@@ -620,11 +630,11 @@ export default function BancoServicosPage() {
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {temPesquisa
-              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Mercado</span></>}
+              ? <>{t('cruz.encontramosNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.mercado')}</span> {t('cruz.para')} &ldquo;{pesquisa}&rdquo;</>
+              : <>{t('cruz.tambemNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.mercado')}</span></>}
           </p>
           <GrelhaProdutosMercado produtos={produtosParaMostrar} />
-          <Link href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Mercado →</Link>
+          <Link href="/produtos" style={{ display: 'inline-block', marginTop: '0.75rem' }}>{t('cruz.verTudoMercado')}</Link>
         </div>
       )}
 
@@ -632,11 +642,11 @@ export default function BancoServicosPage() {
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {temPesquisa
-              ? <>🔄 Também encontrámos na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também na <span style={{ color: 'var(--verde-oliva)' }}>Biblioteca de Coisas</span></>}
+              ? <>{t('cruz.encontramosNa')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.biblioteca')}</span> {t('cruz.para')} &ldquo;{pesquisa}&rdquo;</>
+              : <>{t('cruz.tambemNa')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.biblioteca')}</span></>}
           </p>
           <GrelhaItensBiblioteca itens={itensParaMostrar} />
-          <Link href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo na Biblioteca de Coisas →</Link>
+          <Link href="/biblioteca" style={{ display: 'inline-block', marginTop: '0.75rem' }}>{t('cruz.verTudoBiblioteca')}</Link>
         </div>
       )}
 
@@ -644,11 +654,11 @@ export default function BancoServicosPage() {
         <div className="produtor-box" style={{ margin: '2rem 0 0' }}>
           <p style={{ margin: '0 0 1rem', fontWeight: 600 }}>
             {temPesquisa
-              ? <>🔄 Também encontrámos no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span> para &ldquo;{pesquisa}&rdquo;</>
-              : <>🔄 Também no <span style={{ color: 'var(--verde-oliva)' }}>Roteiro de Materiais</span></>}
+              ? <>{t('cruz.encontramosNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.roteiro')}</span> {t('cruz.para')} &ldquo;{pesquisa}&rdquo;</>
+              : <>{t('cruz.tambemNo')} <span style={{ color: 'var(--verde-oliva)' }}>{t('nav.roteiro')}</span></>}
           </p>
           <GrelhaMateriaisRoteiro materiais={materiaisParaMostrar} />
-          <Link href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>Ver tudo no Roteiro de Materiais →</Link>
+          <Link href="/cadeia-circular" style={{ display: 'inline-block', marginTop: '0.75rem' }}>{t('cruz.verTudoRoteiro')}</Link>
         </div>
       )}
     </section>

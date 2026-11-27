@@ -33,7 +33,7 @@ export default function LoginPage() {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
     if (error || !data.user) {
-      setErro(error?.message || 'Erro ao entrar.')
+      setErro(error?.message || t('erro.entrar'))
       if (error?.code === 'email_not_confirmed') setEmailPorConfirmar(true)
       setLoading(false)
       return
@@ -63,17 +63,9 @@ export default function LoginPage() {
           {t('login.palavraPasse')}
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
-        <div className="form-botoes-lado-a-lado">
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? t('login.aEntrar') : t('login.titulo')}
-          </button>
-          <a
-            href={proximo ? `/registo?next=${encodeURIComponent(proximo)}` : '/registo'}
-            className="btn btn-branco"
-          >
-            {t('nav.criarConta')}
-          </a>
-        </div>
+        <button type="submit" className="btn btn-primary" disabled={loading}>
+          {loading ? t('login.aEntrar') : t('login.titulo')}
+        </button>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         {emailPorConfirmar && <ReenviarConfirmacao email={email} redirectPath="/forum" />}
       </form>

@@ -217,11 +217,11 @@ export default function EditarServicoPage() {
             <div className="form-row">
               <label>
                 {t('banco.origem')}
-                <input value={origem} onChange={(e) => setOrigem(e.target.value)} placeholder="Ex: Braga" required />
+                <input value={origem} onChange={(e) => setOrigem(e.target.value)} placeholder={t('ph.exBraga')} required />
               </label>
               <label>
                 {t('banco.destino')}
-                <input value={destino} onChange={(e) => setDestino(e.target.value)} placeholder="Ex: Porto" required />
+                <input value={destino} onChange={(e) => setDestino(e.target.value)} placeholder={t('ph.exPorto')} required />
               </label>
             </div>
             <div className="form-row">

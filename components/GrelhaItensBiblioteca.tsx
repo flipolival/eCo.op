@@ -1,8 +1,13 @@
+'use client'
+
 import type { ItemBiblioteca } from '@/lib/supabase'
+import { useLocale } from '@/lib/i18n'
+import T from '@/components/T'
 
 export default function GrelhaItensBiblioteca({ itens }: { itens: ItemBiblioteca[] }) {
+  const { t } = useLocale()
   if (itens.length === 0) {
-    return <p className="empty-state">Ainda não há itens na Biblioteca de Coisas para mostrar aqui.</p>
+    return <p className="empty-state">{t('grelha.itensVazio')}</p>
   }
 
   return (
@@ -17,15 +22,15 @@ export default function GrelhaItensBiblioteca({ itens }: { itens: ItemBiblioteca
               <div className="produto-imagem-placeholder" aria-hidden="true">📦</div>
             )}
             <span className="produto-badge" style={{ background: 'var(--verde-oliva)', color: 'white' }}>
-              Biblioteca de Coisas
+              <T k="nav.biblioteca" />
             </span>
           </div>
           <div className="produto-info">
             <h3>{item.titulo}</h3>
             <p className="produto-preco">
               {item.taxa_desgaste > 0
-                ? `${item.taxa_desgaste}β${item.tipo_taxa === 'total' ? ' / empréstimo' : item.tipo_taxa === 'dia' ? ' / dia' : item.tipo_taxa === 'semana' ? ' / semana' : ' / mês'}`
-                : 'Grátis'}
+                ? `${item.taxa_desgaste}β${item.tipo_taxa === 'total' ? ' ' + t('taxa.porEmprestimo') : item.tipo_taxa === 'dia' ? ' ' + t('taxa.porDia') : item.tipo_taxa === 'semana' ? ' ' + t('taxa.porSemana') : ' ' + t('taxa.porMes')}`
+                : t('bibd.gratis')}
             </p>
           </div>
         </a>

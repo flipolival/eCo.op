@@ -8,6 +8,7 @@ import type { Comunidade, PontoMapa, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasComunidades } from '@/lib/comunidades'
 import { membrosDaCooperativa } from '@/lib/comunidadeFiltro'
 import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
+import FiltroExclusivo from '@/components/FiltroExclusivo'
 import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
 import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
@@ -187,6 +188,7 @@ function JeiraConteudo() {
   return (
     <section className="produtos-page">
       {cooperativaParam && <AvisoFiltroComunidade />}
+      <FiltroExclusivo />
       <div className="forum-header">
         <div>
           <h1>{t('jeira.titulo')}</h1>

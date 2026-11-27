@@ -6,6 +6,7 @@ import FiltroMercado from '@/components/FiltroMercado'
 import AbasMercado from '@/components/AbasMercado'
 import T from '@/components/T'
 import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
+import FiltroExclusivo from '@/components/FiltroExclusivo'
 import { soDaComunidade, membrosDaCooperativa } from '@/lib/comunidadeFiltro'
 import FiltroRegiaoProdutos from '@/components/FiltroRegiaoProdutos'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
@@ -283,6 +284,7 @@ export default async function ProdutosPage({
   return (
     <section className="produtos-page">
       <AvisoFiltroComunidade />
+      <FiltroExclusivo />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1><T k="produtos.titulo" /></h1>

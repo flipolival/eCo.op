@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { comunidadeDaUrl, soDaComunidade, cooperativaDaUrl, membrosDaCooperativa, soDaCooperativa } from '@/lib/comunidadeFiltro'
 import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
+import FiltroExclusivo from '@/components/FiltroExclusivo'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacaoNovidade } from '@/lib/notificacoes'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
@@ -306,6 +307,7 @@ export default function CadeiaCircularPage() {
   return (
     <section className="produtos-page">
       <AvisoFiltroComunidade />
+      <FiltroExclusivo />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('roteiro.titulo')}</h1>

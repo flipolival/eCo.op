@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { comunidadeDaUrl, soDaComunidade, cooperativaDaUrl, membrosDaCooperativa, soDaCooperativa } from '@/lib/comunidadeFiltro'
 import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
+import FiltroExclusivo from '@/components/FiltroExclusivo'
 import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import CestoBoletos from '@/components/CestoBoletos'
@@ -267,6 +268,7 @@ export default function BibliotecaPage() {
   return (
     <section className="produtos-page">
       <AvisoFiltroComunidade />
+      <FiltroExclusivo />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('bib.titulo')}</h1>

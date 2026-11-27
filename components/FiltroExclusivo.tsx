@@ -8,10 +8,12 @@ import { useLocale } from '@/lib/i18n'
 
 type Opcao = { valor: string; rotulo: string }
 
-// Filtro "exclusivo" presente em cada secção (Mercado, Banco de Serviços,
+// Filtro "Mostrar" presente em cada secção (Mercado, Banco de Serviços,
 // Biblioteca, Roteiro, Ajudadas, Fórum): deixa escolher entre ver tudo ou só
 // o que foi partilhado exclusivamente com uma das minhas comunidades ou
 // cooperativas. Só aparece a quem pertence a pelo menos uma.
+// Tem o mesmo aspeto do filtro "Categoria" (label + select) e deve ser
+// colocado dentro do mesmo formulário/linha de filtros, logo a seguir a ele.
 export default function FiltroExclusivo() {
   const { t } = useLocale()
   const [opcoes, setOpcoes] = useState<Opcao[]>([])
@@ -55,9 +57,9 @@ export default function FiltroExclusivo() {
   }
 
   return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', margin: '0 0 1rem', fontSize: '0.9rem' }}>
-      <span>{t('filtroexcl.rotulo')}</span>
-      <select value={atual} onChange={(e) => mudar(e.target.value)} style={{ width: 'auto', maxWidth: '100%' }}>
+    <label style={{ flex: '1 1 200px' }}>
+      {t('filtroexcl.rotulo')}
+      <select value={atual} onChange={(e) => mudar(e.target.value)}>
         <option value="">{t('filtroexcl.todas')}</option>
         {opcoes.map((o) => (
           <option key={o.valor} value={o.valor}>{o.rotulo}</option>

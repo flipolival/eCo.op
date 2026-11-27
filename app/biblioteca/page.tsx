@@ -268,7 +268,6 @@ export default function BibliotecaPage() {
   return (
     <section className="produtos-page">
       <AvisoFiltroComunidade />
-      <FiltroExclusivo />
       <div className="forum-header" style={{ alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h1>{t('bib.titulo')}</h1>
@@ -425,6 +424,7 @@ export default function BibliotecaPage() {
             ))}
           </select>
         </label>
+        <FiltroExclusivo />
       </div>
 
       <FiltroRegiaoGenerico

@@ -846,11 +846,4 @@ export const ES: Record<string, string> = {
   "bibe2.guardarAlteracoes": "Guardar cambios",
   "bibe2.eliminarItem": "Eliminar artículo",
   "bibe2.confirmarEliminar": "¿Eliminar este artículo? Esta acción no se puede deshacer.",
-  "comueco.ajudadas": "Mingas",
-  "comueco.servicos": "Banco de Servicios",
-  "comueco.coisas": "Biblioteca de Cosas",
-  "comueco.materiais": "Ruta de Materiales",
-  "comueco.topicos": "Foro",
-  "comueco.mercado": "Mercado",
-  "coopeco.ajudadas": "Mingas",
 }

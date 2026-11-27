@@ -6,6 +6,7 @@ import { useLocale } from '@/lib/i18n'
 import type { ForumCategoria } from '@/lib/supabase'
 import { filtrarCategoriasPorTipo, type TipoProduto } from '@/lib/categorias'
 import PesquisaProdutos from './PesquisaProdutos'
+import FiltroExclusivo from './FiltroExclusivo'
 import Link from 'next/link'
 
 const DEBOUNCE_MS = 500
@@ -74,6 +75,7 @@ export default function FiltroMercado({
           ))}
         </select>
       </label>
+      <FiltroExclusivo />
       <label style={{ flex: '1 1 200px' }}>
         {t('produtos.localidade')}
         <input

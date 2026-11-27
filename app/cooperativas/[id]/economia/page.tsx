@@ -73,7 +73,7 @@ export default function EconomiaCooperativaPage() {
             key={a.href}
             href={a.href}
             className="btn btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', textAlign: 'left', padding: '0.7rem 0.9rem', fontSize: '0.9rem', lineHeight: 1.25, minWidth: 0 }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', textAlign: 'left', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)', padding: '0.7rem 0.9rem', fontSize: '0.9rem', lineHeight: 1.25, minWidth: 0 }}
           >
             <span aria-hidden="true" style={{ display: 'flex', flex: '0 0 auto', fontSize: '1.25rem' }}>{a.icone}</span>
             <span>{a.rotulo}</span>

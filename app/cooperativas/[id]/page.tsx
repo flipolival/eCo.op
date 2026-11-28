@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase'
 import { createClient as createClientServer } from '@/lib/supabase-server'
-import Link from 'next/link'
 import T from '@/components/T'
 import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
 import BotaoConvidarMembro from '@/components/BotaoConvidarMembro'
@@ -177,13 +176,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             >
               <T k="coopeco.botao" />
             </a>
-            <Link
-              href="/cooperativas"
-              className="btn btn-primary"
-              style={{ ...botaoGrelha, background: 'var(--verde-oliva)', borderColor: 'var(--verde-oliva)' }}
-            >
-              <T k="coop.contactarOutras" />
-            </Link>
+            <BotaoConvidarMembro caminho={`/perfil/cooperativa/entrar?cooperativa=${id}`} />
             <a
               href={`/perfil/cooperativa/mensagens?cooperativa=${id}`}
               className="btn btn-primary"
@@ -194,7 +187,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             <a
               href={`/perfil/cooperativa/produtores?cooperativa=${id}`}
               className="btn btn-secondary"
-              style={{ ...botaoGrelha, gridColumn: '1 / -1', background: '#fff', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)' }}
+              style={{ ...botaoGrelha, background: '#fff', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)' }}
             >
               <T k="coop.botaoMensalidade" />
             </a>
@@ -205,7 +198,6 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             >
               <T k="coop.botaoEditar" />
             </a>
-            <BotaoConvidarMembro caminho={`/perfil/cooperativa/entrar?cooperativa=${id}`} />
           </>
         )}
       </div>

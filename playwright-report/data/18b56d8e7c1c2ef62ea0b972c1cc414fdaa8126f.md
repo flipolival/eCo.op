@@ -25,83 +25,92 @@ Call log:
 # Page snapshot
 
 ```yaml
-- generic [ref=e1]:
-  - generic [active]:
-    - generic [ref=e4]:
-      - generic [ref=e5]:
-        - navigation [ref=e7]:
-          - button [disabled] [ref=e8]:
-            - img "previous" [ref=e9]
-          - generic [ref=e11]:
-            - generic [ref=e12]: 1/
-            - generic [ref=e13]: "1"
-          - button [disabled] [ref=e14]:
-            - img "next" [ref=e15]
-        - generic [ref=e18]:
-          - generic "Latest available version is detected (16.4.6)." [ref=e21]: Next.js 16.4.6
-          - generic [ref=e22]: Turbopack
-      - dialog "Runtime Error" [ref=e24]:
-        - generic [ref=e27]:
-          - generic [ref=e29]:
-            - generic [ref=e30]:
-              - generic [ref=e31]: Runtime Error
-              - generic [ref=e33]:
-                - button "Copy Error Info" [ref=e34] [cursor=pointer]
-                - button "No related documentation found" [disabled] [ref=e37]
-                - button "Attach Node.js inspector" [ref=e40] [cursor=pointer]
-            - generic [ref=e50]:
-              - text: "@supabase/ssr: Your project's URL and API key are required to create a Supabase client! Check your Supabase project's API settings to find these values"
-              - link "https://supabase.com/dashboard/project/_/settings/api" [ref=e51] [cursor=pointer]:
-                - /url: https://supabase.com/dashboard/project/_/settings/api
-          - generic [ref=e52]:
-            - generic [ref=e53]:
-              - paragraph [ref=e55]:
-                - generic [ref=e61]: lib/supabase.ts (4:29) @ createClient
-                - button "Open in editor" [ref=e62] [cursor=pointer]
-              - generic [ref=e66]:
-                - generic [ref=e67]: 2 |
-                - generic [ref=e68]: "3 | export function createClient() {"
-                - generic [ref=e69]: "> 4 | return createBrowserClient("
-                - generic [ref=e70]: "| ^"
-                - generic [ref=e71]: 5 | process.env.NEXT_PUBLIC_SUPABASE_URL!,
-                - generic [ref=e72]: 6 | process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-                - generic [ref=e73]: 7 | )
-            - generic [ref=e74]:
-              - generic [ref=e75]:
-                - paragraph [ref=e76]:
-                  - text: Call Stack
-                  - generic [ref=e77]: "52"
-                - button "Show 49 ignore-listed frame(s)" [ref=e78] [cursor=pointer]
-              - generic [ref=e81]:
-                - generic [ref=e82]:
-                  - text: createClient
-                  - button "Open createClient in editor" [ref=e83] [cursor=pointer]
-                - text: lib/supabase.ts (4:29)
-              - generic [ref=e86]:
-                - generic [ref=e87]:
-                  - text: RegistoServiceWorker.useEffect
-                  - button "Open RegistoServiceWorker.useEffect in editor" [ref=e88] [cursor=pointer]
-                - text: components/RegistoServiceWorker.tsx (47:34)
-              - generic [ref=e91]:
-                - generic [ref=e92]:
-                  - text: RootLayout
-                  - button "Open RootLayout in editor" [ref=e93] [cursor=pointer]
-                - text: app\layout.tsx (55:11)
-    - generic [ref=e100] [cursor=pointer]:
-      - button "Open Next.js Dev Tools" [ref=e101]
-      - generic [ref=e105]:
-        - button "Open issues overlay" [ref=e106]:
-          - generic [ref=e107]:
-            - generic [aria-hidden] [ref=e108]: "0"
-            - generic [ref=e109]: "1"
-          - generic [ref=e110]: Issue
-        - button "Collapse issues badge" [ref=e111]
-  - generic [ref=e115]:
-    - heading "This page couldn’t load" [level=1] [ref=e118]
-    - paragraph [ref=e119]: Reload to try again, or go back.
-    - generic [ref=e120]:
-      - button "Reload" [ref=e122] [cursor=pointer]
-      - button "Back" [ref=e123] [cursor=pointer]
+- generic [active] [ref=e1]:
+  - banner [ref=e3]:
+    - link [ref=e4] [cursor=pointer]:
+      - /url: /
+      - img "Logo eCo.op" [ref=e5]
+    - button "Abrir menu" [ref=e6] [cursor=pointer]: ☰
+    - generic [ref=e7]:
+      - link "Criar conta" [ref=e8] [cursor=pointer]:
+        - /url: /registo
+      - link "Entrar" [ref=e9] [cursor=pointer]:
+        - /url: /login
+  - main [ref=e13]:
+    - generic [ref=e14]:
+      - heading "A economia ao serviço da comunidade." [level=1] [ref=e15]
+      - paragraph [ref=e16]: A eCo.op junta, num só sítio, um mercado de produtores e prestadores locais, um sistema de partilha de bens e serviços, uma rede de entreajuda e — porque "nada se perde, tudo se transforma" — um roteiro para a contínua reciclagem de materiais.
+    - generic [ref=e17]:
+      - heading "Explora as secções" [level=2] [ref=e18]
+      - generic [ref=e19]:
+        - link [ref=e20] [cursor=pointer]:
+          - /url: /produtos
+          - heading "Mercado" [level=3] [ref=e21]
+        - link [ref=e27] [cursor=pointer]:
+          - /url: /banco-servicos
+          - heading "Banco de Serviços" [level=3] [ref=e28]
+        - link [ref=e33] [cursor=pointer]:
+          - /url: /biblioteca
+          - heading "Biblioteca de Coisas" [level=3] [ref=e34]
+        - link [ref=e39] [cursor=pointer]:
+          - /url: /cadeia-circular
+          - heading "Roteiro de Materiais" [level=3] [ref=e40]
+        - link [ref=e49] [cursor=pointer]:
+          - /url: /ajudadas
+          - heading "Ajudadas" [level=3] [ref=e50]
+        - link [ref=e55] [cursor=pointer]:
+          - /url: /forum
+          - heading "Fórum" [level=3] [ref=e56]
+    - generic [ref=e60]:
+      - heading "De que precisas?" [level=2] [ref=e61]
+      - generic [ref=e62]:
+        - 'textbox "Ex: roçadora, mel, massagem, etc." [ref=e63]'
+        - button "Procurar" [ref=e64] [cursor=pointer]
+    - generic [ref=e65]:
+      - heading "O que é a eCo.op" [level=2] [ref=e66]
+      - paragraph [ref=e67]: A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo cada vez menos dos mercados capitalistas e reforçando laços de proximidade, solidariedade e apoio mútuo. Permite comprar e vender sem intermediários, investir o nosso tempo a ajudar outras pessoas, emprestar e pedir emprestado, e dar um destino útil a materiais que de outra forma seriam desperdiçados.
+      - link "Saber mais" [ref=e68] [cursor=pointer]:
+        - /url: /sobre
+  - contentinfo [ref=e69]:
+    - generic [ref=e70]:
+      - generic [ref=e71]:
+        - strong [ref=e72]: Explorar
+        - link "Mercado" [ref=e73] [cursor=pointer]:
+          - /url: /produtos
+        - link "Banco de Serviços" [ref=e74] [cursor=pointer]:
+          - /url: /banco-servicos
+        - link "Biblioteca de Coisas" [ref=e75] [cursor=pointer]:
+          - /url: /biblioteca
+        - link "Roteiro de Materiais" [ref=e76] [cursor=pointer]:
+          - /url: /cadeia-circular
+        - link "Ajudadas" [ref=e77] [cursor=pointer]:
+          - /url: /ajudadas
+      - link [ref=e78] [cursor=pointer]:
+        - /url: /
+        - img "Logo eCo.op" [ref=e79]
+      - generic [ref=e80]:
+        - strong [ref=e81]: Comunidade
+        - link "Fórum" [ref=e82] [cursor=pointer]:
+          - /url: /forum
+        - link "Como funciona" [ref=e83] [cursor=pointer]:
+          - /url: /como-funciona
+        - link "T'inspirar" [ref=e84] [cursor=pointer]:
+          - /url: https://tinspirar.org
+        - link "Cooperativas registadas" [ref=e85] [cursor=pointer]:
+          - /url: /cooperativas
+        - link "Contacto" [ref=e86] [cursor=pointer]:
+          - /url: /contacto
+    - generic [ref=e87]:
+      - paragraph [ref=e88]: eCo.op — A economia ao serviço da comunidade
+      - generic [ref=e89]:
+        - button "PT" [ref=e90] [cursor=pointer]
+        - generic [aria-hidden] [ref=e91]: ·
+        - button "EN" [ref=e92] [cursor=pointer]
+        - generic [aria-hidden] [ref=e93]: ·
+        - button "ES" [ref=e94] [cursor=pointer]
+  - button "Abrir ajuda" [ref=e95] [cursor=pointer]: 💬
+  - button "Open Next.js Dev Tools" [ref=e101] [cursor=pointer]
+  - alert [ref=e105]
 ```
 
 # Test source

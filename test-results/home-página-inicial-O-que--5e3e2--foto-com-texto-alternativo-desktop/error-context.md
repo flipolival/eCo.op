@@ -26,11 +26,89 @@ Call log:
 ```
 
 ```yaml
-- img
-- heading "This page couldn’t load" [level=1]
-- paragraph: Reload to try again, or go back.
-- button "Reload"
-- button "Back"
+- banner:
+  - link "Logo eCo.op":
+    - /url: /
+    - img "Logo eCo.op"
+  - button "Abrir menu": ☰
+  - link "Criar conta":
+    - /url: /registo
+  - link "Entrar":
+    - /url: /login
+    - img
+- main:
+  - heading "A economia ao serviço da comunidade." [level=1]
+  - paragraph: A eCo.op junta, num só sítio, um mercado de produtores e prestadores locais, um sistema de partilha de bens e serviços, uma rede de entreajuda e — porque "nada se perde, tudo se transforma" — um roteiro para a contínua reciclagem de materiais.
+  - heading "Explora as secções" [level=2]
+  - link "Mercado":
+    - /url: /produtos
+    - heading "Mercado" [level=3]:
+      - img
+      - text: Mercado
+  - link "Banco de Serviços":
+    - /url: /banco-servicos
+    - heading "Banco de Serviços" [level=3]:
+      - img
+      - text: Banco de Serviços
+  - link "Biblioteca de Coisas":
+    - /url: /biblioteca
+    - heading "Biblioteca de Coisas" [level=3]:
+      - img
+      - text: Biblioteca de Coisas
+  - link "Roteiro de Materiais":
+    - /url: /cadeia-circular
+    - heading "Roteiro de Materiais" [level=3]:
+      - img
+      - text: Roteiro de Materiais
+  - link "Ajudadas":
+    - /url: /ajudadas
+    - heading "Ajudadas" [level=3]:
+      - img
+      - text: Ajudadas
+  - link "Fórum":
+    - /url: /forum
+    - heading "Fórum" [level=3]:
+      - img
+      - text: Fórum
+  - heading "De que precisas?" [level=2]
+  - 'textbox "Ex: roçadora, mel, massagem, etc."'
+  - button "Procurar"
+  - heading "O que é a eCo.op" [level=2]
+  - paragraph: A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo cada vez menos dos mercados capitalistas e reforçando laços de proximidade, solidariedade e apoio mútuo. Permite comprar e vender sem intermediários, investir o nosso tempo a ajudar outras pessoas, emprestar e pedir emprestado, e dar um destino útil a materiais que de outra forma seriam desperdiçados.
+  - link "Saber mais":
+    - /url: /sobre
+- contentinfo:
+  - strong: Explorar
+  - link "Mercado":
+    - /url: /produtos
+  - link "Banco de Serviços":
+    - /url: /banco-servicos
+  - link "Biblioteca de Coisas":
+    - /url: /biblioteca
+  - link "Roteiro de Materiais":
+    - /url: /cadeia-circular
+  - link "Ajudadas":
+    - /url: /ajudadas
+  - link "Logo eCo.op":
+    - /url: /
+    - img "Logo eCo.op"
+  - strong: Comunidade
+  - link "Fórum":
+    - /url: /forum
+  - link "Como funciona":
+    - /url: /como-funciona
+  - link "T'inspirar":
+    - /url: https://tinspirar.org
+  - link "Cooperativas registadas":
+    - /url: /cooperativas
+  - link "Contacto":
+    - /url: /contacto
+  - paragraph: eCo.op — A economia ao serviço da comunidade
+  - button "PT"
+  - button "EN"
+  - button "ES"
+- button "Abrir ajuda": 💬
+- alert
 ```
 
 # Test source

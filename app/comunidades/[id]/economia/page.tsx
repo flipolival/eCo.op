@@ -77,7 +77,6 @@ export default function EconomiaComunidadePage() {
       </div>
 
       <h2>{t('comueco.estatisticas')}</h2>
-      <p style={{ color: 'var(--texto-suave)' }}>{t('econ.subtitulo')}</p>
       {erroEconomia ? (
         <p className="form-mensagem form-mensagem--erro">{t('econ.erro')}</p>
       ) : (

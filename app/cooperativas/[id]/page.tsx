@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase'
 import { createClient as createClientServer } from '@/lib/supabase-server'
+import Link from 'next/link'
 import T from '@/components/T'
 import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
 
@@ -28,19 +29,20 @@ async function getCooperativa(id: string): Promise<Cooperativa | null> {
   return data as Cooperativa | null
 }
 
-async function souMembroConfirmado(cooperativaId: string): Promise<boolean> {
+type Estado = { userId: string | null; membroDaqui: boolean; membroDeAlguma: boolean }
+
+async function estadoDeMembro(cooperativaId: string): Promise<Estado> {
   const supabase = await createClientServer()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return false
+  if (!user) return { userId: null, membroDaqui: false, membroDeAlguma: false }
 
   const { data } = await supabase
     .from('cooperativa_membros')
     .select('cooperativa_id')
     .eq('user_id', user.id)
-    .eq('cooperativa_id', cooperativaId)
-    .maybeSingle()
 
-  return !!data
+  const ids = (data || []).map((l: { cooperativa_id: string }) => l.cooperativa_id)
+  return { userId: user.id, membroDaqui: ids.includes(cooperativaId), membroDeAlguma: ids.length > 0 }
 }
 
 type Membro = { user_id: string; nome_exibicao: string; foto_url: string | null }
@@ -86,15 +88,18 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
   if (!cooperativa) return <p><T k="pubcoop.naoEncontrada" /></p>
 
-  const podeEditar = await souMembroConfirmado(id)
+  const { userId, membroDaqui, membroDeAlguma } = await estadoDeMembro(id)
+  const podeEditar = membroDaqui
 
-  // A lista de membros só é mostrada a membros confirmados da cooperativa.
-  const membros = podeEditar ? await listarMembros(id) : []
+  // A lista de membros é mostrada a membros confirmados de qualquer cooperativa,
+  // para poderem contactar os membros de outras cooperativas.
+  const verMembros = membroDeAlguma
+  const membros = verMembros ? await listarMembros(id) : []
 
   return (
     <section className="form-page">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', minWidth: 0 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', minWidth: 0, flex: '1 1 14rem' }}>
           {cooperativa.foto_url && (
             // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
             <img
@@ -103,10 +108,10 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
               style={{ width: 72, height: 72, flexShrink: 0, objectFit: 'contain', background: '#fff', borderRadius: 12 }}
             />
           )}
-          <h1 style={{ margin: 0 }}>{cooperativa.nome}</h1>
+          <h1 style={{ margin: 0, minWidth: 0, overflowWrap: 'anywhere' }}>{cooperativa.nome}</h1>
         </div>
         {podeEditar && (
-          <div style={{ flexShrink: 0 }}>
+          <div style={{ flexShrink: 0, marginLeft: 'auto' }}>
             <BotaoPartilharConvite caminho={`/perfil/cooperativa/entrar?cooperativa=${id}`} />
           </div>
         )}
@@ -164,9 +169,20 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
 
         {podeEditar && (
           <>
-            <a href={`/cooperativas/${id}/economia`} className="btn btn-primary" style={botaoGrelha}>
+            <a
+              href={`/cooperativas/${id}/economia`}
+              className="btn btn-secondary"
+              style={{ ...botaoGrelha, background: '#fff', borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}
+            >
               <T k="coopeco.botao" />
             </a>
+            <Link
+              href="/cooperativas"
+              className="btn btn-primary"
+              style={{ ...botaoGrelha, background: 'var(--verde-oliva)', borderColor: 'var(--verde-oliva)' }}
+            >
+              <T k="coop.contactarOutras" />
+            </Link>
             <a
               href={`/perfil/cooperativa/mensagens?cooperativa=${id}`}
               className="btn btn-primary"
@@ -174,17 +190,25 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             >
               <T k="coopmsg.falarComCooperativa" />
             </a>
-            <a href={`/perfil/cooperativa/produtores?cooperativa=${id}`} className="btn btn-secondary" style={botaoGrelha}>
+            <a
+              href={`/perfil/cooperativa/produtores?cooperativa=${id}`}
+              className="btn btn-secondary"
+              style={{ ...botaoGrelha, background: '#fff', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)' }}
+            >
               <T k="coop.botaoMensalidade" />
             </a>
-            <a href={`/cooperativas/${id}/editar`} className="btn btn-secondary" style={botaoGrelha}>
+            <a
+              href={`/cooperativas/${id}/editar`}
+              className="btn btn-secondary"
+              style={{ ...botaoGrelha, background: '#fff', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)' }}
+            >
               <T k="coop.botaoEditar" />
             </a>
           </>
         )}
       </div>
 
-      {podeEditar && (
+      {verMembros && (
         <>
           <h2 style={{ marginTop: '2rem' }}>
             <T k="coop.membrosTitulo" /> ({membros.length})
@@ -214,6 +238,11 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
                     </div>
                   )}
                   <a href={`/utilizadores/${m.user_id}`}>{m.nome_exibicao}</a>
+                  {m.user_id !== userId && (
+                    <a href={`/mensagens/${m.user_id}`} className="btn btn-secondary btn-mini" style={{ marginLeft: 'auto' }}>
+                      <T k="coop.contactarMembro" />
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

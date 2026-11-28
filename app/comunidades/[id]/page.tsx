@@ -167,7 +167,7 @@ export default function PerfilComunidadePage() {
         <a href={`/comunidades/${comunidade.id}/mensagens`} className="btn btn-primary">
           {t('comumsg.falarComComunidade')}
         </a>
-        <a href={`/comunidades/${comunidade.id}/economia`} className="btn btn-secondary">
+        <a href={`/comunidades/${comunidade.id}/economia`} className="btn btn-secondary" style={{ background: '#fff', borderColor: 'var(--verde-oliva)', color: 'var(--verde-oliva)' }}>
           {t('econ.titulo')}
         </a>
         {souAdmin && (

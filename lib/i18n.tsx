@@ -298,8 +298,8 @@ const TRADUCOES: Traducoes = {
   'coop.titulo': { pt: 'A minha cooperativa', en: 'My cooperative' },
   'coop.tituloLista': { pt: 'As minhas cooperativas', en: 'My cooperatives' },
   'coop.introCooperativas': {
-    pt: 'As cooperativas são uma combinação de empresa e associação: empresa, porque têm uma atividade comercial; associação, porque são geridas democraticamente. Existem cerca de 3 milhões de cooperativas em todo o mundo. Se ainda não fazes parte de uma, pondera juntar-te à tua cooperativa local ou criar uma com os teus vizinhos.',
-    en: 'Cooperatives are a combination of a business and an association: a business, because they have a commercial activity; an association, because they are run democratically. There are around 3 million cooperatives worldwide. If you are not part of one yet, consider joining your local cooperative or starting one with your neighbours.',
+    pt: 'As cooperativas são empresas geridas democraticamente. Existem cerca de 3 milhões de cooperativas em todo o mundo. Se ainda não fazes parte de uma, pondera juntar-te à tua cooperativa local ou criar uma com os teus vizinhos.',
+    en: 'Cooperatives are democratically run businesses. There are around 3 million cooperatives worldwide. If you are not part of one yet, consider joining your local cooperative or starting one with your neighbours.',
   },
   'coop.aCarregar': { pt: 'A carregar...', en: 'Loading...' },
   'coop.naoIndicaste': {
@@ -950,7 +950,7 @@ const TRADUCOES: Traducoes = {
   'pg.aindaProdutos': { pt: 'Ainda não há produtos publicados. Volta em breve — os produtores estão a preparar os seus catálogos.', en: 'There are no products published yet. Check back soon — producers are preparing their catalogues.' },
   'pg.sempreDisponivel': { pt: 'Sempre disponível', en: 'Always available' },
 
-  'comueco.intro': { pt: 'Tudo o que foi partilhado exclusivamente com esta comunidade.', en: 'Everything shared exclusively with this community.' },
+  'comueco.intro': { pt: 'Aqui podes encontrar tudo o que foi partilhado exclusivamente com esta comunidade.', en: 'Here you can find everything shared exclusively with this community.' },
   'comueco.ajudadas': { pt: 'Ajudadas exclusivas da comunidade', en: 'Community-exclusive Mingas' },
   'comueco.servicos': { pt: 'Serviços exclusivos (Banco de Serviços)', en: 'Exclusive services (Service Bank)' },
   'comueco.coisas': { pt: 'Coisas exclusivas (Biblioteca de Coisas)', en: 'Exclusive items (Library of Things)' },
@@ -965,7 +965,9 @@ const TRADUCOES: Traducoes = {
   // Economia Cooperativa
   'coopeco.botao': { pt: 'Economia Cooperativa', en: 'Cooperative Economy' },
   'coopeco.titulo': { pt: 'Economia Cooperativa', en: 'Cooperative Economy' },
-  'coopeco.intro': { pt: 'Tudo o que foi partilhado exclusivamente com esta cooperativa.', en: 'Everything shared exclusively with this cooperative.' },
+  'coopeco.intro': { pt: 'Aqui podes encontrar tudo o que foi partilhado exclusivamente com esta cooperativa.', en: 'Here you can find everything shared exclusively with this cooperative.' },
+  'coop.contactarOutras': { pt: 'Outras cooperativas', en: 'Other cooperatives' },
+  'coop.contactarMembro': { pt: 'Contactar', en: 'Contact' },
   'coopeco.ajudadas': { pt: 'Ajudadas exclusivas da cooperativa', en: 'Cooperative-exclusive Mingas' },
   'coopeco.voltarCooperativa': { pt: '← Voltar à cooperativa', en: '← Back to cooperative' },
   'coopeco.voltar': { pt: 'Voltar à Economia Cooperativa', en: 'Back to Cooperative Economy' },
@@ -1097,7 +1099,7 @@ const TRADUCOES: Traducoes = {
   'mcoop.localidade': { pt: 'Localidade da cooperativa (obrigatório)', en: 'Cooperative location (required)' },
   'mcoop.localidadeAjuda': { pt: 'Escreve a localidade e/ou marca no mapa onde fica a cooperativa.', en: 'Type the location and/or mark on the map where the cooperative is.' },
   'coop.botaoMensalidade': { pt: 'Mensalidade', en: 'Membership fee' },
-  'coop.botaoEditar': { pt: 'Editar perfil da coop', en: 'Edit coop profile' },
+  'coop.botaoEditar': { pt: 'Editar perfil', en: 'Edit profile' },
   'editcoop.editar': { pt: 'Editar perfil da cooperativa', en: 'Edit cooperative profile' },
   'editcoop.titulo': { pt: 'Editar perfil da cooperativa', en: 'Edit cooperative profile' },
   'editcoop.semAcesso': { pt: 'Só membros confirmados desta cooperativa podem editar o perfil.', en: 'Only confirmed members of this cooperative can edit the profile.' },

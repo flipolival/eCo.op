@@ -989,3 +989,35 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   }
   .home-seccoes .secao-card-icone { font-size: 1.05rem; width: 1.4rem; }
 }
+
+/* ---- Login: botões lado a lado ---- */
+.form-botoes-lado-a-lado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.form-botoes-lado-a-lado .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  margin: 0;
+  text-align: center;
+}
+
+/* ---- Início: "O que é a eCo.op" com foto ---- */
+.home-sobre {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+.home-sobre-foto {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+@media (min-width: 900px) {
+  .home-sobre { grid-template-columns: 1fr 1fr; }
+}

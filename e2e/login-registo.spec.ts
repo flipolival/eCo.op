@@ -27,8 +27,10 @@ test.describe('página de login', () => {
 
   test('"Criar conta" mantém o destino pedido (?next=)', async ({ page }) => {
     await page.goto('/login?next=/produtos/novo')
-    const href = await page.locator('.form-botoes-lado-a-lado a').getAttribute('href')
-    expect(href).toContain('/registo?next=')
+    const criar = page.locator('.form-botoes-lado-a-lado a')
+    // o destino so e lido no browser depois de a pagina carregar, por isso espera
+    await expect(criar).toHaveAttribute('href', /\/registo\?next=/)
+    const href = await criar.getAttribute('href')
     expect(decodeURIComponent(href!)).toContain('/produtos/novo')
   })
 

@@ -71,7 +71,7 @@ export default function LoginPage() {
             className="btn btn-secondary"
             href={proximo ? `/registo?next=${encodeURIComponent(proximo)}` : '/registo'}
           >
-            {t('login.registaTe')}
+            {t('login.criarConta')}
           </a>
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}

@@ -63,14 +63,21 @@ export default function LoginPage() {
           {t('login.palavraPasse')}
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? t('login.aEntrar') : t('login.titulo')}
-        </button>
+        <div className="form-botoes-lado-a-lado">
+          <button type="submit" className="btn btn-primary" disabled={loading}>
+            {loading ? t('login.aEntrar') : t('login.titulo')}
+          </button>
+          <a
+            className="btn btn-secondary"
+            href={proximo ? `/registo?next=${encodeURIComponent(proximo)}` : '/registo'}
+          >
+            {t('login.registaTe')}
+          </a>
+        </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
         {emailPorConfirmar && <ReenviarConfirmacao email={email} redirectPath="/forum" />}
       </form>
       <p className="aviso-legal"><a href="/recuperar-password">{t('login.esqueciPassword')}</a></p>
-      <p className="aviso-legal">{t('login.aindaNaoTens')} <a href={proximo ? `/registo?next=${encodeURIComponent(proximo)}` : '/registo'}>{t('login.registaTe')}</a></p>
     </section>
   )
 }

@@ -3,6 +3,7 @@ import { createClient as createClientServer } from '@/lib/supabase-server'
 import Link from 'next/link'
 import T from '@/components/T'
 import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
+import BotaoConvidarMembro from '@/components/BotaoConvidarMembro'
 
 export const dynamic = 'force-dynamic'
 
@@ -193,7 +194,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             <a
               href={`/perfil/cooperativa/produtores?cooperativa=${id}`}
               className="btn btn-secondary"
-              style={{ ...botaoGrelha, background: '#fff', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)' }}
+              style={{ ...botaoGrelha, gridColumn: '1 / -1', background: '#fff', borderColor: 'var(--cor-logo)', color: 'var(--cor-logo)' }}
             >
               <T k="coop.botaoMensalidade" />
             </a>
@@ -204,6 +205,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
             >
               <T k="coop.botaoEditar" />
             </a>
+            <BotaoConvidarMembro caminho={`/perfil/cooperativa/entrar?cooperativa=${id}`} />
           </>
         )}
       </div>

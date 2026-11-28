@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { ehMembroConfirmado } from '@/lib/cooperativasMembro'
 import RecortarFoto from '@/components/RecortarFoto'
+import BotaoDesvincularCooperativa from '@/components/BotaoDesvincularCooperativa'
 
 export default function EditarCooperativaPage() {
   const { t } = useLocale()
@@ -13,6 +14,7 @@ export default function EditarCooperativaPage() {
   const router = useRouter()
 
   const [podeEditar, setPodeEditar] = useState<boolean | null>(null)
+  const [eMembro, setEMembro] = useState(false)
   const [ehAdminEcoop, setEhAdminEcoop] = useState(false)
   const [ramos, setRamos] = useState<string[]>([])
   const [nome, setNome] = useState('')
@@ -47,6 +49,7 @@ export default function EditarCooperativaPage() {
         .then((d) => d.admin === true)
         .catch(() => false)
       setEhAdminEcoop(admin)
+      setEMembro(membro)
       setPodeEditar(membro || admin)
 
       const { data: cooperativa } = await supabase
@@ -252,6 +255,8 @@ export default function EditarCooperativaPage() {
           </button>
         )}
       </div>
+
+      {eMembro && <BotaoDesvincularCooperativa cooperativaId={params.id} />}
     </section>
   )
 }

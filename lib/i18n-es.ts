@@ -151,6 +151,8 @@ export const ES: Record<string, string> = {
   "home.seccoes.jeira.desc": "Jornadas de ayuda mutua. Busca voluntarios o apúntate como voluntario/a para ayudar.",
   "home.forum.desc": "Haz preguntas, comparte consejos y conversa con el resto de la comunidad.",
   "home.inicio.titulo": "Qué es eCo.op",
+  "home.inicio.fotoAlt": "Personas de una comunidad local compartiendo productos y servicios",
+  "login.criarConta": "Crear cuenta",
   "produtos.titulo": "Mercado",
   "produtos.subtitulo": "Productos y servicios de productores / prestadores locales — sin intermediarios — y artículos de segunda mano publicados por cualquier persona. Paga en dinero, en boletos, o recíbelo como donación.",
   "produtos.pesquisar": "Buscar",

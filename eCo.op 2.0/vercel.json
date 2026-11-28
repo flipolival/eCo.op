@@ -1,8 +1,0 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/verificar-desvalorizacao-boletos",
-      "schedule": "0 8 * * *"
-    }
-  ]
-}

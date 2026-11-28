@@ -1021,3 +1021,24 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 @media (min-width: 900px) {
   .home-sobre { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---- Inicio: "O que e a eCo.op" com texto e foto ---- */
+.home-sobre {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+.home-sobre-texto { text-align: left; }
+.home-sobre-texto h2 { margin-top: 0; }
+.home-sobre-foto {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 24rem;
+  object-fit: cover;
+  border-radius: var(--radius-md, 12px);
+}
+@media (min-width: 900px) {
+  .home-sobre { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+}

@@ -28,13 +28,6 @@ export default function HomePage() {
     { href: '/forum', titulo: t('home.forum.titulo'), icone: <IconeConversa /> },
   ]
 
-  // Texto alternativo da foto. Enquanto a chave 'home.inicio.fotoAlt' não existir
-  // nas traduções, usa este texto de reserva (em vez de mostrar a chave em bruto).
-  const altChave = t('home.inicio.fotoAlt')
-  const altFoto = altChave === 'home.inicio.fotoAlt'
-    ? 'Pessoas de uma comunidade local a partilhar produtos e serviços'
-    : altChave
-
   function irPara(categoria: CategoriaPesquisa) {
     const termoLimpo = termo.trim()
     const destino = categoria.suportaPesquisaUrl && termoLimpo
@@ -114,7 +107,7 @@ export default function HomePage() {
           <a href="/sobre" className="btn btn-secondary">{t('home.saberMais')}</a>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/foto-inicio.jpg" alt={altFoto} className="home-sobre-foto" loading="lazy" />
+        <img src="/foto-inicio.jpg" alt={t('home.inicio.fotoAlt')} className="home-sobre-foto" loading="lazy" />
       </section>
     </>
   )

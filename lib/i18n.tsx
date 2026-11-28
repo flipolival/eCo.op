@@ -158,6 +158,8 @@ const TRADUCOES: Traducoes = {
 
   // Página inicial — resumo "O que é a eCo.op"
   'home.inicio.titulo': { pt: 'O que é a eCo.op', en: 'What is eCo.op' },
+  'home.inicio.fotoAlt': { pt: 'Pessoas de uma comunidade local a partilhar produtos e serviços', en: 'People from a local community sharing products and services' },
+  'login.criarConta': { pt: 'Criar conta', en: 'Create account' },
   'home.inicio.texto': {
     pt: 'A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo cada vez menos dos mercados capitalistas e reforçando laços de proximidade, solidariedade e apoio mútuo. Permite comprar e vender sem intermediários, investir o nosso tempo a ajudar outras pessoas, emprestar e pedir emprestado, e dar um destino útil a materiais que de outra forma seriam desperdiçados.',
     en: 'eCo.op (Cooperative Economy) is a platform for communities that want to organize themselves more fairly, depending less and less on capitalist markets and strengthening bonds of proximity, solidarity, and mutual support. It allows buying and selling without middlemen, investing our time in helping others, lending and borrowing, and giving a useful purpose to materials that would otherwise be wasted.',

@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 test.describe('cabeçalho', () => {
   test('sem sessão iniciada não há botão "Criar conta" no cabeçalho', async ({ page }) => {
     await page.goto('/')
+    // O NavMenu so decide o que mostrar depois de verificar a sessao; o divisor aparece nesse momento.
+    await page.locator('nav .nav-divisor').waitFor({ state: 'attached' })
     await expect(page.locator('.nav-criar-conta')).toHaveCount(0)
   })
 })

@@ -191,11 +191,6 @@ export default function NavMenu() {
           </>
         ) : (
           <>
-            {autenticado === false && (
-              <a href="/registo" className="btn btn-primary nav-criar-conta">
-                {t('nav.criarConta')}
-              </a>
-            )}
             <a href="/login" aria-label={t('nav.entrar')} title={t('nav.entrar')}>
               <IconePessoa />
             </a>

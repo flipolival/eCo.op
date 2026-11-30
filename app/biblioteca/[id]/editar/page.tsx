@@ -207,7 +207,7 @@ export default function EditarItemPage() {
             onChangeFicheirosNovos={setFotosNovas}
           />
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
+        <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
           <input type="checkbox" checked={disponivel} onChange={(e) => setDisponivel(e.target.checked)} />
           {t('bibe2.disponivelAgora')}
         </label>

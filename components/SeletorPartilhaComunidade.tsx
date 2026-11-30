@@ -56,7 +56,7 @@ export default function SeletorPartilhaComunidade({
   return (
     <fieldset style={{ border: '1px solid var(--borda)', borderRadius: '6px', padding: '0.75rem 1rem' }}>
       <legend style={{ padding: '0 0.4rem', fontWeight: 600 }}>{t('comu.queroPartilhar')}</legend>
-      <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal', marginBottom: '0.4rem' }}>
+      <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal', marginBottom: '0.4rem' }}>
         <input
           type="checkbox"
           checked={partilhaMundo}
@@ -66,7 +66,7 @@ export default function SeletorPartilhaComunidade({
         🌐 {t('comu.comOMundo')}
       </label>
       {nomeCooperativa && (
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal', marginBottom: '0.4rem' }}>
+        <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal', marginBottom: '0.4rem' }}>
           <input
             type="checkbox"
             checked={partilhaCooperativa}
@@ -77,7 +77,7 @@ export default function SeletorPartilhaComunidade({
         </label>
       )}
       {comunidades.map((c) => (
-        <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal', marginBottom: '0.4rem' }}>
+        <label key={c.id} style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal', marginBottom: '0.4rem' }}>
           <input
             type="checkbox"
             checked={partilhaComunidades.includes(c.id)}

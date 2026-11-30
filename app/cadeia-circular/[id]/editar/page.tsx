@@ -348,7 +348,7 @@ export default function EditarMaterialPage() {
           />
         </label>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
+        <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
           <input type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />
           {t('rmp.publicacaoAtiva')}
         </label>

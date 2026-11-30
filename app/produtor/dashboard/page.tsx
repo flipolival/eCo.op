@@ -184,7 +184,7 @@ export default function DashboardProdutorPage() {
       {produtorId && (
         <div className="dashboard-novo-produto">
           <h2>{t('prod.notificacoes')}</h2>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
+          <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
             <input
               type="checkbox"
               checked={notificarProcura}

@@ -340,7 +340,7 @@ export default function BibliotecaPage() {
               onCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
             />
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
+          <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
             <input type="checkbox" checked={comTaxa} onChange={(e) => setComTaxa(e.target.checked)} style={{ width: 'auto' }} />
             {t('bib.adicionarTaxa')}
           </label>

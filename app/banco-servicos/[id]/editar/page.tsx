@@ -289,7 +289,7 @@ export default function EditarServicoPage() {
 
         {!disponibilidadeFlexivel && <SeletorDisponibilidadeSemanal slots={slots} onChange={setSlots} />}
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
+        <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
           <input type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />
           {t('bse.servicoAtivo')}
         </label>

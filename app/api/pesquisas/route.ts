@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { obterTipoProduto, type TipoProduto } from '@/lib/categorias'
+import { criarClienteServico } from '@/lib/sessao'
+import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 
 type ProdutoPesquisa = {
   titulo: string
@@ -107,6 +109,13 @@ export async function POST(request: NextRequest) {
 
   if (!termoLimpo || termoLimpo.length > 100) {
     return NextResponse.json({ ok: false }, { status: 400 })
+  }
+
+  // Endpoint público que incrementa contadores: limita por IP, para não se
+  // conseguir inflacionar os "mais procurados". Falha fechado.
+  const servico = criarClienteServico()
+  if (!(await dentroDoLimite(servico, `pesquisas:ip:${chaveCliente(request)}`, 60, 3600, { falharFechado: true }))) {
+    return respostaLimite()
   }
 
   const supabase = getSupabase()

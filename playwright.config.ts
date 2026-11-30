@@ -19,14 +19,16 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  // Arranca a app sozinho (a menos que já esteja a correr).
+  // Arranca a app sozinho (a menos que já esteja a correr), por omissão com o
+  // build de produção: mais rápido e mais parecido com o site real. Para usar o
+  // servidor de desenvolvimento: E2E_DEV=1 npx playwright test
   // Para testar um site já publicado: E2E_BASE_URL=https://... npx playwright test
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: 'npm run dev',
+        command: process.env.E2E_DEV ? 'npm run dev' : 'npm run build && npm run start',
         url: baseURL,
         reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
+        timeout: process.env.E2E_DEV ? 120_000 : 300_000,
       },
 })

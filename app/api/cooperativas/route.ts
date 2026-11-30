@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { criarClienteServico } from '@/lib/sessao'
+import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 
 /**
  * Cooperativas conhecidas da Rede de Cooperativas Integrais
@@ -40,7 +42,12 @@ const COOPERATIVAS_REDE = [
  * na plataforma (confirmados ou não), para alimentar as sugestões
  * no campo "Nome da cooperativa" ao registar/editar perfil.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  // Rota pública que lê a tabela de perfis: limitada por IP.
+  if (!(await dentroDoLimite(criarClienteServico(), `cooperativas:ip:${chaveCliente(request)}`, 120, 3600))) {
+    return respostaLimite()
+  }
+
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -50,6 +57,7 @@ export async function GET() {
     .from('perfis')
     .select('cooperativa_nome')
     .not('cooperativa_nome', 'is', null)
+    .limit(2000)
 
   const vistos = new Set<string>()
   const nomes: string[] = []

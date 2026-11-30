@@ -10,13 +10,17 @@ import type { SupabaseClient } from '@supabase/supabase-js'
  * "janelaSegundos" (máximo suportado: 1 dia). Precisa do cliente de serviço.
  *
  * Se a função ainda não existir (migração por correr) ou a base de dados
- * falhar, deixa passar e regista o erro, para não deixar a app inutilizável.
+ * falhar, por omissão deixa passar e regista o erro, para não deixar a app
+ * inutilizável. Em pontos onde abusar sai caro ou é fácil (contadores,
+ * envio de email), passa { falharFechado: true }: nesse caso um erro conta
+ * como "limite atingido" e o pedido é recusado.
  */
 export async function dentroDoLimite(
   supabase: SupabaseClient,
   chave: string,
   max: number,
-  janelaSegundos: number
+  janelaSegundos: number,
+  opcoes: { falharFechado?: boolean } = {}
 ): Promise<boolean> {
   const { data, error } = await supabase.rpc('consumir_limite', {
     p_chave: chave,
@@ -24,8 +28,11 @@ export async function dentroDoLimite(
     p_janela_segundos: janelaSegundos,
   })
   if (error) {
-    console.error('[limiteTaxa] não foi possível verificar o limite:', error.message)
-    return true
+    console.error(
+      `[limiteTaxa] não foi possível verificar o limite (${opcoes.falharFechado ? 'pedido recusado' : 'pedido deixado passar'}):`,
+      error.message
+    )
+    return !opcoes.falharFechado
   }
   return data === true
 }

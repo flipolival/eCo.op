@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server'
+import { criarClienteServico } from '@/lib/sessao'
+import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 
 const DESTINO = process.env.CONTACT_EMAIL || 'apoio@ecoop-app.com'
 
@@ -24,6 +26,11 @@ export async function POST(request: Request) {
   if (!nome || !mensagem || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ enviado: false, error: 'Dados em falta ou inválidos.' }, { status: 400 })
   }
+
+  // Cada mensagem vira um email para a equipa: limita por IP e com um teto global.
+  const servico = criarClienteServico()
+  if (!(await dentroDoLimite(servico, `contacto:ip:${chaveCliente(request)}`, 5, 3600))) return respostaLimite()
+  if (!(await dentroDoLimite(servico, 'contacto:global', 200, 3600))) return respostaLimite()
 
   const resendApiKey = process.env.RESEND_API_KEY
   if (!resendApiKey) {

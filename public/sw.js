@@ -31,6 +31,18 @@ self.addEventListener('activate', (event) => {
   self.clients.claim()
 })
 
+// Só aceita links da própria app. Um push com um endereço externo (ou algo
+// como "javascript:") abre a página inicial em vez desse endereço.
+function linkSeguro(link) {
+  try {
+    const url = new URL(link, self.location.origin)
+    if (url.origin !== self.location.origin) return '/'
+    return url.pathname + url.search + url.hash
+  } catch {
+    return '/'
+  }
+}
+
 // Recebe uma notificação push do servidor e mostra-a como notificação
 // nativa do sistema (aparece no telemóvel mesmo com a app fechada).
 self.addEventListener('push', (event) => {
@@ -42,12 +54,13 @@ self.addEventListener('push', (event) => {
   }
 
   const titulo = dados.titulo || 'eCo.op'
+  const link = linkSeguro(dados.link || '/')
   const opcoes = {
     body: dados.mensagem || '',
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png',
-    data: { link: dados.link || '/' },
-    tag: dados.link || undefined,
+    data: { link },
+    tag: dados.link ? link : undefined,
   }
 
   event.waitUntil(self.registration.showNotification(titulo, opcoes))
@@ -56,7 +69,7 @@ self.addEventListener('push', (event) => {
 // Ao tocar na notificação, abre (ou foca) a app na página relevante.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const link = (event.notification.data && event.notification.data.link) || '/'
+  const link = linkSeguro((event.notification.data && event.notification.data.link) || '/')
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((listaClientes) => {

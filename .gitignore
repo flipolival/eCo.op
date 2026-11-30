@@ -30,3 +30,10 @@ supabase/.temp/
 /data.sql
 /dados-teste-detalhes.sql
 *.dump
+
+# Cópias do projeto, anexos e ficheiros de operação que não pertencem ao repositório
+/eCo.op-limpo/
+/teste-limpo/
+/imagens/
+/fora-do-repo/
+/seguranca-*.patch

@@ -7,6 +7,7 @@ import { transferirBoletos } from '@/lib/boletos'
 import type { ServicoBoleto, TrocaBoleto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
+import { mensagemDeErro } from '@/lib/erros'
 
 export default function PainelBancoServicosPage() {
   const { t, idioma } = useLocale()
@@ -90,8 +91,8 @@ export default function PainelBancoServicosPage() {
           troca.id,
           `Troca: ${troca.boletos_servicos?.titulo || 'serviço'}`
         )
-      } catch (e: any) {
-        setErro(e.message || t('erro.confirmarTroca'))
+      } catch (e) {
+        setErro(mensagemDeErro(e, t('erro.confirmarTroca')))
         return
       }
     }

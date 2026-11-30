@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { exigirUtilizador } from '@/lib/sessao'
+import { dentroDoLimite } from '@/lib/limiteTaxa'
+import { UUID_REGEX, criarNotificacao } from '@/lib/notificacoesServidor'
+import { EMAIL_ADMIN } from '@/lib/enviarEmail'
 
-const EMAIL_ADMIN = 'apoio@ecoop-app.com'
 const NOME_CATEGORIA_FEEDBACK = 'feedback sobre a eco.op'
 
-function obterClienteAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
+type TopicoFeedback = {
+  titulo: string
+  autor_id: string
+  forum_categorias: { nome: string } | { nome: string }[] | null
 }
 
 /**
@@ -16,31 +17,46 @@ function obterClienteAdmin() {
  * for "Feedback sobre a eCo.op", avisa a conta de apoio
  * (apoio@ecoop-app.com) — dentro da app e por email — para que a
  * equipa não perca comentários/sugestões dos utilizadores.
+ *
+ * Exige sessão e só avisa por tópicos de que a própria pessoa é autora
+ * (senão qualquer pessoa podia disparar avisos com o id de tópicos alheios).
  */
 export async function POST(request: NextRequest) {
-  const { topicoId } = await request.json()
-  if (!topicoId) {
+  const sessao = await exigirUtilizador()
+  if (sessao.erro) return sessao.erro
+  const { user, supabase } = sessao
+
+  const corpo = await request.json().catch(() => null)
+  const topicoId = typeof corpo?.topicoId === 'string' ? corpo.topicoId : ''
+  if (!UUID_REGEX.test(topicoId)) {
     return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
   }
 
-  const supabase = obterClienteAdmin()
+  if (!(await dentroDoLimite(supabase, `feedback-forum:${user.id}`, 10, 3600))) {
+    return NextResponse.json({ error: 'Demasiados pedidos. Tenta outra vez mais tarde.' }, { status: 429 })
+  }
 
-  const { data: topico } = await supabase
+  const { data } = await supabase
     .from('forum_topicos')
-    .select('titulo, conteudo, categoria_id, forum_categorias(nome)')
+    .select('titulo, autor_id, forum_categorias(nome)')
     .eq('id', topicoId)
     .maybeSingle()
 
-  const nomeCategoria = (topico as any)?.forum_categorias?.nome as string | undefined
-  if (!topico || !nomeCategoria || nomeCategoria.trim().toLowerCase() !== NOME_CATEGORIA_FEEDBACK) {
+  const topico = data as unknown as TopicoFeedback | null
+  if (!topico || topico.autor_id !== user.id) {
+    return NextResponse.json({ ok: true, notificado: false })
+  }
+
+  const categoria = Array.isArray(topico.forum_categorias) ? topico.forum_categorias[0] : topico.forum_categorias
+  const nomeCategoria = categoria?.nome
+  if (!nomeCategoria || nomeCategoria.trim().toLowerCase() !== NOME_CATEGORIA_FEEDBACK) {
     // Não é um tópico de feedback — nada a fazer.
     return NextResponse.json({ ok: true, notificado: false })
   }
 
   // Encontra a conta de apoio pelo email para lhe poder criar a
   // notificação dentro da app (a tabela notificacoes referencia
-  // user_id, não email).
-  // Percorre todas as páginas (antes só via os primeiros 1000 utilizadores).
+  // user_id, não email). Percorre todas as páginas.
   let contaApoio: { id: string } | undefined
   for (let pagina = 1; !contaApoio; pagina++) {
     const { data: listaUsers, error } = await supabase.auth.admin.listUsers({ page: pagina, perPage: 1000 })
@@ -53,23 +69,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, notificado: false, motivo: 'Conta de apoio não encontrada.' })
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
+  // Chamada direta (o tipo "feedback_forum" é só do servidor, não passa por /api/notificar).
+  const notificado = await criarNotificacao(supabase, {
+    userId: contaApoio.id,
+    tipo: 'feedback_forum',
+    titulo: 'Novo feedback no fórum',
+    mensagem: topico.titulo,
+    link: `/forum/${topicoId}`,
+  })
 
-  try {
-    await fetch(`${baseUrl}/api/notificar`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId: contaApoio.id,
-        tipo: 'feedback_forum',
-        titulo: 'Novo feedback no fórum',
-        mensagem: (topico as any).titulo,
-        link: `/forum/${topicoId}`,
-      }),
-    })
-  } catch {
-    // Falha silenciosa: não deve bloquear a publicação do tópico.
-  }
-
-  return NextResponse.json({ ok: true, notificado: true })
+  return NextResponse.json({ ok: true, notificado })
 }

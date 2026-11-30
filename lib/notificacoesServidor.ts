@@ -146,9 +146,10 @@ export async function enviarPushNotificacao(supabase: SupabaseClient, { userId, 
           { endpoint: sub.endpoint, keys: { p256dh: sub.chave_p256dh, auth: sub.chave_auth } },
           payload
         )
-      } catch (erro: any) {
+      } catch (erro) {
         // Subscrição expirada/inválida: remove-a para não voltar a tentar em vão.
-        if (erro?.statusCode === 404 || erro?.statusCode === 410) {
+        const codigo = (erro as { statusCode?: number } | null)?.statusCode
+        if (codigo === 404 || codigo === 410) {
           await supabase.from('push_subscriptions').delete().eq('id', sub.id)
         }
       }
@@ -161,16 +162,18 @@ export async function enviarPushNotificacao(supabase: SupabaseClient, { userId, 
  * Cria a notificação dentro da app e, se as preferências do DESTINATÁRIO o
  * permitirem, envia também o email e/ou o push. Quem chama é responsável por
  * já ter verificado que a notificação pode ser criada (sessão, tipo, limites).
+ * Devolve false só se a notificação não pôde ser gravada (categoria desativada
+ * pelo destinatário conta como sucesso: não havia nada a enviar).
  */
 export async function criarNotificacao(
   supabase: SupabaseClient,
   { userId, tipo, titulo, mensagem, link }: DadosNotificacao & { tipo: string }
-) {
+): Promise<boolean> {
   const categoria = CATEGORIA_POR_TIPO[tipo]
   const mensagemFinal = mensagem || null
   const linkFinal = linkInterno(link)
 
-  let preferencias: any = null
+  let preferencias: Record<string, unknown> | null = null
   if (categoria) {
     const { data } = await supabase.from('preferencias_notificacoes').select('*').eq('user_id', userId).maybeSingle()
     preferencias = data
@@ -178,9 +181,15 @@ export async function criarNotificacao(
 
   // Sem registo de preferências ainda = valores por omissão.
   const categoriaDesativada = categoria && preferencias && preferencias[categoria] === false
-  if (categoriaDesativada) return
+  if (categoriaDesativada) return true
 
-  await supabase.from('notificacoes').insert({ user_id: userId, tipo, titulo, mensagem: mensagemFinal, link: linkFinal })
+  const { error } = await supabase
+    .from('notificacoes')
+    .insert({ user_id: userId, tipo, titulo, mensagem: mensagemFinal, link: linkFinal })
+  if (error) {
+    console.error('Não foi possível gravar a notificação:', error)
+    return false
+  }
 
   const emailPermitido = !categoria || preferencias?.[`${categoria}_email`] !== false
   const pushPermitido = !categoria || preferencias?.[`${categoria}_push`] !== false
@@ -190,7 +199,10 @@ export async function criarNotificacao(
   if (emailPermitido) envios.push(enviarEmailNotificacao(supabase, dados))
   if (preferencias?.push_ativado && pushPermitido) envios.push(enviarPushNotificacao(supabase, dados))
   await Promise.allSettled(envios)
+  return true
 }
+
+type SubscritorNovidade = { user_id: string; push_ativado?: boolean; [chave: string]: unknown }
 
 /**
  * Avisa todos os utilizadores que ativaram uma categoria de "novidades".
@@ -219,10 +231,10 @@ export async function criarNotificacaoNovidade(
   const linkFinal = linkInterno(link)
 
   await supabase.from('notificacoes').insert(
-    (subscritores as any[]).map((s) => ({ user_id: s.user_id, tipo, titulo, mensagem: mensagemFinal, link: linkFinal }))
+    (subscritores as unknown as SubscritorNovidade[]).map((s) => ({ user_id: s.user_id, tipo, titulo, mensagem: mensagemFinal, link: linkFinal }))
   )
 
-  await emLotes(subscritores as any[], 10, async (s) => {
+  await emLotes(subscritores as unknown as SubscritorNovidade[], 10, async (s) => {
     const dados = { userId: s.user_id as string, titulo, mensagem: mensagemFinal, link: linkFinal }
     const envios: Promise<unknown>[] = []
     if (s[`${categoria}_email`] !== false) envios.push(enviarEmailNotificacao(supabase, dados))

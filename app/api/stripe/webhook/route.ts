@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
             .select('user_id, perfis!inner(tipo)')
             .eq('cooperativa_id', subscricao.metadata.cooperativa_id)
             .eq('perfis.tipo', 'produtor')
-          const ids = (produtores || []).map((p: any) => p.user_id)
+          const ids = (produtores || []).map((p: { user_id: string }) => p.user_id)
           if (ids.length > 0) {
             await admin
               .from('cooperativa_membros')

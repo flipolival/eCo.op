@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { obterClienteAdmin, recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
+import { exigirUtilizador } from '@/lib/sessao'
 
 /**
  * Marca (ou desmarca) um produtor como coberto pela mensalidade da
  * cooperativa. Só pode ser chamada por outro membro confirmado da
- * mesma cooperativa. Produtores não cobertos continuam a pagar a
+ * mesma cooperativa (identificado pela sessão, nunca por um id enviado
+ * pelo cliente). Produtores não cobertos continuam a pagar a
  * mensalidade individual.
  */
 export async function POST(request: NextRequest) {
-  const { requesterId, cooperativaId, targetUserId, coberto } = await request.json()
+  const sessao = await exigirUtilizador()
+  if (sessao.erro) return sessao.erro
+  const requesterId = sessao.user.id
 
-  if (!requesterId || !cooperativaId || !targetUserId || typeof coberto !== 'boolean') {
+  const { cooperativaId, targetUserId, coberto } = await request.json()
+
+  if (!cooperativaId || !targetUserId || typeof coberto !== 'boolean') {
     return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
   }
 

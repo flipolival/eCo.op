@@ -12,7 +12,7 @@ export async function listarMinhasComunidades(
     .order('entrou_em', { ascending: true })
 
   return (data || [])
-    .map((linha: any) => linha.comunidades as Comunidade)
+    .map((linha: { comunidades: unknown }) => linha.comunidades as Comunidade)
     .filter(Boolean)
 }
 
@@ -148,14 +148,17 @@ export async function listarMembrosComunidade(
   const lista = membros || []
   if (lista.length === 0) return []
 
-  const ids = lista.map((m: any) => m.user_id)
+  type LinhaMembro = { user_id: string; entrou_em: string; e_admin: boolean | null }
+  type PerfilMembro = { user_id: string; nome_exibicao: string | null; foto_url: string | null; tipo: string | null }
+
+  const ids = lista.map((m: LinhaMembro) => m.user_id)
   const { data: perfis } = await supabase
     .from('perfis')
     .select('user_id, nome_exibicao, foto_url, tipo')
     .in('user_id', ids)
-  const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+  const mapa = new Map((perfis || []).map((p: PerfilMembro): [string, PerfilMembro] => [p.user_id, p]))
 
-  return lista.map((m: any) => ({
+  return lista.map((m: LinhaMembro) => ({
     user_id: m.user_id,
     entrou_em: m.entrou_em,
     e_admin: !!m.e_admin,

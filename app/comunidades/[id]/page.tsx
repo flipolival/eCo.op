@@ -14,6 +14,7 @@ import {
   type MembroComunidade,
 } from '@/lib/comunidades'
 import MembrosRecolhiveis from '@/components/MembrosRecolhiveis'
+import { mensagemDeErro } from '@/lib/erros'
 
 export default function PerfilComunidadePage() {
   const { t } = useLocale()
@@ -90,8 +91,8 @@ export default function PerfilComunidadePage() {
         return
       }
       setMembros((atuais) => atuais.map((x) => (x.user_id === m.user_id ? { ...x, e_admin: false } : x)))
-    } catch (e: any) {
-      setErroAcao(e?.message || 'Erro.')
+    } catch (e) {
+      setErroAcao(mensagemDeErro(e, 'Erro.'))
     }
   }
 
@@ -110,8 +111,8 @@ export default function PerfilComunidadePage() {
         })
         const dados = await r.json()
         if (!r.ok) erro = dados.error || 'Erro.'
-      } catch (e: any) {
-        erro = e?.message || 'Erro.'
+      } catch (e) {
+        erro = mensagemDeErro(e, 'Erro.')
       }
     } else {
       erro = (await removerMembroComunidade(createClient(), comunidade.id, m.user_id)).erro

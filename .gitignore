@@ -26,9 +26,7 @@ next-env.d.ts
 
 supabase/.temp/
 
-# Dumps da base de dados: contêm dados pessoais reais (emails, hashes de
-# passwords, sessões). Nunca devem ir para o git.
-data.sql
+# Dumps da base de dados e dados de teste — contêm dados reais (emails, hashes)
+/data.sql
+/dados-teste-detalhes.sql
 *.dump
-dump*.sql
-backup*.sql

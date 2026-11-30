@@ -7,6 +7,7 @@ import { useLocale } from '@/lib/i18n'
 import { ehMembroConfirmado } from '@/lib/cooperativasMembro'
 import RecortarFoto from '@/components/RecortarFoto'
 import BotaoDesvincularCooperativa from '@/components/BotaoDesvincularCooperativa'
+import { mensagemDeErro } from '@/lib/erros'
 
 export default function EditarCooperativaPage() {
   const { t } = useLocale()
@@ -128,8 +129,8 @@ export default function EditarCooperativaPage() {
         })
         const dados = await resposta.json()
         if (!resposta.ok) mensagemErro = dados.error || 'Erro.'
-      } catch (e: any) {
-        mensagemErro = e?.message || 'Erro.'
+      } catch (e) {
+        mensagemErro = mensagemDeErro(e, 'Erro.')
       }
     } else {
       const { error } = await supabase.rpc('atualizar_perfil_cooperativa', {
@@ -176,8 +177,8 @@ export default function EditarCooperativaPage() {
         return
       }
       window.location.href = '/cooperativas'
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
+    } catch (e) {
+      setErro(mensagemDeErro(e, 'Erro.'))
       setAEliminar(false)
     }
   }

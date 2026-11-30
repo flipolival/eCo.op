@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { RAMOS_COOPERATIVA } from '@/lib/ramosCooperativa'
+import { mensagemDeErro } from '@/lib/erros'
 
 export type CooperativaEditavel = {
   id: string
@@ -81,8 +82,8 @@ export default function EditarCooperativaAdmin({
         return
       }
       onGuardado()
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
+    } catch (e) {
+      setErro(mensagemDeErro(e, 'Erro.'))
     } finally {
       setAGuardar(false)
     }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { mensagemDeErro } from '@/lib/erros'
 
 type Cooperativa = {
   id: string
@@ -68,8 +69,8 @@ export default function AdminMensalidadesPage() {
       } else if (dados.url) {
         window.location.assign(dados.url)
       }
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
+    } catch (e) {
+      setErro(mensagemDeErro(e, 'Erro.'))
     } finally {
       setAProcessar(null)
     }

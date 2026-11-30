@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useLocale } from '@/lib/i18n'
+import { mensagemDeErro } from '@/lib/erros'
 import { createClient } from '@/lib/supabase'
 import { ativarPushNotifications } from '@/lib/pushHelpers'
 
@@ -49,8 +50,8 @@ export default function BotaoNotificacoesPush() {
       }
 
       setSubscrito(true)
-    } catch (e: any) {
-      setErro(t('push.erroAtivar') + ' ' + (e?.message || t('erro.desconhecido')))
+    } catch (e) {
+      setErro(t('push.erroAtivar') + ' ' + mensagemDeErro(e, t('erro.desconhecido')))
     } finally {
       setAProcessar(false)
     }
@@ -90,8 +91,8 @@ export default function BotaoNotificacoesPush() {
       }
 
       setSubscrito(false)
-    } catch (e: any) {
-      setErro(t('push.erroDesativar') + ' ' + (e?.message || t('erro.desconhecido')))
+    } catch (e) {
+      setErro(t('push.erroDesativar') + ' ' + mensagemDeErro(e, t('erro.desconhecido')))
     } finally {
       setAProcessar(false)
     }

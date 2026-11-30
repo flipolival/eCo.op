@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ enviado: true })
-  } catch (e: any) {
+  } catch (e) {
     console.error('[Resend] erro de rede ao enviar email de notificação:', e)
     return NextResponse.json({ enviado: false, motivo: 'Erro de rede ao contactar o Resend.' })
   }

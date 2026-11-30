@@ -49,10 +49,11 @@ export async function POST(request: NextRequest) {
           },
           payload
         )
-      } catch (erro: any) {
+      } catch (erro) {
+        const codigoHttp = (erro as { statusCode?: number } | null)?.statusCode
         // Subscrição expirada/inválida (o utilizador desinstalou, limpou
         // dados, etc.) — remove-a para não voltarmos a tentar em vão.
-        if (erro?.statusCode === 404 || erro?.statusCode === 410) {
+        if (codigoHttp === 404 || codigoHttp === 410) {
           await supabase.from('push_subscriptions').delete().eq('id', sub.id)
         }
       }

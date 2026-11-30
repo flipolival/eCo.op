@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { mensagemDeErro } from '@/lib/erros'
 
 type Interessado = { email: string; criado_em: string }
 
@@ -96,8 +97,8 @@ export default function AdminNegocioInteressadosPage() {
         setMensagem(t('adminneg.importSucesso').replace('{n}', String(dados.importados)))
         await carregar()
       }
-    } catch (e: any) {
-      setErro(e?.message || t('adminneg.erroGenerico'))
+    } catch (e) {
+      setErro(mensagemDeErro(e, t('adminneg.erroGenerico')))
     } finally {
       setAImportar(false)
       if (inputFicheiroRef.current) inputFicheiroRef.current.value = ''

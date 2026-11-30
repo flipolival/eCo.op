@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { escolherCooperativa, listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
+import { mensagemDeErro } from '@/lib/erros'
 
 type ProdutorMembro = { user_id: string; nome_exibicao: string; cooperativa_coberto: boolean }
 
@@ -87,8 +88,8 @@ export default function ProdutoresCooperativaPage() {
       } else {
         setProdutores((lista) => lista.map((p) => (p.user_id === targetUserId ? { ...p, cooperativa_coberto: coberto } : p)))
       }
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
+    } catch (e) {
+      setErro(mensagemDeErro(e, 'Erro.'))
     } finally {
       setAGuardar(null)
     }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { lookup } from 'node:dns/promises'
 import net from 'node:net'
 import { exigirAdmin } from '@/lib/adminSessao'
+import { mensagemDeErro } from '@/lib/erros'
 
 export const maxDuration = 60
 
@@ -158,8 +159,8 @@ export async function POST(request: NextRequest) {
         return { ...base, estado: 'atualizada', fonte: candidato }
       }
       return { ...base, estado: 'sem_logo' }
-    } catch (e: any) {
-      return { ...base, estado: 'erro', fonte: e?.message || 'Erro.' }
+    } catch (e) {
+      return { ...base, estado: 'erro', fonte: mensagemDeErro(e, 'Erro.') }
     }
   }
 

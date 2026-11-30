@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { agruparPossiveisDuplicadas } from '@/lib/nomeCooperativa'
+import { mensagemDeErro } from '@/lib/erros'
 
 type Pendente = { user_id: string; nome_exibicao: string; tipo: string; cooperativa_nome: string }
 type Interessado = { email: string; criado_em: string }
@@ -84,8 +85,8 @@ export default function AdminCooperativasPage() {
       const dados = await resposta.json()
       if (!resposta.ok) setErro(dados.error || 'Erro.')
       else await carregar()
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
+    } catch (e) {
+      setErro(mensagemDeErro(e, 'Erro.'))
     } finally {
       setAProcessar(null)
     }
@@ -106,8 +107,8 @@ export default function AdminCooperativasPage() {
       } else {
         await carregar()
       }
-    } catch (e: any) {
-      setErro(e?.message || 'Erro.')
+    } catch (e) {
+      setErro(mensagemDeErro(e, 'Erro.'))
     } finally {
       setAProcessar(null)
     }
@@ -166,8 +167,8 @@ export default function AdminCooperativasPage() {
         setMensagemNegocio(t('adminneg.importSucesso').replace('{n}', String(dados.importados)))
         await carregar()
       }
-    } catch (e: any) {
-      setErro(e?.message || t('adminneg.erroGenerico'))
+    } catch (e) {
+      setErro(mensagemDeErro(e, t('adminneg.erroGenerico')))
     } finally {
       setAImportar(false)
       if (inputFicheiroRef.current) inputFicheiroRef.current.value = ''

@@ -7,6 +7,7 @@ import { transferirBoletos } from '@/lib/boletos'
 import type { EmprestimoBiblioteca, ItemBiblioteca } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
+import { mensagemDeErro } from '@/lib/erros'
 
 const CATEGORIAS: Record<string, string> = {
   ferramentas: 'Ferramentas',
@@ -95,8 +96,8 @@ export default function PainelBibliotecaPage() {
           emprestimo.id,
           `Empréstimo: ${emprestimo.biblioteca_itens?.titulo || 'item'}`
         )
-      } catch (e: any) {
-        setErro(e.message || t('erro.confirmarEmprestimo'))
+      } catch (e) {
+        setErro(mensagemDeErro(e, t('erro.confirmarEmprestimo')))
         return
       }
     }

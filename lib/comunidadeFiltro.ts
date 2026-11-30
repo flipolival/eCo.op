@@ -3,6 +3,16 @@
 // aberta com ?comunidade=<id>, mostra apenas o que foi partilhado com essa
 // comunidade e NÃO com o mundo (partilha_mundo = false).
 
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+// O construtor de consultas do Supabase tem tipos genéricos muito complexos;
+// só precisamos destes três métos, que devolvem a própria consulta.
+interface ConsultaFiltravel {
+  contains(coluna: string, valor: unknown): ConsultaFiltravel
+  eq(coluna: string, valor: unknown): ConsultaFiltravel
+  in(coluna: string, valores: unknown[]): ConsultaFiltravel
+}
+
 /** Lê o id da comunidade do endereço (?comunidade=...). Só no cliente. */
 export function comunidadeDaUrl(): string | null {
   if (typeof window === 'undefined') return null
@@ -12,8 +22,7 @@ export function comunidadeDaUrl(): string | null {
 /** Restringe uma consulta do Supabase ao que é exclusivo da comunidade indicada. */
 export function soDaComunidade<Q>(query: Q, comunidadeId?: string | null): Q {
   if (!comunidadeId) return query
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- o construtor de consultas do Supabase tem tipos genéricos complexos
-  return (query as any).contains('partilha_comunidades', [comunidadeId]).eq('partilha_mundo', false) as Q
+  return (query as unknown as ConsultaFiltravel).contains('partilha_comunidades', [comunidadeId]).eq('partilha_mundo', false) as unknown as Q
 }
 
 // --- Filtro "exclusivo da cooperativa" (?cooperativa=<id>) ---------------
@@ -29,8 +38,7 @@ export function cooperativaDaUrl(): string | null {
 
 /** Ids dos membros (confirmados) de uma cooperativa. */
 export async function membrosDaCooperativa(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cliente do Supabase (browser ou servidor)
-  supabase: any,
+  supabase: SupabaseClient,
   cooperativaId: string
 ): Promise<string[]> {
   const { data } = await supabase.from('cooperativa_membros').select('user_id').eq('cooperativa_id', cooperativaId)
@@ -44,6 +52,5 @@ export async function membrosDaCooperativa(
  */
 export function soDaCooperativa<Q>(query: Q, membros: string[] | null, colunaAutor = 'user_id'): Q {
   if (!membros) return query
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- o construtor de consultas do Supabase tem tipos genéricos complexos
-  return (query as any).eq('visivel_apenas_cooperativa', true).in(colunaAutor, membros) as Q
+  return (query as unknown as ConsultaFiltravel).eq('visivel_apenas_cooperativa', true).in(colunaAutor, membros) as unknown as Q
 }

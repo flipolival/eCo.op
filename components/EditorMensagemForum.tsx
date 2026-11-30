@@ -8,7 +8,7 @@ import { useLocale } from '@/lib/i18n'
 const REGEX_IMAGEM_MD = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g
 
 function escapeHtml(s: string) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 }
 
 /** Converte o texto guardado (com `![imagem](url)`) em HTML para mostrar no editor. */
@@ -20,7 +20,7 @@ function markdownParaHtml(texto: string): string {
 
   while ((match = REGEX_IMAGEM_MD.exec(texto)) !== null) {
     html += escapeHtml(texto.slice(ultimoIndex, match.index)).replace(/\n/g, '<br>')
-    html += `<img src="${match[2]}" alt="${escapeHtml(match[1] || 'imagem')}" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0.4rem 0;">`
+    html += `<img src="${escapeHtml(match[2])}" alt="${escapeHtml(match[1] || 'imagem')}" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0.4rem 0;">`
     ultimoIndex = match.index + match[0].length
   }
   html += escapeHtml(texto.slice(ultimoIndex)).replace(/\n/g, '<br>')

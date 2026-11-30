@@ -61,7 +61,7 @@ export async function GET() {
 
   if (!error) {
     for (const linha of data || []) {
-      const nome = (linha as any).cooperativa_nome as string
+      const nome = (linha as { cooperativa_nome: string }).cooperativa_nome
       const chave = nome.toLowerCase()
       if (!vistos.has(chave)) {
         vistos.add(chave)

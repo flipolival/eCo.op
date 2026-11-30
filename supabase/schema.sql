@@ -376,7 +376,8 @@ create policy "Produtor apaga o seu comentário sobre um cliente"
 
 create table boletos_carteiras (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  saldo numeric(10,4) not null default 100 check (saldo >= -100), -- saldo inicial de boas-vindas; -100 é o limite de crédito mínimo
+  saldo numeric(10,4) not null default 100, -- saldo inicial de boas-vindas
+  constraint saldo_minimo_check check (saldo >= -10), -- limite de crédito mínimo (= SALDO_MINIMO em lib/boletos.ts)
   atualizado_em timestamptz not null default now()
 );
 

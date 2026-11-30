@@ -7,6 +7,7 @@ import { transferirBoletos } from '@/lib/boletos'
 import type { MaterialCircular, TrocaCircular } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
+import { mensagemDeErro } from '@/lib/erros'
 
 const NOMES_ETAPA: Record<string, string> = {
   materia_prima: 'Matéria-prima',
@@ -94,8 +95,8 @@ export default function PainelCadeiaCircularPage() {
             troca.id,
             `Roteiro de Materiais: ${troca.materiais_circulares?.titulo || 'material'}`
           )
-        } catch (e: any) {
-          setErro(e.message || t('erro.confirmarTroca'))
+        } catch (e) {
+          setErro(mensagemDeErro(e, t('erro.confirmarTroca')))
           return
         }
       }

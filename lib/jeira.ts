@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { CandidaturaJeira, PontoMapa, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
+import type { CandidaturaJeira, Perfil, PontoMapa, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
 import { formatarData } from '@/lib/formatarData'
 
 export const RAMOS_JEIRA = [
@@ -83,7 +83,7 @@ export async function listarProjetosJeira(
   const ids = [...new Set(lista.map((p) => p.criado_por))]
   if (ids.length > 0) {
     const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
-    const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+    const mapa = new Map((perfis || []).map((p: Perfil): [string, Perfil] => [p.user_id, p]))
     lista = lista.map((p) => ({ ...p, perfis: mapa.get(p.criado_por) }))
   }
 
@@ -235,7 +235,7 @@ export async function listarCandidaturasJeira(
   const ids = [...new Set(lista.map((c) => c.user_id).filter((id): id is string => !!id))]
   if (ids.length > 0) {
     const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
-    const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+    const mapa = new Map((perfis || []).map((p: Perfil): [string, Perfil] => [p.user_id, p]))
     lista = lista.map((c) => ({ ...c, perfis: c.user_id ? mapa.get(c.user_id) : undefined }))
   }
   return lista
@@ -302,7 +302,7 @@ export async function listarMinhasCandidaturasJeira(
   const ids = [...new Set(lista.map((c) => c.projeto_id))]
   if (ids.length > 0) {
     const { data: projetos } = await supabase.from('jeira_projetos').select('*').in('id', ids)
-    const mapa = new Map((projetos || []).map((p: any) => [p.id, p]))
+    const mapa = new Map((projetos || []).map((p: ProjetoJeira): [string, ProjetoJeira] => [p.id, p]))
     lista = lista.map((c) => ({ ...c, jeira_projetos: mapa.get(c.projeto_id) }))
   }
   return lista
@@ -321,7 +321,8 @@ export async function contarProjetosAtivosPorRamo(
   const contagem: Record<string, number> = {}
   for (const r of RAMOS_JEIRA) contagem[r.valor] = 0
   for (const linha of data || []) {
-    contagem[(linha as any).ramo] = (contagem[(linha as any).ramo] || 0) + 1
+    const ramo = (linha as { ramo: string }).ramo
+    contagem[ramo] = (contagem[ramo] || 0) + 1
   }
   return contagem
 }

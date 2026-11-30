@@ -6,6 +6,7 @@ import { useLocale } from '@/lib/i18n'
 import { RAMOS_COOPERATIVA } from '@/lib/ramosCooperativa'
 import MapaCooperativas from '@/components/MapaCooperativas'
 import EditarCooperativaAdmin from '@/components/EditarCooperativaAdmin'
+import { mensagemDeErro } from '@/lib/erros'
 
 type CooperativaDiretorio = {
   id: string
@@ -80,8 +81,8 @@ export default function DiretorioCooperativasPage() {
       const dados = await resposta.json()
       if (!resposta.ok) setErroAdmin(dados.error || 'Erro.')
       else await carregar()
-    } catch (e: any) {
-      setErroAdmin(e?.message || 'Erro.')
+    } catch (e) {
+      setErroAdmin(mensagemDeErro(e, 'Erro.'))
     } finally {
       setAProcessar(null)
     }
@@ -104,8 +105,8 @@ export default function DiretorioCooperativasPage() {
         setResultadosLogos(dados.resultados || [])
         await carregar()
       }
-    } catch (e: any) {
-      setErroAdmin(e?.message || 'Erro.')
+    } catch (e) {
+      setErroAdmin(mensagemDeErro(e, 'Erro.'))
     } finally {
       setARecolherLogos(false)
     }

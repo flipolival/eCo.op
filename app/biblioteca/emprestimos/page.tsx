@@ -7,6 +7,7 @@ import { transferirBoletos } from '@/lib/boletos'
 import type { EmprestimoBiblioteca } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
+import { mensagemDeErro } from '@/lib/erros'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -88,8 +89,8 @@ export default function EmprestimosPage() {
           emprestimo.id,
           `Empréstimo: ${emprestimo.biblioteca_itens?.titulo || 'item'}`
         )
-      } catch (e: any) {
-        setErro(e.message || t('erro.confirmarEmprestimo'))
+      } catch (e) {
+        setErro(mensagemDeErro(e, t('erro.confirmarEmprestimo')))
         return
       }
     }

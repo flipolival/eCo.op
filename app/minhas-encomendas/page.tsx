@@ -7,6 +7,7 @@ import type { Encomenda, Produto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import Link from 'next/link'
 import { formatarDataHora } from '@/lib/formatarData'
+import { mensagemDeErro } from '@/lib/erros'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -107,8 +108,8 @@ export default function MinhasEncomendasPage() {
             encomenda.id,
             `Compra: ${encomenda.produtos?.titulo || 'produto'}`
           )
-        } catch (e: any) {
-          setErro(e.message || t('erro.confirmarRececao'))
+        } catch (e) {
+          setErro(mensagemDeErro(e, t('erro.confirmarRececao')))
           setAConfirmar(null)
           return
         }

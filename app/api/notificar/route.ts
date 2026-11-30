@@ -1,99 +1,49 @@
 import { after, NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-
-const CATEGORIA_POR_TIPO: Record<string, string> = {
-  pedido_troca_boletos: 'pedidos_servicos',
-  resposta_pedido_servico: 'pedidos_servicos',
-  estado_troca_boletos: 'pedidos_servicos',
-  pedido_emprestimo: 'pedidos_biblioteca',
-  resposta_pedido_biblioteca: 'pedidos_biblioteca',
-  estado_emprestimo: 'pedidos_biblioteca',
-  pedido_troca_circular: 'pedidos_circular',
-  estado_troca_circular: 'pedidos_circular',
-  resposta_pedido_circular: 'pedidos_circular',
-  nova_encomenda: 'encomendas_mercado',
-  estado_encomenda: 'encomendas_mercado',
-  resposta_topico: 'forum',
-  comentario_produtor: 'comentarios',
-  comentario_cliente: 'comentarios',
-  nova_mensagem: 'mensagens',
-  boletos_desvalorizado: 'boletos',
-}
-
-function obterClienteAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-}
+import { exigirUtilizador } from '@/lib/sessao'
+import { dentroDoLimite } from '@/lib/limiteTaxa'
+import { TIPOS_DO_BROWSER, UUID_REGEX, criarNotificacao, limparTexto, linkInterno } from '@/lib/notificacoesServidor'
 
 /**
- * Cria a notificação dentro da app e, se as preferências do
- * DESTINATÁRIO o permitirem, despacha também o email e/ou o push.
+ * Cria a notificação dentro da app e despacha email/push conforme as
+ * preferências do DESTINATÁRIO (a lógica está em criarNotificacao). Corre no
+ * servidor, com a service role, porque quem despoleta a notificação não pode
+ * ler as preferências privadas de outra pessoa.
  *
- * Importante: isto corre no servidor, com a service role key — só
- * assim é possível ler as preferências de outra pessoa (quem
- * despoleta a notificação, ex: quem envia uma mensagem, não tem
- * permissão para ler as preferências privadas do destinatário; só o
- * servidor, com a service role, consegue).
+ * Exige sessão, só aceita os tipos que o browser pode pedir (TIPOS_DO_BROWSER),
+ * limpa o texto e só aceita links internos. Limitada por pessoa.
  */
 export async function POST(request: NextRequest) {
-  const { userId, tipo, titulo, mensagem, link } = await request.json()
+  const sessao = await exigirUtilizador()
+  if (sessao.erro) return sessao.erro
+  const { user, supabase } = sessao
 
-  if (!userId || !tipo || !titulo) {
-    return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
+  const corpo = await request.json().catch(() => null)
+  const userId = typeof corpo?.userId === 'string' ? corpo.userId : ''
+  const tipo = typeof corpo?.tipo === 'string' ? corpo.tipo : ''
+  const titulo = limparTexto(corpo?.titulo, 200)
+
+  if (!UUID_REGEX.test(userId) || !titulo || !TIPOS_DO_BROWSER.has(tipo)) {
+    return NextResponse.json({ error: 'Dados em falta ou inválidos.' }, { status: 400 })
   }
 
-  const supabase = obterClienteAdmin()
-  const categoria = CATEGORIA_POR_TIPO[tipo]
-
-  let preferencias: any = null
-  if (categoria) {
-    const { data } = await supabase
-      .from('preferencias_notificacoes')
-      .select('*')
-      .eq('user_id', userId)
-      .maybeSingle()
-    preferencias = data
+  if (!(await dentroDoLimite(supabase, `notificar:${user.id}`, 120, 3600))) {
+    return NextResponse.json({ error: 'Demasiados pedidos. Tenta outra vez mais tarde.' }, { status: 429 })
+  }
+  if (!(await dentroDoLimite(supabase, `notificar-dia:${user.id}`, 500, 86400))) {
+    return NextResponse.json({ error: 'Demasiados pedidos hoje. Tenta outra vez amanhã.' }, { status: 429 })
   }
 
-  // Sem registo de preferências ainda = valores por omissão (categorias
-  // principais ativadas; email/push desligados, porque são opt-in).
-  const categoriaDesativada = categoria && preferencias && preferencias[categoria] === false
+  const dados = { userId, tipo, titulo, mensagem: limparTexto(corpo?.mensagem, 1000), link: linkInterno(corpo?.link) }
 
-  if (!categoriaDesativada) {
-    await supabase.from('notificacoes').insert({
-      user_id: userId,
-      tipo,
-      titulo,
-      mensagem: mensagem || null,
-      link: link || null,
-    })
-
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
-
-    // O envio de email/push depende só da preferência específica desta
-    // categoria+canal — por omissão (sem registo ainda) assume-se "sim".
-    const emailPermitidoNestaCategoria = !categoria || preferencias?.[`${categoria}_email`] !== false
-    const pushPermitidoNestaCategoria = !categoria || preferencias?.[`${categoria}_push`] !== false
-
-    const corpo = JSON.stringify({ userId, titulo, mensagem, link })
-    const enviar = (rota: string) =>
-      fetch(`${baseUrl}/api/${rota}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: corpo,
-      }).catch((erro) => console.error(`Falha ao chamar ${rota}:`, erro))
-
-    // after() garante que o envio termina mesmo depois de a resposta
-    // ser devolvida (na Vercel, trabalho pendente sem isto pode ser cortado).
-    after(async () => {
-      const envios: Promise<unknown>[] = []
-      if (emailPermitidoNestaCategoria) envios.push(enviar('enviar-email-notificacao'))
-      if (preferencias?.push_ativado && pushPermitidoNestaCategoria) envios.push(enviar('enviar-push-notificacao'))
-      await Promise.allSettled(envios)
-    })
-  }
+  // after() garante que a gravação e o envio terminam mesmo depois de a resposta
+  // ser devolvida (na Vercel, trabalho pendente sem isto pode ser cortado).
+  after(async () => {
+    try {
+      await criarNotificacao(supabase, dados)
+    } catch (e) {
+      console.error('Falha ao criar a notificação:', e)
+    }
+  })
 
   return NextResponse.json({ ok: true })
 }

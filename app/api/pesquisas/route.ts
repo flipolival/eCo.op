@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { obterTipoProduto, type TipoProduto } from '@/lib/categorias'
 
+type ProdutoPesquisa = {
+  titulo: string
+  segunda_mao: boolean | null
+  produto_categorias: { categorias: { nome: string; tipo: string } | null }[] | null
+}
+
 function getSupabase() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -62,10 +68,10 @@ export async function GET(request: NextRequest) {
       .limit(limite),
   ])
 
-  const produtosDoTipo = ((produtos as any[]) || []).filter((p) =>
+  const produtosDoTipo = ((produtos || []) as unknown as ProdutoPesquisa[]).filter((p) =>
     obterTipoProduto({
-      segunda_mao: p.segunda_mao,
-      categorias: (p.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
+      segunda_mao: p.segunda_mao ?? undefined,
+      categorias: (p.produto_categorias || []).map((pc) => pc.categorias).filter((c): c is { nome: string; tipo: string } => !!c),
     }) === tipo
   )
 

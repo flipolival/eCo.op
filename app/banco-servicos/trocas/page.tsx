@@ -7,6 +7,7 @@ import { transferirBoletos } from '@/lib/boletos'
 import type { TrocaBoleto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
+import { mensagemDeErro } from '@/lib/erros'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -87,8 +88,8 @@ export default function TrocasBoletosPage() {
           troca.id,
           `Troca: ${troca.boletos_servicos?.titulo || 'serviço'}`
         )
-      } catch (e: any) {
-        setErro(e.message || t('erro.confirmarTroca'))
+      } catch (e) {
+        setErro(mensagemDeErro(e, t('erro.confirmarTroca')))
         return
       }
     }

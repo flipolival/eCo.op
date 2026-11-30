@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { obterClienteAdmin, blocosDeProdutores } from '@/lib/mensalidade'
 import { stripe } from '@/lib/stripe'
+import { mensagemDeErro } from '@/lib/erros'
+import { exigirAdmin } from '@/lib/adminSessao'
 
 /**
  * Só para administradores: define o contacto de faturação de uma
@@ -8,27 +10,26 @@ import { stripe } from '@/lib/stripe'
  * produtores confirmados). Chamada a partir de /admin/mensalidades-cooperativas.
  */
 export async function POST(request: NextRequest) {
-  const { adminUserId, cooperativaId, emailFaturacao } = await request.json()
+  // O administrador é identificado pela sessão (nunca por um id enviado pelo cliente).
+  const sessao = await exigirAdmin()
+  if (sessao.erro) return sessao.erro
 
-  if (!adminUserId || !cooperativaId || !emailFaturacao) {
-    return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
+  const { cooperativaId, emailFaturacao } = await request.json()
+
+  if (!cooperativaId || typeof emailFaturacao !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailFaturacao.trim())) {
+    return NextResponse.json({ error: 'Dados em falta ou email inválido.' }, { status: 400 })
   }
 
   try {
-    return await processar(adminUserId, cooperativaId, emailFaturacao)
-  } catch (erro: any) {
+    return await processar(cooperativaId, emailFaturacao.trim())
+  } catch (erro) {
     console.error('cooperativa-checkout falhou:', erro)
-    return NextResponse.json({ error: erro?.message || 'Erro ao contactar o Stripe.' }, { status: 500 })
+    return NextResponse.json({ error: mensagemDeErro(erro, 'Erro ao contactar o Stripe.') }, { status: 500 })
   }
 }
 
-async function processar(adminUserId: string, cooperativaId: string, emailFaturacao: string) {
+async function processar(cooperativaId: string, emailFaturacao: string) {
   const admin = obterClienteAdmin()
-
-  const { data: perfilAdmin } = await admin.from('perfis').select('eh_admin').eq('user_id', adminUserId).maybeSingle()
-  if (!perfilAdmin?.eh_admin) {
-    return NextResponse.json({ error: 'Sem permissões de administrador.' }, { status: 403 })
-  }
 
   const { data: cooperativa } = await admin
     .from('cooperativas')

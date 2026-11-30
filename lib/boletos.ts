@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase'
 
 /**
@@ -11,7 +12,7 @@ import { createClient } from '@/lib/supabase'
  * de desvalorização), onde é preciso usar o cliente admin em vez do
  * cliente de browser, já que não há uma sessão de utilizador.
  */
-export async function obterDiasSemUso(userId: string, cliente: any = createClient()): Promise<number | null> {
+export async function obterDiasSemUso(userId: string, cliente: SupabaseClient = createClient()): Promise<number | null> {
   const supabase = cliente
 
   const { data: ultimaTransacao } = await supabase
@@ -45,7 +46,7 @@ export const TAXA_DEPRECIACAO_DIARIA = 0.01 // 1% ao dia
  * Aceita opcionalmente um cliente Supabase já criado — necessário para ser
  * chamada a partir de Server Components (cliente com os cookies da sessão).
  */
-export async function obterSaldoAtual(_userId: string, cliente: any = createClient()): Promise<number> {
+export async function obterSaldoAtual(_userId: string, cliente: SupabaseClient = createClient()): Promise<number> {
   const supabase = cliente
 
   const { data, error } = await supabase.rpc('obter_saldo_atual')
@@ -58,6 +59,11 @@ export async function obterSaldoAtual(_userId: string, cliente: any = createClie
   return Number(data)
 }
 
+/**
+ * Limite de crédito: nenhum utilizador pode ficar com menos do que isto.
+ * Tem de coincidir com o check "saldo_minimo_check" em boletos_carteiras e
+ * com c_saldo_minimo em transferir_boletos (supabase/migration_unificar_limite_saldo.sql).
+ */
 export const SALDO_MINIMO = -10
 
 /**

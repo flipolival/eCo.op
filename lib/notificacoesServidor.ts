@@ -28,11 +28,10 @@ export const CATEGORIA_POR_TIPO: Record<string, string> = {
 /**
  * Tipos que uma pessoa com sessão pode pedir a /api/notificar. Os tipos
  * gerados só pelo servidor (cooperativa_*, feedback_forum,
- * boletos_desvalorizado, ...) ficam de fora.
+ * boletos_desvalorizado, produto_disponivel, ...) ficam de fora.
  */
 export const TIPOS_DO_BROWSER = new Set<string>([
   ...Object.keys(CATEGORIA_POR_TIPO).filter((t) => t !== 'boletos_desvalorizado'),
-  'produto_disponivel',
 ])
 
 export type CategoriaNovidade = 'novos_produtos' | 'novos_servicos' | 'novos_itens_biblioteca' | 'novos_materiais_circulares'

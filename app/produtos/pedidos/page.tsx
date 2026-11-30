@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import { enviarNotificacao } from '@/lib/notificacoes'
 import type { AvisoProduto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 
@@ -34,10 +33,11 @@ export default function ProdutosPedidosPage() {
       setUserId(userData.user.id)
       const { data: produtor } = await supabase
         .from('produtores')
-        .select('id')
+        .select('id, aprovado')
         .eq('user_id', userData.user.id)
         .maybeSingle()
-      setProdutorId(produtor?.id || null)
+      // Só produtores aprovados podem marcar (a rota do servidor também o exige).
+      setProdutorId(produtor?.aprovado ? produtor.id : null)
     }
 
     const ha30Dias = new Date(Date.now() - TRINTA_DIAS_MS).toISOString()
@@ -60,32 +60,15 @@ export default function ProdutosPedidosPage() {
   async function marcarDisponivel(termo: string) {
     if (!userId) return
     setAMarcar(termo)
-    const supabase = createClient()
 
-    const pendentesDoTermo = avisos.filter((a) => a.termo === termo && a.estado === 'pendente')
+    // O update é feito pelo servidor (a RLS já não o permite ao browser).
+    const resposta = await fetch('/api/marcar-produto-disponivel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ termo }),
+    }).catch(() => null)
 
-    const { error } = await supabase
-      .from('avisos_produtos')
-      .update({
-        estado: 'disponivel',
-        marcado_disponivel_por: userId,
-        marcado_disponivel_em: new Date().toISOString(),
-      })
-      .eq('termo', termo)
-      .eq('estado', 'pendente')
-
-    if (!error) {
-      for (const aviso of pendentesDoTermo) {
-        await enviarNotificacao({
-          userId: aviso.user_id,
-          tipo: 'produto_disponivel',
-          titulo: t('pp.tituloNotif'),
-          mensagem: `"${termo}" ${t('pp.mensagemNotif')}`,
-          link: '/produtos',
-        })
-      }
-      await carregar()
-    }
+    if (resposta?.ok) await carregar()
     setAMarcar(null)
   }
 

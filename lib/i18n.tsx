@@ -2140,6 +2140,195 @@ const TRADUCOES: Traducoes = {
     pt: 'Quero ser avisado/a quando alguém procurar algo que ainda não existe na plataforma',
     en: "Notify me when someone searches for something that isn't on the platform yet",
   },
+  // FAQ e formulario de contacto
+  'contacto.form.titulo': {
+    pt: 'Ou envia-nos uma mensagem',
+    en: 'Or send us a message',
+  },
+  'contacto.form.nome': {
+    pt: 'Nome',
+    en: 'Name',
+  },
+  'contacto.form.email': {
+    pt: 'Email',
+    en: 'Email',
+  },
+  'contacto.form.assunto': {
+    pt: 'Assunto',
+    en: 'Subject',
+  },
+  'contacto.form.mensagem': {
+    pt: 'Mensagem',
+    en: 'Message',
+  },
+  'contacto.form.enviar': {
+    pt: 'Enviar mensagem',
+    en: 'Send message',
+  },
+  'contacto.form.aEnviar': {
+    pt: 'A enviar...',
+    en: 'Sending...',
+  },
+  'contacto.form.sucesso': {
+    pt: 'Mensagem enviada. Obrigado! Responderemos o mais depressa possível.',
+    en: 'Message sent. Thank you! We\'ll reply as soon as possible.',
+  },
+  'contacto.form.erro': {
+    pt: 'Não foi possível enviar a mensagem. Tenta novamente ou escreve-nos para apoio@ecoop-app.com.',
+    en: 'We couldn\'t send your message. Please try again or write to us at apoio@ecoop-app.com.',
+  },
+  'faq.titulo': {
+    pt: 'Como funciona',
+    en: 'How it works',
+  },
+  'faq.intro': {
+    pt: 'Perguntas frequentes sobre a eCo.op. Clica numa pergunta para ver a resposta.',
+    en: 'Frequently asked questions about eCo.op. Click a question to see the answer.',
+  },
+  'faq.maisDuvidas': {
+    pt: 'Não encontraste o que procuravas? Escreve-nos na página de',
+    en: 'Didn\'t find what you were looking for? Write to us on the',
+  },
+  'faq.contactoLink': {
+    pt: 'Contacto',
+    en: 'Contact page',
+  },
+  'faq.g.geral': {
+    pt: 'Geral',
+    en: 'General',
+  },
+  'faq.g.boletos': {
+    pt: 'Boletos',
+    en: 'Boletos',
+  },
+  'faq.g.seccoes': {
+    pt: 'As secções',
+    en: 'The sections',
+  },
+  'faq.g.comunidades': {
+    pt: 'Comunidades e cooperativas',
+    en: 'Communities and cooperatives',
+  },
+  'faq.q1': {
+    pt: 'O que é a eCo.op?',
+    en: 'What is eCo.op?',
+  },
+  'faq.a1': {
+    pt: 'A eCo.op (Economia Cooperativa) é uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo menos dos mercados capitalistas e reforçando laços de proximidade, solidariedade e entreajuda. Permite comprar e vender sem intermediários, trocar serviços, emprestar e pedir emprestado, e dar um destino útil a materiais que de outra forma seriam desperdiçados.',
+    en: 'eCo.op (Cooperative Economy) is a platform for communities that want to organise themselves more fairly, relying less on capitalist markets and strengthening ties of proximity, solidarity and mutual aid. It lets you buy and sell without intermediaries, exchange services, lend and borrow, and give a useful destination to materials that would otherwise be wasted.',
+  },
+  'faq.q2': {
+    pt: 'Quem está por detrás da eCo.op?',
+    en: 'Who is behind eCo.op?',
+  },
+  'faq.a2': {
+    pt: 'A eCo.op é um projeto da T\'inspirar, uma cooperativa integral sediada em Tomar, sem fins lucrativos, que faz parte da Rede de Cooperativas Integrais. Os cooperadores decidem democraticamente, em Assembleia Geral, o destino do fundo comum.',
+    en: 'eCo.op is a project of T\'inspirar, a non-profit integral cooperative based in Tomar, part of the Network of Integral Cooperatives. The cooperative members decide democratically, in General Assembly, what happens to the common fund.',
+  },
+  'faq.q3': {
+    pt: 'Quanto custa usar a eCo.op?',
+    en: 'How much does eCo.op cost?',
+  },
+  'faq.a3': {
+    pt: 'A aplicação ainda está em período de teste, por isso a sua utilização é totalmente gratuita. Quando a mensalidade for ativada, as contas de produtor / prestador custarão 3 € por mês, após um período de 2 meses de teste gratuito. 5% desse valor reverte diretamente para a cooperativa T\'inspirar. As contas de consumidor continuarão a ser gratuitas.',
+    en: 'The app is still in a trial period, so it is completely free to use. When the monthly fee is activated, producer / provider accounts will cost €3 per month, after a 2-month free trial. 5% of that amount goes directly to the T\'inspirar cooperative. Consumer accounts will remain free.',
+  },
+  'faq.q4': {
+    pt: 'Como posso escolher o que vejo na app?',
+    en: 'How can I choose what I see in the app?',
+  },
+  'faq.a4': {
+    pt: 'Podes decidir que secções queres ver no teu menu e que notificações queres receber. Também podes trocar mensagens diretas com outros utilizadores.',
+    en: 'You can decide which sections you want to see in your menu and which notifications you want to receive. You can also exchange direct messages with other users.',
+  },
+  'faq.q5': {
+    pt: 'O que são os boletos?',
+    en: 'What are boletos?',
+  },
+  'faq.a5': {
+    pt: 'O boleto (β) é a moeda comunitária da plataforma. Cada conta começa com 100 β de oferta. Quando prestas um serviço ou emprestas algo, ganhas boletos; quando recebes um serviço ou pedes algo emprestado, gastas boletos. Também podem ser trocados por alguns produtos do Mercado, a 1 β = 1 €.',
+    en: 'The boleto (β) is the platform\'s community currency. Every account starts with 100 β as a gift. When you provide a service or lend something, you earn boletos; when you receive a service or borrow something, you spend boletos. They can also be exchanged for some Market products, at 1 β = €1.',
+  },
+  'faq.q6': {
+    pt: 'Porque é que os boletos perdem valor?',
+    en: 'Why do boletos lose value?',
+  },
+  'faq.a6': {
+    pt: 'Os boletos “oxidam”: perdem 1% do seu valor a cada 24 horas sem serem usados. O objetivo é incentivar a troca em vez da acumulação.',
+    en: 'Boletos “rust”: they lose 1% of their value every 24 hours they go unused. The aim is to encourage exchange rather than hoarding.',
+  },
+  'faq.q7': {
+    pt: 'Posso ter saldo negativo?',
+    en: 'Can I have a negative balance?',
+  },
+  'faq.a7': {
+    pt: 'Sim, até um mínimo de -10 boletos. Na vida há momentos em que podemos contribuir menos para a comunidade e outros em que podemos contribuir mais!',
+    en: 'Yes, down to a minimum of -10 boletos. In life there are times when we can contribute less to the community and times when we can contribute more!',
+  },
+  'faq.q8': {
+    pt: 'Como funciona o Mercado?',
+    en: 'How does the Market work?',
+  },
+  'faq.a8': {
+    pt: 'No Mercado podes vender produtos e serviços, desde hortícolas da horta a carpintaria, de artesanato a roupa em segunda mão. Quem vende define o meio de pagamento (dinheiro ou boletos), combina diretamente a entrega e esclarece outros detalhes. Não há intermediários nem comissões sobre as vendas, e também são aceites doações.',
+    en: 'In the Market you can sell products and services, from vegetables from the garden to carpentry, from crafts to second-hand clothes. The seller sets the means of payment (cash or boletos), arranges delivery directly and clarifies other details. There are no intermediaries or commissions on sales, and donations are also accepted.',
+  },
+  'faq.q9': {
+    pt: 'Como funciona o Banco de Serviços?',
+    en: 'How does the Service Bank work?',
+  },
+  'faq.a9': {
+    pt: 'É o espaço onde se trocam serviços por boletos. 1 hora de trabalho equivale a 10 β.',
+    en: 'It is the space where services are exchanged for boletos. 1 hour of work equals 10 β.',
+  },
+  'faq.q10': {
+    pt: 'O que é a Biblioteca de Coisas?',
+    en: 'What is the Library of Things?',
+  },
+  'faq.a10': {
+    pt: 'Facilita a gestão de empréstimos entre membros. É possível definir uma taxa, em boletos, para compensar o desgaste.',
+    en: 'It makes it easier to manage loans between members. You can set a fee, in boletos, to compensate for wear and tear.',
+  },
+  'faq.q11': {
+    pt: 'O que é o Roteiro de Materiais?',
+    en: 'What is the Materials Route?',
+  },
+  'faq.a11': {
+    pt: 'É o espaço da economia circular: as matérias-primas são doadas ou vendidas a baixo custo, outras pessoas transformam-nas em algo novo e o ciclo continua. Ao indicar a proveniência dos materiais, é possível traçar no mapa o seu percurso pelo território.',
+    en: 'It is the circular-economy space: raw materials are donated or sold at low cost, other people turn them into something new and the cycle continues. By stating where materials come from, you can trace their journey across the territory on the map.',
+  },
+  'faq.q12': {
+    pt: 'O que são as Ajudadas?',
+    en: 'What are Ajudadas?',
+  },
+  'faq.a12': {
+    pt: 'São o centro de entreajuda: podes organizar ou inscrever-te como voluntário/a para participar em sessões de trabalho coletivo. São uma oportunidade para aprender, conhecer pessoas e fortalecer redes de entreajuda.',
+    en: 'They are the mutual-aid hub: you can organise or sign up as a volunteer to take part in collective work sessions. They are a chance to learn, meet people and strengthen mutual-aid networks.',
+  },
+  'faq.q13': {
+    pt: 'Para que serve o Fórum?',
+    en: 'What is the Forum for?',
+  },
+  'faq.a13': {
+    pt: 'Para os membros trocarem ideias, experiências, conhecimentos e imagens. É também o lugar para deixar comentários e sugestões de melhoria da eCo.op, na categoria “Feedback sobre a eCo.op”.',
+    en: 'For members to exchange ideas, experiences, knowledge and images. It is also the place to leave comments and suggestions for improving eCo.op, in the “Feedback sobre a eCo.op” category.',
+  },
+  'faq.q14': {
+    pt: 'O que são as comunidades e como entro numa?',
+    en: 'What are communities and how do I join one?',
+  },
+  'faq.a14': {
+    pt: 'Uma comunidade serve para organizar uma economia partilhada e acompanhar a sua evolução. Podes criar a tua e convidar amigos, família e vizinhos com um código de convite, ou entrar numa comunidade com o código que te enviaram. Ao publicar, podes escolher partilhar só com a tua comunidade, com o mundo, ou com ambos.',
+    en: 'A community is a way to organise a shared economy and follow its progress. You can create your own and invite friends, family and neighbours with an invitation code, or join a community with the code you were sent. When you publish, you can choose to share only with your community, with the world, or with both.',
+  },
+  'faq.q15': {
+    pt: 'Posso associar a minha cooperativa à eCo.op?',
+    en: 'Can I link my cooperative to eCo.op?',
+  },
+  'faq.a15': {
+    pt: 'Sim. Na página “As minhas cooperativas” podes entrar numa cooperativa já registada ou registar a tua. As cooperativas registadas aparecem no diretório e no mapa.',
+    en: 'Yes. On the “My cooperatives” page you can join an already registered cooperative or register your own. Registered cooperatives appear in the directory and on the map.',
+  },
 }
 
 type LocaleContextType = {

@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import T from '@/components/T'
-import BotaoPartilharConvite from '@/components/BotaoPartilharConvite'
 import BotaoConvidarMembro from '@/components/BotaoConvidarMembro'
 
 export const dynamic = 'force-dynamic'
@@ -110,11 +109,6 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
           )}
           <h1 style={{ margin: 0, minWidth: 0, overflowWrap: 'anywhere' }}>{cooperativa.nome}</h1>
         </div>
-        {podeEditar && (
-          <div style={{ flexShrink: 0, marginLeft: 'auto' }}>
-            <BotaoPartilharConvite caminho={`/perfil/cooperativa/entrar?cooperativa=${id}`} />
-          </div>
-        )}
       </div>
 
       {cooperativa.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{cooperativa.descricao}</p>}

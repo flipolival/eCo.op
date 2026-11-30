@@ -56,6 +56,7 @@ export default function BibliotecaPage() {
   const [descricao, setDescricao] = useState('')
   const [fotos, setFotos] = useState<File[]>([])
   const [erroForm, setErroForm] = useState('')
+  const [comTaxa, setComTaxa] = useState(false)
   const [taxaDesgaste, setTaxaDesgaste] = useState('0')
   const [tipoTaxa, setTipoTaxa] = useState('total')
   const [localidade, setLocalidade] = useState('')
@@ -201,8 +202,8 @@ export default function BibliotecaPage() {
         descricao,
         foto_url: fotosUrls[0] || null,
         fotos_urls: fotosUrls,
-        taxa_desgaste: parseFloat(taxaDesgaste) || 0,
-        tipo_taxa: tipoTaxa,
+        taxa_desgaste: comTaxa ? parseFloat(taxaDesgaste) || 0 : 0,
+        tipo_taxa: comTaxa ? tipoTaxa : 'total',
         visivel_apenas_cooperativa: apenasCooperativa,
         partilha_mundo: partilhaMundo,
         partilha_comunidades: partilhaComunidades,
@@ -233,6 +234,7 @@ export default function BibliotecaPage() {
       setTitulo('')
       setDescricao('')
       setFotos([])
+      setComTaxa(false)
       setTaxaDesgaste('0')
       setTipoTaxa('total')
       setPartilhaMundo(true)
@@ -338,21 +340,27 @@ export default function BibliotecaPage() {
               onCriada={(nova) => setCategorias((prev) => [...prev, nova].sort((a, b) => a.nome.localeCompare(b.nome)))}
             />
           </div>
-          <div className="form-row">
-            <label>
-              {t('bib.taxaDesgaste')}
-              <input type="number" step="0.5" min="0" value={taxaDesgaste} onChange={(e) => setTaxaDesgaste(e.target.value)} />
-            </label>
-            <label>
-              {t('bib.tipoTaxa')}
-              <select value={tipoTaxa} onChange={(e) => setTipoTaxa(e.target.value)}>
-                <option value="total">{t('bib.valorTotalFixo')}</option>
-                <option value="dia">{t('bib.porDia')}</option>
-                <option value="semana">{t('bib.porSemana')}</option>
-                <option value="mes">{t('bib.porMes')}</option>
-              </select>
-            </label>
-          </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'normal' }}>
+            <input type="checkbox" checked={comTaxa} onChange={(e) => setComTaxa(e.target.checked)} style={{ width: 'auto' }} />
+            {t('bib.adicionarTaxa')}
+          </label>
+          {comTaxa && (
+            <div className="form-row">
+              <label>
+                {t('bib.taxaDesgaste')}
+                <input type="number" step="0.5" min="0" value={taxaDesgaste} onChange={(e) => setTaxaDesgaste(e.target.value)} />
+              </label>
+              <label>
+                {t('bib.tipoTaxa')}
+                <select value={tipoTaxa} onChange={(e) => setTipoTaxa(e.target.value)}>
+                  <option value="total">{t('bib.valorTotalFixo')}</option>
+                  <option value="dia">{t('bib.porDia')}</option>
+                  <option value="semana">{t('bib.porSemana')}</option>
+                  <option value="mes">{t('bib.porMes')}</option>
+                </select>
+              </label>
+            </div>
+          )}
           {categoria === 'casa-quarto' && (
             <div className="form-row">
               <label>

@@ -71,9 +71,6 @@ export default function ConvidarParaComunidadePage() {
         </button>
         <BotaoConvite
           caminho={`/comunidades/entrar?codigo=${encodeURIComponent(comunidade.codigo_convite)}`}
-          nome={comunidade.nome}
-          textoChave="convite.textoComunidade"
-          mostrarCopiar={false}
         />
         {souAdmin && (
           <button type="button" className="btn btn-secondary" onClick={gerarNovoCodigo}>

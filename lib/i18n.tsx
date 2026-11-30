@@ -677,6 +677,7 @@ const TRADUCOES: Traducoes = {
   'bib.pedirAlgo': { pt: 'Pedir algo', en: 'Request something' },
   'bib.tituloItem': { pt: 'Título do item', en: 'Item title' },
   'bib.categoria': { pt: 'Categoria', en: 'Category' },
+  'bib.adicionarTaxa': { pt: 'Adicionar taxa de desgaste', en: 'Add a wear fee' },
   'bib.taxaDesgaste': { pt: 'Taxa de desgaste (boletos)', en: 'Wear fee (boletos)' },
   'bib.tipoTaxa': { pt: 'Tipo de taxa', en: 'Fee type' },
   'bib.valorTotalFixo': { pt: 'Valor total (fixo)', en: 'Total amount (fixed)' },

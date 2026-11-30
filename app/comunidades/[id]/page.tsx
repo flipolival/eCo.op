@@ -175,7 +175,7 @@ export default function PerfilComunidadePage() {
             {t('editcomu.editar')}
           </a>
         )}
-        <a href={`/comunidades/${comunidade.id}/convidar`} className="btn btn-secondary">
+        <a href={`/comunidades/${comunidade.id}/convidar`} className="btn btn-primary" style={{ background: 'var(--verde-oliva)', borderColor: 'var(--verde-oliva)' }}>
           {t('comu.convidarNovoMembro')}
         </a>
       </div>

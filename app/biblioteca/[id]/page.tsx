@@ -159,7 +159,7 @@ export default function ItemDetalhePage() {
       ) : (
         <form onSubmit={pedirEmprestimo} className="form produtor-box">
           <h2>{t('bibd.pedirEmprestado')}</h2>
-          {item.tipo_taxa !== 'total' ? (
+          {item.tipo_taxa !== 'total' || !(item.taxa_desgaste > 0) ? (
             <div className="form-row">
               <label>
                 {t('bibd.dataInicio')}

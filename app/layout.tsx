@@ -49,14 +49,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable}`}>
+    <html data-scroll-behavior="smooth" lang="pt" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable}`}>
       <body>
         <LocaleProvider>
           <RegistoServiceWorker />
           <div className="cabecalho-wrapper">
             <header className="site-header">
               <Link href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
-                <Image src="/logo.png" alt="Logo eCo.op" width={521} height={470} style={{ height: '5.6rem', width: 'auto' }} />
+                <Image src="/logo.png" alt="Logo eCo.op" width={521} height={470} style={{ height: '5.6rem', width: 'auto' }} priority />
               </Link>
               <NavMenu />
             </header>

@@ -39,7 +39,7 @@ export default function RegistarCooperativaPage() {
       setLoading(false)
     }
     carregar()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [])
 
   function alternarRamo(ramo: RamoCooperativa) {

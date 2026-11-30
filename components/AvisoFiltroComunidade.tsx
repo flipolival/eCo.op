@@ -22,7 +22,7 @@ export default function AvisoFiltroComunidade() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lê o endereço do browser, só existe depois de montar
     setId(comunidadeId)
     const daCooperativa = cooperativaDaUrl()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- lê o endereço do browser, só existe depois de montar
+     
     setCooperativaId(daCooperativa)
     setCaminho(window.location.pathname)
     if (comunidadeId) {

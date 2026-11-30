@@ -54,7 +54,7 @@ export default function EntrarCooperativaPage() {
       setLoading(false)
     }
     carregar()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [])
 
   const disponiveis = cooperativas.filter((c) => !minhasIds.includes(c.id))

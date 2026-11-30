@@ -176,7 +176,7 @@ export default function FiltroRegiaoProdutos({
       {mapaAberto && (
         <div style={{ marginBottom: '1rem' }}>
           <DesenharRegiaoMapa valorInicial={pontos} onChange={setPontos} />
-          <div className="botoes-linha-centrada" style={{ margin: '0.5rem auto 0' }}>
+          <div className="botoes-linha-centrada" style={{ margin: '0.5rem 0 0' }}>
             <button type="button" className="btn btn-primary" onClick={() => aplicarFiltroRegiao()} disabled={aFiltrar}>
               {aFiltrar ? t('filtro.aAplicar') : t('filtro.aplicar')}
             </button>

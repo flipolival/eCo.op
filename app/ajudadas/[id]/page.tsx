@@ -4,8 +4,17 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
-import type { ProjetoJeira, TarefaJeira } from '@/lib/supabase'
-import { candidatarJeira, intervaloDatas, listarTarefasJeira, nomeDoEstado, nomeDoRamo, obterProjetoJeira } from '@/lib/jeira'
+import type { CandidaturaJeira, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
+import {
+  atualizarEstadoCandidaturaJeira,
+  candidatarJeira,
+  intervaloDatas,
+  listarCandidaturasJeira,
+  listarTarefasJeira,
+  nomeDoEstado,
+  nomeDoRamo,
+  obterProjetoJeira,
+} from '@/lib/jeira'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
 
 export default function ProjetoJeiraDetalhePage() {
@@ -14,6 +23,7 @@ export default function ProjetoJeiraDetalhePage() {
   const [userId, setUserId] = useState<string | null>(null)
   const [projeto, setProjeto] = useState<ProjetoJeira | null>(null)
   const [tarefas, setTarefas] = useState<TarefaJeira[]>([])
+  const [candidaturas, setCandidaturas] = useState<CandidaturaJeira[]>([])
   const [jaCandidatado, setJaCandidatado] = useState(false)
   const [loading, setLoading] = useState(true)
 
@@ -40,6 +50,11 @@ export default function ProjetoJeiraDetalhePage() {
 
       if (dadosProjeto) {
         setTarefas(await listarTarefasJeira(supabase, params.id))
+
+        // Só o criador vê (e gere) os voluntários.
+        if (userData.user && dadosProjeto.criado_por === userData.user.id) {
+          setCandidaturas(await listarCandidaturasJeira(supabase, params.id))
+        }
 
         if (userData.user) {
           const { data: candidatura } = await supabase
@@ -80,6 +95,12 @@ export default function ProjetoJeiraDetalhePage() {
     setAEnviar(false)
   }
 
+  async function responderCandidatura(candidaturaId: string, novoEstado: string) {
+    const supabase = createClient()
+    await atualizarEstadoCandidaturaJeira(supabase, candidaturaId, novoEstado)
+    setCandidaturas(await listarCandidaturasJeira(supabase, params.id))
+  }
+
   async function enviarConviteCalendario(e: React.FormEvent) {
     e.preventDefault()
     if (!projeto?.prazo) return
@@ -114,71 +135,120 @@ export default function ProjetoJeiraDetalhePage() {
 
   return (
     <section className="produto-detalhe-pagina">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
-        <h1>{projeto.titulo}</h1>
-        <div style={{ marginTop: '2.75rem' }}>
-          <BotaoPartilhar titulo={projeto.titulo} />
+      <h1>{projeto.titulo}</h1>
+
+      <div className="ajudada-layout">
+        <div className="ajudada-principal">
+          <p className="produto-local">
+            {t('bsd.por')}: <a href={`/utilizadores/${projeto.criado_por}`}>{projeto.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
+          </p>
+          <p className="produto-preco">{nomeDoRamo(projeto.ramo, t)}</p>
+          <p className="produto-quantidade">{t('jeira.estado')}: {nomeDoEstado(projeto.estado, t)}</p>
+          <p className="produto-quantidade">{t('jeira.vagas')}: {projeto.vagas}</p>
+          {projeto.prazo && (
+            <p className="produto-quantidade">{t('jeira.prazo')}: {intervaloDatas(projeto.prazo, projeto.data_fim, projeto.hora_inicio, projeto.hora_fim)}</p>
+          )}
+          {projeto.localizacao && (
+            <p className="produto-local">📍 {projeto.localizacao}</p>
+          )}
+          {projeto.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{projeto.descricao}</p>}
         </div>
+
+        <aside className="ajudada-lateral">
+          <div className="ajudada-lateral-botoes">
+            {souCriador && (
+              <a
+                href={`/ajudadas/${projeto.id}/editar`}
+                className="btn btn-secondary"
+                style={{ padding: '0.3rem 0.7rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+              >
+                ✏️ {t('jeira.editarAnuncio')}
+              </a>
+            )}
+            <BotaoPartilhar titulo={projeto.titulo} />
+          </div>
+
+          {projeto.prazo && (
+            <div className="produtor-box" style={{ marginTop: '0.75rem' }}>
+              <h2 style={{ fontSize: '1.05rem', marginTop: 0 }}>{t('jeira.calendario.titulo')}</h2>
+
+              <form onSubmit={enviarConviteCalendario} className="form" style={{ marginTop: '0.75rem' }}>
+                <label>
+                  {t('jeira.calendario.emailConvite')}
+                  <input
+                    type="email"
+                    required
+                    value={emailConviteCalendario}
+                    onChange={(e) => setEmailConviteCalendario(e.target.value)}
+                  />
+                </label>
+                <button type="submit" className="btn btn-secondary" disabled={aEnviarConviteCalendario}>
+                  {aEnviarConviteCalendario ? t('jeira.calendario.aEnviarConvite') : t('jeira.calendario.enviarConvite')}
+                </button>
+                {conviteCalendarioEnviado && <p className="form-mensagem">{t('jeira.calendario.conviteEnviado')}</p>}
+                {erroConviteCalendario && <p className="form-mensagem form-mensagem--erro">{erroConviteCalendario}</p>}
+              </form>
+            </div>
+          )}
+        </aside>
       </div>
-      <p className="produto-local">
-        {t('bsd.por')}: <a href={`/utilizadores/${projeto.criado_por}`}>{projeto.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
-      </p>
-      <p className="produto-preco">{nomeDoRamo(projeto.ramo, t)}</p>
-      <p className="produto-quantidade">{t('jeira.estado')}: {nomeDoEstado(projeto.estado, t)}</p>
-      <p className="produto-quantidade">{t('jeira.vagas')}: {projeto.vagas}</p>
-      {projeto.prazo && (
-        <p className="produto-quantidade">{t('jeira.prazo')}: {intervaloDatas(projeto.prazo, projeto.data_fim, projeto.hora_inicio, projeto.hora_fim)}</p>
-      )}
-      {projeto.localizacao && (
-        <p className="produto-local">📍 {projeto.localizacao}</p>
-      )}
-      {projeto.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{projeto.descricao}</p>}
 
-      {projeto.prazo && (
-        <div className="produtor-box">
-          <h2>{t('jeira.calendario.titulo')}</h2>
-
-          <form
-            onSubmit={enviarConviteCalendario}
-            className="form"
-            style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' }}
-          >
-            <label style={{ flex: '1 1 220px' }}>
-              {t('jeira.calendario.emailConvite')}
-              <input
-                type="email"
-                required
-                value={emailConviteCalendario}
-                onChange={(e) => setEmailConviteCalendario(e.target.value)}
-              />
-            </label>
-            <button type="submit" className="btn btn-secondary" disabled={aEnviarConviteCalendario}>
-              {aEnviarConviteCalendario ? t('jeira.calendario.aEnviarConvite') : t('jeira.calendario.enviarConvite')}
-            </button>
-            {conviteCalendarioEnviado && <p className="form-mensagem" style={{ flexBasis: '100%' }}>{t('jeira.calendario.conviteEnviado')}</p>}
-            {erroConviteCalendario && <p className="form-mensagem form-mensagem--erro" style={{ flexBasis: '100%' }}>{erroConviteCalendario}</p>}
-          </form>
-        </div>
-      )}
-
-      {tarefas.length > 0 && (
+      {(tarefas.length > 0 || souCriador) && (
         <div className="produtor-box">
           <h2>{t('jeira.tarefas')}</h2>
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            {tarefas.map((tarefa) => (
-              <li key={tarefa.id} style={{ padding: '0.3rem 0' }}>
-                {tarefa.concluida ? '✅' : '⬜'} {tarefa.titulo}
-              </li>
-            ))}
-          </ul>
+          {tarefas.length > 0 && (
+            <ul style={{ listStyle: 'none', padding: 0 }}>
+              {tarefas.map((tarefa) => (
+                <li key={tarefa.id} style={{ padding: '0.3rem 0' }}>
+                  {tarefa.concluida ? '✅' : '⬜'} {tarefa.titulo}
+                </li>
+              ))}
+            </ul>
+          )}
+          {souCriador && (
+            <a href={`/ajudadas/${projeto.id}/tarefas`} className="btn btn-secondary">{t('jeira.gerirTarefas')}</a>
+          )}
         </div>
       )}
 
-      {souCriador ? (
-        <div className="botoes-acao-grupo" style={{ marginTop: '1rem' }}>
-          <a href={`/ajudadas/${projeto.id}/editar`} className="btn btn-primary">{t('jeira.gerir')}</a>
+      {souCriador && (
+        <div className="produtor-box">
+          <h2>{t('jeira.voluntarios')}</h2>
+          {candidaturas.length === 0 ? (
+            <p className="empty-state">{t('jeira.semCandidaturas')}</p>
+          ) : (
+            <ul className="forum-lista-respostas">
+              {candidaturas.map((c) => (
+                <li key={c.id} className="forum-resposta">
+                  <p style={{ margin: 0, fontWeight: 600 }}>
+                    {c.user_id ? (
+                      <a href={`/utilizadores/${c.user_id}`}>{c.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
+                    ) : (
+                      <>{c.nome_convidado} <span style={{ fontWeight: 400, color: 'var(--texto-suave)' }}>({t('jeira.candidatoConvidado')} — {c.email_convidado})</span></>
+                    )}
+                  </p>
+                  {c.mensagem && <p style={{ margin: '0.3rem 0' }}>{c.mensagem}</p>}
+                  <p style={{ margin: '0.3rem 0', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
+                    {t('jeira.estadoCandidatura')}: {t(`jeira.estadoCand.${c.estado}`)}
+                  </p>
+                  {c.estado === 'pendente' && (
+                    <div className="botoes-acao-grupo">
+                      <button type="button" className="btn btn-primary" onClick={() => responderCandidatura(c.id, 'aceite')}>
+                        {t('jeira.aceitar')}
+                      </button>
+                      <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => responderCandidatura(c.id, 'recusado')}>
+                        {t('jeira.recusar')}
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      ) : enviado || jaCandidatado ? (
+      )}
+
+      {souCriador ? null : enviado || jaCandidatado ? (
         <p className="form-mensagem">{t('jeira.candidaturaEnviada')}</p>
       ) : !userId && !projeto.partilha_mundo ? (
         <div className="produtor-box">

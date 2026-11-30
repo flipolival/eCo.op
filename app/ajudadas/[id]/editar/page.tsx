@@ -4,20 +4,14 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
-import type { CandidaturaJeira, PontoMapa, ProjetoJeira, TarefaJeira } from '@/lib/supabase'
+import type { PontoMapa } from '@/lib/supabase'
 import {
   ESTADOS_JEIRA,
   RAMOS_JEIRA,
-  alternarTarefaJeira,
   nomeDoEstado,
   nomeDoRamo,
-  atualizarEstadoCandidaturaJeira,
   atualizarProjetoJeira,
-  criarTarefaJeira,
   eliminarProjetoJeira,
-  eliminarTarefaJeira,
-  listarCandidaturasJeira,
-  listarTarefasJeira,
   obterProjetoJeira,
 } from '@/lib/jeira'
 import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
@@ -29,8 +23,6 @@ export default function EditarProjetoJeiraPage() {
 
   const [userId, setUserId] = useState<string | null>(null)
   const [podeEditar, setPodeEditar] = useState<boolean | null>(null)
-  const [tarefas, setTarefas] = useState<TarefaJeira[]>([])
-  const [candidaturas, setCandidaturas] = useState<CandidaturaJeira[]>([])
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
 
@@ -46,8 +38,6 @@ export default function EditarProjetoJeiraPage() {
   const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
   const [aGuardar, setAGuardar] = useState(false)
-
-  const [novaTarefa, setNovaTarefa] = useState('')
 
   async function carregar() {
     const supabase = createClient()
@@ -77,8 +67,6 @@ export default function EditarProjetoJeiraPage() {
     setPonto(projeto.regiao?.[0] || null)
     setEstado(projeto.estado)
 
-    setTarefas(await listarTarefasJeira(supabase, params.id))
-    setCandidaturas(await listarCandidaturasJeira(supabase, params.id))
     setLoading(false)
   }
 
@@ -131,39 +119,12 @@ export default function EditarProjetoJeiraPage() {
     router.push('/ajudadas')
   }
 
-  async function adicionarTarefa(e: React.FormEvent) {
-    e.preventDefault()
-    if (!novaTarefa.trim()) return
-    const supabase = createClient()
-    await criarTarefaJeira(supabase, params.id, novaTarefa)
-    setNovaTarefa('')
-    setTarefas(await listarTarefasJeira(supabase, params.id))
-  }
-
-  async function alternarTarefa(tarefaId: string, concluidaAtual: boolean) {
-    const supabase = createClient()
-    await alternarTarefaJeira(supabase, tarefaId, !concluidaAtual)
-    setTarefas(await listarTarefasJeira(supabase, params.id))
-  }
-
-  async function apagarTarefa(tarefaId: string) {
-    const supabase = createClient()
-    await eliminarTarefaJeira(supabase, tarefaId)
-    setTarefas(await listarTarefasJeira(supabase, params.id))
-  }
-
-  async function responderCandidatura(candidaturaId: string, novoEstado: string) {
-    const supabase = createClient()
-    await atualizarEstadoCandidaturaJeira(supabase, candidaturaId, novoEstado)
-    setCandidaturas(await listarCandidaturasJeira(supabase, params.id))
-  }
-
   if (loading) return <p>{t('jeira.aCarregar')}</p>
   if (!podeEditar) return <p>{t('jeira.semAcesso')}</p>
 
   return (
     <section className="form-page">
-      <h1>{t('jeira.gerir')}{titulo ? ` — ${titulo}` : ''}</h1>
+      <h1>{t('jeira.editarAnuncio')}{titulo ? ` — ${titulo}` : ''}</h1>
 
       <form onSubmit={guardar} className="form">
         <label>
@@ -237,57 +198,6 @@ export default function EditarProjetoJeiraPage() {
         </div>
         {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
       </form>
-
-      <h2 style={{ marginTop: '2rem' }}>{t('jeira.tarefas')}</h2>
-      <ul style={{ listStyle: 'none', padding: 0 }}>
-        {tarefas.map((tarefa) => (
-          <li key={tarefa.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.3rem 0' }}>
-            <input type="checkbox" checked={tarefa.concluida} onChange={() => alternarTarefa(tarefa.id, tarefa.concluida)} style={{ width: 'auto' }} />
-            <span style={{ flex: 1, textDecoration: tarefa.concluida ? 'line-through' : undefined }}>{tarefa.titulo}</span>
-            <button type="button" className="btn-ghost" onClick={() => apagarTarefa(tarefa.id)}>{t('jeira.eliminarTarefa')}</button>
-          </li>
-        ))}
-      </ul>
-      <form onSubmit={adicionarTarefa} className="form" style={{ flexDirection: 'row', gap: '0.5rem', alignItems: 'flex-end' }}>
-        <label style={{ flex: 1 }}>
-          {t('jeira.novaTarefa')}
-          <input value={novaTarefa} onChange={(e) => setNovaTarefa(e.target.value)} placeholder={t('jeira.placeholderTarefa')} />
-        </label>
-        <button type="submit" className="btn btn-secondary">{t('jeira.adicionar')}</button>
-      </form>
-
-      <h2 style={{ marginTop: '2rem' }}>{t('jeira.candidaturas')}</h2>
-      {candidaturas.length === 0 ? (
-        <p className="empty-state">{t('jeira.semCandidaturas')}</p>
-      ) : (
-        <ul className="forum-lista-respostas">
-          {candidaturas.map((c) => (
-            <li key={c.id} className="forum-resposta">
-              <p style={{ margin: 0, fontWeight: 600 }}>
-                {c.user_id ? (
-                  <a href={`/utilizadores/${c.user_id}`}>{c.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
-                ) : (
-                  <>{c.nome_convidado} <span style={{ fontWeight: 400, color: 'var(--texto-suave)' }}>({t('jeira.candidatoConvidado')} — {c.email_convidado})</span></>
-                )}
-              </p>
-              {c.mensagem && <p style={{ margin: '0.3rem 0' }}>{c.mensagem}</p>}
-              <p style={{ margin: '0.3rem 0', fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-                {t('jeira.estadoCandidatura')}: {t(`jeira.estadoCand.${c.estado}`)}
-              </p>
-              {c.estado === 'pendente' && (
-                <div className="botoes-acao-grupo">
-                  <button type="button" className="btn btn-primary" onClick={() => responderCandidatura(c.id, 'aceite')}>
-                    {t('jeira.aceitar')}
-                  </button>
-                  <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => responderCandidatura(c.id, 'recusado')}>
-                    {t('jeira.recusar')}
-                  </button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
 
       <a href={`/ajudadas/${params.id}`} className="btn btn-secondary" style={{ marginTop: '1.5rem' }}>{t('jeira.verProjeto')}</a>
     </section>

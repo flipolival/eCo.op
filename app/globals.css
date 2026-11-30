@@ -537,6 +537,12 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   border-radius: var(--radius-md);
 }
 .produtor-box .btn { margin: 0.3rem 0.4rem 0 0; }
+/* Página de detalhe da ajudada: descrição à esquerda, barra lateral à direita */
+.ajudada-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1.5rem; align-items: start; }
+.ajudada-lateral-botoes { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+@media (max-width: 720px) {
+  .ajudada-layout { grid-template-columns: minmax(0, 1fr); }
+}
 .aviso-legal { font-size: 0.8rem; color: var(--texto-suave); margin-top: 1.5rem; }
 
 .form-page { max-width: 480px; margin: 0 auto; }

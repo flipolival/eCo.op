@@ -8,7 +8,6 @@ type Interessado = { email: string; criado_em: string }
 
 export default function AdminNegocioInteressadosPage() {
   const { t } = useLocale()
-  const [adminUserId, setAdminUserId] = useState<string | null>(null)
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null)
   const [interessados, setInteressados] = useState<Interessado[]>([])
   const [loading, setLoading] = useState(true)
@@ -24,9 +23,8 @@ export default function AdminNegocioInteressadosPage() {
       window.location.assign('/login')
       return
     }
-    setAdminUserId(userData.user.id)
 
-    const resposta = await fetch(`/api/admin/listar-interessados-negocio?adminUserId=${userData.user.id}`)
+    const resposta = await fetch(`/api/admin/listar-interessados-negocio`)
     if (!resposta.ok) {
       setEhAdmin(false)
       setLoading(false)
@@ -76,7 +74,6 @@ export default function AdminNegocioInteressadosPage() {
   }
 
   async function importarFicheiro(ficheiro: File) {
-    if (!adminUserId) return
     setErro('')
     setMensagem('')
     setAImportar(true)
@@ -90,7 +87,7 @@ export default function AdminNegocioInteressadosPage() {
       const resposta = await fetch('/api/admin/importar-interessados-negocio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adminUserId, emails }),
+        body: JSON.stringify({ emails }),
       })
       const dados = await resposta.json()
       if (!resposta.ok) {

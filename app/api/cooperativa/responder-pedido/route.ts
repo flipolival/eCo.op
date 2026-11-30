@@ -29,8 +29,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Só os administradores da cooperativa podem responder a pedidos de entrada.' }, { status: 403 })
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
-  const resultado = await aplicarRespostaPedido(supabase, carregado, acao, baseUrl)
+  const resultado = await aplicarRespostaPedido(supabase, carregado, acao)
   if (!resultado.ok) return NextResponse.json({ error: resultado.erro }, { status: 500 })
   return NextResponse.json({ ok: true })
 }

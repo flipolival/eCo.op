@@ -1,28 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { exigirAdmin } from '@/lib/adminSessao'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
 import { listarAdministradores } from '@/lib/pedidosCooperativa'
+import { criarNotificacao } from '@/lib/notificacoesServidor'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
-function obterClienteAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-}
-
-async function verificarEhAdmin(supabase: ReturnType<typeof obterClienteAdmin>, userId: string) {
-  const { data } = await supabase.from('perfis').select('eh_admin').eq('user_id', userId).maybeSingle()
-  return !!data?.eh_admin
-}
-
-async function notificar(baseUrl: string, userId: string, tipo: string, titulo: string, mensagem: string, link: string) {
+async function notificar(supabase: SupabaseClient, userId: string, tipo: string, titulo: string, mensagem: string, link: string) {
   try {
-    await fetch(`${baseUrl}/api/notificar`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, tipo, titulo, mensagem, link }),
-    })
+    await criarNotificacao(supabase, { userId, tipo, titulo, mensagem, link })
   } catch {
     // Falha silenciosa: não deve bloquear a ação de administração por
     // causa da notificação.
@@ -37,22 +23,20 @@ async function notificar(baseUrl: string, userId: string, tipo: string, titulo: 
  * Confirma ou rejeita um pedido de cooperativa de alguém (cooperativaNome
  * identifica qual, já que uma pessoa pode ter vários pedidos; se faltar,
  * usa o pedido guardado no perfil). Só pode ser usada por uma conta marcada
- * como administradora (perfis.eh_admin = true).
+ * como administradora (perfis.eh_admin = true), identificada pela sessão
+ * (cookies) e nunca por um id enviado pelo cliente.
  */
 export async function POST(request: NextRequest) {
-  const { adminUserId, targetUserId, acao, cooperativaNome } = await request.json()
+  const autorizacao = await exigirAdmin()
+  if (autorizacao.erro) return autorizacao.erro
+  const { supabase } = autorizacao
 
-  if (!adminUserId || !targetUserId || !['confirmar', 'rejeitar'].includes(acao)) {
+  const { targetUserId, acao, cooperativaNome } = await request.json()
+
+  if (!targetUserId || !['confirmar', 'rejeitar'].includes(acao)) {
     return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
   }
 
-  const supabase = obterClienteAdmin()
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
-
-  const ehAdmin = await verificarEhAdmin(supabase, adminUserId)
-  if (!ehAdmin) {
-    return NextResponse.json({ error: 'Sem permissões de administrador.' }, { status: 403 })
-  }
 
   const { data: perfilAlvo } = await supabase
     .from('perfis')
@@ -99,7 +83,7 @@ export async function POST(request: NextRequest) {
     }
 
     await notificar(
-      baseUrl,
+      supabase,
       targetUserId,
       'cooperativa_rejeitada',
       'O teu pedido de cooperativa não foi confirmado',
@@ -167,7 +151,7 @@ export async function POST(request: NextRequest) {
   await recalcularSubscricaoCooperativa(cooperativaId)
 
   await notificar(
-    baseUrl,
+    supabase,
     targetUserId,
     'cooperativa_confirmada',
     'A tua pertença à cooperativa foi confirmada!',

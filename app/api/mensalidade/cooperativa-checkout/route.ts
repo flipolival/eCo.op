@@ -1,35 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { obterClienteAdmin, blocosDeProdutores } from '@/lib/mensalidade'
+import { blocosDeProdutores } from '@/lib/mensalidade'
+import { exigirAdmin } from '@/lib/adminSessao'
+
+type ClienteAdmin = NonNullable<Awaited<ReturnType<typeof exigirAdmin>>['supabase']>
 import { stripe } from '@/lib/stripe'
 
 /**
  * Só para administradores: define o contacto de faturação de uma
  * cooperativa e inicia a subscrição Stripe (10€ por cada bloco de 5
  * produtores confirmados). Chamada a partir de /admin/mensalidades-cooperativas.
+ * O administrador é identificado pela sessão (cookies), nunca por um id
+ * enviado pelo cliente.
  */
 export async function POST(request: NextRequest) {
-  const { adminUserId, cooperativaId, emailFaturacao } = await request.json()
+  const autorizacao = await exigirAdmin()
+  if (autorizacao.erro) return autorizacao.erro
+  const { supabase: admin } = autorizacao
 
-  if (!adminUserId || !cooperativaId || !emailFaturacao) {
+  const { cooperativaId, emailFaturacao } = await request.json()
+
+  if (!cooperativaId || !emailFaturacao) {
     return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
   }
 
   try {
-    return await processar(adminUserId, cooperativaId, emailFaturacao)
+    return await processar(admin, cooperativaId, emailFaturacao)
   } catch (erro: any) {
     console.error('cooperativa-checkout falhou:', erro)
     return NextResponse.json({ error: erro?.message || 'Erro ao contactar o Stripe.' }, { status: 500 })
   }
 }
 
-async function processar(adminUserId: string, cooperativaId: string, emailFaturacao: string) {
-  const admin = obterClienteAdmin()
-
-  const { data: perfilAdmin } = await admin.from('perfis').select('eh_admin').eq('user_id', adminUserId).maybeSingle()
-  if (!perfilAdmin?.eh_admin) {
-    return NextResponse.json({ error: 'Sem permissões de administrador.' }, { status: 403 })
-  }
-
+async function processar(admin: ClienteAdmin, cooperativaId: string, emailFaturacao: string) {
   const { data: cooperativa } = await admin
     .from('cooperativas')
     .select('id, nome, data_fim_teste, stripe_customer_id, stripe_subscription_id')

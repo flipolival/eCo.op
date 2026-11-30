@@ -265,7 +265,7 @@ function EditarPerfilConteudo() {
       await fetch('/api/definir-cooperativa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, cooperativaNome: novoNomeCooperativa }),
+        body: JSON.stringify({ cooperativaNome: novoNomeCooperativa }),
       }).catch(() => {})
 
       if (novoNomeCooperativa) {

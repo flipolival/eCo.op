@@ -15,7 +15,6 @@ type Cooperativa = {
 
 export default function AdminMensalidadesCooperativasPage() {
   const { t } = useLocale()
-  const [adminUserId, setAdminUserId] = useState<string | null>(null)
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null)
   const [cooperativas, setCooperativas] = useState<Cooperativa[]>([])
   const [emailsPorCooperativa, setEmailsPorCooperativa] = useState<Record<string, string>>({})
@@ -30,10 +29,9 @@ export default function AdminMensalidadesCooperativasPage() {
       window.location.assign('/login')
       return
     }
-    setAdminUserId(userData.user.id)
 
     // Reutiliza o endpoint já existente para validar que é administrador.
-    const resposta = await fetch(`/api/admin/listar-cooperativas-pendentes?adminUserId=${userData.user.id}`)
+    const resposta = await fetch(`/api/admin/listar-cooperativas-pendentes`)
     if (!resposta.ok) {
       setEhAdmin(false)
       setLoading(false)
@@ -55,7 +53,6 @@ export default function AdminMensalidadesCooperativasPage() {
   }, [carregar])
 
   async function iniciarCobranca(cooperativaId: string) {
-    if (!adminUserId) return
     const emailFaturacao = (emailsPorCooperativa[cooperativaId] || cooperativas.find((c) => c.id === cooperativaId)?.email_faturacao || '').trim()
     if (!emailFaturacao) {
       setErro('Indica o email de faturação.')
@@ -67,7 +64,7 @@ export default function AdminMensalidadesCooperativasPage() {
       const resposta = await fetch('/api/mensalidade/cooperativa-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adminUserId, cooperativaId, emailFaturacao }),
+        body: JSON.stringify({ cooperativaId, emailFaturacao }),
       })
       const dados = await resposta.json()
       if (!resposta.ok) {

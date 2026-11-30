@@ -1,34 +1,78 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { gerarConteudoICS, linkGoogleCalendar } from '@/lib/calendario'
+import { escaparHtml } from '@/lib/enviarEmail'
+import { exigirUtilizador } from '@/lib/sessao'
+import { dentroDoLimite } from '@/lib/limiteTaxa'
+import { UUID_REGEX, limparTexto } from '@/lib/notificacoesServidor'
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const DATA_REGEX = /^\d{4}-\d{2}-\d{2}$/
+const HORA_REGEX = /^\d{2}:\d{2}/
+
+const resposta = (motivo: string, status: number) => NextResponse.json({ enviado: false, motivo }, { status })
 
 /**
- * Envia por email um convite de calendário para um evento (ex: prazo de
- * uma Ajudada) — com um link direto para o Google Calendar, um botão
- * "Adicionar ao Nextcloud" (que entrega o .ics via link, já que o Nextcloud
- * não tem um endereço universal de "criar evento" como o Google) e um
- * ficheiro .ics em anexo, que a maioria dos clientes de email/calendário
- * reconhece automaticamente (Outlook, Apple Calendar, etc.). Usa o mesmo
- * Resend já configurado para os emails de notificação.
+ * Envia por email um convite de calendário para uma Ajudada — com um link
+ * direto para o Google Calendar, um botão para o .ics e o ficheiro .ics em
+ * anexo. Usa o Resend, a partir do domínio da eCo.op.
+ *
+ * Exige sessão e só aceita o id da Ajudada e o email de destino: o título, a
+ * descrição, as datas e o link são lidos da base de dados (com as permissões
+ * de quem pede), por isso a rota não serve para enviar texto à escolha.
+ * Limitada por pessoa (10 por hora, 40 por dia).
  */
-export async function POST(request: Request) {
-  const { email, titulo, descricao, dataInicio, dataFim, horaInicio, horaFim, link, uid } = await request.json()
+export async function POST(request: NextRequest) {
+  const sessao = await exigirUtilizador()
+  if (sessao.erro) return resposta('Inicia sessão para enviar o convite.', 401)
+  const { user, sessao: clienteSessao, supabase } = sessao
+
+  const corpo = await request.json().catch(() => null)
+  const email = (typeof corpo?.email === 'string' ? corpo.email : '').trim().toLowerCase()
+  const projetoId = typeof corpo?.projetoId === 'string' ? corpo.projetoId : ''
+
+  if (!email || email.length > 254 || !EMAIL_REGEX.test(email) || !UUID_REGEX.test(projetoId)) {
+    return resposta('Dados em falta.', 400)
+  }
+
+  if (!(await dentroDoLimite(supabase, `convite:${user.id}`, 10, 3600))) {
+    return resposta('Demasiados convites enviados. Tenta outra vez mais tarde.', 429)
+  }
+  if (!(await dentroDoLimite(supabase, `convite-dia:${user.id}`, 40, 86400))) {
+    return resposta('Demasiados convites enviados hoje. Tenta outra vez amanhã.', 429)
+  }
+
+  // Lido com a sessão de quem pede, para respeitar a RLS (ex.: Ajudadas partilhadas só com certas comunidades).
+  const { data: projeto } = await clienteSessao
+    .from('jeira_projetos')
+    .select('id, titulo, descricao, prazo, data_fim, hora_inicio, hora_fim')
+    .eq('id', projetoId)
+    .maybeSingle()
+
+  const titulo = limparTexto(projeto?.titulo, 200)
+  const dataInicio = projeto?.prazo as string | undefined
+  if (!projeto || !titulo || !dataInicio || !DATA_REGEX.test(dataInicio)) {
+    return resposta('Esta ajudada não tem data definida.', 404)
+  }
+  const descricao = limparTexto(projeto.descricao, 2000) || ''
+  const dataFim = projeto.data_fim && DATA_REGEX.test(projeto.data_fim) ? (projeto.data_fim as string) : null
+  const horaInicio = projeto.hora_inicio && HORA_REGEX.test(projeto.hora_inicio) ? (projeto.hora_inicio as string).slice(0, 5) : null
+  const horaFim = projeto.hora_fim && HORA_REGEX.test(projeto.hora_fim) ? (projeto.hora_fim as string).slice(0, 5) : null
 
   const resendApiKey = process.env.RESEND_API_KEY
   const remetente = process.env.RESEND_FROM_EMAIL || 'eCo.op <naoresponda@ecoop-app.com>'
-
   if (!resendApiKey) {
     console.log('[email de convite - RESEND_API_KEY não configurado]', { email, titulo })
     return NextResponse.json({ enviado: false, motivo: 'RESEND_API_KEY não configurado.' })
   }
-  if (!email || !titulo || !dataInicio) {
-    return NextResponse.json({ enviado: false, motivo: 'Dados em falta.' }, { status: 400 })
-  }
-
-  const linkGoogle = linkGoogleCalendar(titulo, descricao || '', dataInicio, link, dataFim, horaInicio, horaFim)
-  const conteudoIcs = gerarConteudoICS(titulo, descricao || '', dataInicio, uid || titulo, link, dataFim, horaInicio, horaFim)
-  const icsBase64 = Buffer.from(conteudoIcs, 'utf-8').toString('base64')
 
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ecoop-app.com'
+  const link = `${baseUrl}/ajudadas/${projeto.id}`
+  const uid = `ajudada-${projeto.id}`
+
+  const linkGoogle = linkGoogleCalendar(titulo, descricao, dataInicio, link, dataFim, horaInicio, horaFim)
+  const conteudoIcs = gerarConteudoICS(titulo, descricao, dataInicio, uid, link, dataFim, horaInicio, horaFim)
+  const icsBase64 = Buffer.from(conteudoIcs, 'utf-8').toString('base64')
+
   const paramsIcs = new URLSearchParams({
     titulo,
     dataInicio,
@@ -36,8 +80,8 @@ export async function POST(request: Request) {
     ...(dataFim ? { dataFim } : {}),
     ...(horaInicio ? { horaInicio } : {}),
     ...(horaFim ? { horaFim } : {}),
-    ...(link ? { link } : {}),
-    ...(uid ? { uid } : {}),
+    link,
+    uid,
   })
   const linkNextcloud = `${baseUrl}/api/convite-ics?${paramsIcs.toString()}`
 
@@ -46,40 +90,31 @@ export async function POST(request: Request) {
       <h2 style="color: #2b3018;">${escaparHtml(titulo)}</h2>
       ${descricao ? `<p>${escaparHtml(descricao)}</p>` : ''}
       <p>
-        <a href="${linkGoogle}" style="background: #4d5f4f; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-right: 0.5rem;">Adicionar ao Google Calendar</a>
-        <a href="${linkNextcloud}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 0.5rem;">Adicionar a outro calendário</a>
+        <a href="${escaparHtml(linkGoogle)}" style="background: #4d5f4f; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-right: 0.5rem;">Adicionar ao Google Calendar</a>
+        <a href="${escaparHtml(linkNextcloud)}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 0.5rem;">Adicionar a outro calendário</a>
       </p>
       <p style="font-size: 0.85rem; color: #5a5346;">
         Abre o ficheiro .ics com o teu calendário preferido para adicionares o evento.
       </p>
-      ${link ? `<p><a href="${link}" style="color: #614051;">Ver na eCo.op</a></p>` : ''}
+      <p><a href="${escaparHtml(link)}" style="color: #614051;">Ver na eCo.op</a></p>
     </div>
   `
 
   try {
-    const resposta = await fetch('https://api.resend.com/emails', {
+    const resp = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
+      headers: { Authorization: `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: remetente,
         to: email,
         subject: `Convite: ${titulo}`,
         html,
-        attachments: [
-          {
-            filename: 'convite.ics',
-            content: icsBase64,
-          },
-        ],
+        attachments: [{ filename: 'convite.ics', content: icsBase64 }],
       }),
     })
 
-    if (!resposta.ok) {
-      const corpoErro = await resposta.text()
-      console.error('[Resend] falha ao enviar email de convite:', corpoErro)
+    if (!resp.ok) {
+      console.error('[Resend] falha ao enviar email de convite:', await resp.text())
       return NextResponse.json({ enviado: false, motivo: 'O Resend recusou o envio.' })
     }
 
@@ -88,11 +123,4 @@ export async function POST(request: Request) {
     console.error('[Resend] erro de rede ao enviar email de convite:', e)
     return NextResponse.json({ enviado: false, motivo: 'Erro de rede ao contactar o Resend.' })
   }
-}
-
-function escaparHtml(texto: string): string {
-  return texto
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
 }

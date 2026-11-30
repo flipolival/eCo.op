@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
+import { criarNotificacao } from '@/lib/notificacoesServidor'
 
 export type PedidoCarregado = {
   pedido: { id: string; user_id: string; cooperativa_id: string; estado: string }
@@ -28,13 +29,9 @@ export async function carregarPedido(
   return { pedido, cooperativa, perfil }
 }
 
-async function notificar(baseUrl: string, userId: string, tipo: string, titulo: string, mensagem: string) {
+async function notificar(supabase: SupabaseClient, userId: string, tipo: string, titulo: string, mensagem: string) {
   try {
-    await fetch(`${baseUrl}/api/notificar`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, tipo, titulo, mensagem, link: '/perfil/cooperativa' }),
-    })
+    await criarNotificacao(supabase, { userId, tipo, titulo, mensagem, link: '/perfil/cooperativa' })
   } catch {
     // Falha silenciosa: a notificação não deve bloquear a resposta da cooperativa.
   }
@@ -44,8 +41,7 @@ async function notificar(baseUrl: string, userId: string, tipo: string, titulo: 
 export async function aplicarRespostaPedido(
   supabase: SupabaseClient,
   carregado: PedidoCarregado,
-  acao: 'confirmar' | 'rejeitar',
-  baseUrl: string
+  acao: 'confirmar' | 'rejeitar'
 ): Promise<{ ok: true } | { ok: false; erro: string }> {
   const { pedido, cooperativa, perfil } = carregado
   const agora = new Date().toISOString()
@@ -63,7 +59,7 @@ export async function aplicarRespostaPedido(
         .eq('user_id', pedido.user_id)
     }
     await notificar(
-      baseUrl,
+      supabase,
       pedido.user_id,
       'cooperativa_rejeitada',
       'O teu pedido de entrada na cooperativa não foi confirmado',
@@ -81,7 +77,7 @@ export async function aplicarRespostaPedido(
   await supabase.from('cooperativa_pedidos').update({ estado: 'confirmado', respondido_em: agora }).eq('id', pedido.id)
   await recalcularSubscricaoCooperativa(cooperativa.id)
   await notificar(
-    baseUrl,
+    supabase,
     pedido.user_id,
     'cooperativa_confirmada',
     'A tua pertença à cooperativa foi confirmada!',

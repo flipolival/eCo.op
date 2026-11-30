@@ -90,7 +90,6 @@ export default function TrocasCadeiaCircularPage() {
       if (custoTotal > 0) {
         try {
           await transferirBoletos(
-            troca.solicitante_id,
             troca.publicador_id,
             custoTotal,
             troca.id,

@@ -25,8 +25,16 @@ const TAMANHO_PAGINA = 500
  * (ver transferirBoletos em lib/boletos.ts).
  */
 export async function GET(request: NextRequest) {
+  // Sem CRON_SECRET definido a rota fica fechada (antes, o "segredo" passava
+  // a ser a string "Bearer undefined" e qualquer pessoa conseguia chamá-la).
+  const segredo = process.env.CRON_SECRET
+  if (!segredo) {
+    console.error('CRON_SECRET não está definido — pedido ao cron recusado.')
+    return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
+  }
+
   const cabecalhoAutorizacao = request.headers.get('authorization')
-  if (cabecalhoAutorizacao !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (cabecalhoAutorizacao !== `Bearer ${segredo}`) {
     return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
   }
 

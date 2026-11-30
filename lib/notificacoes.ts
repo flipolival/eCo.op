@@ -46,14 +46,14 @@ type CategoriaNovidade = 'novos_produtos' | 'novos_servicos' | 'novos_itens_bibl
  */
 export async function enviarNotificacaoNovidade({
   categoria,
-  excluirUserId,
   tipo,
   titulo,
   mensagem,
   link,
 }: {
   categoria: CategoriaNovidade
-  excluirUserId: string
+  /** Ignorado: o servidor exclui sempre quem faz o pedido (pela sessão). */
+  excluirUserId?: string
   tipo: string
   titulo: string
   mensagem?: string
@@ -63,7 +63,7 @@ export async function enviarNotificacaoNovidade({
     await fetch('/api/notificar-novidade', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ categoria, excluirUserId, tipo, titulo, mensagem, link }),
+      body: JSON.stringify({ categoria, tipo, titulo, mensagem, link }),
     })
   } catch {
     // Falha silenciosa: não deve bloquear a publicação por causa disto.

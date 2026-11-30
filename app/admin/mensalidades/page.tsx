@@ -16,7 +16,6 @@ type Cooperativa = {
 // cobrança e início da cobrança por Stripe.
 export default function AdminMensalidadesPage() {
   const { t } = useLocale()
-  const [adminUserId, setAdminUserId] = useState<string | null>(null)
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null)
   const [cooperativas, setCooperativas] = useState<Cooperativa[]>([])
   const [emailsPorCooperativa, setEmailsPorCooperativa] = useState<Record<string, string>>({})
@@ -31,7 +30,6 @@ export default function AdminMensalidadesPage() {
         window.location.href = '/login'
         return
       }
-      setAdminUserId(userData.user.id)
 
       const resposta = await fetch('/api/admin/sou-admin')
       const { admin } = await resposta.json()
@@ -51,7 +49,6 @@ export default function AdminMensalidadesPage() {
   }, [])
 
   async function iniciarCobranca(cooperativaId: string) {
-    if (!adminUserId) return
     const emailFaturacao = (emailsPorCooperativa[cooperativaId] || cooperativas.find((c) => c.id === cooperativaId)?.email_faturacao || '').trim()
     if (!emailFaturacao) {
       setErro('Indica o email de faturação.')
@@ -63,7 +60,7 @@ export default function AdminMensalidadesPage() {
       const resposta = await fetch('/api/mensalidade/cooperativa-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adminUserId, cooperativaId, emailFaturacao }),
+        body: JSON.stringify({ cooperativaId, emailFaturacao }),
       })
       const dados = await resposta.json()
       if (!resposta.ok) {

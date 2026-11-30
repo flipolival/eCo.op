@@ -243,12 +243,8 @@ create policy "Utilizador marca as suas notificações como lidas"
 create policy "Utilizador apaga as suas notificações"
   on notificacoes for delete using (auth.uid() = user_id);
 
--- Qualquer visitante (autenticado ou não) pode criar uma notificação para
--- outro utilizador — usado por ex. quando uma pesquisa sem resultados avisa
--- produtores que ativaram essa opção.
-create policy "Qualquer visitante pode criar notificações"
-  on notificacoes for insert
-  with check (true);
+-- As notificações só são criadas pelo servidor (service role, que ignora a
+-- RLS) — ver /api/notificar. Não há política de insert para o browser.
 
 create policy "Tópicos são públicos"
   on forum_topicos for select using (true);
@@ -279,8 +275,16 @@ create policy "Autor apaga a sua resposta"
 create policy "Perfis visíveis para quem tem sessão iniciada"
   on perfis for select using (auth.uid() is not null);
 
-create policy "Utilizador gere o próprio perfil"
-  on perfis for all using (auth.uid() = user_id);
+-- Escrita: só no próprio perfil. As colunas eh_admin e cooperativa_* são
+-- protegidas por trigger em migration_proteger_colunas_perfis.sql.
+create policy "Utilizador cria o próprio perfil"
+  on perfis for insert with check (auth.uid() = user_id);
+
+create policy "Utilizador atualiza o próprio perfil"
+  on perfis for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create policy "Utilizador apaga o próprio perfil"
+  on perfis for delete using (auth.uid() = user_id);
 
 -- ============================================================
 -- Encomendas — pedidos feitos por consumidores/negócios aos produtores

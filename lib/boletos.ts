@@ -32,80 +32,47 @@ export async function obterDiasSemUso(userId: string, cliente: any = createClien
 export const TAXA_DEPRECIACAO_DIARIA = 0.01 // 1% ao dia
 
 /**
- * Vai buscar o saldo atual de um utilizador, aplicando a depreciação
- * proporcional ao tempo passado desde a última atualização, e persiste
- * o valor já depreciado (para não recalcular sempre desde a mesma base).
- * Se o utilizador ainda não tiver carteira, cria uma com o saldo inicial.
+ * Vai buscar o saldo atual do utilizador com sessão iniciada, já com a
+ * depreciação (1% ao dia) aplicada. Se ainda não tiver carteira, é criada
+ * com o saldo inicial.
  *
- * Aceita opcionalmente um cliente Supabase já criado (ver nota em
- * obterDiasSemUso).
+ * Tudo isto acontece no servidor (função Postgres obter_saldo_atual, ver
+ * supabase/migration_boletos_transferencia_segura.sql): o cliente já não
+ * tem permissão para escrever nas carteiras. A função atua sempre sobre
+ * auth.uid(), por isso o primeiro argumento é ignorado — mantém-se só para
+ * não alterar todos os sítios que a chamam (todos passam o próprio id).
+ *
+ * Aceita opcionalmente um cliente Supabase já criado — necessário para ser
+ * chamada a partir de Server Components (cliente com os cookies da sessão).
  */
-export async function obterSaldoAtual(userId: string, cliente: any = createClient()): Promise<number> {
+export async function obterSaldoAtual(_userId: string, cliente: any = createClient()): Promise<number> {
   const supabase = cliente
 
-  let { data: carteira } = await supabase
-    .from('boletos_carteiras')
-    .select('*')
-    .eq('user_id', userId)
-    .maybeSingle()
+  const { data, error } = await supabase.rpc('obter_saldo_atual')
 
-  if (!carteira) {
-    const { data: novaCarteira } = await supabase
-      .from('boletos_carteiras')
-      .insert({ user_id: userId })
-      .select('*')
-      .single()
-    carteira = novaCarteira
+  if (error || data === null || data === undefined) {
+    console.error('Erro ao obter o saldo de boletos:', error)
+    return 0
   }
 
-  if (!carteira) return 0
-
-  const diasPassados = Math.floor(
-    (Date.now() - new Date(carteira.atualizado_em).getTime()) / (1000 * 60 * 60 * 24)
-  )
-
-  // Só atualiza quando já passou pelo menos 1 dia completo (24h) desde a
-  // última vez — evita registar depreciações minúsculas a cada consulta.
-  if (diasPassados < 1) return carteira.saldo
-
-  const saldoDepreciado = carteira.saldo * Math.pow(1 - TAXA_DEPRECIACAO_DIARIA, diasPassados)
-  const valorPerdido = carteira.saldo - saldoDepreciado
-
-  // Avança a "última atualização" exatamente pelos dias completos já
-  // contabilizados (em vez de saltar para "agora"), para não perder as
-  // horas restantes do dia em curso na próxima verificação.
-  const novaDataAtualizacao = new Date(
-    new Date(carteira.atualizado_em).getTime() + diasPassados * 24 * 60 * 60 * 1000
-  )
-
-  await supabase
-    .from('boletos_carteiras')
-    .update({ saldo: saldoDepreciado, atualizado_em: novaDataAtualizacao.toISOString() })
-    .eq('user_id', userId)
-
-  if (valorPerdido > 0.0001) {
-    await supabase.from('boletos_transacoes').insert({
-      user_id: userId,
-      tipo: 'depreciacao',
-      valor: -valorPerdido,
-      descricao: `Deterioração de ${diasPassados} dia(s)`,
-      saldo_antes: carteira.saldo,
-    })
-  }
-
-  return saldoDepreciado
+  return Number(data)
 }
 
 export const SALDO_MINIMO = -10
 
 /**
- * Transfere boletos entre dois utilizadores (usado ao concluir uma troca).
- * Aplica primeiro a depreciação a ambas as carteiras, para garantir que a
- * transferência parte de saldos atualizados. Recusa a transferência (lança
- * um erro) se deixasse quem paga abaixo do limite mínimo de -100 boletos.
+ * Transfere boletos do utilizador com sessão iniciada para outro (usado ao
+ * concluir uma troca). Quem paga é sempre o utilizador autenticado: a origem
+ * é decidida no servidor (auth.uid()) e não pode ser passada pelo cliente.
+ *
+ * A transferência é atómica e feita numa única função Postgres
+ * (transferir_boletos): aplica a depreciação a ambas as carteiras, verifica
+ * o saldo mínimo, move os boletos e regista as duas transações. Se algo
+ * falhar, nada é alterado. Lança um erro (com a mensagem do servidor) se a
+ * transferência for recusada, por exemplo se deixasse quem paga abaixo do
+ * limite mínimo de SALDO_MINIMO boletos.
  */
 export async function transferirBoletos(
-  deUserId: string,
   paraUserId: string,
   valor: number,
   trocaId: string,
@@ -113,44 +80,15 @@ export async function transferirBoletos(
 ) {
   const supabase = createClient()
 
-  const saldoOrigem = await obterSaldoAtual(deUserId)
-  await obterSaldoAtual(paraUserId) // garante que a carteira do destinatário existe e está atualizada
+  const { error } = await supabase.rpc('transferir_boletos', {
+    p_para: paraUserId,
+    p_valor: valor,
+    p_troca_id: trocaId,
+    p_descricao: descricao,
+  })
 
-  const novoSaldoOrigem = saldoOrigem - valor
-
-  if (novoSaldoOrigem < SALDO_MINIMO) {
-    throw new Error(
-      `Esta transação deixaria o saldo em ${novoSaldoOrigem.toFixed(2)} boletos, abaixo do limite mínimo de ${SALDO_MINIMO}.`
-    )
-  }
-
-  const { data: carteiraDestino } = await supabase
-    .from('boletos_carteiras')
-    .select('*')
-    .eq('user_id', paraUserId)
-    .maybeSingle()
-
-  const novoSaldoDestino = (carteiraDestino?.saldo || 0) + valor
-
-  // "ultimo_limiar_notificado" volta a 0: esta transação conta como uso,
-  // por isso o aviso de desvalorização por falta de uso deve recomeçar.
-  await supabase
-    .from('boletos_carteiras')
-    .update({ saldo: novoSaldoOrigem, atualizado_em: new Date().toISOString(), ultimo_limiar_notificado: 0 })
-    .eq('user_id', deUserId)
-
-  await supabase
-    .from('boletos_carteiras')
-    .update({ saldo: novoSaldoDestino, atualizado_em: new Date().toISOString(), ultimo_limiar_notificado: 0 })
-    .eq('user_id', paraUserId)
-
-  const { error: erroTransacoes } = await supabase.from('boletos_transacoes').insert([
-    { user_id: deUserId, troca_id: trocaId, tipo: 'debito', valor: -valor, descricao, saldo_antes: saldoOrigem },
-    { user_id: paraUserId, troca_id: trocaId, tipo: 'credito', valor, descricao, saldo_antes: carteiraDestino?.saldo || 0 },
-  ])
-
-  if (erroTransacoes) {
-    throw new Error('Os saldos foram atualizados, mas houve um erro ao registar a transação no histórico: ' + erroTransacoes.message)
+  if (error) {
+    throw new Error(error.message)
   }
 }
 

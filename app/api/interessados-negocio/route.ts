@@ -1,12 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-
-function obterClienteAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-}
+import { criarClienteServico } from '@/lib/sessao'
+import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -15,16 +9,22 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  * modalidade "Negócio" (encomendas diretas e recorrentes entre
  * negócios e produtores) — funcionalidade ainda em construção,
  * pedida a partir de /negocio. Ver migration_interessados_negocio.sql.
+ *
+ * É um formulário público (sem sessão), por isso fica limitado por IP e
+ * com um teto global por hora.
  */
 export async function POST(request: NextRequest) {
-  const { email } = (await request.json()) as { email?: string }
-  const emailLimpo = (email || '').trim().toLowerCase()
+  const corpo = (await request.json().catch(() => null)) as { email?: string } | null
+  const emailLimpo = (typeof corpo?.email === 'string' ? corpo.email : '').trim().toLowerCase()
 
-  if (!emailLimpo || !EMAIL_REGEX.test(emailLimpo)) {
+  if (!emailLimpo || emailLimpo.length > 254 || !EMAIL_REGEX.test(emailLimpo)) {
     return NextResponse.json({ error: 'Escreve um email válido.' }, { status: 400 })
   }
 
-  const supabase = obterClienteAdmin()
+  const supabase = criarClienteServico()
+
+  if (!(await dentroDoLimite(supabase, `negocio:ip:${chaveCliente(request)}`, 5, 3600))) return respostaLimite()
+  if (!(await dentroDoLimite(supabase, 'negocio:global', 300, 3600))) return respostaLimite()
 
   // Já pode estar inscrito de uma vez anterior — não é um erro, apenas
   // confirmamos que está na lista.

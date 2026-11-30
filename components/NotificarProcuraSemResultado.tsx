@@ -34,38 +34,22 @@ export default function NotificarProcuraSemResultado({
       })
     }
 
-    const { data: produtoresInteressados, error } = await supabase
-      .from('produtores')
-      .select('user_id')
-      .eq('aprovado', true)
-      .eq('notificar_procura_sem_resultado', true)
-
-    if (error) {
+    // Os produtores são avisados pelo servidor (a RLS já não deixa o browser criar notificações).
+    try {
+      const resposta = await fetch('/api/notificar-procura-sem-resultado', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ termo: termo.trim() }),
+      })
+      if (!resposta.ok) {
+        setEstado('erro')
+        return
+      }
+      const dados = await resposta.json()
+      setEstado(dados.avisados > 0 ? 'enviado' : 'sem_produtores')
+    } catch {
       setEstado('erro')
-      return
     }
-
-    if (!produtoresInteressados || produtoresInteressados.length === 0) {
-      setEstado('sem_produtores')
-      return
-    }
-
-    const notificacoes = produtoresInteressados.map((p: any) => ({
-      user_id: p.user_id,
-      tipo: 'procura_sem_resultado',
-      titulo: 'Um cliente procurou um produto que não está disponível',
-      mensagem: `Alguém pesquisou por "${termo}" e não encontrou nenhum produto correspondente.`,
-      link: '/produtor/dashboard',
-    }))
-
-    const { error: erroInsercao } = await supabase.from('notificacoes').insert(notificacoes)
-
-    if (erroInsercao) {
-      setEstado('erro')
-      return
-    }
-
-    setEstado('enviado')
   }
 
   if (estado === 'enviado') {

@@ -1,26 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-
-function obterClienteAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-}
+import { exigirUtilizador } from '@/lib/sessao'
+import { dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
+import { limparTexto } from '@/lib/notificacoesServidor'
 
 /**
- * Define (ou remove) a cooperativa de um utilizador já existente,
- * fora do momento do registo. Fica sempre pendente até um
- * administrador confirmar em /admin/cooperativas.
+ * Define (ou remove) a cooperativa do utilizador que faz o pedido, fora do
+ * momento do registo. Fica sempre pendente até um administrador confirmar em
+ * /admin/cooperativas. A pessoa é identificada pela sessão (cookies): esta
+ * rota nunca aceita um userId vindo do cliente.
  */
 export async function POST(request: NextRequest) {
-  const { userId, cooperativaNome } = await request.json()
+  const sessao = await exigirUtilizador()
+  if (sessao.erro) return sessao.erro
+  const { user, supabase } = sessao
 
-  if (!userId) {
-    return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
-  }
+  const corpo = await request.json().catch(() => ({}))
+  const nomeLimpo = limparTexto(corpo?.cooperativaNome, 150)
+  const userId = user.id
 
-  const supabase = obterClienteAdmin()
+  if (!(await dentroDoLimite(supabase, `definir-cooperativa:${userId}`, 20, 3600))) return respostaLimite()
 
   // Quem já é membro confirmado de alguma cooperativa gere as suas cooperativas
   // em "As minhas cooperativas"; este campo antigo do perfil não lhes mexe.
@@ -29,8 +27,6 @@ export async function POST(request: NextRequest) {
     .select('cooperativa_id', { count: 'exact', head: true })
     .eq('user_id', userId)
   if ((pertencas || 0) > 0) return NextResponse.json({ ok: true, semAlteracao: true })
-
-  const nomeLimpo = (cooperativaNome || '').trim() || null
 
   const { data: existente } = await supabase
     .from('perfis')

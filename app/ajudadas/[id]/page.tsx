@@ -91,17 +91,8 @@ export default function ProjetoJeiraDetalhePage() {
       const resposta = await fetch('/api/enviar-convite-calendario', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: emailConviteCalendario,
-          titulo: projeto.titulo,
-          descricao: projeto.descricao || '',
-          dataInicio: projeto.prazo,
-          dataFim: projeto.data_fim,
-          horaInicio: projeto.hora_inicio ? projeto.hora_inicio.slice(0, 5) : null,
-          horaFim: projeto.hora_fim ? projeto.hora_fim.slice(0, 5) : null,
-          link: window.location.href,
-          uid: `ajudada-${projeto.id}`,
-        }),
+        // O servidor lê o título, as datas e o link da própria ajudada.
+        body: JSON.stringify({ email: emailConviteCalendario, projetoId: projeto.id }),
       })
       const dados = await resposta.json()
       if (!dados.enviado) {

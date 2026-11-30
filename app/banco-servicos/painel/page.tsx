@@ -85,7 +85,6 @@ export default function PainelBancoServicosPage() {
       const custoTotal = troca.horas * (troca.boletos_servicos?.boletos_por_hora || 1)
       try {
         await transferirBoletos(
-          troca.solicitante_id,
           troca.prestador_id,
           custoTotal,
           troca.id,

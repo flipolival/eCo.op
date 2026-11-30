@@ -4,6 +4,7 @@ import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
 import { listarAdministradores } from '@/lib/pedidosCooperativa'
+import { criarNotificacao } from '@/lib/notificacoesServidor'
 
 /**
  * Pedido de entrada numa cooperativa já existente, de quem declara estar
@@ -84,16 +85,12 @@ export async function POST(request: NextRequest) {
   if (temAdministradores) {
     await Promise.all(
       administradores.map((adminId) =>
-        fetch(`${siteUrl}/api/notificar`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userId: adminId,
-            tipo: 'cooperativa_pedido_entrada',
-            titulo: `Novo pedido de entrada em ${cooperativa.nome}`,
-            mensagem: `${perfil?.nome_exibicao || 'Alguém'} pediu para entrar na cooperativa. Confirma ou rejeita o pedido.`,
-            link: '/perfil/cooperativa/pedidos',
-          }),
+        criarNotificacao(supabase, {
+          userId: adminId,
+          tipo: 'cooperativa_pedido_entrada',
+          titulo: `Novo pedido de entrada em ${cooperativa.nome}`,
+          mensagem: `${perfil?.nome_exibicao || 'Alguém'} pediu para entrar na cooperativa. Confirma ou rejeita o pedido.`,
+          link: '/perfil/cooperativa/pedidos',
         }).catch(() => null)
       )
     )

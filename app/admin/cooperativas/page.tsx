@@ -17,7 +17,6 @@ type Cooperativa = {
 
 export default function AdminCooperativasPage() {
   const { t } = useLocale()
-  const [adminUserId, setAdminUserId] = useState<string | null>(null)
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null)
   const [pendentes, setPendentes] = useState<Pendente[]>([])
   const [cooperativas, setCooperativas] = useState<Cooperativa[]>([])
@@ -36,9 +35,8 @@ export default function AdminCooperativasPage() {
       window.location.href = '/login'
       return
     }
-    setAdminUserId(userData.user.id)
 
-    const resposta = await fetch(`/api/admin/listar-cooperativas-pendentes?adminUserId=${userData.user.id}`)
+    const resposta = await fetch(`/api/admin/listar-cooperativas-pendentes`)
     if (!resposta.ok) {
       setEhAdmin(false)
       setLoading(false)
@@ -54,7 +52,7 @@ export default function AdminCooperativasPage() {
       .order('nome')
     setCooperativas(coops || [])
 
-    const respostaInteressados = await fetch(`/api/admin/listar-interessados-negocio?adminUserId=${userData.user.id}`)
+    const respostaInteressados = await fetch(`/api/admin/listar-interessados-negocio`)
     if (respostaInteressados.ok) {
       const dadosInteressados = await respostaInteressados.json()
       setInteressados(dadosInteressados.interessados || [])
@@ -94,14 +92,13 @@ export default function AdminCooperativasPage() {
   }
 
   async function processar(targetUserId: string, acao: 'confirmar' | 'rejeitar', cooperativaNome: string) {
-    if (!adminUserId) return
     setAProcessar(`${targetUserId}|${cooperativaNome}`)
     setErro('')
     try {
       const resposta = await fetch('/api/admin/confirmar-cooperativa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adminUserId, targetUserId, acao, cooperativaNome }),
+        body: JSON.stringify({ targetUserId, acao, cooperativaNome }),
       })
       const dados = await resposta.json()
       if (!resposta.ok) {
@@ -147,7 +144,6 @@ export default function AdminCooperativasPage() {
   }
 
   async function importarFicheiroInteressados(ficheiro: File) {
-    if (!adminUserId) return
     setErro('')
     setMensagemNegocio('')
     setAImportar(true)
@@ -161,7 +157,7 @@ export default function AdminCooperativasPage() {
       const resposta = await fetch('/api/admin/importar-interessados-negocio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adminUserId, emails }),
+        body: JSON.stringify({ emails }),
       })
       const dados = await resposta.json()
       if (!resposta.ok) {

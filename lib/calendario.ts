@@ -55,7 +55,13 @@ function intervaloEvento(
 }
 
 function escaparTextoICS(texto: string): string {
-  return texto.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
+  return texto.replace(/\r/g, '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
+}
+
+// Valores que entram sem escape no .ics (uid) não podem ter quebras de linha,
+// que permitiriam injetar propriedades noutras linhas do ficheiro.
+function semQuebrasDeLinha(texto: string): string {
+  return texto.replace(/[\r\n]+/g, ' ')
 }
 
 export function linkGoogleCalendar(titulo: string, descricao: string, dataISO: string, url?: string, dataFimISO?: string | null, horaInicio?: string | null, horaFim?: string | null): string {
@@ -78,7 +84,7 @@ export function gerarConteudoICS(titulo: string, descricao: string, dataISO: str
     'PRODID:-//eCo.op//Ajudadas//PT',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
-    `UID:${uid}`,
+    `UID:${semQuebrasDeLinha(uid)}`,
     `DTSTAMP:${agora}`,
     comHora ? `DTSTART:${inicio}` : `DTSTART;VALUE=DATE:${inicio}`,
     comHora ? `DTEND:${fim}` : `DTEND;VALUE=DATE:${fim}`,

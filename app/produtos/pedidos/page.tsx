@@ -117,22 +117,12 @@ export default function ProdutosPedidosPage() {
       return
     }
 
-    const { data: produtoresInteressados } = await supabase
-      .from('produtores')
-      .select('user_id')
-      .eq('aprovado', true)
-      .eq('notificar_procura_sem_resultado', true)
-
-    if (produtoresInteressados && produtoresInteressados.length > 0) {
-      const notificacoes = produtoresInteressados.map((p: any) => ({
-        user_id: p.user_id,
-        tipo: 'procura_sem_resultado',
-        titulo: 'Um cliente procurou um produto que não está disponível',
-        mensagem: `Alguém pesquisou por "${termo}" e não encontrou nenhum produto correspondente.`,
-        link: '/produtor/dashboard',
-      }))
-      await supabase.from('notificacoes').insert(notificacoes)
-    }
+    // Os produtores são avisados pelo servidor (a RLS já não deixa o browser criar notificações).
+    await fetch('/api/notificar-procura-sem-resultado', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ termo }),
+    }).catch(() => {})
 
     setNovoTermo('')
     setACriar(false)

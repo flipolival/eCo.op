@@ -1,27 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { NextResponse } from 'next/server'
+import { exigirAdmin } from '@/lib/adminSessao'
 import { normalizarNomeCooperativa } from '@/lib/nomeCooperativa'
 import { idsAdministradoresGerais } from '@/lib/pedidosCooperativa'
 
-function obterClienteAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-}
-
-export async function GET(request: NextRequest) {
-  const adminUserId = request.nextUrl.searchParams.get('adminUserId')
-  if (!adminUserId) {
-    return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
-  }
-
-  const supabase = obterClienteAdmin()
-
-  const { data: admin } = await supabase.from('perfis').select('eh_admin').eq('user_id', adminUserId).maybeSingle()
-  if (!admin?.eh_admin) {
-    return NextResponse.json({ error: 'Sem permissões de administrador.' }, { status: 403 })
-  }
+/** Só administradores, identificados pela sessão (cookies). */
+export async function GET() {
+  const autorizacao = await exigirAdmin()
+  if (autorizacao.erro) return autorizacao.erro
+  const { supabase } = autorizacao
 
   // A administração geral recebe:
   //  1) pedidos de registo de cooperativas novas;

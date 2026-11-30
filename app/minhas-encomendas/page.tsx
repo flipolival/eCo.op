@@ -102,7 +102,6 @@ export default function MinhasEncomendasPage() {
       if (produtorUserId && encomenda.produtos?.preco) {
         try {
           await transferirBoletos(
-            encomenda.comprador_id,
             produtorUserId,
             encomenda.produtos.preco * encomenda.quantidade,
             encomenda.id,

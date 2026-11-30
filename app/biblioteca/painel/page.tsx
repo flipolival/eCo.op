@@ -90,7 +90,6 @@ export default function PainelBibliotecaPage() {
     if (novoEstado === 'emprestado' && emprestimo.estado === 'aguarda_confirmacao' && emprestimo.taxa_desgaste > 0) {
       try {
         await transferirBoletos(
-          emprestimo.requisitante_id,
           emprestimo.dono_id,
           emprestimo.taxa_desgaste,
           emprestimo.id,

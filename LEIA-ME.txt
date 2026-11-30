@@ -1,0 +1,8 @@
+Extrair na RAIZ do projeto (a pasta eCo.op-limpo), a substituir os ficheiros existentes.
+Fica por fazer, à mão: git rm --cached data.sql (e reescrever o commit, ver instruções).
+
+Atenção: app/api/cron/verificar-desvalorizacao-boletos/route.ts substitui a tua versão.
+Se tinhas alterações suas nesse ficheiro, não o substituas: aplica só o seguranca-6-cron.patch.
+
+Depois: correr supabase/migration_boletos_transferencia_segura.sql no Supabase.
+fora-do-repo/revogar_sessoes_e_passwords.sql: só para o Supabase, não vai para o git.

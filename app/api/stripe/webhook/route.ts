@@ -12,60 +12,101 @@ export async function POST(request: NextRequest) {
   const corpo = await request.text()
   const assinatura = request.headers.get('stripe-signature')
 
+  if (!assinatura || !process.env.STRIPE_WEBHOOK_SECRET) {
+    return NextResponse.json({ error: 'Assinatura em falta.' }, { status: 400 })
+  }
+
   let evento: Stripe.Event
   try {
-    evento = stripe.webhooks.constructEvent(corpo, assinatura!, process.env.STRIPE_WEBHOOK_SECRET!)
+    evento = stripe.webhooks.constructEvent(corpo, assinatura, process.env.STRIPE_WEBHOOK_SECRET)
   } catch (err) {
     return NextResponse.json({ error: 'Assinatura inválida.' }, { status: 400 })
   }
 
   const admin = obterClienteAdmin()
 
-  async function aplicarEstado(subscriptionId: string, estado: 'ativa' | 'atrasada' | 'cancelada') {
-    const subscricao = await stripe.subscriptions.retrieve(subscriptionId)
-    const tipo = subscricao.metadata?.tipo
-
-    if (tipo === 'cooperativa') {
-      await admin.from('cooperativas').update({ estado }).eq('id', subscricao.metadata.cooperativa_id)
-    } else {
-      await admin.from('mensalidades').update({ estado, atualizado_em: new Date().toISOString() }).eq('stripe_subscription_id', subscriptionId)
-    }
+  // Idempotência: o Stripe pode reenviar o mesmo evento. Regista-se o id
+  // antes de processar; se já existir (violação de chave primária), ignora-se.
+  // Se o processamento falhar, o registo é apagado para o Stripe poder repetir.
+  const { error: erroRegisto } = await admin.from('stripe_eventos_processados').insert({ id: evento.id })
+  if (erroRegisto) {
+    if (erroRegisto.code === '23505') return NextResponse.json({ recebido: true, duplicado: true })
+    console.error('Webhook: não foi possível registar o evento', erroRegisto)
+    return NextResponse.json({ error: 'Erro interno.' }, { status: 500 })
   }
 
-  switch (evento.type) {
-    case 'checkout.session.completed': {
-      const sessao = evento.data.object as Stripe.Checkout.Session
-      if (sessao.mode === 'subscription' && sessao.subscription) {
-        const subscriptionId = sessao.subscription as string
-        const subscricao = await stripe.subscriptions.retrieve(subscriptionId)
-        if (subscricao.metadata?.tipo === 'cooperativa') {
-          await admin.from('cooperativas')
-            .update({ stripe_subscription_id: subscriptionId, estado: 'ativa' })
-            .eq('id', subscricao.metadata.cooperativa_id)
-        } else if (subscricao.metadata?.user_id) {
-          await admin.from('mensalidades')
-            .update({ stripe_subscription_id: subscriptionId, estado: 'ativa' })
-            .eq('user_id', subscricao.metadata.user_id)
-        }
-      }
-      break
-    }
-    case 'invoice.paid': {
-      const fatura = evento.data.object as Stripe.Invoice
-      if (fatura.subscription) await aplicarEstado(fatura.subscription as string, 'ativa')
-      break
-    }
-    case 'invoice.payment_failed': {
-      const fatura = evento.data.object as Stripe.Invoice
-      if (fatura.subscription) await aplicarEstado(fatura.subscription as string, 'atrasada')
-      break
-    }
-    case 'customer.subscription.deleted': {
-      const subscricao = evento.data.object as Stripe.Subscription
-      await aplicarEstado(subscricao.id, 'cancelada')
-      break
-    }
+  try {
+    await processarEvento(evento)
+  } catch (erro) {
+    console.error('Webhook falhou, evento será repetido pelo Stripe:', erro)
+    await admin.from('stripe_eventos_processados').delete().eq('id', evento.id)
+    return NextResponse.json({ error: 'Erro ao processar o evento.' }, { status: 500 })
   }
 
   return NextResponse.json({ recebido: true })
+
+  async function processarEvento(evento: Stripe.Event) {
+
+    async function aplicarEstado(subscriptionId: string, estado: 'ativa' | 'atrasada' | 'cancelada') {
+      const subscricao = await stripe.subscriptions.retrieve(subscriptionId)
+      const tipo = subscricao.metadata?.tipo
+
+      if (tipo === 'cooperativa') {
+        await admin.from('cooperativas').update({ estado }).eq('id', subscricao.metadata.cooperativa_id)
+      } else {
+        await admin.from('mensalidades').update({ estado, atualizado_em: new Date().toISOString() }).eq('stripe_subscription_id', subscriptionId)
+      }
+    }
+
+    switch (evento.type) {
+      case 'checkout.session.completed': {
+        const sessao = evento.data.object as Stripe.Checkout.Session
+        if (sessao.mode === 'subscription' && sessao.subscription) {
+          const subscriptionId = sessao.subscription as string
+          const subscricao = await stripe.subscriptions.retrieve(subscriptionId)
+          if (subscricao.metadata?.tipo === 'cooperativa') {
+            await admin.from('cooperativas')
+              .update({ stripe_subscription_id: subscriptionId, estado: 'ativa' })
+              .eq('id', subscricao.metadata.cooperativa_id)
+
+          // A cooperativa passa a cobrir por omissão os produtores já
+          // confirmados — só agora que a subscrição existe de facto.
+          const { data: produtores } = await admin
+            .from('cooperativa_membros')
+            .select('user_id, perfis!inner(tipo)')
+            .eq('cooperativa_id', subscricao.metadata.cooperativa_id)
+            .eq('perfis.tipo', 'produtor')
+          const ids = (produtores || []).map((p: any) => p.user_id)
+          if (ids.length > 0) {
+            await admin
+              .from('cooperativa_membros')
+              .update({ coberto: true })
+              .eq('cooperativa_id', subscricao.metadata.cooperativa_id)
+              .in('user_id', ids)
+          }
+          } else if (subscricao.metadata?.user_id) {
+            await admin.from('mensalidades')
+              .update({ stripe_subscription_id: subscriptionId, estado: 'ativa' })
+              .eq('user_id', subscricao.metadata.user_id)
+          }
+        }
+        break
+      }
+      case 'invoice.paid': {
+        const fatura = evento.data.object as Stripe.Invoice
+        if (fatura.subscription) await aplicarEstado(fatura.subscription as string, 'ativa')
+        break
+      }
+      case 'invoice.payment_failed': {
+        const fatura = evento.data.object as Stripe.Invoice
+        if (fatura.subscription) await aplicarEstado(fatura.subscription as string, 'atrasada')
+        break
+      }
+      case 'customer.subscription.deleted': {
+        const subscricao = evento.data.object as Stripe.Subscription
+        await aplicarEstado(subscricao.id, 'cancelada')
+        break
+      }
+    }
+  }
 }

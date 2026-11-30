@@ -35,7 +35,21 @@ export async function abrir(page: Page, caminho: string): Promise<string[]> {
 
 /** Falha se algum texto visível for uma chave de tradução crua (ex.: "coop.tornarAdmin"). */
 export async function semChavesCruas(page: Page, caminho = '') {
-  const texto = await page.evaluate(() => document.body.innerText)
+  // Algumas páginas redirecionam ou recarregam no cliente logo após o load (ex.: /comunidades).
+  // Espera que a rede acalme e, se a página ainda navegar durante a leitura, repete.
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {})
+  let texto = ''
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    try {
+      texto = await page.evaluate(() => document.body.innerText)
+      break
+    } catch (e) {
+      const navegou = e instanceof Error && /Execution context was destroyed|navigation/i.test(e.message)
+      if (!navegou || tentativa === 2) throw e
+      await page.waitForLoadState('load')
+      await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {})
+    }
+  }
   const cruas = texto
     .split(/\s+/)
     .map((p) => p.replace(/[.,;:!?()"]+$/, ''))
@@ -44,7 +58,21 @@ export async function semChavesCruas(page: Page, caminho = '') {
 }
 
 export async function semErroDeAplicacao(page: Page) {
-  const texto = await page.evaluate(() => document.body.innerText)
+  // Algumas páginas redirecionam ou recarregam no cliente logo após o load (ex.: /comunidades).
+  // Espera que a rede acalme e, se a página ainda navegar durante a leitura, repete.
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {})
+  let texto = ''
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    try {
+      texto = await page.evaluate(() => document.body.innerText)
+      break
+    } catch (e) {
+      const navegou = e instanceof Error && /Execution context was destroyed|navigation/i.test(e.message)
+      if (!navegou || tentativa === 2) throw e
+      await page.waitForLoadState('load')
+      await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {})
+    }
+  }
   expect(texto).not.toMatch(/Application error|Internal Server Error/)
 }
 

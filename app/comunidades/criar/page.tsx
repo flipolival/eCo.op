@@ -4,8 +4,11 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { criarComunidade } from '@/lib/comunidades'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 export default function CriarComunidadePage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -19,14 +22,14 @@ export default function CriarComunidadePage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       setUserId(userData.user.id)
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   async function submeterCriar(e: React.FormEvent) {
     e.preventDefault()
@@ -44,7 +47,7 @@ export default function CriarComunidadePage() {
     }
 
     // Segue para a comunidade acabada de criar.
-    window.location.href = `/comunidades/${resultado.comunidade.id}`
+    router.push(`/comunidades/${resultado.comunidade.id}`)
   }
 
   if (loading) return <p>{t('comu.aCarregar')}</p>
@@ -52,7 +55,7 @@ export default function CriarComunidadePage() {
   return (
     <section className="form-page">
       <p>
-        <a href="/comunidades">{t('comu.voltarAsMinhas')}</a>
+        <Link href="/comunidades">{t('comu.voltarAsMinhas')}</Link>
       </p>
 
       <form onSubmit={submeterCriar} className="form">

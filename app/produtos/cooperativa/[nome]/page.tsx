@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase-server'
 import type { Produto } from '@/lib/supabase'
 import ProdutosGrid from '@/components/ProdutosGrid'
 import T from '@/components/T'
+import { achatarCategorias } from '@/lib/relacoes'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,7 @@ async function getProdutosDaCooperativa(nomeCooperativa: string): Promise<Produt
     .ilike('cooperativa_nome', nomeCooperativa)
     .eq('cooperativa_confirmada', true)
 
-  const idsUtilizadores = (membros || []).map((m: any) => m.user_id)
+  const idsUtilizadores = ((membros ?? []) as { user_id: string }[]).map((m) => m.user_id)
   if (idsUtilizadores.length === 0) return []
 
   // 2. Os produtores correspondentes a esses utilizadores.
@@ -25,7 +26,7 @@ async function getProdutosDaCooperativa(nomeCooperativa: string): Promise<Produt
     .select('id')
     .in('user_id', idsUtilizadores)
 
-  const idsProdutores = (produtores || []).map((p: any) => p.id)
+  const idsProdutores = ((produtores ?? []) as { id: string }[]).map((p) => p.id)
   if (idsProdutores.length === 0) return []
 
   // 3. Os produtos ativos desses produtores.
@@ -41,11 +42,11 @@ async function getProdutosDaCooperativa(nomeCooperativa: string): Promise<Produt
     return []
   }
 
-  return (data || []).map((produto: any) => ({
+  return ((data ?? []) as unknown as Produto[]).map((produto) => ({
     ...produto,
-    categorias: (produto.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
+    categorias: achatarCategorias(produto.produto_categorias),
     produtores: produto.produtores ? { ...produto.produtores, cooperativa_nome: nomeCooperativa } : produto.produtores,
-  })) as Produto[]
+  }))
 }
 
 export default async function ProdutosCooperativaPage({ params }: { params: Promise<{ nome: string }> }) {

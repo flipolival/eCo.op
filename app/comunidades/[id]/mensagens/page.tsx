@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import TextoComLinks from '@/components/TextoComLinks'
@@ -17,6 +17,7 @@ type MensagemComunidade = {
 }
 
 export default function MensagensComunidadePage() {
+  const router = useRouter()
   const { t, idioma } = useLocale()
   const params = useParams<{ id: string }>()
   const [userId, setUserId] = useState<string | null>(null)
@@ -34,7 +35,7 @@ export default function MensagensComunidadePage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       setUserId(userData.user.id)

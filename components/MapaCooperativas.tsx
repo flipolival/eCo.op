@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useLocale, tAtual } from '@/lib/i18n'
+import type { LeafletObjeto, JanelaComLeaflet } from '@/lib/leaflet'
 
 export type CooperativaMapa = {
   id: string
@@ -14,9 +15,9 @@ export type CooperativaMapa = {
 type Par = [number, number]
 
 // Carrega o Leaflet (mapa) via CDN, só no browser — o mesmo método do mapa de produtores.
-function carregarLeaflet(): Promise<any> {
+function carregarLeaflet(): Promise<LeafletObjeto> {
   return new Promise((resolve, reject) => {
-    const janela = window as any
+    const janela = window as JanelaComLeaflet
     if (janela.L) {
       resolve(janela.L)
       return
@@ -94,8 +95,8 @@ function pontoValido(p: CooperativaMapa['ponto']): p is { lat: number; lng: numb
 export default function MapaCooperativas({ cooperativas }: { cooperativas: CooperativaMapa[] }) {
   const { t } = useLocale()
   const divRef = useRef<HTMLDivElement>(null)
-  const mapaRef = useRef<any>(null)
-  const camadaRef = useRef<any>(null)
+  const mapaRef = useRef<LeafletObjeto>(null)
+  const camadaRef = useRef<LeafletObjeto>(null)
   const [aLocalizar, setALocalizar] = useState(false)
   const [naoLocalizadas, setNaoLocalizadas] = useState<string[]>([])
   const [erroMapa, setErroMapa] = useState(false)
@@ -123,7 +124,7 @@ export default function MapaCooperativas({ cooperativas }: { cooperativas: Coope
     }
 
     async function atualizar() {
-      let L: any
+      let L: LeafletObjeto
       try {
         L = await carregarLeaflet()
       } catch {

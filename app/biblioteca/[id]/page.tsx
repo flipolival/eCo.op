@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import type { ItemBiblioteca } from '@/lib/supabase'
@@ -11,6 +11,7 @@ import BotaoPartilhar from '@/components/BotaoPartilhar'
 import { formatarData } from '@/lib/formatarData'
 
 export default function ItemDetalhePage() {
+  const router = useRouter()
   const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const [item, setItem] = useState<ItemBiblioteca | null>(null)
@@ -57,7 +58,7 @@ export default function ItemDetalhePage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
 
@@ -107,91 +108,93 @@ export default function ItemDetalhePage() {
   if (!item) return <p>{t('bibd.naoEncontrado')}</p>
 
   return (
-    <section className="produto-detalhe-pagina">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
-        <h1>{item.titulo}</h1>
-        <div style={{ marginTop: '2.75rem' }}>
-          <BotaoPartilhar titulo={item.titulo} />
-        </div>
-      </div>
+    <section className={item.foto_url ? 'produto-detalhe' : 'produto-detalhe-pagina'}>
       {item.foto_url && (
-        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
-        <img
-          src={item.foto_url}
-          alt={item.titulo}
-          style={{ width: '100%', maxWidth: '420px', borderRadius: '8px', margin: '0.75rem 0' }}
-        />
+        <div className="produto-detalhe-imagem">
+          <div className="produto-detalhe-imagem-foto">
+            {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
+            <img src={item.foto_url} alt={item.titulo} />
+          </div>
+        </div>
       )}
-      <p className="produto-local">
-        {t('bibd.por')}: <a href={`/utilizadores/${item.user_id}`}>{item.perfis?.nome_exibicao || t('bibd.utilizador')}</a>
-      </p>
-      {(item.perfis as any)?.cooperativa_nome && (item.perfis as any)?.cooperativa_confirmada && (
-        <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {(item.perfis as any).cooperativa_nome}</p>
-      )}
-      <p className="produto-preco">
-        {item.taxa_desgaste > 0
-          ? `${item.taxa_desgaste}β ${item.tipo_taxa === 'total' ? t('bibd.porEmprestimo') : item.tipo_taxa === 'dia' ? t('bibd.porDia') : item.tipo_taxa === 'semana' ? t('bibd.porSemana') : t('bibd.porMes')} ${t('bibd.taxaDesgaste')}`
-          : t('bibd.gratis')}
-      </p>
-      {item.descricao && <p>{item.descricao}</p>}
-      {item.categoria === 'casa-quarto' && (
-        <ul style={{ margin: '0 0 1rem', padding: 0, listStyle: 'none', color: 'var(--texto-suave)' }}>
-          {item.localidade && <li>📍 {t('bib.localidade')}: {item.localidade}</li>}
-          {item.capacidade_pessoas != null && <li>👥 {t('bib.capacidadePessoas')}: {item.capacidade_pessoas}</li>}
-          {(item.disponivel_de || item.disponivel_ate) && (
-            <li>
-              🗓️ {t('bib.disponivelDe')}: {item.disponivel_de ? formatarData(item.disponivel_de) : '—'}
-              {' · '}
-              {t('bib.disponivelAte')}: {item.disponivel_ate ? formatarData(item.disponivel_ate) : '—'}
-            </li>
-          )}
-        </ul>
-      )}
-
-      {userId === item.user_id ? (
-        <p className="form-mensagem">{t('bibd.proprioItem')}</p>
-      ) : !item.disponivel ? (
-        <p className="form-mensagem">{t('bibd.naoDisponivel')}</p>
-      ) : enviado ? (
-        <p className="form-mensagem">
-          {t('bibd.pedidoEnviado')}
+      <div className="produto-detalhe-info">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+          <h1>{item.titulo}</h1>
+          <div style={{ marginTop: '2.75rem' }}>
+            <BotaoPartilhar titulo={item.titulo} />
+          </div>
+        </div>
+        <p className="produto-local">
+          {t('bibd.por')}: <a href={`/utilizadores/${item.user_id}`}>{item.perfis?.nome_exibicao || t('bibd.utilizador')}</a>
         </p>
-      ) : (
-        <form onSubmit={pedirEmprestimo} className="form produtor-box">
-          <h2>{t('bibd.pedirEmprestado')}</h2>
-          {item.tipo_taxa !== 'total' || !(item.taxa_desgaste > 0) ? (
-            <div className="form-row">
+        {item.perfis?.cooperativa_nome && item.perfis?.cooperativa_confirmada && (
+          <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {item.perfis.cooperativa_nome}</p>
+        )}
+        <p className="produto-preco">
+          {item.taxa_desgaste > 0
+            ? `${item.taxa_desgaste}β ${item.tipo_taxa === 'total' ? t('bibd.porEmprestimo') : item.tipo_taxa === 'dia' ? t('bibd.porDia') : item.tipo_taxa === 'semana' ? t('bibd.porSemana') : t('bibd.porMes')} ${t('bibd.taxaDesgaste')}`
+            : t('bibd.gratis')}
+        </p>
+        {item.descricao && <p>{item.descricao}</p>}
+        {item.categoria === 'casa-quarto' && (
+          <ul style={{ margin: '0 0 1rem', padding: 0, listStyle: 'none', color: 'var(--texto-suave)' }}>
+            {item.localidade && <li>📍 {t('bib.localidade')}: {item.localidade}</li>}
+            {item.capacidade_pessoas != null && <li>👥 {t('bib.capacidadePessoas')}: {item.capacidade_pessoas}</li>}
+            {(item.disponivel_de || item.disponivel_ate) && (
+              <li>
+                🗓️ {t('bib.disponivelDe')}: {item.disponivel_de ? formatarData(item.disponivel_de) : '—'}
+                {' · '}
+                {t('bib.disponivelAte')}: {item.disponivel_ate ? formatarData(item.disponivel_ate) : '—'}
+              </li>
+            )}
+          </ul>
+        )}
+
+        {userId === item.user_id ? (
+          <p className="form-mensagem">{t('bibd.proprioItem')}</p>
+        ) : !item.disponivel ? (
+          <p className="form-mensagem">{t('bibd.naoDisponivel')}</p>
+        ) : enviado ? (
+          <p className="form-mensagem">
+            {t('bibd.pedidoEnviado')}
+          </p>
+        ) : (
+          <form onSubmit={pedirEmprestimo} className="form produtor-box">
+            <h2>{t('bibd.pedirEmprestado')}</h2>
+            {item.tipo_taxa !== 'total' || !(item.taxa_desgaste > 0) ? (
+              <div className="form-row">
+                <label>
+                  {t('bibd.dataInicio')}
+                  <input type="date" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} required />
+                </label>
+                <label>
+                  {t('bibd.dataDevolucao')}
+                  <input type="date" value={dataPrevista} onChange={(e) => setDataPrevista(e.target.value)} required />
+                </label>
+              </div>
+            ) : (
               <label>
-                {t('bibd.dataInicio')}
-                <input type="date" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} required />
+                {t('bibd.dataDevolucaoOpcional')}
+                <input type="date" value={dataPrevista} onChange={(e) => setDataPrevista(e.target.value)} />
               </label>
-              <label>
-                {t('bibd.dataDevolucao')}
-                <input type="date" value={dataPrevista} onChange={(e) => setDataPrevista(e.target.value)} required />
-              </label>
-            </div>
-          ) : (
+            )}
+            {item.taxa_desgaste > 0 && (
+              <p>
+                {t('bibd.custo')}: <strong>{calcularCustoEmprestimo(item.taxa_desgaste, item.tipo_taxa, dataInicio, dataPrevista).toFixed(2)}β</strong>
+                {' '}{t('bibd.taxaPagaAoAceitar')}
+              </p>
+            )}
             <label>
-              {t('bibd.dataDevolucaoOpcional')}
-              <input type="date" value={dataPrevista} onChange={(e) => setDataPrevista(e.target.value)} />
+              {t('bibd.mensagemOpcional')}
+              <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder={t('bibd.placeholderMensagem')} />
             </label>
-          )}
-          {item.taxa_desgaste > 0 && (
-            <p>
-              {t('bibd.custo')}: <strong>{calcularCustoEmprestimo(item.taxa_desgaste, item.tipo_taxa, dataInicio, dataPrevista).toFixed(2)}β</strong>
-              {' '}{t('bibd.taxaPagaAoAceitar')}
-            </p>
-          )}
-          <label>
-            {t('bibd.mensagemOpcional')}
-            <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder={t('bibd.placeholderMensagem')} />
-          </label>
-          <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-            {aEnviar ? t('bibd.aEnviar') : t('bibd.pedirEmprestado')}
-          </button>
-          {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
-        </form>
-      )}
+            <button type="submit" className="btn btn-primary" disabled={aEnviar}>
+              {aEnviar ? t('bibd.aEnviar') : t('bibd.pedirEmprestado')}
+            </button>
+            {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+          </form>
+        )}
+      </div>
     </section>
   )
 }

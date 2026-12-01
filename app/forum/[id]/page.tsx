@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
-import type { ForumTopico, ForumResposta } from '@/lib/supabase'
+import type { ForumTopico, ForumResposta, Perfil } from '@/lib/supabase'
 import TextoComLinks from '@/components/TextoComLinks'
 import EditorMensagemForum from '@/components/EditorMensagemForum'
 import AnexoForum from '@/components/AnexoForum'
@@ -12,6 +12,7 @@ import SeletorAnexoForum from '@/components/SeletorAnexoForum'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
 import { useLocale } from '@/lib/i18n'
 import { formatarData } from '@/lib/formatarData'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 export default function TopicoPage() {
   const { t } = useLocale()
@@ -60,19 +61,20 @@ export default function TopicoPage() {
       .eq('topico_id', params.id)
       .order('criado_em', { ascending: true })
 
-    const idsAutores = [
+    const listaRespostas = (respostasData ?? []) as unknown as ForumResposta[]
+    const idsAutores: string[] = [
       topicoData.autor_id,
-      ...((respostasData || []).map((r: any) => r.autor_id)),
+      ...listaRespostas.map((r) => r.autor_id),
     ]
     const idsUnicos = [...new Set(idsAutores)]
-    let perfisPorId = new Map<string, any>()
+    let perfisPorId = new Map<string, Perfil>()
     if (idsUnicos.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', idsUnicos)
-      perfisPorId = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      perfisPorId = indexarPorUserId(perfis as unknown as Perfil[])
     }
 
     const topicoCompleto = { ...topicoData, perfis: perfisPorId.get(topicoData.autor_id) }
-    const respostasCompletas = (respostasData || []).map((r: any) => ({
+    const respostasCompletas = listaRespostas.map((r) => ({
       ...r,
       perfis: perfisPorId.get(r.autor_id),
     }))

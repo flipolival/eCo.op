@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { ServicoBoleto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { useRouter } from 'next/navigation'
 
 export default function MeusServicosPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const CATEGORIAS_T: Record<string, string> = {
     criancas: t('ms.cuidarCriancas'), idosos: t('ms.cuidarIdosos'), animais: t('ms.cuidarAnimais'),
@@ -20,7 +22,7 @@ export default function MeusServicosPage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -34,7 +36,7 @@ export default function MeusServicosPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   if (loading) return <p>{t('ms.aCarregar')}</p>
 

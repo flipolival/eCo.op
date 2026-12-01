@@ -30,7 +30,7 @@ export default function PerfilPage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -86,7 +86,7 @@ export default function PerfilPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   async function handleSubscrever() {
     setAAbrirCheckout(true)

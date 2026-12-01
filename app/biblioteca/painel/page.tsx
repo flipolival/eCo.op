@@ -8,6 +8,8 @@ import type { EmprestimoBiblioteca, ItemBiblioteca } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
 import { mensagemDeErro } from '@/lib/erros'
+import { useRouter } from 'next/navigation'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 const CATEGORIAS: Record<string, string> = {
   ferramentas: 'Ferramentas',
@@ -20,6 +22,7 @@ const CATEGORIAS: Record<string, string> = {
 }
 
 export default function PainelBibliotecaPage() {
+  const router = useRouter()
   const { t, tt, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = { pendente: t('bibe.pendente'), aceite: t('bibe.aceite'), aguarda_confirmacao: t('bibe.aguardaConfirmacao'), emprestado: t('bibe.emprestado'), devolvido: t('bibe.devolvido'), cancelada: t('bibe.cancelada') }
 
@@ -35,7 +38,7 @@ export default function PainelBibliotecaPage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     setUserId(userData.user.id)
@@ -61,7 +64,7 @@ export default function PainelBibliotecaPage() {
 
     if (todosIds.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', todosIds)
-      const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      const mapa = indexarPorUserId(perfis)
       listaRecebidos = listaRecebidos.map((e) => ({ ...e, perfilRequisitante: mapa.get(e.requisitante_id) }))
       listaEnviados = listaEnviados.map((e) => ({ ...e, perfilDono: mapa.get(e.dono_id) }))
     }

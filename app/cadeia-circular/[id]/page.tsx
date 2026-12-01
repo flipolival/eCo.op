@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
@@ -16,6 +16,7 @@ const NOMES_ETAPA: Record<string, string> = {
 }
 
 export default function MaterialCircularDetalhePage() {
+  const router = useRouter()
   const { t } = useLocale()
   const NOMES_ETAPA_T: Record<string, string> = { materia_prima: t('roteiro.materiaPrima'), transformacao: t('roteiro.transformacao'), reutilizacao: t('roteiro.reutilizacao') }
   const params = useParams<{ id: string }>()
@@ -69,7 +70,7 @@ export default function MaterialCircularDetalhePage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
 
@@ -123,128 +124,130 @@ export default function MaterialCircularDetalhePage() {
   const souAutor = userId && userId === material.user_id
 
   return (
-    <section className="produtos-page">
-      <div className="forum-header">
-        <div>
-          <p className="forum-topico-categoria">
-            {NOMES_ETAPA_T[material.etapa] || material.etapa} · {material.categoria}
-          </p>
-          <h1>{material.titulo}</h1>
-        </div>
-        <div style={{ marginTop: '2.75rem' }}>
-          <BotaoPartilhar titulo={material.titulo} />
-        </div>
-      </div>
-
+    <section className={material.foto_url ? 'produto-detalhe' : 'produtos-page'}>
       {material.foto_url && (
-        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
-        <img
-          src={material.foto_url}
-          alt={material.titulo}
-          style={{ width: '100%', maxWidth: '420px', borderRadius: '8px', margin: '0.75rem 0' }}
-        />
+        <div className="produto-detalhe-imagem">
+          <div className="produto-detalhe-imagem-foto">
+            {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
+            <img src={material.foto_url} alt={material.titulo} />
+          </div>
+        </div>
       )}
-
-      <p className="produto-preco">
-        {material.eh_doacao
-          ? t('rmd.doacao')
-          : material.preco != null
-          ? material.aceita_dinheiro && material.aceita_boletos
-            ? `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}β`
-            : material.aceita_boletos
-            ? `${material.preco.toFixed(2)}β`
-            : `${material.preco.toFixed(2)}€`
-          : t('rmd.valorCombinar')}
-      </p>
-      {material.quantidade != null && (
-        <p className="produto-quantidade">{t('rmd.quantidadeDisponivel')}: {material.quantidade} {material.unidade}</p>
-      )}
-      {material.variedade && <p className="produto-quantidade">Variedade: {material.variedade}</p>}
-      {material.epoca_plantio && <p className="produto-quantidade">Época de plantio: {material.epoca_plantio}</p>}
-      {material.localidade && <p className="produto-local">{t('rmd.localidade')}: {material.localidade}</p>}
-      {material.descricao && <p>{material.descricao}</p>}
-
-      <p className="produto-local" style={{ marginTop: '1rem' }}>
-        {t('rmd.publicadoPor')}: <a href={`/utilizadores/${material.user_id}`}>{material.perfis?.nome_exibicao || t('rmd.utilizador')}</a>
-      </p>
-      {(material.perfis as any)?.cooperativa_nome && (material.perfis as any)?.cooperativa_confirmada && (
-        <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {(material.perfis as any).cooperativa_nome}</p>
-      )}
-
-      {souAutor ? (
-        <p className="form-mensagem" style={{ marginTop: '1.5rem' }}>{t('rmd.propriaPublicacao')}</p>
-      ) : pedidoEnviado ? (
-        <p className="form-mensagem" style={{ marginTop: '1.5rem' }}>
-          {t('rmd.pedidoEnviado')}
-        </p>
-      ) : (
-        <form onSubmit={handlePedir} className="form" style={{ marginTop: '1.5rem', maxWidth: '420px' }}>
-          <h2 style={{ margin: 0 }}>{t('rmd.pedirMaterial')}</h2>
-
-          <label>
-            {t('rmd.quantidadeDesejada')}
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              value={quantidadePedido}
-              onChange={(e) => setQuantidadePedido(e.target.value)}
-              placeholder={material.unidade}
-            />
-          </label>
-
-          {!material.eh_doacao && material.aceita_dinheiro && material.aceita_boletos ? (
-            <label>
-              {t('rmd.formaPagamento')}
-              <div style={{ display: 'flex', gap: '1rem', marginTop: '0.4rem' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
-                  <input
-                    type="radio"
-                    name="metodo_pagamento"
-                    checked={metodoPagamento === 'dinheiro'}
-                    onChange={() => setMetodoPagamento('dinheiro')}
-                  />
-                  {t('rmd.dinheiro')}
-                </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
-                  <input
-                    type="radio"
-                    name="metodo_pagamento"
-                    checked={metodoPagamento === 'boletos'}
-                    onChange={() => setMetodoPagamento('boletos')}
-                  />
-                  {t('rmd.boletos')}
-                </label>
-              </div>
-            </label>
-          ) : (
-            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-              {t('rmd.pagamento')}: {material.eh_doacao ? t('rmd.doacaoGratis') : material.aceita_boletos ? t('rmd.boletos') : t('rmd.dinheiro')}
+      <div className="produto-detalhe-info">
+        <div className="forum-header">
+          <div>
+            <p className="forum-topico-categoria">
+              {NOMES_ETAPA_T[material.etapa] || material.etapa} · {material.categoria}
             </p>
-          )}
+            <h1>{material.titulo}</h1>
+          </div>
+          <div style={{ marginTop: '2.75rem' }}>
+            <BotaoPartilhar titulo={material.titulo} />
+          </div>
+        </div>
 
-          <label>
-            {t('rmd.mensagemOpcional')}
-            <textarea
-              rows={3}
-              value={mensagemPedido}
-              onChange={(e) => setMensagemPedido(e.target.value)}
-              placeholder={t('rmd.placeholderMensagem')}
-            />
-          </label>
 
-          <button type="submit" className="btn btn-primary" disabled={aPedir}>
-            {aPedir ? t('rmd.aEnviar') : t('rmd.enviarPedido')}
-          </button>
-          {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
-        </form>
-      )}
+        <p className="produto-preco">
+          {material.eh_doacao
+            ? t('rmd.doacao')
+            : material.preco != null
+            ? material.aceita_dinheiro && material.aceita_boletos
+              ? `${material.preco.toFixed(2)}€ ou ${material.preco.toFixed(2)}β`
+              : material.aceita_boletos
+              ? `${material.preco.toFixed(2)}β`
+              : `${material.preco.toFixed(2)}€`
+            : t('rmd.valorCombinar')}
+        </p>
+        {material.quantidade != null && (
+          <p className="produto-quantidade">{t('rmd.quantidadeDisponivel')}: {material.quantidade} {material.unidade}</p>
+        )}
+        {material.variedade && <p className="produto-quantidade">Variedade: {material.variedade}</p>}
+        {material.epoca_plantio && <p className="produto-quantidade">Época de plantio: {material.epoca_plantio}</p>}
+        {material.localidade && <p className="produto-local">{t('rmd.localidade')}: {material.localidade}</p>}
+        {material.descricao && <p>{material.descricao}</p>}
 
-      {!souAutor && (
-        <a href={`/mensagens/${material.user_id}`} className="btn btn-secondary" style={{ marginTop: '1rem', display: 'inline-block' }}>
-          {t('msg.ouMensagemDireta')}
-        </a>
-      )}
+        <p className="produto-local" style={{ marginTop: '1rem' }}>
+          {t('rmd.publicadoPor')}: <a href={`/utilizadores/${material.user_id}`}>{material.perfis?.nome_exibicao || t('rmd.utilizador')}</a>
+        </p>
+        {material.perfis?.cooperativa_nome && material.perfis?.cooperativa_confirmada && (
+          <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {material.perfis.cooperativa_nome}</p>
+        )}
+
+        {souAutor ? (
+          <p className="form-mensagem" style={{ marginTop: '1.5rem' }}>{t('rmd.propriaPublicacao')}</p>
+        ) : pedidoEnviado ? (
+          <p className="form-mensagem" style={{ marginTop: '1.5rem' }}>
+            {t('rmd.pedidoEnviado')}
+          </p>
+        ) : (
+          <form onSubmit={handlePedir} className="form" style={{ marginTop: '1.5rem', maxWidth: '420px' }}>
+            <h2 style={{ margin: 0 }}>{t('rmd.pedirMaterial')}</h2>
+
+            <label>
+              {t('rmd.quantidadeDesejada')}
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={quantidadePedido}
+                onChange={(e) => setQuantidadePedido(e.target.value)}
+                placeholder={material.unidade}
+              />
+            </label>
+
+            {!material.eh_doacao && material.aceita_dinheiro && material.aceita_boletos ? (
+              <label>
+                {t('rmd.formaPagamento')}
+                <div style={{ display: 'flex', gap: '1rem', marginTop: '0.4rem' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                    <input
+                      type="radio"
+                      name="metodo_pagamento"
+                      checked={metodoPagamento === 'dinheiro'}
+                      onChange={() => setMetodoPagamento('dinheiro')}
+                    />
+                    {t('rmd.dinheiro')}
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 'normal' }}>
+                    <input
+                      type="radio"
+                      name="metodo_pagamento"
+                      checked={metodoPagamento === 'boletos'}
+                      onChange={() => setMetodoPagamento('boletos')}
+                    />
+                    {t('rmd.boletos')}
+                  </label>
+                </div>
+              </label>
+            ) : (
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
+                {t('rmd.pagamento')}: {material.eh_doacao ? t('rmd.doacaoGratis') : material.aceita_boletos ? t('rmd.boletos') : t('rmd.dinheiro')}
+              </p>
+            )}
+
+            <label>
+              {t('rmd.mensagemOpcional')}
+              <textarea
+                rows={3}
+                value={mensagemPedido}
+                onChange={(e) => setMensagemPedido(e.target.value)}
+                placeholder={t('rmd.placeholderMensagem')}
+              />
+            </label>
+
+            <button type="submit" className="btn btn-primary" disabled={aPedir}>
+              {aPedir ? t('rmd.aEnviar') : t('rmd.enviarPedido')}
+            </button>
+            {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+          </form>
+        )}
+
+        {!souAutor && (
+          <a href={`/mensagens/${material.user_id}`} className="btn btn-secondary" style={{ marginTop: '1rem', display: 'inline-block' }}>
+            {t('msg.ouMensagemDireta')}
+          </a>
+        )}
+      </div>
     </section>
   )
 }

@@ -7,6 +7,7 @@ import NovaCategoriaGenerica from './NovaCategoriaGenerica'
 import { pontoDentroDoPoligono } from '@/lib/geografia'
 import type { PontoMapa } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 type Categoria = { valor: string; nome: string }
 
@@ -134,7 +135,7 @@ export default function QuadroPedidos({
     const ids = [...new Set(lista.map((p) => p.user_id))]
     if (ids.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
-      const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      const mapa = indexarPorUserId(perfis)
       lista = lista.map((p) => ({ ...p, perfis: mapa.get(p.user_id) }))
     }
     setPedidos(lista)

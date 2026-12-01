@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { TarefaJeira } from '@/lib/supabase'
@@ -14,6 +14,7 @@ import {
 } from '@/lib/jeira'
 
 export default function GerirTarefasJeiraPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const params = useParams<{ id: string }>()
 
@@ -27,7 +28,7 @@ export default function GerirTarefasJeiraPage() {
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
 

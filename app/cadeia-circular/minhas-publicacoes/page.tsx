@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { MaterialCircular } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { useRouter } from 'next/navigation'
 
 const NOMES_ETAPA: Record<string, string> = {
   materia_prima: 'Matéria-prima',
@@ -12,6 +13,7 @@ const NOMES_ETAPA: Record<string, string> = {
 }
 
 export default function MinhasPublicacoesCadeiaCircularPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [materiais, setMateriais] = useState<MaterialCircular[]>([])
   const [loading, setLoading] = useState(true)
@@ -22,7 +24,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -36,7 +38,7 @@ export default function MinhasPublicacoesCadeiaCircularPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   if (loading) return <p>{t('rmp.aCarregar')}</p>
 

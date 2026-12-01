@@ -22,6 +22,8 @@ import QuadroPedidos from '@/components/QuadroPedidos'
 import CestoBoletos from '@/components/CestoBoletos'
 import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 const ETAPAS = [
   { valor: 'materia_prima', nome: 'Matéria-prima', descricao: 'Materiais em bruto, sobras ou excedentes — doados ou vendidos a valores baixos.' },
@@ -36,6 +38,7 @@ const CATEGORIAS = [
 const CATEGORIAS_PEDIDOS = CATEGORIAS.map((c) => ({ valor: c, nome: c }))
 
 export default function CadeiaCircularPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const ETAPA_NOME: Record<string, string> = { materia_prima: t('roteiro.materiaPrima'), transformacao: t('roteiro.transformacao'), reutilizacao: t('roteiro.reutilizacao') }
   const ETAPA_DESC: Record<string, string> = { materia_prima: t('roteiro.materiaPrimaDesc'), transformacao: t('roteiro.transformacaoDesc'), reutilizacao: t('roteiro.reutilizacaoDesc') }
@@ -120,7 +123,7 @@ export default function CadeiaCircularPage() {
     const ids = [...new Set(lista.map((m) => m.user_id))]
     if (ids.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
-      const mapaPerfis = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      const mapaPerfis = indexarPorUserId(perfis)
       for (const m of lista) {
         m.perfis = mapaPerfis.get(m.user_id)
       }
@@ -171,7 +174,7 @@ export default function CadeiaCircularPage() {
   async function publicar(e: React.FormEvent) {
     e.preventDefault()
     if (!userId) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     setAPublicar(true)
@@ -644,9 +647,9 @@ export default function CadeiaCircularPage() {
                   <p className="produto-local" style={{ padding: '0 1rem 1rem' }}>
                     Por: <a href={`/utilizadores/${material.user_id}`}>{material.perfis?.nome_exibicao || 'Utilizador'}</a>
                   </p>
-                  {(material.perfis as any)?.cooperativa_nome && (material.perfis as any)?.cooperativa_confirmada && (
+                  {material.perfis?.cooperativa_nome && material.perfis?.cooperativa_confirmada && (
                     <p style={{ padding: '0 1rem 1rem', margin: 0, fontSize: '0.8rem', color: 'var(--verde-oliva)' }}>
-                      {t('coop.rotulo')}: {(material.perfis as any).cooperativa_nome}
+                      {t('coop.rotulo')}: {material.perfis.cooperativa_nome}
                     </p>
                   )}
                 </div>

@@ -5,10 +5,12 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { escolherCooperativa, listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
 import { mensagemDeErro } from '@/lib/erros'
+import { useRouter } from 'next/navigation'
 
 type ProdutorMembro = { user_id: string; nome_exibicao: string; cooperativa_coberto: boolean }
 
 export default function ProdutoresCooperativaPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [cooperativaId, setCooperativaId] = useState<string | null>(null)
@@ -23,7 +25,7 @@ export default function ProdutoresCooperativaPage() {
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     setUserId(userData.user.id)

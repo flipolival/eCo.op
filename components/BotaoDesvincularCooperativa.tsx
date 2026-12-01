@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useLocale } from '@/lib/i18n'
+import { useRouter } from 'next/navigation'
 
 type Props = {
   cooperativaId: string
@@ -10,6 +11,7 @@ type Props = {
 // Botão "Desvincular-me desta Cooperativa": pede confirmação e, se a pessoa
 // confirmar, deixa de ser membro e volta à lista "As minhas cooperativas".
 export default function BotaoDesvincularCooperativa({ cooperativaId }: Props) {
+  const router = useRouter()
   const { t } = useLocale()
   const [aProcessar, setAProcessar] = useState(false)
   const [erro, setErro] = useState('')
@@ -30,7 +32,7 @@ export default function BotaoDesvincularCooperativa({ cooperativaId }: Props) {
         setAProcessar(false)
         return
       }
-      window.location.href = '/perfil/cooperativa'
+      router.push('/perfil/cooperativa')
     } catch {
       setErro(t('coopsair.erro'))
       setAProcessar(false)

@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { agruparPossiveisDuplicadas } from '@/lib/nomeCooperativa'
 import { mensagemDeErro } from '@/lib/erros'
+import { useRouter } from 'next/navigation'
 
 type Pendente = { user_id: string; nome_exibicao: string; tipo: string; cooperativa_nome: string }
 type Interessado = { email: string; criado_em: string }
@@ -17,6 +18,7 @@ type Cooperativa = {
 }
 
 export default function AdminCooperativasPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null)
   const [pendentes, setPendentes] = useState<Pendente[]>([])
@@ -33,7 +35,7 @@ export default function AdminCooperativasPage() {
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
 

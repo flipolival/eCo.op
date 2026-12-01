@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
@@ -13,6 +13,7 @@ import { IconeCarrinho, IconeRelogio, IconeCaixa, IconeReciclagem, IconeJeira, I
 // Economia Comunitária de uma comunidade: atalhos para o que foi partilhado
 // exclusivamente com ela em cada secção, e as estatísticas de atividade.
 export default function EconomiaComunidadePage() {
+  const router = useRouter()
   const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const [comunidade, setComunidade] = useState<Comunidade | null>(null)
@@ -25,7 +26,7 @@ export default function EconomiaComunidadePage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       const [dadosComunidade, resultadoEconomia] = await Promise.all([
@@ -38,7 +39,7 @@ export default function EconomiaComunidadePage() {
       setLoading(false)
     }
     carregar()
-  }, [params.id])
+  }, [params.id, router])
 
   if (loading) return <p>{t('comu.aCarregar')}</p>
   if (!comunidade) return <p>{t('comu.naoEncontrada')}</p>

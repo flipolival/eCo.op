@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import Link from 'next/link'
 
 export default function ContactoPage() {
   const { t } = useLocale()
@@ -98,7 +99,7 @@ export default function ContactoPage() {
       <div style={{ textAlign: 'center', marginTop: '2rem' }}>
         <p>
           {t('contacto.feedback').split('{forum}')[0]}
-          <a href="/forum/novo">{t('contacto.forumLink')}</a>
+          <Link href="/forum/novo">{t('contacto.forumLink')}</Link>
           {t('contacto.feedback').split('{forum}')[1]}
         </p>
         <p>

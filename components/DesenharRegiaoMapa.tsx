@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { PontoMapa } from '@/lib/supabase'
 import { geocodificarLocalidade } from '@/lib/geografia'
 import { useLocale, tAtual } from '@/lib/i18n'
+import type { LeafletObjeto, JanelaComLeaflet } from '@/lib/leaflet'
 
 // Carrega o Leaflet (mapa) via CDN, só no browser — mesmo padrão usado
 // no mapa de produtores, para não termos de adicionar a dependência ao projeto.
-function carregarLeaflet(): Promise<any> {
+function carregarLeaflet(): Promise<LeafletObjeto> {
   return new Promise((resolve, reject) => {
-    const janela = window as any
+    const janela = window as JanelaComLeaflet
     if (janela.L) {
       resolve(janela.L)
       return
@@ -47,9 +48,9 @@ type Props = {
 export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade, onLocalidadeChange }: Props) {
   const { t } = useLocale()
   const mapaRef = useRef<HTMLDivElement>(null)
-  const mapaInstancia = useRef<any>(null)
-  const poligonoLayer = useRef<any>(null)
-  const marcadoresLayer = useRef<any>(null)
+  const mapaInstancia = useRef<LeafletObjeto>(null)
+  const poligonoLayer = useRef<LeafletObjeto>(null)
+  const marcadoresLayer = useRef<LeafletObjeto>(null)
   const pontosIniciais = valorInicial && valorInicial.length >= 3 ? valorInicial : []
   const pontosRef = useRef<PontoMapa[]>(pontosIniciais)
 
@@ -59,7 +60,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
   const [aProcurar, setAProcurar] = useState(false)
   const [erroBusca, setErroBusca] = useState('')
   const [candidato, setCandidato] = useState<{ lat: number; lon: number } | null>(null)
-  const candidatoMarkerRef = useRef<any>(null)
+  const candidatoMarkerRef = useRef<LeafletObjeto>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const termoBusca = localidade !== undefined ? localidade : termoBuscaInterno
@@ -86,7 +87,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
       poligonoLayer.current = L.polygon([], { color: '#4d5f4f', fillOpacity: 0.25 }).addTo(mapa)
       marcadoresLayer.current = L.layerGroup().addTo(mapa)
 
-      mapa.on('click', (e: any) => {
+      mapa.on('click', (e: LeafletObjeto) => {
         const novoPonto = { lat: e.latlng.lat, lng: e.latlng.lng }
         pontosRef.current = [...pontosRef.current, novoPonto]
         redesenhar()
@@ -105,7 +106,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
     }
 
     function redesenhar() {
-      const L = (window as any).L
+      const L = (window as JanelaComLeaflet).L
       const mapa = mapaInstancia.current
       if (!L || !mapa) return
 
@@ -142,7 +143,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
   }
 
   function aplicarESincronizar() {
-    const L = (window as any).L
+    const L = (window as JanelaComLeaflet).L
     if (!L || !poligonoLayer.current || !marcadoresLayer.current) return
 
     poligonoLayer.current.setLatLngs(pontosRef.current.map((p) => [p.lat, p.lng]))
@@ -184,7 +185,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
 
       setCandidato(resultado)
 
-      const L = (window as any).L
+      const L = (window as JanelaComLeaflet).L
       if (L && mapaInstancia.current) {
         if (candidatoMarkerRef.current) {
           candidatoMarkerRef.current.setLatLng([resultado.lat, resultado.lon])
@@ -209,7 +210,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
 
   function confirmarCandidato() {
     if (!candidato) return
-    const L = (window as any).L
+    const L = (window as JanelaComLeaflet).L
     if (candidatoMarkerRef.current) {
       candidatoMarkerRef.current.setStyle({ color: '#4d5f4f', fillColor: '#4d5f4f', fillOpacity: 0.9, dashArray: undefined })
     }
@@ -242,7 +243,7 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
       return
     }
 
-    const L = (window as any).L
+    const L = (window as JanelaComLeaflet).L
     if (L) {
       if (candidatoMarkerRef.current) {
         candidatoMarkerRef.current.setLatLng([resultado.lat, resultado.lon])

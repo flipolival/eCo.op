@@ -48,7 +48,7 @@ export default function EditarProjetoJeiraPage() {
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     setUserId(userData.user.id)

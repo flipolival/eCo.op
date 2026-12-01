@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import RecortarFoto from '@/components/RecortarFoto'
 import { apagarComunidade, atualizarComunidade, obterComunidade, souAdminDaComunidade } from '@/lib/comunidades'
 
 export default function EditarComunidadePage() {
+  const router = useRouter()
   const { t } = useLocale()
   const params = useParams<{ id: string }>()
 
@@ -30,7 +31,7 @@ export default function EditarComunidadePage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       setUserId(userData.user.id)
@@ -48,7 +49,7 @@ export default function EditarComunidadePage() {
       setLoading(false)
     }
     carregar()
-  }, [params.id])
+  }, [params.id, router])
 
   function aoEscolherFoto(ficheiro: File | null) {
     if (ficheiro) setFicheiroParaRecortar(ficheiro)
@@ -110,7 +111,7 @@ export default function EditarComunidadePage() {
       setAEliminar(false)
       return
     }
-    window.location.href = '/comunidades'
+    router.push('/comunidades')
   }
 
   if (loading) return <p>{t('comu.aCarregar')}</p>

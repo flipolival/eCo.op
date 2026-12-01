@@ -2,26 +2,31 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import type { Produto } from '@/lib/supabase'
+import type { Produto, Encomenda, Perfil } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { indexarPorUserId } from '@/lib/relacoes'
+
+type EncomendaPainel = Encomenda & { perfilComprador?: Pick<Perfil, 'user_id' | 'nome_exibicao'> }
 
 export default function DashboardProdutorPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [produtorId, setProdutorId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [notificarProcura, setNotificarProcura] = useState(false)
   const [aGuardarNotificacao, setAGuardarNotificacao] = useState(false)
-  const [encomendasPendentes, setEncomendasPendentes] = useState<any[]>([])
-  const [minhasEncomendas, setMinhasEncomendas] = useState<any[]>([])
+  const [encomendasPendentes, setEncomendasPendentes] = useState<EncomendaPainel[]>([])
+  const [minhasEncomendas, setMinhasEncomendas] = useState<EncomendaPainel[]>([])
 
   useEffect(() => {
     async function carregar() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/produtor/login'
+        router.push('/produtor/login')
         return
       }
 
@@ -41,7 +46,7 @@ export default function DashboardProdutorPage() {
         queryMinhasEncomendas = queryMinhasEncomendas.neq('produtor_id', produtor.id)
       }
       const { data: listaMinhasEncomendas } = await queryMinhasEncomendas.order('criado_em', { ascending: false })
-      setMinhasEncomendas(listaMinhasEncomendas || [])
+      setMinhasEncomendas((listaMinhasEncomendas ?? []) as unknown as EncomendaPainel[])
 
       if (produtor) {
         setProdutorId(produtor.id)
@@ -60,14 +65,14 @@ export default function DashboardProdutorPage() {
           .eq('estado', 'pendente')
           .order('criado_em', { ascending: false })
 
-        const listaComPerfis = listaEncomendas || []
-        const idsCompradores = [...new Set(listaComPerfis.map((e: any) => e.comprador_id))]
+        const listaComPerfis = (listaEncomendas ?? []) as unknown as EncomendaPainel[]
+        const idsCompradores = [...new Set(listaComPerfis.map((e) => e.comprador_id))]
         if (idsCompradores.length > 0) {
           const { data: perfisCompradores } = await supabase
             .from('perfis')
             .select('user_id, nome_exibicao')
             .in('user_id', idsCompradores)
-          const mapaPerfis = new Map((perfisCompradores || []).map((p: any) => [p.user_id, p]))
+          const mapaPerfis = indexarPorUserId(perfisCompradores as unknown as Perfil[])
           for (const enc of listaComPerfis) {
             enc.perfilComprador = mapaPerfis.get(enc.comprador_id)
           }
@@ -78,7 +83,7 @@ export default function DashboardProdutorPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   if (loading) return <p>{t('segmao.aCarregar')}</p>
 
@@ -126,7 +131,7 @@ export default function DashboardProdutorPage() {
         <h2>{t('prod.meusProdutos')}</h2>
         {produtos.length === 0 && <p className="empty-state">{t('prod.aindaNaoTens')}</p>}
         <ul className="dashboard-produtos-lista">
-          {produtos.slice(0, 3).map((produto: any) => (
+          {produtos.slice(0, 3).map((produto) => (
             <li key={produto.id}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 {produto.fotos && produto.fotos.length > 0 && (

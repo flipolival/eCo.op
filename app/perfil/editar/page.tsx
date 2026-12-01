@@ -69,7 +69,7 @@ function EditarPerfilConteudo() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 

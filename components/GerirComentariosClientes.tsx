@@ -5,6 +5,7 @@ import { useLocale } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase'
 import type { ComentarioUtilizador, Perfil } from '@/lib/supabase'
 import { formatarData } from '@/lib/formatarData'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 export default function GerirComentariosClientes({ produtorId }: { produtorId: string }) {
   const { t } = useLocale()
@@ -34,7 +35,7 @@ export default function GerirComentariosClientes({ produtorId }: { produtorId: s
     const ids = [...new Set(lista.map((c) => c.utilizador_id))]
     if (ids.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
-      const perfisPorId = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      const perfisPorId = indexarPorUserId(perfis)
       lista = lista.map((c) => ({ ...c, perfilCliente: perfisPorId.get(c.utilizador_id) }))
     }
 

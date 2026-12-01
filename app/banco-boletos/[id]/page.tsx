@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import { useLocale } from '@/lib/i18n'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
 import type { ServicoBoleto } from '@/lib/supabase'
 
 export default function ServicoDetalhePage() {
+  const router = useRouter()
   const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const [servico, setServico] = useState<ServicoBoleto | null>(null)
@@ -54,7 +55,7 @@ export default function ServicoDetalhePage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
 

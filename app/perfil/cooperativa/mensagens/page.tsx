@@ -7,6 +7,7 @@ import TextoComLinks from '@/components/TextoComLinks'
 import { useLocale } from '@/lib/i18n'
 import { escolherCooperativa, listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
 import { formatarDataHora } from '@/lib/formatarData'
+import { useRouter } from 'next/navigation'
 
 type MensagemCooperativa = {
   id: string
@@ -16,6 +17,7 @@ type MensagemCooperativa = {
 }
 
 export default function MensagensCooperativaPage() {
+  const router = useRouter()
   const { t, idioma } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [cooperativaId, setCooperativaId] = useState<string | null>(null)
@@ -33,7 +35,7 @@ export default function MensagensCooperativaPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       setUserId(userData.user.id)
@@ -74,7 +76,7 @@ export default function MensagensCooperativaPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   useEffect(() => {
     fimDaListaRef.current?.scrollIntoView({ behavior: 'smooth' })

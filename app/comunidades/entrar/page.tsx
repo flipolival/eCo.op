@@ -5,8 +5,11 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { entrarNaComunidade } from '@/lib/comunidades'
 import { loginComRetorno } from '@/lib/proximo'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 export default function EntrarComunidadePage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -55,7 +58,7 @@ export default function EntrarComunidadePage() {
     }
 
     // Segue para a comunidade a que acabou de entrar.
-    window.location.href = `/comunidades/${resultado.comunidade.id}`
+    router.push(`/comunidades/${resultado.comunidade.id}`)
   }
 
   if (loading) return <p>{t('comu.aCarregar')}</p>
@@ -63,7 +66,7 @@ export default function EntrarComunidadePage() {
   return (
     <section className="form-page">
       <p>
-        <a href="/comunidades">{t('comu.voltarAsMinhas')}</a>
+        <Link href="/comunidades">{t('comu.voltarAsMinhas')}</Link>
       </p>
 
       <form onSubmit={submeterEntrar} className="form">

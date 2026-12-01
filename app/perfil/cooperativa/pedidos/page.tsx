@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { useRouter } from 'next/navigation'
 
 type Pedido = { id: string; userId: string; pessoa: string | null; cooperativaId: string; cooperativa: string; criadoEm: string }
 
 // Pedidos de entrada nas cooperativas que a pessoa administra: são os próprios
 // administradores da cooperativa que os confirmam ou rejeitam.
 export default function PedidosEntradaCooperativaPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [loading, setLoading] = useState(true)
   const [ehAdmin, setEhAdmin] = useState(false)
@@ -20,7 +22,7 @@ export default function PedidosEntradaCooperativaPage() {
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     const r = await fetch('/api/cooperativa/pedidos-pendentes')
@@ -30,7 +32,7 @@ export default function PedidosEntradaCooperativaPage() {
       setPedidos(dados.pedidos || [])
     }
     setLoading(false)
-  }, [])
+  }, [router])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves

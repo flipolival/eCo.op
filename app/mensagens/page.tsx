@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import type { Mensagem } from '@/lib/supabase'
+import type { Mensagem, Perfil } from '@/lib/supabase'
 import { useLocale, tAtual } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
 import {
@@ -11,6 +11,8 @@ import {
   listarMinhasCooperativas,
   type GrupoMensagens,
 } from '@/lib/mensagensGrupo'
+import { useRouter } from 'next/navigation'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 type Conversa = {
   chave: string
@@ -58,7 +60,7 @@ async function carregarConversasGrupo(
     .from('perfis')
     .select('user_id, nome_exibicao')
     .in('user_id', idsAutores)
-  const nomes = new Map((perfis || []).map((p: any) => [p.user_id, p.nome_exibicao as string]))
+  const nomes = new Map(((perfis ?? []) as Pick<Perfil, 'user_id' | 'nome_exibicao'>[]).map((p) => [p.user_id, p.nome_exibicao] as const))
 
   const conversas: Conversa[] = []
   for (const g of grupos) {
@@ -79,6 +81,7 @@ async function carregarConversasGrupo(
 }
 
 export default function MensagensPage() {
+  const router = useRouter()
   const { t, idioma } = useLocale()
   const [conversas, setConversas] = useState<Conversa[]>([])
   const [cooperativas, setCooperativas] = useState<GrupoMensagens[]>([])
@@ -91,7 +94,7 @@ export default function MensagensPage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       const userId = userData.user.id
@@ -138,7 +141,7 @@ export default function MensagensPage() {
       const idsOutros = [...porOutroUser.keys()]
       if (idsOutros.length > 0) {
         const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', idsOutros)
-        const mapaPerfis = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+        const mapaPerfis = indexarPorUserId(perfis)
         for (const [id, conversa] of porOutroUser) {
           conversa.nome = mapaPerfis.get(id)?.nome_exibicao || t('prod.utilizador')
           conversa.naoLidas = naoLidasPorUser.get(id) || 0

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
@@ -14,6 +14,7 @@ import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
 
 export default function ConversaPage() {
+  const router = useRouter()
   const { t, idioma } = useLocale()
   const params = useParams<{ userId: string }>()
   const [userId, setUserId] = useState<string | null>(null)
@@ -31,7 +32,7 @@ export default function ConversaPage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     setUserId(userData.user.id)

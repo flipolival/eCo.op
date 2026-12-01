@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 type CooperativaLista = {
   id: string
@@ -30,6 +32,7 @@ const botaoGrelha: React.CSSProperties = {
 // perfil (/cooperativas/[id]), onde estão os restantes botões e os membros.
 // Mostra apenas o nome de cada cooperativa.
 export default function MinhasCooperativasPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [cooperativas, setCooperativas] = useState<CooperativaLista[]>([])
   const [pendentes, setPendentes] = useState<PedidoPendente[]>([])
@@ -40,7 +43,7 @@ export default function MinhasCooperativasPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       const userId = userData.user.id
@@ -88,7 +91,7 @@ export default function MinhasCooperativasPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   if (loading) return <p>{t('coop.aCarregar')}</p>
 
@@ -100,7 +103,7 @@ export default function MinhasCooperativasPage() {
       {cooperativas.length === 0 && pendentes.length === 0 && (
         <>
           <p>{t('coop.naoIndicaste')}</p>
-          <a href="/perfil/editar" className="btn btn-primary">{t('coop.editarPerfil')}</a>
+          <Link href="/perfil/editar" className="btn btn-primary">{t('coop.editarPerfil')}</Link>
         </>
       )}
 
@@ -151,18 +154,18 @@ export default function MinhasCooperativasPage() {
         ))}
       </div>
 
-      <a href="/cooperativas" className="btn btn-secondary" style={{ ...botaoGrelha, margin: '0 0 1rem' }}>
+      <Link href="/cooperativas" className="btn btn-secondary" style={{ ...botaoGrelha, margin: '0 0 1rem' }}>
         {t('mcoop.verRegistadas')}
-      </a>
+      </Link>
 
       <h2 style={{ marginTop: '2rem' }}>{t('mcoop.outrasAcoes')}</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem' }}>
-        <a href="/perfil/cooperativa/entrar" className="btn btn-secondary" style={botaoGrelha}>
+        <Link href="/perfil/cooperativa/entrar" className="btn btn-secondary" style={botaoGrelha}>
           {t('mcoop.botaoEntrar')}
-        </a>
-        <a href="/perfil/cooperativa/registar" className="btn btn-primary" style={botaoGrelha}>
+        </Link>
+        <Link href="/perfil/cooperativa/registar" className="btn btn-primary" style={botaoGrelha}>
           {t('mcoop.botaoRegistar')}
-        </a>
+        </Link>
       </div>
     </section>
   )

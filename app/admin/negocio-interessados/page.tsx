@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { mensagemDeErro } from '@/lib/erros'
+import { useRouter } from 'next/navigation'
 
 type Interessado = { email: string; criado_em: string }
 
 export default function AdminNegocioInteressadosPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null)
   const [interessados, setInteressados] = useState<Interessado[]>([])
@@ -21,7 +23,7 @@ export default function AdminNegocioInteressadosPage() {
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      window.location.assign('/login')
+      router.push('/login')
       return
     }
 
@@ -35,7 +37,7 @@ export default function AdminNegocioInteressadosPage() {
     setEhAdmin(true)
     setInteressados(dados.interessados || [])
     setLoading(false)
-  }, [])
+  }, [router])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves

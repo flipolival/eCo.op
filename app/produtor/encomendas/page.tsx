@@ -7,6 +7,8 @@ import type { Encomenda } from '@/lib/supabase'
 import ComentarioCliente from '@/components/ComentarioCliente'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
+import { useRouter } from 'next/navigation'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -17,6 +19,7 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function EncomendasProdutorPage() {
+  const router = useRouter()
   const { t, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = {
     pendente: t('encp.pendente'),
@@ -37,7 +40,7 @@ export default function EncomendasProdutorPage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/produtor/login'
+      router.push('/produtor/login')
       return
     }
 
@@ -73,7 +76,7 @@ export default function EncomendasProdutorPage() {
     const idsCompradores = [...new Set(encomendasCompletas.map((e) => e.comprador_id))]
     if (idsCompradores.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', idsCompradores)
-      const perfisPorId = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      const perfisPorId = indexarPorUserId(perfis)
       encomendasCompletas = encomendasCompletas.map((e) => ({
         ...e,
         perfis: perfisPorId.get(e.comprador_id),

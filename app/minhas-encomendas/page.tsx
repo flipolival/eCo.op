@@ -8,6 +8,7 @@ import { useLocale } from '@/lib/i18n'
 import Link from 'next/link'
 import { formatarDataHora } from '@/lib/formatarData'
 import { mensagemDeErro } from '@/lib/erros'
+import { useRouter } from 'next/navigation'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -18,6 +19,7 @@ const NOMES_ESTADO: Record<string, string> = {
 }
 
 export default function MinhasEncomendasPage() {
+  const router = useRouter()
   const { t, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = { pendente: t('enc.pendente'), confirmada: t('enc.confirmada'), entregue: t('enc.entregue'), concluida: t('enc.concluida'), cancelada: t('enc.cancelada') }
   const [encomendas, setEncomendas] = useState<Encomenda[]>([])
@@ -32,7 +34,7 @@ export default function MinhasEncomendasPage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -60,7 +62,7 @@ export default function MinhasEncomendasPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   async function alternarAtivoArtigo(artigo: Produto) {
     const supabase = createClient()

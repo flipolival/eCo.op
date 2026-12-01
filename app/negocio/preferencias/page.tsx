@@ -30,7 +30,7 @@ export default function PreferenciasNegocioPage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -69,11 +69,11 @@ export default function PreferenciasNegocioPage() {
         .select('categoria_id')
         .eq('user_id', userData.user.id)
 
-      setCategoriasSelecionadas((categoriasPreferidas || []).map((c: any) => c.categoria_id))
+      setCategoriasSelecionadas(((categoriasPreferidas ?? []) as { categoria_id: string }[]).map((c) => c.categoria_id))
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   function alternarCategoria(categoriaId: string) {
     setCategoriasSelecionadas((atuais) =>

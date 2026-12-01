@@ -55,7 +55,7 @@ function AtividadesRamoConteudo() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       if (!ramo || (!comunidadeId && !cooperativaId)) {
@@ -68,7 +68,7 @@ function AtividadesRamoConteudo() {
       setLoading(false)
     }
     carregar()
-  }, [ramo, comunidadeId, cooperativaId])
+  }, [ramo, comunidadeId, cooperativaId, router])
 
   const contagens = useMemo(() => {
     const c: Partial<Record<TipoEconomia, number>> = {}

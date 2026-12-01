@@ -8,6 +8,8 @@ import type { TrocaCircular } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
 import { mensagemDeErro } from '@/lib/erros'
+import { useRouter } from 'next/navigation'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 const NOMES_ESTADO: Record<string, string> = {
   pendente: 'Pendente',
@@ -24,6 +26,7 @@ const NOMES_METODO: Record<string, string> = {
 }
 
 export default function TrocasCadeiaCircularPage() {
+  const router = useRouter()
   const { t, idioma } = useLocale()
   const NOMES_ESTADO_T: Record<string, string> = { pendente: t('rmt.pendente'), aceite: t('rmt.aceite'), aguarda_confirmacao: t('rmt.aguardaConfirmacao'), concluida: t('rmt.concluida'), cancelada: t('rmt.cancelada') }
   const NOMES_METODO_T: Record<string, string> = { dinheiro: t('rmt.dinheiro'), boletos: t('rmt.boletos'), doacao: t('rmt.doacao') }
@@ -38,7 +41,7 @@ export default function TrocasCadeiaCircularPage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     setUserId(userData.user.id)
@@ -64,7 +67,7 @@ export default function TrocasCadeiaCircularPage() {
 
     if (todosIds.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', todosIds)
-      const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      const mapa = indexarPorUserId(perfis)
       listaRecebidas = listaRecebidas.map((t) => ({ ...t, perfilSolicitante: mapa.get(t.solicitante_id) }))
       listaEnviadas = listaEnviadas.map((t) => ({ ...t, perfilPublicador: mapa.get(t.publicador_id) }))
     }

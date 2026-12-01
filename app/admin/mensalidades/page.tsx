@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { mensagemDeErro } from '@/lib/erros'
+import { useRouter } from 'next/navigation'
 
 type Cooperativa = {
   id: string
@@ -16,6 +17,7 @@ type Cooperativa = {
 // Mensalidades de cada cooperativa (só para administradores): estado da
 // cobrança e início da cobrança por Stripe.
 export default function AdminMensalidadesPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null)
   const [cooperativas, setCooperativas] = useState<Cooperativa[]>([])
@@ -28,7 +30,7 @@ export default function AdminMensalidadesPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -47,7 +49,7 @@ export default function AdminMensalidadesPage() {
       setCooperativas(data || [])
     }
     carregar()
-  }, [])
+  }, [router])
 
   async function iniciarCobranca(cooperativaId: string) {
     const emailFaturacao = (emailsPorCooperativa[cooperativaId] || cooperativas.find((c) => c.id === cooperativaId)?.email_faturacao || '').trim()

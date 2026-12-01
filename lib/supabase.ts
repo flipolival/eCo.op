@@ -28,6 +28,8 @@ export type Produtor = {
   subscricao_ativa: boolean
   notificar_procura_sem_resultado?: boolean
   regiao?: PontoMapa[] | null
+  cooperativa_nome?: string | null
+  cooperativa_confirmada?: boolean | null
 }
 
 export type Categoria = {
@@ -67,6 +69,9 @@ export type Produto = {
   ativo: boolean
   produtores?: Produtor
   perfis?: Perfil
+  criado_em?: string
+  // Linhas da relação produto_categorias, tal como vêm da base de dados.
+  produto_categorias?: { categoria_id?: string; categorias?: Categoria | null }[] | null
   // Categorias associadas ao produto (via tabela produto_categorias).
   // Um produto pode ter uma ou várias categorias.
   categorias?: Categoria[]
@@ -80,6 +85,8 @@ export type Perfil = {
   localidade?: string | null
   telefone?: string | null
   website?: string | null
+  cooperativa_nome?: string | null
+  cooperativa_confirmada?: boolean | null
 }
 
 export type Notificacao = {

@@ -39,7 +39,7 @@ export default function EditarCooperativaPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -73,7 +73,7 @@ export default function EditarCooperativaPage() {
       setLoading(false)
     }
     carregar()
-  }, [params.id])
+  }, [params.id, router])
 
   function aoEscolherFoto(ficheiro: File | null) {
     if (ficheiro) setFicheiroParaRecortar(ficheiro)
@@ -176,7 +176,7 @@ export default function EditarCooperativaPage() {
         setAEliminar(false)
         return
       }
-      window.location.href = '/cooperativas'
+      router.push('/cooperativas')
     } catch (e) {
       setErro(mensagemDeErro(e, 'Erro.'))
       setAEliminar(false)

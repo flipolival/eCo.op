@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import BotaoNotificacoesPush from '@/components/BotaoNotificacoesPush'
 import { useLocale } from '@/lib/i18n'
+import { useRouter } from 'next/navigation'
 
 type PreferenciasSeccoes = {
   mercado: boolean
@@ -40,6 +41,7 @@ const NOTIF_OMISSAO: PreferenciasNotif = {
 }
 
 export default function PreferenciasPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const SECCOES = [
     { chave: 'mercado' as const, titulo: t('secc.mercadoTitulo') },
@@ -88,7 +90,7 @@ export default function PreferenciasPage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       setUserId(userData.user.id)
@@ -141,7 +143,7 @@ export default function PreferenciasPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   async function handleAlternarNotificarProcura(valor: boolean) {
     if (!produtorId) return

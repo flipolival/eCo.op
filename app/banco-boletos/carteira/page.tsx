@@ -6,6 +6,7 @@ import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import CestoBoletos from '@/components/CestoBoletos'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
+import { useRouter } from 'next/navigation'
 
 const NOMES_TIPO: Record<string, string> = {
   credito: 'Recebido',
@@ -14,12 +15,22 @@ const NOMES_TIPO: Record<string, string> = {
   depreciacao: 'Depreciação',
 }
 
+type Transacao = {
+  id: string
+  tipo: string
+  valor: number
+  descricao: string | null
+  criado_em: string
+  saldo_antes?: number | null
+}
+
 export default function CarteiraBoletosPage() {
+  const router = useRouter()
   const { t, idioma } = useLocale()
   const NOMES_TIPO_T: Record<string, string> = { credito: t('cart.recebido'), debito: t('cart.pago'), bonus_inicial: t('cart.bonusInicial'), depreciacao: t('cart.depreciacao') }
   const [saldo, setSaldo] = useState<number | null>(null)
   const [diasSemUso, setDiasSemUso] = useState<number | null>(null)
-  const [transacoes, setTransacoes] = useState<any[]>([])
+  const [transacoes, setTransacoes] = useState<Transacao[]>([])
   const [loading, setLoading] = useState(true)
 
   const [pesquisa, setPesquisa] = useState('')
@@ -33,7 +44,7 @@ export default function CarteiraBoletosPage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -50,11 +61,11 @@ export default function CarteiraBoletosPage() {
         .order('criado_em', { ascending: false })
         .limit(500)
 
-      setTransacoes(data || [])
+      setTransacoes((data ?? []) as unknown as Transacao[])
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   const transacoesFiltradas = transacoes.filter((tx) => {
     if (filtroTipo && tx.tipo !== filtroTipo) return false

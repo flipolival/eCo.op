@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useLocale } from '@/lib/i18n'
 import type { CooperativaEditavel } from '@/components/EditarCooperativaAdmin'
 import { mensagemDeErro } from '@/lib/erros'
+import { useRouter } from 'next/navigation'
 
 // Botão "Eliminar" para o administrador da eCo.op, no perfil de cada cooperativa.
 export default function AdminAcoesCooperativa({
@@ -13,6 +14,7 @@ export default function AdminAcoesCooperativa({
   cooperativa: CooperativaEditavel
   nMembros: number
 }) {
+  const router = useRouter()
   const { t } = useLocale()
   const [aProcessar, setAProcessar] = useState(false)
   const [erro, setErro] = useState('')
@@ -29,7 +31,7 @@ export default function AdminAcoesCooperativa({
       })
       const dados = await resposta.json()
       if (!resposta.ok) setErro(dados.error || 'Erro.')
-      else window.location.href = '/cooperativas'
+      else router.push('/cooperativas')
     } catch (e) {
       setErro(mensagemDeErro(e, 'Erro.'))
     }

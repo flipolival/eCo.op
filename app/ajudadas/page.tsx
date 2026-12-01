@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense, useEffect, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade, PontoMapa, ProjetoJeira } from '@/lib/supabase'
@@ -35,6 +35,7 @@ export default function JeiraPage() {
 }
 
 function JeiraConteudo() {
+  const router = useRouter()
   const { t } = useLocale()
   const searchParams = useSearchParams()
   const comunidadeParam = searchParams.get('comunidade')
@@ -109,7 +110,7 @@ function JeiraConteudo() {
   async function publicar(e: React.FormEvent) {
     e.preventDefault()
     if (!userId) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     if (dataFim && prazo && dataFim < prazo) {
@@ -356,9 +357,9 @@ function JeiraConteudo() {
           lista.length === 0 ? (
             <p className="empty-state">{t('jeira.semProjetos')}</p>
           ) : (
-            <div className="produtos-grid produtos-grid--lateral">
+            <div className="produtos-grid">
               {lista.map((p) => (
-                <a key={p.id} href={`/ajudadas/${p.id}`} className="produto-card produto-card--lateral">
+                <a key={p.id} href={`/ajudadas/${p.id}`} className="produto-card" style={{ display: 'block' }}>
                   <div className="produto-imagem">
                     {p.fotos_urls?.[0] ? (
                       // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image

@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import type { RespostaComentario, Perfil } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarData } from '@/lib/formatarData'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 type Tabela = 'utilizador' | 'produtor'
 
@@ -62,7 +63,7 @@ export default function RespostasComentario({
     const idsAutores = [...new Set(lista.map((r) => r.autor_id))]
     if (idsAutores.length > 0) {
       const { data: perfisData } = await supabase.from('perfis').select('*').in('user_id', idsAutores)
-      setPerfis(new Map((perfisData || []).map((p: any) => [p.user_id, p])))
+      setPerfis(indexarPorUserId(perfisData))
     }
 
     setLoading(false)

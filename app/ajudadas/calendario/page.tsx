@@ -6,6 +6,7 @@ import { useLocale } from '@/lib/i18n'
 import type { ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasCandidaturasJeira } from '@/lib/jeira'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 const DIAS_SEMANA_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const DIAS_SEMANA_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -18,6 +19,7 @@ function paraISOLocal(data: Date): string {
 }
 
 export default function CalendarioAjudadasPage() {
+  const router = useRouter()
   const { t, idioma } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [eventos, setEventos] = useState<ProjetoJeira[]>([])
@@ -32,7 +34,7 @@ export default function CalendarioAjudadasPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       setUserId(userData.user.id)
@@ -53,7 +55,7 @@ export default function CalendarioAjudadasPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   if (loading) return <p>{t('jeira.aCarregar')}</p>
 
@@ -111,7 +113,7 @@ export default function CalendarioAjudadasPage() {
               className={`calendario-dia${foraDoMes ? ' calendario-dia--fora-do-mes' : ''}`}
               style={{ cursor: 'pointer' }}
               title={t('jeira.calendario.criarNesteDia')}
-              onClick={() => { window.location.href = `/ajudadas?novo=1&prazo=${dataISO}` }}
+              onClick={() => { router.push(`/ajudadas?novo=1&prazo=${dataISO}`) }}
             >
               <a
                 href={`/ajudadas?novo=1&prazo=${dataISO}`}

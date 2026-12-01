@@ -10,6 +10,7 @@ import SeletorDisponibilidadeSemanal, {
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import { useLocale } from '@/lib/i18n'
+import type { DisponibilidadeServico } from '@/lib/supabase'
 
 export default function EditarServicoPage() {
   const { t } = useLocale()
@@ -95,7 +96,7 @@ export default function EditarServicoPage() {
         .eq('servico_id', params.id)
 
       const novosSlots = slotsSemanaVazios()
-      ;(slotsExistentes || []).forEach((s: any) => {
+      ;((slotsExistentes ?? []) as DisponibilidadeServico[]).forEach((s) => {
         novosSlots[s.dia_semana] = {
           ativo: true,
           horaInicio: s.hora_inicio.slice(0, 5),

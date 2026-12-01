@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { ehMembroConfirmado } from '@/lib/cooperativasMembro'
@@ -13,6 +13,7 @@ import { IconeCarrinho, IconeRelogio, IconeCaixa, IconeReciclagem, IconeJeira, I
 // cooperativa em cada secção, e as estatísticas de atividade. Só para membros
 // confirmados da cooperativa.
 export default function EconomiaCooperativaPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const [nome, setNome] = useState('')
@@ -25,7 +26,7 @@ export default function EconomiaCooperativaPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       const membro = await ehMembroConfirmado(supabase, userData.user.id, params.id)
@@ -43,7 +44,7 @@ export default function EconomiaCooperativaPage() {
       setAcesso(true)
     }
     carregar()
-  }, [params.id])
+  }, [params.id, router])
 
   if (acesso === null) return <p>{t('comu.aCarregar')}</p>
   if (acesso === false) return <p>{t('coopeco.semAcesso')}</p>

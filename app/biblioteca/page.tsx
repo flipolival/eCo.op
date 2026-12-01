@@ -22,6 +22,8 @@ import GrelhaProdutosMercado from '@/components/GrelhaProdutosMercado'
 import GrelhaServicosBanco from '@/components/GrelhaServicosBanco'
 import GrelhaMateriaisRoteiro from '@/components/GrelhaMateriaisRoteiro'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 const CATEGORIAS_BASE = [
   { valor: 'ferramentas', nome: 'Ferramentas' },
@@ -34,6 +36,7 @@ const CATEGORIAS_BASE = [
 ]
 
 export default function BibliotecaPage() {
+  const router = useRouter()
   const { t, tt } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [saldo, setSaldo] = useState<number | null>(null)
@@ -113,7 +116,7 @@ export default function BibliotecaPage() {
     const ids = [...new Set(lista.map((i) => i.user_id))]
     if (ids.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
-      const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      const mapa = indexarPorUserId(perfis)
       lista = lista.map((i) => ({ ...i, perfis: mapa.get(i.user_id) }))
     }
 
@@ -170,7 +173,7 @@ export default function BibliotecaPage() {
   async function publicarItem(e: React.FormEvent) {
     e.preventDefault()
     if (!userId) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     if (!partilhaMundo && partilhaComunidades.length === 0 && !apenasCooperativa) {
@@ -509,9 +512,9 @@ export default function BibliotecaPage() {
                   <p className="produto-local" style={{ padding: '0 1rem 1rem' }}>
                     Por: <a href={`/utilizadores/${item.user_id}`}>{item.perfis?.nome_exibicao || 'Utilizador'}</a>
                   </p>
-                  {(item.perfis as any)?.cooperativa_nome && (item.perfis as any)?.cooperativa_confirmada && (
+                  {item.perfis?.cooperativa_nome && item.perfis?.cooperativa_confirmada && (
                     <p style={{ padding: '0 1rem 1rem', margin: 0, fontSize: '0.8rem', color: 'var(--verde-oliva)' }}>
-                      {t('coop.rotulo')}: {(item.perfis as any).cooperativa_nome}
+                      {t('coop.rotulo')}: {item.perfis.cooperativa_nome}
                     </p>
                   )}
                   {userId === item.user_id && (

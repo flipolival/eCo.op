@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { obterSaldoAtual, SALDO_MINIMO } from '@/lib/boletos'
@@ -13,6 +13,7 @@ import { formatarData } from '@/lib/formatarData'
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
 export default function ServicoDetalhePage() {
+  const router = useRouter()
   const { t } = useLocale()
   const DIAS_T = [t('bsd.domingo'), t('bsd.segunda'), t('bsd.terca'), t('bsd.quarta'), t('bsd.quinta'), t('bsd.sexta'), t('bsd.sabado')]
   const params = useParams<{ id: string }>()
@@ -67,7 +68,7 @@ export default function ServicoDetalhePage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
 
@@ -122,93 +123,95 @@ export default function ServicoDetalhePage() {
   const custoTotal = servico.categoria === 'boleias' ? servico.boletos_por_hora : (parseFloat(horas) || 0) * servico.boletos_por_hora
 
   return (
-    <section className="produto-detalhe-pagina">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
-        <h1>{servico.titulo}</h1>
-        <div style={{ marginTop: '2.75rem' }}>
-          <BotaoPartilhar titulo={servico.titulo} />
-        </div>
-      </div>
+    <section className={servico.foto_url ? 'produto-detalhe' : 'produto-detalhe-pagina'}>
       {servico.foto_url && (
-        // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
-        <img
-          src={servico.foto_url}
-          alt={servico.titulo}
-          style={{ width: '100%', maxWidth: '420px', borderRadius: '8px', margin: '0.75rem 0' }}
-        />
-      )}
-      <p className="produto-local">
-        {t('bsd.por')}: <a href={`/utilizadores/${servico.user_id}`}>{servico.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
-      </p>
-      {(servico.perfis as any)?.cooperativa_nome && (servico.perfis as any)?.cooperativa_confirmada && (
-        <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {(servico.perfis as any).cooperativa_nome}</p>
-      )}
-      {servico.categoria === 'boleias' && (servico.origem || servico.destino) && (
-        <p className="produto-quantidade">
-          {t('banco.origem')}: {servico.origem} · {t('banco.destino')}: {servico.destino}
-        </p>
-      )}
-      {servico.categoria === 'boleias' && (servico.data_viagem || servico.hora_partida || servico.hora_chegada) && (
-        <p className="produto-quantidade">
-          {servico.data_viagem ? formatarData(servico.data_viagem) : ''}
-          {servico.data_viagem && servico.hora_partida ? ' · ' : ''}
-          {servico.hora_partida ? servico.hora_partida.slice(0, 5) : ''}
-          {servico.hora_chegada ? ` → ${servico.hora_chegada.slice(0, 5)}` : ''}
-        </p>
-      )}
-      {servico.categoria === 'boleias' && servico.lugares_disponiveis != null && (
-        <p className="produto-quantidade">{t('banco.lugaresDisponiveis')}: {servico.lugares_disponiveis}</p>
-      )}
-      {servico.categoria === 'boleias' && servico.custo_a_dividir != null && (
-        <p className="produto-quantidade">{t('banco.custoADividirCurto')}: {servico.custo_a_dividir.toFixed(2)}€</p>
-      )}
-      <p className="produto-preco">{servico.boletos_por_hora}β {t('bsd.porHora')}</p>
-      <p className="produto-quantidade">
-        {t('bsd.disponibilidadeTotal')}: {servico.disponibilidade_flexivel
-          ? t('flex.label')
-          : `${servico.disponibilidade_horas}h ${servico.disponibilidade_minutos}min ${t('bsd.semanaAbrev')}`}
-      </p>
-      {servico.descricao && <p>{servico.descricao}</p>}
-
-      {!servico.disponibilidade_flexivel && disponibilidade.length > 0 && (
-        <div className="produtor-box">
-          <h2>{t('bsd.horarioDisponivel')}</h2>
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            {disponibilidade.map((slot) => (
-              <li key={slot.id} style={{ padding: '0.3rem 0' }}>
-                <strong>{DIAS_T[slot.dia_semana]}</strong>: {slot.hora_inicio.slice(0, 5)} - {slot.hora_fim.slice(0, 5)}
-              </li>
-            ))}
-          </ul>
+        <div className="produto-detalhe-imagem">
+          <div className="produto-detalhe-imagem-foto">
+            {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
+            <img src={servico.foto_url} alt={servico.titulo} />
+          </div>
         </div>
       )}
-
-      {userId === servico.user_id ? (
-        <p className="form-mensagem">{t('bsd.proprioServico')}</p>
-      ) : enviado ? (
-        <p className="form-mensagem">
-          {t('bsd.pedidoEnviado')}
+      <div className="produto-detalhe-info">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+          <h1>{servico.titulo}</h1>
+          <div style={{ marginTop: '2.75rem' }}>
+            <BotaoPartilhar titulo={servico.titulo} />
+          </div>
+        </div>
+        <p className="produto-local">
+          {t('bsd.por')}: <a href={`/utilizadores/${servico.user_id}`}>{servico.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
         </p>
-      ) : (
-        <form onSubmit={pedirTroca} className="form produtor-box">
-          <h2>{t('bsd.pedirServico')}</h2>
-          {servico.categoria !== 'boleias' && (
+        {servico.perfis?.cooperativa_nome && servico.perfis?.cooperativa_confirmada && (
+          <p style={{ fontSize: '0.85rem', color: 'var(--verde-oliva)' }}>{t('coop.rotulo')}: {servico.perfis.cooperativa_nome}</p>
+        )}
+        {servico.categoria === 'boleias' && (servico.origem || servico.destino) && (
+          <p className="produto-quantidade">
+            {t('banco.origem')}: {servico.origem} · {t('banco.destino')}: {servico.destino}
+          </p>
+        )}
+        {servico.categoria === 'boleias' && (servico.data_viagem || servico.hora_partida || servico.hora_chegada) && (
+          <p className="produto-quantidade">
+            {servico.data_viagem ? formatarData(servico.data_viagem) : ''}
+            {servico.data_viagem && servico.hora_partida ? ' · ' : ''}
+            {servico.hora_partida ? servico.hora_partida.slice(0, 5) : ''}
+            {servico.hora_chegada ? ` → ${servico.hora_chegada.slice(0, 5)}` : ''}
+          </p>
+        )}
+        {servico.categoria === 'boleias' && servico.lugares_disponiveis != null && (
+          <p className="produto-quantidade">{t('banco.lugaresDisponiveis')}: {servico.lugares_disponiveis}</p>
+        )}
+        {servico.categoria === 'boleias' && servico.custo_a_dividir != null && (
+          <p className="produto-quantidade">{t('banco.custoADividirCurto')}: {servico.custo_a_dividir.toFixed(2)}€</p>
+        )}
+        <p className="produto-preco">{servico.boletos_por_hora}β {t('bsd.porHora')}</p>
+        <p className="produto-quantidade">
+          {t('bsd.disponibilidadeTotal')}: {servico.disponibilidade_flexivel
+            ? t('flex.label')
+            : `${servico.disponibilidade_horas}h ${servico.disponibilidade_minutos}min ${t('bsd.semanaAbrev')}`}
+        </p>
+        {servico.descricao && <p>{servico.descricao}</p>}
+
+        {!servico.disponibilidade_flexivel && disponibilidade.length > 0 && (
+          <div className="produtor-box">
+            <h2>{t('bsd.horarioDisponivel')}</h2>
+            <ul style={{ listStyle: 'none', padding: 0 }}>
+              {disponibilidade.map((slot) => (
+                <li key={slot.id} style={{ padding: '0.3rem 0' }}>
+                  <strong>{DIAS_T[slot.dia_semana]}</strong>: {slot.hora_inicio.slice(0, 5)} - {slot.hora_fim.slice(0, 5)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {userId === servico.user_id ? (
+          <p className="form-mensagem">{t('bsd.proprioServico')}</p>
+        ) : enviado ? (
+          <p className="form-mensagem">
+            {t('bsd.pedidoEnviado')}
+          </p>
+        ) : (
+          <form onSubmit={pedirTroca} className="form produtor-box">
+            <h2>{t('bsd.pedirServico')}</h2>
+            {servico.categoria !== 'boleias' && (
+              <label>
+                {t('bsd.quantasHoras')}
+                <input type="number" step="0.5" min="0.5" value={horas} onChange={(e) => setHoras(e.target.value)} required />
+              </label>
+            )}
+            <p>{t('bsd.custoTotal')}: <strong>{custoTotal.toFixed(2)}β</strong></p>
             <label>
-              {t('bsd.quantasHoras')}
-              <input type="number" step="0.5" min="0.5" value={horas} onChange={(e) => setHoras(e.target.value)} required />
+              {t('bsd.mensagemOpcional')}
+              <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder={t('bsd.placeholderMensagem')} />
             </label>
-          )}
-          <p>{t('bsd.custoTotal')}: <strong>{custoTotal.toFixed(2)}β</strong></p>
-          <label>
-            {t('bsd.mensagemOpcional')}
-            <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder={t('bsd.placeholderMensagem')} />
-          </label>
-          <button type="submit" className="btn btn-primary" disabled={aEnviar}>
-            {aEnviar ? t('bsd.aEnviar') : t('bsd.pedirTroca')}
-          </button>
-          {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
-        </form>
-      )}
+            <button type="submit" className="btn btn-primary" disabled={aEnviar}>
+              {aEnviar ? t('bsd.aEnviar') : t('bsd.pedirTroca')}
+            </button>
+            {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+          </form>
+        )}
+      </div>
     </section>
   )
 }

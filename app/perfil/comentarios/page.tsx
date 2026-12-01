@@ -5,8 +5,11 @@ import { createClient } from '@/lib/supabase'
 import type { ComentarioProdutor, ComentarioUtilizador, Perfil } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarData } from '@/lib/formatarData'
+import { useRouter } from 'next/navigation'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 export default function ComentariosPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
@@ -30,7 +33,7 @@ export default function ComentariosPage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     setUserId(userData.user.id)
@@ -64,7 +67,7 @@ export default function ComentariosPage() {
         const idsAutoresRecebidos = [...new Set(listaRecebidos.map((c) => c.user_id))]
         if (idsAutoresRecebidos.length > 0) {
           const { data: perfisAutores } = await supabase.from('perfis').select('*').in('user_id', idsAutoresRecebidos)
-          const mapa = new Map((perfisAutores || []).map((p: any) => [p.user_id, p]))
+          const mapa = indexarPorUserId(perfisAutores)
           listaRecebidos = listaRecebidos.map((c) => ({ ...c, perfis: mapa.get(c.user_id) }))
         }
         setRecebidosProdutor(listaRecebidos)
@@ -79,7 +82,7 @@ export default function ComentariosPage() {
         const idsClientes = [...new Set(listaFeitos.map((c) => c.utilizador_id))]
         if (idsClientes.length > 0) {
           const { data: perfisClientes } = await supabase.from('perfis').select('*').in('user_id', idsClientes)
-          const mapa = new Map((perfisClientes || []).map((p: any) => [p.user_id, p]))
+          const mapa = indexarPorUserId(perfisClientes)
           listaFeitos = listaFeitos.map((c) => ({ ...c, perfilCliente: mapa.get(c.utilizador_id) }))
         }
         setFeitosSobreClientes(listaFeitos)

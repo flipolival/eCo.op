@@ -135,9 +135,9 @@ export default function ProdutosGrid({
                 </span>
               </div>
             )}
-            {(produto.produtores as any)?.cooperativa_nome && (
+            {produto.produtores?.cooperativa_nome && (
               <p style={{ margin: '0 0 0.2rem', fontSize: '0.8rem', color: 'var(--verde-oliva)' }}>
-                {t('coop.rotulo')}: {(produto.produtores as any).cooperativa_nome}
+                {t('coop.rotulo')}: {produto.produtores.cooperativa_nome}
               </p>
             )}
             {produto.categorias && produto.categorias.length > 0 && (

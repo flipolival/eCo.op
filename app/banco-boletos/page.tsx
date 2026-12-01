@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase'
 import { obterSaldoAtual } from '@/lib/boletos'
 import type { ServicoBoleto } from '@/lib/supabase'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 const CATEGORIAS = [
   { valor: 'criancas', nome: 'Cuidar de crianças' },
@@ -18,6 +20,7 @@ const CATEGORIAS = [
 ]
 
 export default function BancoBoletosPage() {
+  const router = useRouter()
   const { t, tt } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [saldo, setSaldo] = useState<number | null>(null)
@@ -52,7 +55,7 @@ export default function BancoBoletosPage() {
     const ids = [...new Set(lista.map((s) => s.user_id))]
     if (ids.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
-      const mapa = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      const mapa = indexarPorUserId(perfis)
       lista = lista.map((s) => ({ ...s, perfis: mapa.get(s.user_id) }))
     }
 
@@ -68,7 +71,7 @@ export default function BancoBoletosPage() {
   async function publicarServico(e: React.FormEvent) {
     e.preventDefault()
     if (!userId) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     setAPublicar(true)

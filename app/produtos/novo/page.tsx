@@ -10,8 +10,10 @@ import { ordenarCategorias, filtrarCategoriasPorTipo, type TipoProduto } from '@
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import { useLocale } from '@/lib/i18n'
+import { useRouter } from 'next/navigation'
 
 export default function NovoProdutoPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [produtorId, setProdutorId] = useState<string | null>(null)
@@ -48,7 +50,7 @@ export default function NovoProdutoPage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     setUserId(userData.user.id)
@@ -240,7 +242,7 @@ export default function NovoProdutoPage() {
     })
 
     if (publicarComoProdutor) {
-      window.location.href = '/produtor/dashboard'
+      router.push('/produtor/dashboard')
       return
     }
 

@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { PontoMapa } from '@/lib/supabase'
 import { geocodificarLocalidade } from '@/lib/geografia'
 import { useLocale, tAtual } from '@/lib/i18n'
+import type { LeafletObjeto, JanelaComLeaflet } from '@/lib/leaflet'
 
 // Carrega o Leaflet (mapa) via CDN, só no browser — mesmo padrão usado
 // no mapa de produtores, para não termos de adicionar a dependência ao projeto.
-function carregarLeaflet(): Promise<any> {
+function carregarLeaflet(): Promise<LeafletObjeto> {
   return new Promise((resolve, reject) => {
-    const janela = window as any
+    const janela = window as JanelaComLeaflet
     if (janela.L) {
       resolve(janela.L)
       return
@@ -47,8 +48,8 @@ type Props = {
 export default function SelecionarPontoMapa({ valorInicial, onChange, localidade, onLocalidadeChange }: Props) {
   const { t } = useLocale()
   const mapaRef = useRef<HTMLDivElement>(null)
-  const mapaInstancia = useRef<any>(null)
-  const marcadorRef = useRef<any>(null)
+  const mapaInstancia = useRef<LeafletObjeto>(null)
+  const marcadorRef = useRef<LeafletObjeto>(null)
   const pontoInicial = valorInicial || null
   const pontoRef = useRef<PontoMapa | null>(pontoInicial)
 
@@ -79,7 +80,7 @@ export default function SelecionarPontoMapa({ valorInicial, onChange, localidade
         maxZoom: 18,
       }).addTo(mapa)
 
-      mapa.on('click', (e: any) => {
+      mapa.on('click', (e: LeafletObjeto) => {
         definirPonto({ lat: e.latlng.lat, lng: e.latlng.lng })
       })
 
@@ -94,7 +95,7 @@ export default function SelecionarPontoMapa({ valorInicial, onChange, localidade
     }
 
     function desenharMarcador(p: PontoMapa) {
-      const L = (window as any).L
+      const L = (window as JanelaComLeaflet).L
       const mapa = mapaInstancia.current
       if (!L || !mapa) return
 
@@ -140,7 +141,7 @@ export default function SelecionarPontoMapa({ valorInicial, onChange, localidade
   // definitivas quando a pessoa confirmar.
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [candidato, setCandidato] = useState<{ lat: number; lon: number } | null>(null)
-  const candidatoMarkerRef = useRef<any>(null)
+  const candidatoMarkerRef = useRef<LeafletObjeto>(null)
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
@@ -165,7 +166,7 @@ export default function SelecionarPontoMapa({ valorInicial, onChange, localidade
 
       setCandidato(resultado)
 
-      const L = (window as any).L
+      const L = (window as JanelaComLeaflet).L
       if (L && mapaInstancia.current) {
         if (candidatoMarkerRef.current) {
           candidatoMarkerRef.current.setLatLng([resultado.lat, resultado.lon])
@@ -199,7 +200,7 @@ export default function SelecionarPontoMapa({ valorInicial, onChange, localidade
     setPonto(p)
     onChange(p)
 
-    const L = (window as any).L
+    const L = (window as JanelaComLeaflet).L
     const mapa = mapaInstancia.current
     if (L && mapa) {
       if (marcadorRef.current) {

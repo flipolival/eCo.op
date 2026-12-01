@@ -5,6 +5,7 @@ import GaleriaFotosProduto from '@/components/GaleriaFotosProduto'
 import T from '@/components/T'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
 import { getCooperativaConfirmada } from '@/lib/cooperativa'
+import { achatarCategorias } from '@/lib/relacoes'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,11 +28,11 @@ async function getProduto(id: string): Promise<Produto | null> {
     console.error(error)
     return null
   }
-  const produto = data as any
+  const produto = data as unknown as Produto
   return {
     ...produto,
-    categorias: (produto.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
-  } as Produto
+    categorias: achatarCategorias(produto.produto_categorias),
+  }
 }
 
 async function estaAutenticado(): Promise<boolean> {

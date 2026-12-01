@@ -6,6 +6,7 @@ import T from '@/components/T'
 import FiltroForum from '@/components/FiltroForum'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
 import Link from 'next/link'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,7 +73,7 @@ async function getTopicos(categoriaId?: string, pesquisa?: string, dataInicio?: 
   const autorIds = [...new Set(topicos.map((t) => t.autor_id))]
   if (autorIds.length > 0) {
     const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', autorIds)
-    const perfisPorId = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+    const perfisPorId = indexarPorUserId(perfis)
     topicos.forEach((t) => {
       t.perfis = perfisPorId.get(t.autor_id)
     })

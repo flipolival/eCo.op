@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { mensagemDeErro } from '@/lib/erros'
+import { useRouter } from 'next/navigation'
 
 type Cooperativa = {
   id: string
@@ -15,6 +16,7 @@ type Cooperativa = {
 }
 
 export default function AdminMensalidadesCooperativasPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [ehAdmin, setEhAdmin] = useState<boolean | null>(null)
   const [cooperativas, setCooperativas] = useState<Cooperativa[]>([])
@@ -27,7 +29,7 @@ export default function AdminMensalidadesCooperativasPage() {
     const supabase = createClient()
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      window.location.assign('/login')
+      router.push('/login')
       return
     }
 
@@ -46,7 +48,7 @@ export default function AdminMensalidadesCooperativasPage() {
       .order('nome')
     setCooperativas(coops || [])
     setLoading(false)
-  }, [])
+  }, [router])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves

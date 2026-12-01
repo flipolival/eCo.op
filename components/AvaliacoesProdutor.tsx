@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
-import type { ComentarioProdutor } from '@/lib/supabase'
+import type { ComentarioProdutor, Perfil } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarData } from '@/lib/formatarData'
+import { indexarPorUserId } from '@/lib/relacoes'
 
 export default function ComentariosProdutor({ produtorId }: { produtorId: string }) {
   const { t } = useLocale()
@@ -39,14 +40,15 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
 
     // Vai buscar os perfis (nomes/fotos) dos autores separadamente,
     // já que não há uma foreign key direta entre comentarios_produtor e perfis.
-    const idsAutores = [...new Set((comentariosData || []).map((c: any) => c.user_id))]
-    let perfisPorId = new Map<string, any>()
+    const listaComentarios = (comentariosData ?? []) as unknown as ComentarioProdutor[]
+    const idsAutores = [...new Set(listaComentarios.map((c) => c.user_id))]
+    let perfisPorId = new Map<string, Perfil>()
     if (idsAutores.length > 0) {
       const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', idsAutores)
-      perfisPorId = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+      perfisPorId = indexarPorUserId(perfis as unknown as Perfil[])
     }
 
-    const completos = (comentariosData || []).map((c: any) => ({
+    const completos = listaComentarios.map((c) => ({
       ...c,
       perfis: perfisPorId.get(c.user_id),
     }))

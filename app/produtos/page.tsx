@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase-server'
-import type { Produto, ForumCategoria, MaterialCircular, ItemBiblioteca, ServicoBoleto, ProjetoJeira } from '@/lib/supabase'
+import type { Produto, Perfil, ForumCategoria, MaterialCircular, ItemBiblioteca, ServicoBoleto, ProjetoJeira } from '@/lib/supabase'
 import BotaoAdicionarProduto from '@/components/BotaoAdicionarProduto'
 import BotaoMeuPainel from '@/components/BotaoMeuPainel'
 import FiltroMercado from '@/components/FiltroMercado'
@@ -18,6 +18,7 @@ import { obterSaldoAtual, obterDiasSemUso } from '@/lib/boletos'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
 import { ordenarCategorias, obterTipoProduto, type TipoProduto } from '@/lib/categorias'
 import Link from 'next/link'
+import { achatarCategorias, indexarPorUserId } from '@/lib/relacoes'
 
 // Garante que esta página vai sempre buscar dados atuais ao Supabase,
 // em vez de mostrar uma versão em cache/desatualizada.
@@ -37,7 +38,7 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
       .from('produto_categorias')
       .select('produto_id')
       .eq('categoria_id', categoriaId)
-    idsComCategoria = (relacoes || []).map((r: any) => r.produto_id)
+    idsComCategoria = ((relacoes ?? []) as { produto_id: string }[]).map((r) => r.produto_id)
     if (idsComCategoria.length === 0) return []
   }
 
@@ -83,9 +84,9 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
   let produtos = (data as unknown as Produto[]) || []
 
   // Achata a relação produto_categorias -> categorias para facilitar o uso na UI
-  produtos = produtos.map((p: any) => ({
+  produtos = produtos.map((p) => ({
     ...p,
-    categorias: (p.produto_categorias || []).map((pc: any) => pc.categorias).filter(Boolean),
+    categorias: achatarCategorias(p.produto_categorias),
   }))
 
   // Separa por aba: Produtos / Serviços / Segunda mão.
@@ -123,7 +124,7 @@ async function getProdutos(categoriaId?: string, localidade?: string, pesquisa?:
       .from('perfis')
       .select('user_id, nome_exibicao, foto_url, localidade, cooperativa_nome, cooperativa_confirmada')
       .in('user_id', idsUtilizadores)
-    const mapaPerfis = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+    const mapaPerfis = indexarPorUserId(perfis as unknown as Perfil[])
     produtos = produtos.map((p) => ({
       ...p,
       produtores: p.produtores

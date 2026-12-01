@@ -7,6 +7,7 @@ import { useLocale } from '@/lib/i18n'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
 import { ordenarCategorias } from '@/lib/categorias'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 // Fora do componente: gera um nome de ficheiro único para o upload de uma foto.
 // Mantido fora do corpo do componente porque usa Date.now()/Math.random(),
@@ -17,6 +18,7 @@ function gerarNomeFicheiroFoto(produtorId: string, nomeOriginal: string) {
 }
 
 export default function ProdutosProdutorPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [produtorId, setProdutorId] = useState<string | null>(null)
@@ -53,7 +55,7 @@ export default function ProdutosProdutorPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/produtor/login'
+        router.push('/produtor/login')
         return
       }
 
@@ -94,7 +96,7 @@ export default function ProdutosProdutorPage() {
           .order('criado_em', { ascending: false }),
       ])
       const todosOsMeus = [...((listaProdutos as Produto[]) || []), ...((listaArtigos as Produto[]) || [])].sort(
-        (a: any, b: any) => new Date(b.criado_em).getTime() - new Date(a.criado_em).getTime()
+        (a, b) => new Date(b.criado_em ?? 0).getTime() - new Date(a.criado_em ?? 0).getTime()
       )
       setProdutos(todosOsMeus)
 
@@ -108,7 +110,7 @@ export default function ProdutosProdutorPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   async function removerProduto(id: string) {
     const supabase = createClient()
@@ -116,7 +118,7 @@ export default function ProdutosProdutorPage() {
     setProdutos(produtos.filter((p) => p.id !== id))
   }
 
-  function iniciarEdicao(produto: any) {
+  function iniciarEdicao(produto: Produto) {
     setIdEmEdicao(produto.id)
     setEdTitulo(produto.titulo)
     setEdPreco(produto.preco != null ? String(produto.preco) : '')
@@ -239,7 +241,7 @@ export default function ProdutosProdutorPage() {
           ? ({
               ...(data as Produto),
               produto_categorias: edCategoriaSelecionada ? [{ categoria_id: edCategoriaSelecionada }] : [],
-            } as any)
+            } as Produto)
           : p
       )
     )
@@ -261,7 +263,7 @@ export default function ProdutosProdutorPage() {
         </div>
         {produtos.length === 0 && <p>{t('prod.aindaNaoTens')}</p>}
         <ul className="dashboard-produtos-lista">
-          {produtos.map((produto: any) => (
+          {produtos.map((produto) => (
             <li key={produto.id} style={{ flexDirection: 'column', alignItems: 'stretch' }}>
               {idEmEdicao === produto.id ? (
                 <form onSubmit={(e) => guardarEdicao(e, produto.id)} className="form">

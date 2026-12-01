@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { ItemBiblioteca } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
+import { useRouter } from 'next/navigation'
 
 const CATEGORIAS: Record<string, string> = {
   ferramentas: 'Ferramentas',
@@ -16,6 +17,7 @@ const CATEGORIAS: Record<string, string> = {
 }
 
 export default function MeusItensPage() {
+  const router = useRouter()
   const { t, tt } = useLocale()
   const [itens, setItens] = useState<ItemBiblioteca[]>([])
   const [loading, setLoading] = useState(true)
@@ -26,7 +28,7 @@ export default function MeusItensPage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -40,7 +42,7 @@ export default function MeusItensPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   if (loading) return <p>{t('bibmi.aCarregar')}</p>
 

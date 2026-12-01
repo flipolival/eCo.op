@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
@@ -17,6 +17,7 @@ import MembrosRecolhiveis from '@/components/MembrosRecolhiveis'
 import { mensagemDeErro } from '@/lib/erros'
 
 export default function PerfilComunidadePage() {
+  const router = useRouter()
   const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const [userId, setUserId] = useState<string | null>(null)
@@ -32,7 +33,7 @@ export default function PerfilComunidadePage() {
       const { data: userData } = await supabase.auth.getUser()
 
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
       setUserId(userData.user.id)
@@ -51,14 +52,14 @@ export default function PerfilComunidadePage() {
       .then((r) => r.json())
       .then((d) => setEhAdminGeral(d.admin === true))
       .catch(() => setEhAdminGeral(false))
-  }, [params.id])
+  }, [params.id, router])
 
   async function sair() {
     if (!comunidade || !userId) return
     if (!window.confirm(t('comu.confirmarSair'))) return
     const supabase = createClient()
     const resultado = await sairDaComunidade(supabase, userId, comunidade.id)
-    if (!resultado.erro) window.location.href = '/comunidades'
+    if (!resultado.erro) router.push('/comunidades')
   }
 
   const souAdmin = membros.some((m) => m.user_id === userId && m.e_admin)

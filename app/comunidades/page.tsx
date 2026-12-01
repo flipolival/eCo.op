@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade } from '@/lib/supabase'
 import { listarMinhasComunidades } from '@/lib/comunidades'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 const botaoGrelha: React.CSSProperties = {
   display: 'flex',
@@ -18,6 +20,7 @@ const botaoGrelha: React.CSSProperties = {
 }
 
 export default function ComunidadesPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [comunidades, setComunidades] = useState<Comunidade[]>([])
   const [loading, setLoading] = useState(true)
@@ -27,7 +30,7 @@ export default function ComunidadesPage() {
     const { data: userData } = await supabase.auth.getUser()
 
     if (!userData.user) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
 
@@ -89,12 +92,12 @@ export default function ComunidadesPage() {
 
       <h2 style={{ marginTop: '2rem' }}>{t('comu.outrasAcoes')}</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem' }}>
-        <a href="/comunidades/entrar" className="btn btn-secondary" style={botaoGrelha}>
+        <Link href="/comunidades/entrar" className="btn btn-secondary" style={botaoGrelha}>
           {t('comu.botaoEntrar')}
-        </a>
-        <a href="/comunidades/criar" className="btn btn-primary" style={botaoGrelha}>
+        </Link>
+        <Link href="/comunidades/criar" className="btn btn-primary" style={botaoGrelha}>
           {t('comu.botaoCriar')}
-        </a>
+        </Link>
       </div>
     </section>
   )

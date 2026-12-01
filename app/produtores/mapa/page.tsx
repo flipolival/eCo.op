@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import type { Produtor } from '@/lib/supabase'
 import { useLocale, tAtual } from '@/lib/i18n'
+import type { LeafletObjeto, JanelaComLeaflet } from '@/lib/leaflet'
 
 // Carrega o Leaflet (mapa) via CDN, só no browser — evita ter de
 // adicionar a dependência ao projeto e mantém o bundle mais leve.
-function carregarLeaflet(): Promise<any> {
+function carregarLeaflet(): Promise<LeafletObjeto> {
   return new Promise((resolve, reject) => {
-    const janela = window as any
+    const janela = window as JanelaComLeaflet
     if (janela.L) {
       resolve(janela.L)
       return
@@ -49,7 +50,7 @@ async function geocodificar(termo: string): Promise<{ lat: number; lon: number }
 export default function MapaProdutoresPage() {
   const { t } = useLocale()
   const mapaRef = useRef<HTMLDivElement>(null)
-  const mapaInstancia = useRef<any>(null)
+  const mapaInstancia = useRef<LeafletObjeto>(null)
 
   const [produtores, setProdutores] = useState<Produtor[]>([])
   const [loading, setLoading] = useState(true)
@@ -99,7 +100,7 @@ export default function MapaProdutoresPage() {
       }
 
       const semCoordenadas: Produtor[] = []
-      const marcadores: any[] = []
+      const marcadores: LeafletObjeto[] = []
       const cacheGeocodificacao = new Map<string, { lat: number; lon: number } | null>()
 
       for (const produtor of produtores) {

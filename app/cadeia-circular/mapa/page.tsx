@@ -5,10 +5,12 @@ import { createClient } from '@/lib/supabase'
 import { geocodificarLocalidade } from '@/lib/geografia'
 import type { MaterialCircular, PontoMapa } from '@/lib/supabase'
 import { useLocale, tAtual } from '@/lib/i18n'
+import { indexarPorUserId } from '@/lib/relacoes'
+import type { LeafletObjeto, JanelaComLeaflet } from '@/lib/leaflet'
 
-function carregarLeaflet(): Promise<any> {
+function carregarLeaflet(): Promise<LeafletObjeto> {
   return new Promise((resolve, reject) => {
-    const janela = window as any
+    const janela = window as JanelaComLeaflet
     if (janela.L) {
       resolve(janela.L)
       return
@@ -52,7 +54,7 @@ export default function MapaRotasCadeiaCircularPage() {
   const { t } = useLocale()
   const NOMES_ETAPA_T: Record<string, string> = { materia_prima: t('roteiro.materiaPrima'), transformacao: t('roteiro.transformacao'), reutilizacao: t('roteiro.reutilizacao') }
   const mapaRef = useRef<HTMLDivElement>(null)
-  const mapaInstancia = useRef<any>(null)
+  const mapaInstancia = useRef<LeafletObjeto>(null)
 
   const [materiais, setMateriais] = useState<MaterialCircular[]>([])
   const [loading, setLoading] = useState(true)
@@ -73,7 +75,7 @@ export default function MapaRotasCadeiaCircularPage() {
       const ids = [...new Set(lista.map((m) => m.user_id))]
       if (ids.length > 0) {
         const { data: perfis } = await supabase.from('perfis').select('*').in('user_id', ids)
-        const mapaPerfis = new Map((perfis || []).map((p: any) => [p.user_id, p]))
+        const mapaPerfis = indexarPorUserId(perfis)
         for (const m of lista) {
           m.perfis = mapaPerfis.get(m.user_id)
         }
@@ -101,7 +103,7 @@ export default function MapaRotasCadeiaCircularPage() {
           maxZoom: 18,
         }).addTo(mapaInstancia.current)
       } else {
-        mapaInstancia.current.eachLayer((camada: any) => {
+        mapaInstancia.current.eachLayer((camada: LeafletObjeto) => {
           if (camada instanceof L.TileLayer) return
           mapaInstancia.current.removeLayer(camada)
         })
@@ -143,7 +145,7 @@ export default function MapaRotasCadeiaCircularPage() {
       setALocalizar(false)
       setSemLocalizacao(semPosicao.length)
 
-      const camadas: any[] = []
+      const camadas: LeafletObjeto[] = []
 
       for (const m of materiaisFiltrados) {
         const pos = posicaoPorId.get(m.id)

@@ -1,34 +1,30 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
-import TextoComLinks from '@/components/TextoComLinks'
+import { enviarAnexoForum } from '@/lib/forumAnexos'
+import ChatGrupo, { type MembroChat, type MensagemGrupo } from '@/components/ChatGrupo'
 import { useLocale } from '@/lib/i18n'
 import { listarMembrosComunidade, obterComunidade } from '@/lib/comunidades'
-import { formatarDataHora } from '@/lib/formatarData'
 
-type MensagemComunidade = {
-  id: string
-  autor_id: string
-  conteudo: string
-  criado_em: string
-}
+type MensagemComunidade = MensagemGrupo
 
 export default function MensagensComunidadePage() {
   const router = useRouter()
-  const { t, idioma } = useLocale()
+  const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const [userId, setUserId] = useState<string | null>(null)
   const [comunidadeNome, setComunidadeNome] = useState<string | null>(null)
-  const [nomesPorUserId, setNomesPorUserId] = useState<Record<string, string>>({})
+  const [comunidadeFoto, setComunidadeFoto] = useState<string | null>(null)
+  const [membrosPorUserId, setMembrosPorUserId] = useState<Record<string, MembroChat>>({})
   const [mensagens, setMensagens] = useState<MensagemComunidade[]>([])
   const [novaMensagem, setNovaMensagem] = useState('')
+  const [ficheiroAnexo, setFicheiroAnexo] = useState<File | null>(null)
   const [loading, setLoading] = useState(true)
   const [aEnviar, setAEnviar] = useState(false)
   const [erro, setErro] = useState('')
-  const fimDaListaRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     async function carregar() {
@@ -47,11 +43,12 @@ export default function MensagensComunidadePage() {
         return
       }
       setComunidadeNome(comunidade.nome)
+      setComunidadeFoto(comunidade.foto_url || null)
 
       const membros = await listarMembrosComunidade(supabase, params.id)
-      const nomes: Record<string, string> = {}
-      for (const m of membros) nomes[m.user_id] = m.nome_exibicao
-      setNomesPorUserId(nomes)
+      const mapa: Record<string, MembroChat> = {}
+      for (const m of membros) mapa[m.user_id] = { nome: m.nome_exibicao, foto_url: m.foto_url }
+      setMembrosPorUserId(mapa)
 
       const { data: lista } = await supabase
         .from('mensagens_comunidade')
@@ -66,21 +63,32 @@ export default function MensagensComunidadePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id])
 
-  useEffect(() => {
-    fimDaListaRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [mensagens])
-
   async function handleEnviar(e: React.FormEvent) {
     e.preventDefault()
-    if (!userId || !novaMensagem.trim()) return
+    if (!userId || (!novaMensagem.trim() && !ficheiroAnexo)) return
 
     setAEnviar(true)
     setErro('')
     const supabase = createClient()
 
+    let anexo: { url: string; nome: string; tipo: string } | null = null
+    if (ficheiroAnexo) {
+      const resultado = await enviarAnexoForum(ficheiroAnexo, userId)
+      if ('erro' in resultado) {
+        setErro(resultado.erro)
+        setAEnviar(false)
+        return
+      }
+      anexo = resultado
+    }
+
     const { data, error } = await supabase
       .from('mensagens_comunidade')
-      .insert({ comunidade_id: params.id, autor_id: userId, conteudo: novaMensagem.trim() })
+      .insert({ comunidade_id: params.id, autor_id: userId, conteudo: novaMensagem.trim(),
+        anexo_url: anexo?.url || null,
+        anexo_nome: anexo?.nome || null,
+        anexo_tipo: anexo?.tipo || null,
+      })
       .select('*')
       .single()
 
@@ -90,78 +98,55 @@ export default function MensagensComunidadePage() {
       return
     }
 
-    const meuNome = nomesPorUserId[userId] || 'alguém'
-    for (const destinatarioId of Object.keys(nomesPorUserId)) {
+    const meuNome = membrosPorUserId[userId]?.nome || 'alguém'
+    for (const destinatarioId of Object.keys(membrosPorUserId)) {
       if (destinatarioId === userId) continue
       enviarNotificacao({
         userId: destinatarioId,
         tipo: 'nova_mensagem',
         titulo: `${meuNome} escreveu à comunidade ${comunidadeNome || ''}`,
-        mensagem: novaMensagem.trim(),
+        mensagem: novaMensagem.trim() || (anexo ? `Enviou um anexo: ${anexo.nome}` : ''),
         link: `/comunidades/${params.id}/mensagens`,
       })
     }
 
     setMensagens([...mensagens, data as MensagemComunidade])
     setNovaMensagem('')
+    setFicheiroAnexo(null)
     setAEnviar(false)
   }
 
   if (loading) return <p>{t('comu.aCarregar')}</p>
 
+  if (!comunidadeNome) {
+    return (
+      <section className="msg-pagina">
+        {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+      </section>
+    )
+  }
+
   return (
-    <section className="forum-topico-detalhe">
-      <div className="forum-header">
-        <h1>{t('comumsg.titulo')}{comunidadeNome ? ` — ${comunidadeNome}` : ''}</h1>
-      </div>
-
-      {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
-
-      {comunidadeNome && (
-        <>
-          <ul className="forum-lista-respostas" style={{ maxHeight: '55vh', overflowY: 'auto' }}>
-            {mensagens.length === 0 && <p className="empty-state">{t('comumsg.aindaNaoHa')}</p>}
-            {mensagens.map((m) => {
-              const enviadaPorMim = m.autor_id === userId
-              return (
-                <li
-                  key={m.id}
-                  className="forum-resposta"
-                  style={{
-                    marginLeft: enviadaPorMim ? '2rem' : 0,
-                    marginRight: enviadaPorMim ? 0 : '2rem',
-                    background: enviadaPorMim ? 'var(--creme-escuro)' : undefined,
-                  }}
-                >
-                  <p style={{ margin: '0 0 0.3rem', fontWeight: 600, fontSize: '0.85rem' }}>
-                    {nomesPorUserId[m.autor_id] || t('prod.utilizador')}
-                  </p>
-                  <TextoComLinks texto={m.conteudo} />
-                  <p style={{ margin: '0.4rem 0 0', fontSize: '0.75rem', color: 'var(--texto-suave)' }}>
-                    {formatarDataHora(m.criado_em, idioma)}
-                  </p>
-                </li>
-              )
-            })}
-            <div ref={fimDaListaRef} />
-          </ul>
-
-          <form onSubmit={handleEnviar} className="form" style={{ marginTop: '1rem' }}>
-            <label>
-              {t('comumsg.titulo')}
-              <textarea
-                value={novaMensagem}
-                onChange={(e) => setNovaMensagem(e.target.value)}
-                placeholder={t('comumsg.placeholder')}
-                rows={3}
-              />
-            </label>
-            <button type="submit" className="btn btn-primary" disabled={aEnviar || !novaMensagem.trim()}>
-              {aEnviar ? t('comumsg.aEnviar') : t('comumsg.enviar')}
-            </button>
-          </form>
-        </>
-      )}
-    </section>
+    <ChatGrupo
+      nomeGrupo={comunidadeNome}
+      fotoGrupo={comunidadeFoto}
+      etiqueta={t('comumsg.titulo')}
+      hrefGrupo={`/comunidades/${params.id}`}
+      userId={userId}
+      mensagens={mensagens}
+      membros={membrosPorUserId}
+      novaMensagem={novaMensagem}
+      onNovaMensagem={setNovaMensagem}
+      onFicheiro={setFicheiroAnexo}
+      temAnexo={!!ficheiroAnexo}
+      onEnviar={handleEnviar}
+      aEnviar={aEnviar}
+      erro={erro}
+      onErro={setErro}
+      textoVazio={t('comumsg.aindaNaoHa')}
+      placeholder={t('comumsg.placeholder')}
+      textoEnviar={t('comumsg.enviar')}
+      textoAEnviar={t('comumsg.aEnviar')}
+    />
   )
 }

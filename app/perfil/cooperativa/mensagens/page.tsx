@@ -1,34 +1,30 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
-import TextoComLinks from '@/components/TextoComLinks'
+import { enviarAnexoForum } from '@/lib/forumAnexos'
+import ChatGrupo, { type MembroChat, type MensagemGrupo } from '@/components/ChatGrupo'
 import { useLocale } from '@/lib/i18n'
 import { escolherCooperativa, listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
-import { formatarDataHora } from '@/lib/formatarData'
 import { useRouter } from 'next/navigation'
 
-type MensagemCooperativa = {
-  id: string
-  autor_id: string
-  conteudo: string
-  criado_em: string
-}
+type MensagemCooperativa = MensagemGrupo
 
 export default function MensagensCooperativaPage() {
   const router = useRouter()
-  const { t, idioma } = useLocale()
+  const { t } = useLocale()
   const [userId, setUserId] = useState<string | null>(null)
   const [cooperativaId, setCooperativaId] = useState<string | null>(null)
   const [cooperativaNome, setCooperativaNome] = useState<string | null>(null)
-  const [nomesPorUserId, setNomesPorUserId] = useState<Record<string, string>>({})
+  const [cooperativaFoto, setCooperativaFoto] = useState<string | null>(null)
+  const [membrosPorUserId, setMembrosPorUserId] = useState<Record<string, MembroChat>>({})
   const [mensagens, setMensagens] = useState<MensagemCooperativa[]>([])
   const [novaMensagem, setNovaMensagem] = useState('')
+  const [ficheiroAnexo, setFicheiroAnexo] = useState<File | null>(null)
   const [loading, setLoading] = useState(true)
   const [aEnviar, setAEnviar] = useState(false)
   const [erro, setErro] = useState('')
-  const fimDaListaRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     async function carregar() {
@@ -52,19 +48,20 @@ export default function MensagensCooperativaPage() {
 
       setCooperativaId(escolhida.id)
       setCooperativaNome(escolhida.nome)
+      setCooperativaFoto(escolhida.foto_url || null)
 
       const { data: membrosLinhas } = await supabase
         .from('cooperativa_membros')
-        .select('user_id, perfis(nome_exibicao)')
+        .select('user_id, perfis(nome_exibicao, foto_url)')
         .eq('cooperativa_id', escolhida.id)
-      const membros = ((membrosLinhas || []) as unknown as { user_id: string; perfis: { nome_exibicao: string } | { nome_exibicao: string }[] | null }[]).map((m) => ({
-        user_id: m.user_id,
-        nome_exibicao: (Array.isArray(m.perfis) ? m.perfis[0]?.nome_exibicao : m.perfis?.nome_exibicao) || '',
-      }))
+      const membros = ((membrosLinhas || []) as unknown as { user_id: string; perfis: { nome_exibicao: string; foto_url: string | null } | { nome_exibicao: string; foto_url: string | null }[] | null }[]).map((m) => {
+        const perfil = Array.isArray(m.perfis) ? m.perfis[0] : m.perfis
+        return { user_id: m.user_id, nome: perfil?.nome_exibicao || '', foto_url: perfil?.foto_url || null }
+      })
 
-      const nomes: Record<string, string> = {}
-      for (const m of membros || []) nomes[m.user_id] = m.nome_exibicao
-      setNomesPorUserId(nomes)
+      const mapa: Record<string, MembroChat> = {}
+      for (const m of membros) mapa[m.user_id] = { nome: m.nome, foto_url: m.foto_url }
+      setMembrosPorUserId(mapa)
 
       const { data: lista } = await supabase
         .from('mensagens_cooperativa')
@@ -78,21 +75,32 @@ export default function MensagensCooperativaPage() {
     carregar()
   }, [router])
 
-  useEffect(() => {
-    fimDaListaRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [mensagens])
-
   async function handleEnviar(e: React.FormEvent) {
     e.preventDefault()
-    if (!userId || !cooperativaId || !novaMensagem.trim()) return
+    if (!userId || !cooperativaId || (!novaMensagem.trim() && !ficheiroAnexo)) return
 
     setAEnviar(true)
     setErro('')
     const supabase = createClient()
 
+    let anexo: { url: string; nome: string; tipo: string } | null = null
+    if (ficheiroAnexo) {
+      const resultado = await enviarAnexoForum(ficheiroAnexo, userId)
+      if ('erro' in resultado) {
+        setErro(resultado.erro)
+        setAEnviar(false)
+        return
+      }
+      anexo = resultado
+    }
+
     const { data, error } = await supabase
       .from('mensagens_cooperativa')
-      .insert({ cooperativa_id: cooperativaId, autor_id: userId, conteudo: novaMensagem.trim() })
+      .insert({ cooperativa_id: cooperativaId, autor_id: userId, conteudo: novaMensagem.trim(),
+        anexo_url: anexo?.url || null,
+        anexo_nome: anexo?.nome || null,
+        anexo_tipo: anexo?.tipo || null,
+      })
       .select('*')
       .single()
 
@@ -102,78 +110,55 @@ export default function MensagensCooperativaPage() {
       return
     }
 
-    const meuNome = nomesPorUserId[userId] || 'alguém'
-    for (const destinatarioId of Object.keys(nomesPorUserId)) {
+    const meuNome = membrosPorUserId[userId]?.nome || 'alguém'
+    for (const destinatarioId of Object.keys(membrosPorUserId)) {
       if (destinatarioId === userId) continue
       enviarNotificacao({
         userId: destinatarioId,
         tipo: 'nova_mensagem',
         titulo: `${meuNome} escreveu à cooperativa ${cooperativaNome || ''}`,
-        mensagem: novaMensagem.trim(),
-        link: '/perfil/cooperativa/mensagens',
+        mensagem: novaMensagem.trim() || (anexo ? `Enviou um anexo: ${anexo.nome}` : ''),
+        link: `/perfil/cooperativa/mensagens?cooperativa=${cooperativaId}`,
       })
     }
 
     setMensagens([...mensagens, data as MensagemCooperativa])
     setNovaMensagem('')
+    setFicheiroAnexo(null)
     setAEnviar(false)
   }
 
   if (loading) return <p>{t('perfil.aCarregar')}</p>
 
+  if (!cooperativaId) {
+    return (
+      <section className="msg-pagina">
+        {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
+      </section>
+    )
+  }
+
   return (
-    <section className="forum-topico-detalhe">
-      <div className="forum-header">
-        <h1>{t('coopmsg.titulo')}{cooperativaNome ? ` — ${cooperativaNome}` : ''}</h1>
-      </div>
-
-      {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
-
-      {cooperativaId && (
-        <>
-          <ul className="forum-lista-respostas" style={{ maxHeight: '55vh', overflowY: 'auto' }}>
-            {mensagens.length === 0 && <p className="empty-state">{t('coopmsg.aindaNaoHa')}</p>}
-            {mensagens.map((m) => {
-              const enviadaPorMim = m.autor_id === userId
-              return (
-                <li
-                  key={m.id}
-                  className="forum-resposta"
-                  style={{
-                    marginLeft: enviadaPorMim ? '2rem' : 0,
-                    marginRight: enviadaPorMim ? 0 : '2rem',
-                    background: enviadaPorMim ? 'var(--creme-escuro)' : undefined,
-                  }}
-                >
-                  <p style={{ margin: '0 0 0.3rem', fontWeight: 600, fontSize: '0.85rem' }}>
-                    {nomesPorUserId[m.autor_id] || t('prod.utilizador')}
-                  </p>
-                  <TextoComLinks texto={m.conteudo} />
-                  <p style={{ margin: '0.4rem 0 0', fontSize: '0.75rem', color: 'var(--texto-suave)' }}>
-                    {formatarDataHora(m.criado_em, idioma)}
-                  </p>
-                </li>
-              )
-            })}
-            <div ref={fimDaListaRef} />
-          </ul>
-
-          <form onSubmit={handleEnviar} className="form" style={{ marginTop: '1rem' }}>
-            <label>
-              {t('coopmsg.titulo')}
-              <textarea
-                value={novaMensagem}
-                onChange={(e) => setNovaMensagem(e.target.value)}
-                placeholder={t('coopmsg.placeholder')}
-                rows={3}
-              />
-            </label>
-            <button type="submit" className="btn btn-primary" disabled={aEnviar || !novaMensagem.trim()}>
-              {aEnviar ? t('coopmsg.aEnviar') : t('coopmsg.enviar')}
-            </button>
-          </form>
-        </>
-      )}
-    </section>
+    <ChatGrupo
+      nomeGrupo={cooperativaNome || ''}
+      fotoGrupo={cooperativaFoto}
+      etiqueta={t('coopmsg.titulo')}
+      hrefGrupo={`/cooperativas/${cooperativaId}`}
+      userId={userId}
+      mensagens={mensagens}
+      membros={membrosPorUserId}
+      novaMensagem={novaMensagem}
+      onNovaMensagem={setNovaMensagem}
+      onFicheiro={setFicheiroAnexo}
+      temAnexo={!!ficheiroAnexo}
+      onEnviar={handleEnviar}
+      aEnviar={aEnviar}
+      erro={erro}
+      onErro={setErro}
+      textoVazio={t('coopmsg.aindaNaoHa')}
+      placeholder={t('coopmsg.placeholder')}
+      textoEnviar={t('coopmsg.enviar')}
+      textoAEnviar={t('coopmsg.aEnviar')}
+    />
   )
 }

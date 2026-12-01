@@ -792,7 +792,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 .forum-topico-detalhe { max-width: 700px; margin: 0 auto; }
 .forum-topico-autor { color: var(--texto-suave); font-size: 0.85rem; margin-top: -0.5rem; }
 .forum-mensagem-conteudo {
-  background: white;
+  background: rgba(255, 255, 255, 0.85);
   border: 1px solid var(--borda);
   border-radius: var(--radius-md);
   padding: 1.25rem;
@@ -800,18 +800,28 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   white-space: pre-wrap;
 }
 .forum-lista-respostas { list-style: none; padding: 0; }
+.forum-lista-respostas { display: flex; flex-direction: column; gap: 0.5rem; }
 .forum-resposta {
-  border-bottom: 1px solid var(--borda);
-  padding: 1.25rem 0.5rem;
-  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--borda);
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
   transition: background-color 0.12s ease;
 }
-.forum-resposta:hover { background: rgba(255,255,255,0.6); }
+.forum-resposta:hover { background: #fff; }
 .forum-resposta-autor {
   font-size: 0.8rem;
   color: var(--texto-suave);
-  margin: 0 0 0.3rem;
+  margin: 0;
 }
+/* Autor com avatar, como nas mensagens */
+.forum-autor-linha { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.6rem; }
+.forum-autor-linha .forum-topico-autor,
+.forum-autor-linha .forum-resposta-autor { margin: 0; line-height: 1.25; }
+.forum-autor-linha a { color: var(--verde-escuro); font-weight: 600; text-decoration: none; }
+.forum-autor-linha a:hover { text-decoration: underline; }
+.forum-topico-detalhe > .forum-autor-linha { margin: 0.25rem 0 0; }
 
 .nav-dropdown-menu {
   position: static;
@@ -1319,6 +1329,16 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 .msg-bolha-copiar:focus-visible { opacity: 1; }
 @media (hover: none) { .msg-bolha-copiar { opacity: 0.6; } }
 .msg-compositor { margin-top: 0.9rem; }
+
+/* Chat de grupo (cooperativa / comunidade): mesmas bolhas das mensagens diretas, com autor. */
+.msg-conversa-titulo { min-width: 0; display: flex; flex-direction: column; }
+.msg-conversa-titulo small { color: var(--texto-suave); font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-linha-grupo { display: flex; align-items: flex-end; gap: 0.45rem; }
+.msg-linha-grupo--minha { justify-content: flex-end; }
+.msg-linha-grupo-avatar { flex-shrink: 0; display: inline-flex; width: 32px; }
+.msg-linha-grupo .msg-bolha { min-width: 0; align-self: auto; }
+.msg-bolha-autor { display: block; margin-bottom: 0.15rem; font-size: 0.78rem; font-weight: 600; color: var(--verde-escuro); text-decoration: none; }
+.msg-bolha-autor:hover { text-decoration: underline; }
 
 @media (max-width: 640px) {
   .msg-atalhos-datas { margin-left: 0; width: 100%; }

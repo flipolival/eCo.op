@@ -9,6 +9,7 @@ import TextoComLinks from '@/components/TextoComLinks'
 import EditorMensagemForum from '@/components/EditorMensagemForum'
 import AnexoForum from '@/components/AnexoForum'
 import SeletorAnexoForum from '@/components/SeletorAnexoForum'
+import AvatarConversa from '@/components/AvatarConversa'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
 import { useLocale } from '@/lib/i18n'
 import { formatarData } from '@/lib/formatarData'
@@ -261,9 +262,12 @@ export default function TopicoPage() {
       ) : (
         <>
           <h1>{topico.titulo}</h1>
-          <p className="forum-topico-autor">
-            {t('forum.por')} <a href={`/utilizadores/${topico.autor_id}`}>{topico.perfis?.nome_exibicao || t('forum.utilizador')}</a> · {formatarData(topico.criado_em)}
-          </p>
+          <div className="forum-autor-linha">
+            <AvatarConversa nome={topico.perfis?.nome_exibicao || t('forum.utilizador')} fotoUrl={topico.perfis?.foto_url} tamanho={36} />
+            <p className="forum-topico-autor">
+              {t('forum.por')} <a href={`/utilizadores/${topico.autor_id}`}>{topico.perfis?.nome_exibicao || t('forum.utilizador')}</a> · {formatarData(topico.criado_em)}
+            </p>
+          </div>
           <div className="forum-mensagem-conteudo">
             <TextoComLinks texto={topico.conteudo} />
             <AnexoForum url={topico.anexo_url} nome={topico.anexo_nome} tipo={topico.anexo_tipo} />
@@ -287,9 +291,12 @@ export default function TopicoPage() {
 
           return (
             <li key={resposta.id} className="forum-resposta">
-              <p className="forum-resposta-autor">
-                <a href={`/utilizadores/${resposta.autor_id}`}>{resposta.perfis?.nome_exibicao || 'utilizador'}</a> · {formatarData(resposta.criado_em)}
-              </p>
+              <div className="forum-autor-linha">
+                <AvatarConversa nome={resposta.perfis?.nome_exibicao || t('forum.utilizador')} fotoUrl={resposta.perfis?.foto_url} tamanho={32} />
+                <p className="forum-resposta-autor">
+                  <a href={`/utilizadores/${resposta.autor_id}`}>{resposta.perfis?.nome_exibicao || t('forum.utilizador')}</a> · {formatarData(resposta.criado_em)}
+                </p>
+              </div>
 
               {aEditar ? (
                 <div className="form">

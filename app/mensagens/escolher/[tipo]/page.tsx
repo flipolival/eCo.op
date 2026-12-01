@@ -10,6 +10,7 @@ import {
   type GrupoMensagens,
 } from '@/lib/mensagensGrupo'
 import Link from 'next/link'
+import AvatarConversa from '@/components/AvatarConversa'
 
 export default function EscolherGrupoPage() {
   const router = useRouter()
@@ -48,9 +49,11 @@ export default function EscolherGrupoPage() {
   if (loading) return <p>{t('msg.aCarregar')}</p>
 
   return (
-    <section className="forum-topico-detalhe">
-      <h1>{tipo === 'cooperativa' ? t('msg.escolherCooperativa') : t('msg.escolherComunidade')}</h1>
-      <p>{t('msg.escolherSubtitulo')}</p>
+    <section className="msg-pagina">
+      <header className="msg-cabecalho">
+        <h1>{tipo === 'cooperativa' ? t('msg.escolherCooperativa') : t('msg.escolherComunidade')}</h1>
+        <p>{t('msg.escolherSubtitulo')}</p>
+      </header>
 
       {grupos.length === 0 && (
         <p className="empty-state">
@@ -58,20 +61,15 @@ export default function EscolherGrupoPage() {
         </p>
       )}
 
-      <ul className="forum-lista-respostas">
+      <ul className="msg-lista">
         {grupos.map((g) => (
-          <li key={g.id} className="forum-resposta">
-            <a href={g.href} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              {g.foto_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={g.foto_url}
-                  alt=""
-                  style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }}
-                />
-              )}
-              <strong>{g.nome}</strong>
-            </a>
+          <li key={g.id} className="msg-item">
+            <Link href={g.href} className="msg-item-link">
+              <AvatarConversa nome={g.nome} fotoUrl={g.foto_url} grupo tamanho={48} />
+              <span className="msg-item-corpo">
+                <strong className="msg-item-nome">{g.nome}</strong>
+              </span>
+            </Link>
           </li>
         ))}
       </ul>

@@ -1,6 +1,8 @@
 // Envio de emails transacionais via Resend (só para usar no servidor).
 // Sem RESEND_API_KEY configurado, regista na consola e devolve false.
 
+import { lerEnv, descreverEnv } from '@/lib/env'
+
 export function escaparHtml(texto: string): string {
   return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
@@ -11,7 +13,7 @@ export async function enviarEmail(opcoes: {
   html: string
   responderPara?: string
 }): Promise<boolean> {
-  const chave = process.env.RESEND_API_KEY
+  const chave = lerEnv('RESEND_API_KEY')
   const remetente = process.env.RESEND_FROM_EMAIL || 'eCo.op <naoresponda@ecoop-app.com>'
 
   if (!chave) {
@@ -32,7 +34,7 @@ export async function enviarEmail(opcoes: {
       }),
     })
     if (!resposta.ok) {
-      console.error('[Resend] falha ao enviar email:', await resposta.text())
+      console.error('[Resend] falha ao enviar email:', await resposta.text(), descreverEnv('RESEND_API_KEY'))
       return false
     }
     return true

@@ -6,8 +6,10 @@ import { useLocale } from '@/lib/i18n'
 import type { CandidaturaJeira, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasCandidaturasJeira, listarProjetosJeira, nomeDoEstado, nomeDoRamo } from '@/lib/jeira'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 export default function MeusProjetosJeiraPage() {
+  const router = useRouter()
   const { t } = useLocale()
   const [projetos, setProjetos] = useState<ProjetoJeira[]>([])
   const [candidaturas, setCandidaturas] = useState<CandidaturaJeira[]>([])
@@ -18,7 +20,7 @@ export default function MeusProjetosJeiraPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.push('/login')
         return
       }
 
@@ -33,7 +35,7 @@ export default function MeusProjetosJeiraPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   if (loading) return <p>{t('jeira.aCarregar')}</p>
 
@@ -50,10 +52,10 @@ export default function MeusProjetosJeiraPage() {
       ) : (
         <ul className="dashboard-produtos-lista">
           {projetos.map((p) => (
-            <li key={p.id} style={{ padding: 0, gap: '0.75rem' }}>
+            <li key={p.id} style={{ padding: 0 }}>
               <a
                 href={`/ajudadas/${p.id}`}
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flex: 1, minWidth: 0, padding: '1rem 0.5rem', textDecoration: 'none', color: 'inherit' }}
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: '1rem 0.5rem', textDecoration: 'none', color: 'inherit' }}
               >
                 <div>
                   <strong>{p.titulo}</strong> · {nomeDoRamo(p.ramo, t)}
@@ -61,9 +63,6 @@ export default function MeusProjetosJeiraPage() {
                     {nomeDoEstado(p.estado, t)} · {t('jeira.vagas')}: {p.vagas}
                   </p>
                 </div>
-              </a>
-              <a href={`/ajudadas/${p.id}/editar`} className="btn btn-secondary" style={{ flexShrink: 0 }}>
-                {t('jeira.editar')}
               </a>
             </li>
           ))}

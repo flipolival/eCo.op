@@ -80,6 +80,7 @@ export default function TrocasCadeiaCircularPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   async function atualizarEstado(troca: TrocaCircular, novoEstado: string) {

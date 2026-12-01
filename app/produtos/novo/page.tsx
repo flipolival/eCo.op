@@ -97,6 +97,7 @@ export default function NovoProdutoPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // "Todo o mundo" e as restantes opções de visibilidade anulam-se

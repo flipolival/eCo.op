@@ -71,7 +71,7 @@ export default function ProdutoresCooperativaPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, setState only runs after the await resolves
     carregar()
-     
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   async function alternarCobertura(targetUserId: string, coberto: boolean) {

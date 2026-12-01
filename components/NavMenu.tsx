@@ -185,8 +185,8 @@ export default function NavMenu() {
       <div className="nav-topo-direita">
         {autenticado ? (
           <>
-            {seccoes.mensagens && <MensagensCabecalho ativo={ativo('/mensagens')} />}
             {seccoes.notificacoes && <SinoNotificacoes />}
+            {seccoes.mensagens && <MensagensCabecalho ativo={ativo('/mensagens')} />}
             <a href="/perfil" aria-current={perfilAtivo ? 'page' : undefined} aria-label={t('nav.meuPerfil')} title={t('nav.meuPerfil')}>
               <IconePessoa />
             </a>

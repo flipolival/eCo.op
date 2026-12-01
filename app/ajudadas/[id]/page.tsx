@@ -138,15 +138,6 @@ export default function ProjetoJeiraDetalhePage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
         <h1>{projeto.titulo}</h1>
         <div style={{ marginTop: '2.75rem', display: 'flex', alignItems: 'stretch', gap: '0.5rem', flexShrink: 0 }}>
-          {souCriador && (
-            <a
-              href={`/ajudadas/${projeto.id}/editar`}
-              className="btn btn-secondary"
-              style={{ padding: '0.3rem 0.7rem', fontSize: '0.8rem', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center' }}
-            >
-              ✏️ {t('jeira.editarAnuncio')}
-            </a>
-          )}
           <BotaoPartilhar titulo={projeto.titulo} />
         </div>
       </div>

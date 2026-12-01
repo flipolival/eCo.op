@@ -514,35 +514,6 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   border-radius: var(--radius-pill);
 }
 
-/* ---- Cartões com a imagem ao lado do texto (Ajudadas) ---- */
-.produtos-grid--lateral {
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-.produto-card--lateral {
-  display: flex !important;
-  flex-direction: row;
-  align-items: stretch;
-}
-.produto-card--lateral .produto-imagem {
-  flex: 0 0 38%;
-  max-width: 190px;
-  min-width: 110px;
-  aspect-ratio: auto;
-  min-height: 120px;
-}
-.produto-card--lateral .produto-imagem img {
-  position: absolute;
-  inset: 0;
-}
-.produto-card--lateral .produto-imagem-placeholder { font-size: 2rem; padding: 0; }
-.produto-card--lateral .produto-info { flex: 1 1 auto; min-width: 0; }
-.produto-card--lateral .produto-info h3 { overflow-wrap: anywhere; }
-@media (max-width: 640px) {
-  .produto-card--lateral .produto-imagem { flex-basis: 34%; min-width: 96px; }
-  .produto-card--lateral .produto-info { padding: 0.75rem; }
-}
-
 .empty-state {
   color: var(--texto-suave);
   padding: 2.5rem 1.5rem;
@@ -586,13 +557,22 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 .ajudada-principal .produto-local,
 .ajudada-principal .produto-quantidade { font-size: 1.05rem; margin: 0.3rem 0; }
 .ajudada-principal .produto-preco { font-size: 1.3rem; margin: 0.5rem 0; }
-/* Com foto: texto ao lado da imagem, por isso a coluna lateral passa para baixo do texto. */
-.ajudada-layout--coluna { grid-template-columns: minmax(0, 1fr); }
 .ajudada-fotos { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0; }
 .ajudada-fotos a { display: block; }
 .ajudada-fotos img { display: block; max-width: 100%; max-height: 260px; width: auto; height: auto; border-radius: var(--radius-sm); object-fit: cover; }
 @media (max-width: 720px) {
   .ajudada-layout { grid-template-columns: minmax(0, 1fr); }
+}
+/* Foto ao lado do texto (também no telemóvel) */
+.ajudada-foto-texto { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; align-items: start; }
+.ajudada-foto-texto-imagem, .ajudada-foto-texto-info { min-width: 0; }
+.ajudada-foto-texto-imagem .produto-detalhe-imagem-foto { aspect-ratio: 1; }
+.ajudada-foto-texto-info > p { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .ajudada-foto-texto { gap: 0.75rem; }
+  .ajudada-principal .ajudada-foto-texto-info .produto-local,
+  .ajudada-principal .ajudada-foto-texto-info .produto-quantidade { font-size: 0.95rem; }
+  .ajudada-principal .ajudada-foto-texto-info .produto-preco { font-size: 1.1rem; }
 }
 .aviso-legal { font-size: 0.8rem; color: var(--texto-suave); margin-top: 1.5rem; }
 

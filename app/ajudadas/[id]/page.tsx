@@ -138,13 +138,6 @@ export default function ProjetoJeiraDetalhePage() {
 
   return (
     <section className="produto-detalhe-pagina">
-      <div className={temFotos ? 'produto-detalhe' : undefined}>
-      {temFotos && (
-        <div className="produto-detalhe-imagem">
-          <GaleriaFotosProduto fotos={fotos} titulo={projeto.titulo} />
-        </div>
-      )}
-      <div className="produto-detalhe-info" style={{ minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
         <h1>{projeto.titulo}</h1>
         <div style={{ marginTop: '2.75rem', display: 'flex', alignItems: 'stretch', gap: '0.5rem', flexShrink: 0 }}>
@@ -152,8 +145,15 @@ export default function ProjetoJeiraDetalhePage() {
         </div>
       </div>
 
-      <div className="ajudada-layout" style={temFotos ? { gridTemplateColumns: 'minmax(0, 1fr)' } : undefined}>
+      <div className="ajudada-layout">
         <div className="ajudada-principal">
+          <div className={temFotos ? 'ajudada-foto-texto' : undefined}>
+          {temFotos && (
+            <div className="ajudada-foto-texto-imagem">
+              <GaleriaFotosProduto fotos={fotos} titulo={projeto.titulo} />
+            </div>
+          )}
+          <div className="ajudada-foto-texto-info">
           <p className="produto-local">
             {t('bsd.por')}: <a href={`/utilizadores/${projeto.criado_por}`}>{projeto.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
           </p>
@@ -166,6 +166,8 @@ export default function ProjetoJeiraDetalhePage() {
           {projeto.localizacao && (
             <p className="produto-local">📍 {projeto.localizacao}</p>
           )}
+          </div>
+          </div>
           {projeto.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{projeto.descricao}</p>}
         </div>
 
@@ -194,8 +196,6 @@ export default function ProjetoJeiraDetalhePage() {
             </div>
           )}
         </aside>
-      </div>
-      </div>
       </div>
 
       {(tarefas.length > 0 || souCriador) && (

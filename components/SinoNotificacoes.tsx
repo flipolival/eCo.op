@@ -93,7 +93,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
     <div
       ref={menuRef}
       className={variante === 'botao' ? 'sino-botao-wrapper' : undefined}
-      style={{ position: 'relative', display: 'inline-block', width: variante === 'botao' ? '100%' : undefined }}
+      style={{ position: 'relative', display: variante === 'botao' ? 'inline-block' : 'inline-flex', width: variante === 'botao' ? '100%' : undefined }}
     >
       {variante === 'botao' ? (
         <button
@@ -133,16 +133,11 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
         </button>
       ) : (
         <button
+          type="button"
+          className="nav-topo-icone"
           onClick={() => setAberto(!aberto)}
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            fontSize: '1.1rem',
-            position: 'relative',
-            padding: '0.3rem 0.5rem',
-          }}
           aria-label={t('sino.titulo')}
+          title={t('sino.titulo')}
         >
           <IconeSino />
           {naoLidas > 0 && (

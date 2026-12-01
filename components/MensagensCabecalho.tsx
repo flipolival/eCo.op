@@ -49,7 +49,6 @@ export default function MensagensCabecalho({ ativo = false }: { ativo?: boolean 
       aria-current={ativo ? 'page' : undefined}
       aria-label={t('nav.mensagens')}
       title={t('nav.mensagens')}
-      style={{ position: 'relative' }}
     >
       <IconeEnvelope />
       {naoLidas > 0 && (

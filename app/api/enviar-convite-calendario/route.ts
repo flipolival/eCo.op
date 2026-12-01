@@ -4,7 +4,6 @@ import { escaparHtml } from '@/lib/enviarEmail'
 import { exigirUtilizador } from '@/lib/sessao'
 import { dentroDoLimite } from '@/lib/limiteTaxa'
 import { UUID_REGEX, limparTexto } from '@/lib/notificacoesServidor'
-import { lerEnv } from '@/lib/env'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DATA_REGEX = /^\d{4}-\d{2}-\d{2}$/
@@ -59,7 +58,7 @@ export async function POST(request: NextRequest) {
   const horaInicio = projeto.hora_inicio && HORA_REGEX.test(projeto.hora_inicio) ? (projeto.hora_inicio as string).slice(0, 5) : null
   const horaFim = projeto.hora_fim && HORA_REGEX.test(projeto.hora_fim) ? (projeto.hora_fim as string).slice(0, 5) : null
 
-  const resendApiKey = lerEnv('RESEND_API_KEY')
+  const resendApiKey = process.env.RESEND_API_KEY
   const remetente = process.env.RESEND_FROM_EMAIL || 'eCo.op <naoresponda@ecoop-app.com>'
   if (!resendApiKey) {
     console.log('[email de convite - RESEND_API_KEY não configurado]', { email, titulo })

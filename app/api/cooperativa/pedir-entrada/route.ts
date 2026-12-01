@@ -5,7 +5,6 @@ import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
 import { listarAdministradores } from '@/lib/pedidosCooperativa'
 import { criarNotificacao } from '@/lib/notificacoesServidor'
-import { dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 
 /**
  * Pedido de entrada numa cooperativa já existente, de quem declara estar
@@ -28,15 +27,6 @@ export async function POST(request: NextRequest) {
 
   const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
-
-  // Cada pedido pode virar um email (e notificações) para uma cooperativa ou
-  // para o apoio, e o pedido anterior é apagado e recriado: limita por pessoa,
-  // por cooperativa (várias contas contra a mesma) e globalmente. Falha fechado:
-  // se não der para verificar o limite, não se envia nada.
-  if (!(await dentroDoLimite(supabase, `pedir-entrada:u:${user.id}`, 10, 3600, { falharFechado: true }))) return respostaLimite()
-  if (!(await dentroDoLimite(supabase, `pedir-entrada:u:${user.id}:c:${cooperativaId}`, 3, 3600, { falharFechado: true }))) return respostaLimite()
-  if (!(await dentroDoLimite(supabase, `pedir-entrada:c:${cooperativaId}`, 20, 86400, { falharFechado: true }))) return respostaLimite()
-  if (!(await dentroDoLimite(supabase, 'pedir-entrada:global', 200, 3600, { falharFechado: true }))) return respostaLimite()
 
   const { data: perfil } = await supabase
     .from('perfis')

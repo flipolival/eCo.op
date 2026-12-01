@@ -14,14 +14,6 @@ export function base64UrlParaUint8Array(base64Url: string): Uint8Array {
   return saida
 }
 
-/** Diz se a subscrição foi criada com esta chave pública VAPID (true se o browser não o revela). */
-export function subscricaoUsaChave(subscricao: PushSubscription, chave: Uint8Array): boolean {
-  const atual = subscricao.options?.applicationServerKey
-  if (!atual) return true
-  const bytes = new Uint8Array(atual)
-  return bytes.length === chave.length && bytes.every((b, i) => b === chave[i])
-}
-
 type ResultadoAtivacao =
   | { ok: true }
   | { ok: false; motivo: string }
@@ -62,12 +54,18 @@ export async function ativarPushNotifications(userId: string): Promise<Resultado
 
   const registo = await navigator.serviceWorker.ready
   let subscricao = await registo.pushManager.getSubscription()
-  // Uma subscrição criada com outra chave VAPID (por exemplo antes de a chave
-  // ser trocada) é recusada pelo serviço de push com "VAPID public key
-  // mismatch". Nesse caso descarta-se e cria-se uma nova com a chave atual.
-  if (subscricao && !subscricaoUsaChave(subscricao, chaveConvertida)) {
-    await subscricao.unsubscribe()
-    subscricao = null
+  // Se a subscricao existente foi criada com outra chave VAPID (por exemplo antes
+  // de a chave ser rodada), o servidor nao consegue enviar-lhe push: recria-a.
+  if (subscricao) {
+    const chaveAtual = subscricao.options?.applicationServerKey
+    const igual =
+      !!chaveAtual &&
+      new Uint8Array(chaveAtual).length === chaveConvertida.length &&
+      new Uint8Array(chaveAtual).every((b, i) => b === chaveConvertida[i])
+    if (!igual) {
+      await subscricao.unsubscribe()
+      subscricao = null
+    }
   }
   if (!subscricao) {
     subscricao = await registo.pushManager.subscribe({

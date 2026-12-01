@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import { criarClienteServico } from '@/lib/sessao'
 import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
-import { lerEnv } from '@/lib/env'
 
 const DESTINO = process.env.CONTACT_EMAIL || 'apoio@ecoop-app.com'
 
@@ -33,7 +32,7 @@ export async function POST(request: Request) {
   if (!(await dentroDoLimite(servico, `contacto:ip:${chaveCliente(request)}`, 5, 3600))) return respostaLimite()
   if (!(await dentroDoLimite(servico, 'contacto:global', 200, 3600))) return respostaLimite()
 
-  const resendApiKey = lerEnv('RESEND_API_KEY')
+  const resendApiKey = process.env.RESEND_API_KEY
   if (!resendApiKey) {
     console.log('[contacto - RESEND_API_KEY não configurado]', { nome, email, assunto })
     return NextResponse.json({ enviado: false, error: 'O envio de email não está configurado.' }, { status: 503 })

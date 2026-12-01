@@ -68,3 +68,13 @@ lib/
 supabase/
   schema.sql                  → esquema da base de dados
 ```
+
+## Licença
+
+O código está licenciado sob a licença MIT (ver `LICENSE`). O nome e o logótipo
+eCo.op não estão cobertos por esta licença.
+
+## Segurança
+
+Nunca submetas chaves, `.env*` nem dumps da base de dados. Usa `.env.example` como
+modelo. Para reportar uma vulnerabilidade, escreve para apoio@ecoop-app.com.

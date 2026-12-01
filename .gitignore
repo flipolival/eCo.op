@@ -1,39 +1,38 @@
+# Dependencias e builds
 node_modules/
 .next/
-.bubblewrap/
-android_sdk/
-*.apk
-*.aab
-*.idsig
-.env*
-!.env.example
-
-# Ficheiros gerados pelo Gradle/Android Studio — nunca devem ir para o git
 build/
 .gradle/
 *.cxx/
-*.keystore
-*.zip
+.bubblewrap/
+android_sdk/
 
-# Gerados pelo Next.js, TypeScript e Vercel
+# Segredos e ambiente
+.env*
+!.env.example
+*.keystore
+*.jks
+*.apk
+*.aab
+*.idsig
+
+# Gerados (Next.js, TypeScript, Vercel, testes)
 .vercel/
 *.tsbuildinfo
 next-env.d.ts
-
 /playwright-report/
 /test-results/
 /blob-report/
-
 supabase/.temp/
 
-# Dumps da base de dados e dados de teste — contêm dados reais (emails, hashes)
-/data.sql
-/dados-teste-detalhes.sql
+# Dumps de base de dados e dados reais
 *.dump
+/data.sql
+/dados-teste*.sql
 
-# Cópias do projeto, anexos e ficheiros de operação que não pertencem ao repositório
-/eCo.op-limpo/
-/teste-limpo/
-/imagens/
+# Ficheiros locais / de operacao
+*.zip
+*.patch
 /fora-do-repo/
-/seguranca-*.patch
+/imagens/
+.claude/

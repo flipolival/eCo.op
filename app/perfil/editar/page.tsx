@@ -242,9 +242,20 @@ function EditarPerfilConteudo() {
         return
       }
 
-      // A linha de mensalidade (período de teste de 60 dias) é criada no
-      // servidor por um trigger em "perfis" (ver migration_proteger_mensalidades.sql);
-      // o browser já não pode escrever na tabela.
+      // Início do período de teste de 60 dias — se a linha já existir
+      // (já tinha sido produtor/prestador antes), o conflito é ignorado
+      // propositadamente, sem reiniciar o período de teste.
+      await supabase.from('mensalidades').upsert(
+        { user_id: userId, tipo: 'produtor' },
+        { onConflict: 'user_id', ignoreDuplicates: true }
+      )
+    }
+
+    // Ao passar a negócio, garante o início do período de teste de 60
+    // dias — se a linha já existir (já era negócio antes), o conflito é
+    // ignorado propositadamente.
+    if (tipo === 'negocio') {
+      await supabase.from('mensalidades').upsert({ user_id: userId, tipo: 'negocio' }, { onConflict: 'user_id', ignoreDuplicates: true })
     }
 
     // Se a cooperativa mudou (indicada, removida, ou o nome foi alterado),

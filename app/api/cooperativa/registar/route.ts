@@ -4,7 +4,6 @@ import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
 import { normalizarRamos } from '@/lib/ramosCooperativa'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
-import { dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 
 /**
  * Pedido para registar uma cooperativa nova na eCo.op. Fica pendente até um
@@ -39,13 +38,6 @@ export async function POST(request: NextRequest) {
 
   const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
-
-  // Cada registo envia um email ao apoio (EMAIL_ADMIN) e o pedido anterior é
-  // apagado e recriado, por isso limita por pessoa e globalmente. Falha fechado:
-  // se não der para verificar o limite, não se envia nada.
-  if (!(await dentroDoLimite(supabase, `registar-coop:u:${user.id}`, 5, 3600, { falharFechado: true }))) return respostaLimite()
-  if (!(await dentroDoLimite(supabase, `registar-coop:u:${user.id}:dia`, 15, 86400, { falharFechado: true }))) return respostaLimite()
-  if (!(await dentroDoLimite(supabase, 'registar-coop:global', 50, 3600, { falharFechado: true }))) return respostaLimite()
 
   const { data: perfil } = await supabase
     .from('perfis')

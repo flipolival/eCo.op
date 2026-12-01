@@ -4652,7 +4652,7 @@ with dados (nome, descricao, localidade, email_publico, site, telefone, ramos, p
     ('Actyva',
      'Cooperativa integral sem fins lucrativos da Extremadura (Espanha), com foco no setor agroalimentar: formação, produção agroecológica, transformação e comercialização.',
      'Extremadura, Espanha',
-     'info@cooperactyva.org',
+     null,
      'https://www.cooperactyva.org/',
      '+34 927 240 523',
      array['agricola','artesanato','comercializacao','ensino'],
@@ -4715,18 +4715,18 @@ with dados (nome, descricao, localidade, email_publico, site, telefone, ramos, p
     ('Coop 99',
      'Cooperativa Integral do Porto: permite formalizar projetos profissionais, produtos ou negócios, com gabinete de apoio e venda direta de produtos e serviços locais.',
      'Rua Calouste Gulbenkian, loja 117, 4050-145 Porto',
-     'geral@coop99.pt',
+     null,
      'https://coop99.pt/',
-     '911 194 360',
+     null,
      array['agricola','comercializacao','consumo','cultura','habitacao-construcao','servicos','solidariedade-social'],
      null::jsonb),
 
     ('Converge Cooperativa da Cova da Beira',
      'Cooperativa integral para o desenvolvimento sustentável da Cova da Beira: cooperação entre produtores locais, organizações e comunidade, com práticas regenerativas.',
      'Fundão (Cova da Beira)',
-     'convergecooperativa@gmail.com',
+     null,
      'https://covadabeiraconverge.pt/converge-cooperativa-da-cova-da-beira/',
-     '962 313 016',
+     null,
      array['agricola','artesanato','consumo','cultura','ensino','habitacao-construcao','producao-operaria','servicos','solidariedade-social'],
      null::jsonb),
 
@@ -4751,7 +4751,7 @@ with dados (nome, descricao, localidade, email_publico, site, telefone, ramos, p
     ('Minga',
      'Cooperativa Integral Minga, criada em 2015 em Montemor-o-Novo. Gere a Loja Minga e o Espaço Integral.',
      'Montemor-o-Novo',
-     'geral@mingamontemor.pt',
+     null,
      'https://mingamontemor.pt/',
      null,
      array['agricola','comercializacao','habitacao-construcao','servicos'],
@@ -4769,16 +4769,16 @@ with dados (nome, descricao, localidade, email_publico, site, telefone, ramos, p
     ('Regenerativa',
      'Regenerativa Cooperativa Integral, fundada em 2022 por pessoas do concelho de Odemira para a regeneração ecológica, social, cultural e económica da biorregião de São Luís. Mercearia, café-restaurante e bar.',
      'Espaço Nativa, Garatuja, 7630-445 São Luís (Odemira)',
-     'regenerativacoop@gmail.com',
+     null,
      'https://www.instagram.com/regenerativa_coop_integral/',
-     '283 975 050',
+     null,
      array['consumo','cultura','ensino','servicos'],
      '{"lat": 37.7098, "lng": -8.6567}'::jsonb),
 
     ('Rizoma',
      'Rizoma Cooperativa Integral: cooperativa multissectorial sem fins lucrativos, sediada no bairro dos Anjos, em Lisboa, com projetos autogeridos de base comunitária.',
      'R. José Estêvão 4B, 1150-202 Lisboa',
-     'geral@rizomacoop.pt',
+     null,
      'https://www.rizomacoop.pt/',
      null,
      array['agricola','artesanato','comercializacao','consumo','cultura','habitacao-construcao','servicos'],
@@ -6045,383 +6045,3 @@ create policy "Utilizador autenticado envia fotos de publicações"
 -- ============================================================
 
 drop policy if exists "Produtores podem marcar avisos como disponíveis" on avisos_produtos;
-
--- ============================================================
--- MIGRAÇÃO: migration_proteger_colunas_perfis.sql
--- ------------------------------------------------------------
--- CORRIGE UMA FALHA CRÍTICA: as políticas de INSERT/UPDATE em "perfis"
--- só exigem auth.uid() = user_id, sem limitar colunas. Qualquer pessoa
--- com sessão podia correr, no browser:
---   supabase.from('perfis').update({ eh_admin: true })
--- e tornar-se administradora, ou marcar-se como membro confirmado de uma
--- cooperativa / com mensalidade coberta. O INSERT tinha o mesmo problema
--- (apagar o próprio perfil e voltá-lo a criar).
---
--- Solução: trigger BEFORE INSERT OR UPDATE que impede os papéis do
--- browser ("authenticated" e "anon") de definirem ou alterarem as colunas
--- privilegiadas. Continuam a poder escrever tudo o resto (nome, foto,
--- localidade, região, telefone, website, tipo).
---
--- Não afeta:
---   * o service role (rotas /api, que ignoram a RLS);
---   * funções SECURITY DEFINER (handle_new_user, sincronizar_cooperativa_principal,
---     atualizar_perfil_cooperativa, fundir_cooperativas...), que correm com
---     o papel do dono da função (current_user <> authenticated);
---   * o SQL Editor do Supabase (papel postgres).
---
--- Idempotente: pode ser corrida mais do que uma vez.
--- ============================================================
-
-create or replace function public.proteger_colunas_perfis()
-returns trigger
-language plpgsql
-set search_path = public
-as $$
-begin
-  -- Só restringe pedidos vindos diretamente do browser.
-  if current_user not in ('authenticated', 'anon') then
-    return new;
-  end if;
-
-  if tg_op = 'INSERT' then
-    -- Um perfil criado pelo browser nasce sempre sem privilégios.
-    new.eh_admin                  := false;
-    new.cooperativa_nome          := null;
-    new.cooperativa_confirmada    := false;
-    new.cooperativa_confirmada_por := null;
-    new.cooperativa_id            := null;
-    new.cooperativa_coberto       := false;
-    return new;
-  end if;
-
-  -- UPDATE: qualquer alteração a estas colunas é recusada.
-  if new.eh_admin                   is distinct from old.eh_admin
-  or new.cooperativa_nome           is distinct from old.cooperativa_nome
-  or new.cooperativa_confirmada     is distinct from old.cooperativa_confirmada
-  or new.cooperativa_confirmada_por is distinct from old.cooperativa_confirmada_por
-  or new.cooperativa_id             is distinct from old.cooperativa_id
-  or new.cooperativa_coberto        is distinct from old.cooperativa_coberto then
-    raise exception 'Não tens permissão para alterar estes campos do perfil.'
-      using errcode = '42501';
-  end if;
-
-  -- user_id é a chave que liga o perfil à conta: nunca muda.
-  if new.user_id is distinct from old.user_id then
-    raise exception 'Não tens permissão para alterar este campo do perfil.'
-      using errcode = '42501';
-  end if;
-
-  return new;
-end;
-$$;
-
-drop trigger if exists trg_proteger_colunas_perfis on public.perfis;
-create trigger trg_proteger_colunas_perfis
-  before insert or update on public.perfis
-  for each row execute function public.proteger_colunas_perfis();
-
--- ------------------------------------------------------------
--- VERIFICAÇÃO (correr à parte, no SQL Editor, depois de aplicar):
---
---   select tgname, tgenabled from pg_trigger
---   where tgrelid = 'public.perfis'::regclass and not tgisinternal;
---
--- Teste manual: com a sessão de um utilizador normal no browser,
---   await supabase.from('perfis').update({ eh_admin: true }).eq('user_id', '<o-teu-id>')
--- tem de devolver o erro 42501.
---
--- AUDITORIA (admins atuais — confirma que só aparecem pessoas que deviam):
---
---   select user_id, nome_exibicao from public.perfis where eh_admin = true;
---   select user_id, nome_exibicao, cooperativa_nome from public.perfis
---   where cooperativa_confirmada = true or cooperativa_coberto = true;
--- ------------------------------------------------------------
-
--- ============================================================
--- MIGRAÇÃO: migration_proteger_mensalidades.sql
--- ------------------------------------------------------------
--- CORRIGE UMA FALHA: "mensalidade grátis para sempre".
---
--- A política "Utilizador cria a sua própria mensalidade" só exigia
--- auth.uid() = user_id, e perfil/editar/page.tsx fazia o upsert no
--- browser. Qualquer pessoa com sessão podia inserir a sua linha com
---   estado = 'ativa'  ou  data_fim_teste = '2099-01-01'
--- e mensalidade_ok() deixava-a passar. Pior: mensalidade_ok() também
--- devolvia true quando NÃO havia linha, por isso bastava mudar o tipo
--- para produtor/negócio e simplesmente não criar linha nenhuma.
---
--- Solução:
---   1. O browser deixa de poder escrever em "mensalidades" (sem
---      política de INSERT e sem privilégios de escrita). Só leitura
---      da própria linha, como antes.
---   2. A linha passa a ser criada no servidor, por um trigger em
---      "perfis" (SECURITY DEFINER), sempre com os valores por defeito
---      da tabela (estado 'teste', 60 dias, sem ids do Stripe).
---   3. Quem já é produtor/negócio e não tem linha recebe uma agora.
---   4. mensalidade_ok() passa a recusar quem é produtor/negócio e
---      não tem linha (falha fechada).
---
--- Não afeta: o service role (webhook do Stripe, rotas /api/mensalidade),
--- nem funções SECURITY DEFINER (handle_new_user).
--- Idempotente: pode ser corrida mais do que uma vez.
--- Executar no editor SQL do Supabase.
--- ============================================================
-
--- 1. O browser deixa de escrever em mensalidades.
-drop policy if exists "Utilizador cria a sua própria mensalidade" on mensalidades;
-revoke insert, update, delete on public.mensalidades from anon, authenticated;
-
--- 2. A linha é criada no servidor quando o perfil passa a produtor/negócio
---    (no registo ou ao trocar de tipo). Se já existir, não faz nada, para
---    nunca reiniciar o período de teste.
-create or replace function public.criar_mensalidade_ao_mudar_tipo()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-begin
-  if new.tipo in ('produtor', 'negocio') then
-    insert into public.mensalidades (user_id, tipo)
-    values (new.user_id, new.tipo)
-    on conflict (user_id) do nothing;
-  end if;
-  return new;
-end;
-$$;
-
-drop trigger if exists trg_criar_mensalidade_perfis on public.perfis;
-create trigger trg_criar_mensalidade_perfis
-  after insert or update of tipo on public.perfis
-  for each row execute function public.criar_mensalidade_ao_mudar_tipo();
-
--- 3. Contas existentes que são produtor/negócio mas ficaram sem linha
---    (ficavam isentas para sempre) recebem agora o teste de 60 dias.
-insert into public.mensalidades (user_id, tipo)
-select p.user_id, p.tipo
-from public.perfis p
-where p.tipo in ('produtor', 'negocio')
-on conflict (user_id) do nothing;
-
--- 4. Igual à versão de migration_cooperativa_produtores_cobertos.sql,
---    exceto que "sem linha de mensalidade" deixa de passar.
-create or replace function public.mensalidade_ok(p_user_id uuid)
-returns boolean
-language plpgsql
-security definer
-set search_path = public
-stable
-as $$
-declare
-  v_tipo text;
-  v_cooperativa_id uuid;
-  v_cooperativa_confirmada boolean;
-  v_cooperativa_coberto boolean;
-  v_coop_estado text;
-  v_coop_fim_teste timestamptz;
-  v_estado text;
-  v_fim_teste timestamptz;
-begin
-  select tipo, cooperativa_id, cooperativa_confirmada, cooperativa_coberto
-    into v_tipo, v_cooperativa_id, v_cooperativa_confirmada, v_cooperativa_coberto
-  from perfis where user_id = p_user_id;
-
-  if v_tipo is null or v_tipo = 'consumidor' then
-    return true;
-  end if;
-
-  if v_cooperativa_confirmada and v_cooperativa_coberto and v_cooperativa_id is not null and v_tipo = 'produtor' then
-    select estado, data_fim_teste into v_coop_estado, v_coop_fim_teste
-    from cooperativas where id = v_cooperativa_id;
-
-    return v_coop_estado = 'ativa' or (v_coop_estado = 'teste' and v_coop_fim_teste > now());
-  end if;
-
-  select estado, data_fim_teste into v_estado, v_fim_teste
-  from mensalidades where user_id = p_user_id;
-
-  if v_estado is null then
-    return false; -- produtor/negócio sem linha: o trigger garante que existe, por isso não deve acontecer
-  end if;
-
-  return v_estado = 'ativa' or (v_estado = 'teste' and v_fim_teste > now());
-end;
-$$;
-
--- ------------------------------------------------------------
--- VERIFICAÇÃO (correr à parte, no SQL Editor, depois de aplicar):
---
---   select polname from pg_policy where polrelid = 'public.mensalidades'::regclass;
---   -- só deve aparecer "Utilizador vê a sua própria mensalidade"
---
--- Teste manual: com a sessão de um utilizador normal no browser,
---   await supabase.from('mensalidades').insert({ user_id: '<id>', tipo: 'produtor', estado: 'ativa' })
--- tem de falhar (permission denied).
---
--- AUDITORIA (linhas que possam já ter sido forjadas antes desta correção):
---
---   select user_id, tipo, estado, data_fim_teste, criado_em
---   from public.mensalidades
---   where (estado = 'ativa' and stripe_subscription_id is null)
---      or data_fim_teste > criado_em + interval '61 days';
--- ------------------------------------------------------------
-
--- ============================================================
--- MIGRAÇÃO: migration_proteger_encomendas.sql
--- ============================================================
--- ------------------------------------------------------------
--- CORRIGE: as políticas de UPDATE em "encomendas" (comprador e produtor)
--- só tinham USING, sem WITH CHECK, e o papel "authenticated" podia escrever
--- em todas as colunas. No browser, o comprador podia fazer, por exemplo:
---   supabase.from('encomendas').update({ produtor_id: '<outro>' }).eq('id', ...)
---   supabase.from('encomendas').update({ quantidade: 0.01, metodo_pagamento: 'doacao' })
---   supabase.from('encomendas').update({ estado: 'concluida' })   -- sem pagar os boletos
--- e o produtor podia reatribuir a encomenda ou mexer em quantidade/comprador.
---
--- Solução, em três camadas:
---   1. Privilégios por coluna: o browser só pode escrever "estado" e
---      "atualizado_em" (é só isso que a app faz em updates).
---   2. Políticas de UPDATE com WITH CHECK (a linha resultante continua a ser
---      do mesmo comprador / produtor).
---   3. Trigger que só aceita as transições de estado que a app usa:
---        produtor: pendente -> confirmada | cancelada
---                  confirmada -> entregue | cancelada
---        comprador: pendente | confirmada -> cancelada
---                   entregue -> concluida
---
--- Não afeta o service role (rotas /api), funções SECURITY DEFINER nem o
--- SQL Editor (current_user <> authenticated/anon).
--- Idempotente: pode ser corrida mais do que uma vez.
--- Executar no editor SQL do Supabase.
-
--- ------------------------------------------------------------
--- 1. Só "estado" e "atualizado_em" são atualizáveis a partir do browser
--- ------------------------------------------------------------
-revoke update on public.encomendas from anon, authenticated;
-grant update (estado, atualizado_em) on public.encomendas to authenticated;
-
--- ------------------------------------------------------------
--- 2. Políticas de UPDATE com WITH CHECK
--- ------------------------------------------------------------
--- Remove todas as políticas de UPDATE/ALL, seja qual for o nome que tenham
--- na base de dados em produção.
-do $$
-declare
-  pol record;
-begin
-  for pol in
-    select policyname
-    from pg_policies
-    where schemaname = 'public'
-      and tablename = 'encomendas'
-      and cmd in ('UPDATE', 'ALL')
-  loop
-    execute format('drop policy %I on public.encomendas', pol.policyname);
-  end loop;
-end $$;
-
-create policy "Produtor atualiza o estado das encomendas recebidas"
-  on public.encomendas for update
-  to authenticated
-  using (produtor_id in (select id from public.produtores where user_id = auth.uid()))
-  with check (produtor_id in (select id from public.produtores where user_id = auth.uid()));
-
-create policy "Comprador cancela a sua encomenda"
-  on public.encomendas for update
-  to authenticated
-  using (auth.uid() = comprador_id)
-  with check (auth.uid() = comprador_id);
-
--- ------------------------------------------------------------
--- 3. Transições de estado válidas
--- ------------------------------------------------------------
-create or replace function public.proteger_encomendas()
-returns trigger
-language plpgsql
-set search_path = public
-as $$
-declare
-  v_eh_comprador boolean;
-  v_eh_produtor boolean;
-  v_de text;
-  v_para text;
-  v_permitido boolean;
-begin
-  -- Só restringe pedidos vindos diretamente do browser.
-  if current_user not in ('authenticated', 'anon') then
-    return new;
-  end if;
-
-  -- Rede de segurança caso os privilégios por coluna sejam repostos.
-  if new.id is distinct from old.id
-     or new.produto_id is distinct from old.produto_id
-     or new.produtor_id is distinct from old.produtor_id
-     or new.comprador_id is distinct from old.comprador_id
-     or new.quantidade is distinct from old.quantidade
-     or new.mensagem is distinct from old.mensagem
-     or new.metodo_pagamento is distinct from old.metodo_pagamento
-     or new.criado_em is distinct from old.criado_em then
-    raise exception 'Só o estado de uma encomenda pode ser alterado.' using errcode = '42501';
-  end if;
-
-  v_de := coalesce(old.estado, 'pendente');
-  v_para := new.estado;
-
-  if v_para is distinct from old.estado then
-    v_eh_comprador := auth.uid() = old.comprador_id;
-    v_eh_produtor := exists (
-      select 1 from public.produtores p
-      where p.id = old.produtor_id and p.user_id = auth.uid()
-    );
-
-    v_permitido :=
-      (v_eh_produtor and (
-        (v_de = 'pendente'   and v_para in ('confirmada', 'cancelada')) or
-        (v_de = 'confirmada' and v_para in ('entregue', 'cancelada'))
-      ))
-      or
-      (v_eh_comprador and (
-        (v_de in ('pendente', 'confirmada') and v_para = 'cancelada') or
-        (v_de = 'entregue' and v_para = 'concluida')
-      ));
-
-    if not coalesce(v_permitido, false) then
-      raise exception 'Transição de estado não permitida (% -> %).', v_de, coalesce(v_para, 'null')
-        using errcode = '42501';
-    end if;
-  end if;
-
-  return new;
-end;
-$$;
-
-drop trigger if exists proteger_encomendas on public.encomendas;
-create trigger proteger_encomendas
-  before update on public.encomendas
-  for each row execute function public.proteger_encomendas();
-
--- ------------------------------------------------------------
--- VERIFICAÇÃO (SQL Editor)
--- ------------------------------------------------------------
--- Políticas e privilégios atuais:
---   select policyname, cmd, qual, with_check from pg_policies
---   where schemaname = 'public' and tablename = 'encomendas';
---
---   select grantee, privilege_type, column_name
---   from information_schema.column_privileges
---   where table_schema = 'public' and table_name = 'encomendas'
---     and privilege_type = 'UPDATE' and grantee in ('anon', 'authenticated');
---   -- deve listar apenas estado e atualizado_em, só para authenticated.
---
--- Teste manual: com a sessão de um comprador, no browser,
---   await supabase.from('encomendas').update({ produtor_id: '<outro>' }).eq('id', '<id>')
---   await supabase.from('encomendas').update({ estado: 'concluida' }).eq('id', '<id pendente>')
--- têm de falhar (permission denied / transição não permitida).
---
--- AUDITORIA (encomendas possivelmente já adulteradas): estados inválidos,
--- ou concluídas em boletos sem a transferência correspondente:
---   select id, estado, metodo_pagamento, comprador_id, produtor_id, atualizado_em
---   from public.encomendas
---   where estado not in ('pendente', 'confirmada', 'entregue', 'concluida', 'cancelada')
---      or estado is null;
--- ------------------------------------------------------------

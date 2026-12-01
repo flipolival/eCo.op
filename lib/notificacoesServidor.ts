@@ -1,7 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
 import { escaparHtml } from '@/lib/enviarEmail'
-import { lerEnv, descreverEnv } from '@/lib/env'
 
 // Tudo aqui corre só no servidor, com o cliente de serviço. As rotas /api
 // chamam estas funções diretamente (em vez de se chamarem umas às outras por
@@ -81,7 +80,7 @@ async function emLotes<T>(itens: T[], tamanho: number, fn: (item: T) => Promise<
 
 /** Envia por email uma notificação já criada na app (Resend). */
 export async function enviarEmailNotificacao(supabase: SupabaseClient, { userId, titulo, mensagem, link }: DadosNotificacao) {
-  const resendApiKey = lerEnv('RESEND_API_KEY')
+  const resendApiKey = process.env.RESEND_API_KEY
   const remetente = process.env.RESEND_FROM_EMAIL || 'eCo.op <naoresponda@ecoop-app.com>'
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ecoop-app.com'
 
@@ -115,7 +114,7 @@ export async function enviarEmailNotificacao(supabase: SupabaseClient, { userId,
       body: JSON.stringify({ from: remetente, to: userData.user.email, subject: titulo, html }),
     })
     if (!resposta.ok) {
-      console.error('[Resend] falha ao enviar email de notificação:', await resposta.text(), descreverEnv('RESEND_API_KEY'))
+      console.error('[Resend] falha ao enviar email de notificação:', await resposta.text())
       return false
     }
     return true
@@ -127,27 +126,15 @@ export async function enviarEmailNotificacao(supabase: SupabaseClient, { userId,
 
 /** Envia um push (Web Push) para as subscrições da pessoa. */
 export async function enviarPushNotificacao(supabase: SupabaseClient, { userId, titulo, mensagem, link }: DadosNotificacao) {
-  const vapidPublica = lerEnv('NEXT_PUBLIC_VAPID_PUBLIC_KEY')
-  const vapidPrivada = lerEnv('VAPID_PRIVATE_KEY')
+  const vapidPublica = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  const vapidPrivada = process.env.VAPID_PRIVATE_KEY
   // Chaves VAPID ainda não configuradas: o push real não está ligado neste ambiente.
-  if (!vapidPublica || !vapidPrivada) {
-    console.error('[push] chaves VAPID em falta no servidor (NEXT_PUBLIC_VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY)')
-    return false
-  }
+  if (!vapidPublica || !vapidPrivada) return false
 
-  try {
-    webpush.setVapidDetails('mailto:contacto@tinspirar.org', vapidPublica, vapidPrivada)
-  } catch (erro) {
-    console.error('[push] chaves VAPID inválidas:', erro instanceof Error ? erro.message : erro, descreverEnv('NEXT_PUBLIC_VAPID_PUBLIC_KEY'), descreverEnv('VAPID_PRIVATE_KEY'))
-    return false
-  }
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:apoio@ecoop-app.com', vapidPublica, vapidPrivada)
 
-  const { data: subscricoes, error: erroSubscricoes } = await supabase.from('push_subscriptions').select('*').eq('user_id', userId)
-  if (erroSubscricoes) console.error('[push] erro a ler push_subscriptions:', erroSubscricoes.message)
-  if (!subscricoes || subscricoes.length === 0) {
-    console.warn('[push] sem subscrições guardadas para o utilizador', userId)
-    return false
-  }
+  const { data: subscricoes } = await supabase.from('push_subscriptions').select('*').eq('user_id', userId)
+  if (!subscricoes || subscricoes.length === 0) return false
 
   const payload = JSON.stringify({ titulo, mensagem, link: linkInterno(link) })
 
@@ -163,12 +150,9 @@ export async function enviarPushNotificacao(supabase: SupabaseClient, { userId, 
         const codigo = (erro as { statusCode?: number } | null)?.statusCode
         if (codigo === 404 || codigo === 410) {
           await supabase.from('push_subscriptions').delete().eq('id', sub.id)
+        } else {
+          console.error('[Push] falha ao enviar:', codigo, (erro as { body?: string } | null)?.body)
         }
-        console.error('[push] falha ao enviar', {
-          statusCode: codigo,
-          corpo: (erro as { body?: string } | null)?.body,
-          endpoint: String(sub.endpoint).slice(0, 60),
-        })
       }
     })
   )
@@ -190,10 +174,11 @@ export async function criarNotificacao(
   const mensagemFinal = mensagem || null
   const linkFinal = linkInterno(link)
 
-  // As preferências são lidas sempre: mesmo os tipos sem categoria precisam de
-  // saber se a pessoa ativou o push (push_ativado), senão nunca o recebem.
-  const { data: preferenciasLidas } = await supabase.from('preferencias_notificacoes').select('*').eq('user_id', userId).maybeSingle()
-  const preferencias: Record<string, unknown> | null = preferenciasLidas
+  let preferencias: Record<string, unknown> | null = null
+  if (categoria) {
+    const { data } = await supabase.from('preferencias_notificacoes').select('*').eq('user_id', userId).maybeSingle()
+    preferencias = data
+  }
 
   // Sem registo de preferências ainda = valores por omissão.
   const categoriaDesativada = categoria && preferencias && preferencias[categoria] === false

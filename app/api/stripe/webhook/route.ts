@@ -3,6 +3,41 @@ import { stripe } from '@/lib/stripe'
 import { obterClienteAdmin } from '@/lib/mensalidade'
 import Stripe from 'stripe'
 
+type EstadoMensalidade = 'ativa' | 'atrasada' | 'cancelada'
+
+/**
+ * Id da subscrição de uma fatura. O formato do evento depende da versão de API
+ * configurada no endpoint do webhook (no painel do Stripe), não da `apiVersion`
+ * do SDK: até 2024-06-20 vem em `fatura.subscription`; de 2025-03-31 em diante
+ * vem em `fatura.parent.subscription_details.subscription`. Aceitam-se ambos.
+ */
+function idSubscricaoDaFatura(fatura: Stripe.Invoice): string | null {
+  const antigo = fatura.subscription as string | { id: string } | null | undefined
+  const novo = (fatura as unknown as {
+    parent?: { subscription_details?: { subscription?: string | { id: string } | null } | null } | null
+  }).parent?.subscription_details?.subscription
+  const bruto = antigo ?? novo
+  if (!bruto) return null
+  return typeof bruto === 'string' ? bruto : bruto.id
+}
+
+/** Estado da app para cada estado de subscrição do Stripe (null = não alterar). */
+function estadoDaSubscricao(status: Stripe.Subscription.Status): EstadoMensalidade | null {
+  switch (status) {
+    case 'active':
+    case 'trialing':
+      return 'ativa'
+    case 'past_due':
+    case 'unpaid':
+      return 'atrasada'
+    case 'canceled':
+    case 'incomplete_expired':
+      return 'cancelada'
+    default:
+      return null // incomplete, paused: sem alteração
+  }
+}
+
 /**
  * Sincroniza o estado da subscrição Stripe (mensalidade individual ou
  * de cooperativa, distinguidas por subscription.metadata.tipo) com as
@@ -47,8 +82,8 @@ export async function POST(request: NextRequest) {
 
   async function processarEvento(evento: Stripe.Event) {
 
-    async function aplicarEstado(subscriptionId: string, estado: 'ativa' | 'atrasada' | 'cancelada') {
-      const subscricao = await stripe.subscriptions.retrieve(subscriptionId)
+    async function aplicarEstado(subscriptionId: string, estado: EstadoMensalidade, subscricaoObtida?: Stripe.Subscription) {
+      const subscricao = subscricaoObtida ?? await stripe.subscriptions.retrieve(subscriptionId)
       const tipo = subscricao.metadata?.tipo
 
       if (tipo === 'cooperativa') {
@@ -94,12 +129,23 @@ export async function POST(request: NextRequest) {
       }
       case 'invoice.paid': {
         const fatura = evento.data.object as Stripe.Invoice
-        if (fatura.subscription) await aplicarEstado(fatura.subscription as string, 'ativa')
+        const idSub = idSubscricaoDaFatura(fatura)
+        if (idSub) await aplicarEstado(idSub, 'ativa')
         break
       }
       case 'invoice.payment_failed': {
         const fatura = evento.data.object as Stripe.Invoice
-        if (fatura.subscription) await aplicarEstado(fatura.subscription as string, 'atrasada')
+        const idSub = idSubscricaoDaFatura(fatura)
+        if (idSub) await aplicarEstado(idSub, 'atrasada')
+        break
+      }
+      case 'customer.subscription.updated': {
+        // Vai-se buscar o estado atual ao Stripe: os eventos podem chegar fora
+        // de ordem e o do payload pode já estar desatualizado.
+        const doEvento = evento.data.object as Stripe.Subscription
+        const atual = await stripe.subscriptions.retrieve(doEvento.id)
+        const estado = estadoDaSubscricao(atual.status)
+        if (estado) await aplicarEstado(atual.id, estado, atual)
         break
       }
       case 'customer.subscription.deleted': {

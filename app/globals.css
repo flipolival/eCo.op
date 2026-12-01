@@ -629,6 +629,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 }
 
 .form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+/* Duas datas lado a lado: os retângulos ficam alinhados pela base, mesmo que uma das legendas quebre em duas linhas. */
+.form-row--datas { grid-template-columns: repeat(2, 1fr); align-items: end; }
 .form-mensagem {
   padding: 0.75rem 1rem;
   background: var(--sucesso-bg);
@@ -858,7 +860,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 }
 
 @media (max-width: 700px) {
-  .steps-grid, .secoes-grid, .produto-detalhe, .form-row { grid-template-columns: 1fr; }
+  .steps-grid, .secoes-grid, .produto-detalhe, .form-row, .form-row--datas { grid-template-columns: 1fr; }
   .site-footer-colunas { grid-template-columns: 1fr; }
   .site-footer-colunas .site-footer-logo--meio { display: none; }
   .site-footer-logo--fim { display: block; margin-top: 1.5rem; }

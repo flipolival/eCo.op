@@ -145,8 +145,8 @@ const TRADUCOES: Traducoes = {
     en: 'If you need support, you can contact us at:',
   },
   'contacto.feedback': {
-    pt: 'Se tiveres comentários ou sugestões de melhoria, podes criar um tópico no {forum}, sob a categoria "Feedback sobre a eCo.op". Iremos responder antes que seja tarde demais.',
-    en: 'If you have comments or suggestions for improvement, you can create a topic on the {forum}, under the "Feedback sobre a eCo.op" category. We will reply before it\'s too late.',
+    pt: 'Se tiveres comentários ou sugestões de melhoria, podes partilhá-los no {forum}. Iremos responder antes que seja tarde demais.',
+    en: 'If you have comments or suggestions for improvement, you can share them on the {forum}. We will reply before it\'s too late.',
   },
   'contacto.forumLink': { pt: 'Fórum', en: 'Forum' },
   'contacto.despedida': { pt: 'Abraços solidários,', en: 'Solidarity hugs,' },
@@ -2316,8 +2316,8 @@ const TRADUCOES: Traducoes = {
     en: 'What is the Forum for?',
   },
   'faq.a13': {
-    pt: 'Para os membros trocarem ideias, experiências, conhecimentos e imagens. É também o lugar para deixar comentários e sugestões de melhoria da eCo.op, na categoria “Feedback sobre a eCo.op”.',
-    en: 'For members to exchange ideas, experiences, knowledge and images. It is also the place to leave comments and suggestions for improving eCo.op, in the “Feedback sobre a eCo.op” category.',
+    pt: 'Para os membros trocarem ideias, experiências, conhecimentos e imagens. É também o lugar para deixar comentários e sugestões de melhoria da eCo.op.',
+    en: 'For members to exchange ideas, experiences, knowledge and images. It is also the place to leave comments and suggestions for improving eCo.op.',
   },
   'faq.q14': {
     pt: 'O que são as comunidades e como entro numa?',

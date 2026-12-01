@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import SeletorIdioma from './SeletorIdioma'
 import SinoNotificacoes from './SinoNotificacoes'
+import MensagensCabecalho from './MensagensCabecalho'
 import {
   IconeCarrinho,
   IconeRelogio,
@@ -184,6 +185,7 @@ export default function NavMenu() {
       <div className="nav-topo-direita">
         {autenticado ? (
           <>
+            {seccoes.mensagens && <MensagensCabecalho ativo={ativo('/mensagens')} />}
             {seccoes.notificacoes && <SinoNotificacoes />}
             <a href="/perfil" aria-current={perfilAtivo ? 'page' : undefined} aria-label={t('nav.meuPerfil')} title={t('nav.meuPerfil')}>
               <IconePessoa />

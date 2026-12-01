@@ -93,7 +93,7 @@ export default function QuadroPedidos({
   const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(true)
 
-  const [titulo, setTitulo] = useState('')
+  const [titulo, setTitulo] = useState(aberto && tituloInicial ? tituloInicial : '')
   // Pré-preenche o título quando o formulário abre. Ajustado durante o
   // render, em vez de num efeito, para evitar um render extra desnecessário.
   const [abertoAnterior, setAbertoAnterior] = useState(aberto)

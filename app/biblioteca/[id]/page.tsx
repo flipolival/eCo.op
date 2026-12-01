@@ -162,7 +162,7 @@ export default function ItemDetalhePage() {
           <form onSubmit={pedirEmprestimo} className="form produtor-box">
             <h2>{t('bibd.pedirEmprestado')}</h2>
             {item.tipo_taxa !== 'total' || !(item.taxa_desgaste > 0) ? (
-              <div className="form-row">
+              <div className="form-row form-row--datas">
                 <label>
                   {t('bibd.dataInicio')}
                   <input type="date" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} required />

@@ -7,13 +7,14 @@ import FiltroForum from '@/components/FiltroForum'
 import { pesquisaCorresponde } from '@/lib/pesquisa'
 import Link from 'next/link'
 import { indexarPorUserId } from '@/lib/relacoes'
+import { categoriaForumVisivel } from '@/lib/forumCategorias'
 
 export const dynamic = 'force-dynamic'
 
 async function getCategorias(): Promise<ForumCategoria[]> {
   const supabase = await createClient()
   const { data } = await supabase.from('forum_categorias').select('*').order('nome')
-  const categorias = (data as ForumCategoria[]) || []
+  const categorias = ((data as ForumCategoria[]) || []).filter(categoriaForumVisivel)
   return [...categorias].sort((a, b) => {
     const aEhGeral = a.nome.toLowerCase().startsWith('geral')
     const bEhGeral = b.nome.toLowerCase().startsWith('geral')

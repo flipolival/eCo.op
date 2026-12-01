@@ -11,6 +11,7 @@ import SeletorAnexoForum from '@/components/SeletorAnexoForum'
 import NovaCategoriaForum from '@/components/NovaCategoriaForum'
 import EditorMensagemForum from '@/components/EditorMensagemForum'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
+import { categoriaForumVisivel } from '@/lib/forumCategorias'
 import { useLocale } from '@/lib/i18n'
 
 export default function NovoTopicoPage() {
@@ -45,7 +46,7 @@ export default function NovoTopicoPage() {
         if (daUrlCoop && minhasCoop.some((c) => c.id === daUrlCoop)) setCooperativaId(daUrlCoop)
       }
       const { data } = await supabase.from('forum_categorias').select('*').order('nome')
-      const categorias = (data as ForumCategoria[]) || []
+      const categorias = ((data as ForumCategoria[]) || []).filter(categoriaForumVisivel)
       setCategorias(
         [...categorias].sort((a, b) => {
           const aEhGeral = a.nome.toLowerCase().startsWith('geral')
@@ -111,12 +112,6 @@ export default function NovoTopicoPage() {
       setLoading(false)
       return
     }
-
-    fetch('/api/notificar-feedback-forum', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topicoId: data.id }),
-    }).catch(() => {})
 
     router.push(`/forum/${data.id}`)
   }

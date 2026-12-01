@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { createClient } from '@/lib/supabase'
-import { ativarPushNotifications } from '@/lib/pushHelpers'
+import { ativarPushNotifications, base64UrlParaUint8Array, subscricaoUsaChave } from '@/lib/pushHelpers'
 
 /**
  * Regista o service worker (public/sw.js) assim que a app carrega no
@@ -27,7 +27,18 @@ export default function RegistoServiceWorker() {
 
       const registo = await navigator.serviceWorker.ready
       const subscricaoAtual = await registo.pushManager.getSubscription()
-      if (subscricaoAtual) return
+      // Só salta se a subscrição existente foi criada com a chave VAPID atual.
+      // Se foi criada com outra chave (antiga), é recriada (a permissão já está concedida).
+      const vapid = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim().replace(/^["']|["']$/g, '')
+      if (subscricaoAtual && vapid) {
+        try {
+          if (subscricaoUsaChave(subscricaoAtual, base64UrlParaUint8Array(vapid))) return
+        } catch {
+          return
+        }
+      } else if (subscricaoAtual) {
+        return
+      }
 
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()

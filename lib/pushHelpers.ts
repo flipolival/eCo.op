@@ -15,7 +15,7 @@ export function base64UrlParaUint8Array(base64Url: string): Uint8Array {
 }
 
 /** Diz se a subscrição foi criada com esta chave pública VAPID (true se o browser não o revela). */
-function subscricaoUsaChave(subscricao: PushSubscription, chave: Uint8Array): boolean {
+export function subscricaoUsaChave(subscricao: PushSubscription, chave: Uint8Array): boolean {
   const atual = subscricao.options?.applicationServerKey
   if (!atual) return true
   const bytes = new Uint8Array(atual)

@@ -401,6 +401,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   justify-content: center;
   text-align: center;
 }
+/* Variante alinhada à esquerda (ex.: Guardar alterações / Eliminar ajudada) */
+.botoes-acao-grupo--esquerda { justify-content: flex-start; margin: 0; }
 
 .how-it-works, .about { padding: 3rem 0; border-top: 1px solid var(--borda); }
 .about { padding-top: 1.25rem; }
@@ -538,8 +540,26 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
 }
 .produtor-box .btn { margin: 0.3rem 0.4rem 0 0; }
 /* Página de detalhe da ajudada: descrição à esquerda, barra lateral à direita */
-.ajudada-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1.5rem; align-items: start; }
-.ajudada-lateral-botoes { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+.ajudada-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.5rem; align-items: start; }
+/* Botões da direita: sempre na mesma linha e com a mesma altura (o texto quebra dentro do botão se for preciso) */
+.ajudada-lateral-botoes { display: flex; flex-wrap: nowrap; align-items: stretch; justify-content: flex-end; gap: 0.5rem; }
+.ajudada-lateral-botoes > .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal !important;
+}
+/* Detalhes da ajudada com letra maior */
+.ajudada-principal > p { font-size: 1.05rem; line-height: 1.5; }
+.ajudada-principal .produto-local,
+.ajudada-principal .produto-quantidade { font-size: 1.05rem; margin: 0.3rem 0; }
+.ajudada-principal .produto-preco { font-size: 1.3rem; margin: 0.5rem 0; }
+.ajudada-fotos { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0; }
+.ajudada-fotos a { display: block; }
+.ajudada-fotos img { display: block; max-width: 100%; max-height: 260px; width: auto; height: auto; border-radius: var(--radius-sm); object-fit: cover; }
 @media (max-width: 720px) {
   .ajudada-layout { grid-template-columns: minmax(0, 1fr); }
 }

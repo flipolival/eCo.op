@@ -441,6 +441,7 @@ const TRADUCOES: Traducoes = {
   'jeira.criarProjeto': { pt: 'Criar ajudada', en: 'Create minga' },
   'jeira.tituloProjeto': { pt: 'Título da ajudada', en: 'Minga title' },
   'jeira.descricao': { pt: 'Descrição', en: 'Description' },
+  'jeira.fotosOpcional': { pt: 'Fotos (opcional)', en: 'Photos (optional)' },
   'jeira.ramo': { pt: 'Ramo', en: 'Branch' },
   'jeira.vagas': { pt: 'Vagas', en: 'Volunteers needed' },
   'jeira.vagasLabel': { pt: 'Vagas (opcional)', en: 'Volunteers needed (optional)' },

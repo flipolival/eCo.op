@@ -357,6 +357,7 @@ export const ES: Record<string, string> = {
   "jeira.criarProjeto": "Crear minga",
   "jeira.tituloProjeto": "Título de la minga",
   "jeira.descricao": "Descripción",
+  "jeira.fotosOpcional": "Fotos (opcional)",
   "jeira.ramo": "Sector",
   "jeira.vagas": "Plazas",
   "jeira.vagasLabel": "Plazas (opcional)",

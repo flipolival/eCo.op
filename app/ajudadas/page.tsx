@@ -11,6 +11,8 @@ import AvisoFiltroComunidade from '@/components/AvisoFiltroComunidade'
 import FiltroExclusivo from '@/components/FiltroExclusivo'
 import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
 import SeletorPartilhaComunidade from '@/components/SeletorPartilhaComunidade'
+import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
+import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import FiltroRegiaoGenerico from '@/components/FiltroRegiaoGenerico'
 import {
   ESTADOS_JEIRA,
@@ -62,6 +64,7 @@ function JeiraConteudo() {
   const [localizacao, setLocalizacao] = useState('')
   const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
+  const [fotos, setFotos] = useState<File[]>([])
   const [partilhaMundo, setPartilhaMundo] = useState(true)
   const [partilhaComunidades, setPartilhaComunidades] = useState<string[]>([])
   const [minhaCooperativa, setMinhaCooperativa] = useState<string | null>(null)
@@ -125,6 +128,17 @@ function JeiraConteudo() {
     setAPublicar(true)
     setErroForm('')
 
+    let fotosUrls: string[] = []
+    if (fotos.length > 0) {
+      const envio = await enviarFotosPublicacao(fotos, userId)
+      if ('erro' in envio) {
+        setErroForm(envio.erro)
+        setAPublicar(false)
+        return
+      }
+      fotosUrls = envio.urls
+    }
+
     const supabase = createClient()
     const resultado = await criarProjetoJeira(supabase, userId, {
       titulo,
@@ -140,6 +154,7 @@ function JeiraConteudo() {
       partilhaMundo,
       partilhaComunidades,
       partilhaCooperativa,
+      fotosUrls,
     })
 
     if (resultado.erro) {
@@ -159,6 +174,7 @@ function JeiraConteudo() {
     setLocalizacao('')
     setPonto(null)
     setEstado(ESTADOS_JEIRA[0].valor)
+    setFotos([])
     setPartilhaMundo(true)
     setPartilhaComunidades([])
     setPartilhaCooperativa(false)
@@ -220,6 +236,15 @@ function JeiraConteudo() {
           <label>
             {t('jeira.descricao')}
             <textarea rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+          </label>
+          <label>
+            {t('jeira.fotosOpcional')}
+            <GestorFotosPublicacao
+              fotosExistentes={[]}
+              onRemoverExistente={() => {}}
+              ficheirosNovos={fotos}
+              onChangeFicheirosNovos={setFotos}
+            />
           </label>
           <div className="form-row">
             <label>
@@ -335,7 +360,12 @@ function JeiraConteudo() {
               {lista.map((p) => (
                 <a key={p.id} href={`/ajudadas/${p.id}`} className="produto-card" style={{ display: 'block' }}>
                   <div className="produto-imagem">
-                    <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>
+                    {p.fotos_urls?.[0] ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
+                      <img src={p.fotos_urls[0]} alt={p.titulo} />
+                    ) : (
+                      <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>
+                    )}
                     <span className="produto-badge">{nomeDoRamo(p.ramo, t)}</span>
                   </div>
                   <div className="produto-info">

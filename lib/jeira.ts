@@ -115,6 +115,8 @@ export async function criarProjetoJeira(
     partilhaMundo: boolean
     partilhaComunidades: string[]
     partilhaCooperativa: boolean
+    /** URLs das fotos já enviadas. Só vai para a base de dados se houver fotos. */
+    fotosUrls?: string[]
   }
 ): Promise<{ projeto?: ProjetoJeira; erro?: string }> {
   const { data, error } = await supabase
@@ -134,6 +136,7 @@ export async function criarProjetoJeira(
       hora_fim: dados.prazo && dados.horaInicio ? dados.horaFim || null : null,
       localizacao: dados.localizacao.trim() || null,
       regiao: dados.ponto ? [dados.ponto] : null,
+      ...(dados.fotosUrls && dados.fotosUrls.length > 0 ? { fotos_urls: dados.fotosUrls } : {}),
     })
     .select('*')
     .single()
@@ -157,6 +160,8 @@ export async function atualizarProjetoJeira(
     localizacao: string
     ponto: PontoMapa | null
     estado: string
+    /** Lista final de fotos. Se vier undefined, as fotos não são alteradas. */
+    fotosUrls?: string[]
   }
 ): Promise<{ erro?: string }> {
   const { error } = await supabase
@@ -173,6 +178,7 @@ export async function atualizarProjetoJeira(
       localizacao: dados.localizacao.trim() || null,
       regiao: dados.ponto ? [dados.ponto] : null,
       estado: dados.estado,
+      ...(dados.fotosUrls ? { fotos_urls: dados.fotosUrls } : {}),
     })
     .eq('id', projetoId)
 

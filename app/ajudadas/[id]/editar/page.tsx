@@ -15,6 +15,8 @@ import {
   obterProjetoJeira,
 } from '@/lib/jeira'
 import SelecionarPontoMapa from '@/components/SelecionarPontoMapa'
+import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
+import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 
 export default function EditarProjetoJeiraPage() {
   const { t } = useLocale()
@@ -37,6 +39,9 @@ export default function EditarProjetoJeiraPage() {
   const [localizacao, setLocalizacao] = useState('')
   const [ponto, setPonto] = useState<PontoMapa | null>(null)
   const [estado, setEstado] = useState<string>(ESTADOS_JEIRA[0].valor)
+  const [fotosExistentes, setFotosExistentes] = useState<string[]>([])
+  const [fotosIniciais, setFotosIniciais] = useState<string[]>([])
+  const [fotosNovas, setFotosNovas] = useState<File[]>([])
   const [aGuardar, setAGuardar] = useState(false)
 
   async function carregar() {
@@ -66,6 +71,9 @@ export default function EditarProjetoJeiraPage() {
     setLocalizacao(projeto.localizacao || '')
     setPonto(projeto.regiao?.[0] || null)
     setEstado(projeto.estado)
+    const fotosGuardadas = projeto.fotos_urls ?? []
+    setFotosExistentes(fotosGuardadas)
+    setFotosIniciais(fotosGuardadas)
 
     setLoading(false)
   }
@@ -91,6 +99,21 @@ export default function EditarProjetoJeiraPage() {
 
     setAGuardar(true)
 
+    // Só mexe nas fotos se houve alterações (novas ou removidas).
+    let fotosUrls: string[] | undefined
+    if (fotosNovas.length > 0 || fotosExistentes.length !== fotosIniciais.length) {
+      fotosUrls = fotosExistentes
+      if (fotosNovas.length > 0 && userId) {
+        const envio = await enviarFotosPublicacao(fotosNovas, userId)
+        if ('erro' in envio) {
+          setErro(envio.erro)
+          setAGuardar(false)
+          return
+        }
+        fotosUrls = [...fotosExistentes, ...envio.urls]
+      }
+    }
+
     const supabase = createClient()
     const resultado = await atualizarProjetoJeira(supabase, params.id, {
       titulo,
@@ -104,10 +127,15 @@ export default function EditarProjetoJeiraPage() {
       localizacao,
       ponto,
       estado,
+      fotosUrls,
     })
 
     if (resultado.erro) {
       setErro(resultado.erro)
+    } else if (fotosUrls) {
+      setFotosExistentes(fotosUrls)
+      setFotosIniciais(fotosUrls)
+      setFotosNovas([])
     }
     setAGuardar(false)
   }
@@ -134,6 +162,15 @@ export default function EditarProjetoJeiraPage() {
         <label>
           {t('jeira.descricao')}
           <textarea rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+        </label>
+        <label>
+          {t('jeira.fotosOpcional')}
+          <GestorFotosPublicacao
+            fotosExistentes={fotosExistentes}
+            onRemoverExistente={(url) => setFotosExistentes((fs) => fs.filter((f) => f !== url))}
+            ficheirosNovos={fotosNovas}
+            onChangeFicheirosNovos={setFotosNovas}
+          />
         </label>
         <div className="form-row">
           <label>
@@ -188,7 +225,7 @@ export default function EditarProjetoJeiraPage() {
             </select>
           </label>
         </div>
-        <div className="botoes-acao-grupo">
+        <div className="botoes-acao-grupo botoes-acao-grupo--esquerda">
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('jeira.aGuardar') : t('jeira.guardarAlteracoes')}
           </button>

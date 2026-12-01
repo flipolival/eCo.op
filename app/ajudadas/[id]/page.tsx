@@ -151,6 +151,16 @@ export default function ProjetoJeiraDetalhePage() {
           {projeto.localizacao && (
             <p className="produto-local">📍 {projeto.localizacao}</p>
           )}
+          {projeto.fotos_urls && projeto.fotos_urls.length > 0 && (
+            <div className="ajudada-fotos">
+              {projeto.fotos_urls.map((url) => (
+                <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
+                  <img src={url} alt={projeto.titulo} />
+                </a>
+              ))}
+            </div>
+          )}
           {projeto.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{projeto.descricao}</p>}
         </div>
 
@@ -160,7 +170,7 @@ export default function ProjetoJeiraDetalhePage() {
               <a
                 href={`/ajudadas/${projeto.id}/editar`}
                 className="btn btn-secondary"
-                style={{ padding: '0.3rem 0.7rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+                style={{ padding: '0.3rem 0.7rem', fontSize: '0.8rem' }}
               >
                 ✏️ {t('jeira.editarAnuncio')}
               </a>

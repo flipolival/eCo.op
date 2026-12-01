@@ -39,6 +39,8 @@ E2E_BASE_URL=https://o-teu-site npx playwright test   # contra um site já publi
 | `home.spec.ts` | secções, pesquisa geral, foto e texto "O que é a eCo.op", espaço símbolo-título nos cartões (telemóvel) |
 | `idioma.spec.ts` | mudar PT/ES/EN e a escolha ficar guardada |
 | `login-registo.spec.ts` | cabeçalho sem "Criar conta", botões do login, erros de login, validação do registo |
+| `detalhes.spec.ts` | página de um produto e de um tópico do fórum (precisa dos dados de `supabase/seed_e2e.sql`) |
+| `mapa-leaflet.spec.ts` | mapas com o Leaflet servido pelo próprio site, sem `unpkg.com` nem violações de CSP (precisa de `npm install`, que copia o Leaflet para `public/leaflet/`) |
 | `autenticado.spec.ts` | páginas de consumidor, produtor e administrador (precisa de contas de teste) |
 
 ## Contas de teste (para `autenticado.spec.ts`)
@@ -53,6 +55,19 @@ E2E_ADMIN_EMAIL=...      E2E_ADMIN_PASSWORD=...
 ```
 
 Sem estas variáveis, esses testes aparecem como "skipped" e o resto corre normalmente.
+
+## Dados de teste (para `detalhes.spec.ts`)
+
+O teste abre `/produtos/<id>` e `/forum/<id>` com ids fixos e procura "Mel E2E" e
+"Topico E2E". Corre `supabase/seed_e2e.sql` no editor SQL do projeto Supabase de
+**teste** (é idempotente). Precisa de haver pelo menos um utilizador em
+`auth.users`, que fica como autor do tópico.
+
+## Contra o site publicado
+
+Com `E2E_BASE_URL` os testes correm em série. Se a Vercel responder 403, define
+`E2E_TOKEN` e cria no projeto (Firewall → Custom Rules) uma regra que deixe passar
+pedidos com o cabeçalho `x-e2e-token` igual a esse valor.
 
 ## O que estes testes não cobrem (ainda)
 

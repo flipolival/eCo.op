@@ -6,9 +6,11 @@ import { useLocale } from '@/lib/i18n'
 import type { CandidaturaJeira, ProjetoJeira } from '@/lib/supabase'
 import { listarMinhasCandidaturasJeira, listarProjetosJeira, nomeDoEstado, nomeDoRamo } from '@/lib/jeira'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 export default function MeusProjetosJeiraPage() {
   const { t } = useLocale()
+  const router = useRouter()
   const [projetos, setProjetos] = useState<ProjetoJeira[]>([])
   const [candidaturas, setCandidaturas] = useState<CandidaturaJeira[]>([])
   const [loading, setLoading] = useState(true)
@@ -18,7 +20,7 @@ export default function MeusProjetosJeiraPage() {
       const supabase = createClient()
       const { data: userData } = await supabase.auth.getUser()
       if (!userData.user) {
-        window.location.href = '/login'
+        router.replace('/login')
         return
       }
 
@@ -33,7 +35,7 @@ export default function MeusProjetosJeiraPage() {
       setLoading(false)
     }
     carregar()
-  }, [])
+  }, [router])
 
   if (loading) return <p>{t('jeira.aCarregar')}</p>
 

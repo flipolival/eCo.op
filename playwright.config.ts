@@ -1,17 +1,26 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3000'
+const contraSiteReal = !!process.env.E2E_BASE_URL
+
+// Contra o site publicado, os pedidos em rajada do mesmo IP podem ser bloqueados
+// pela proteção da Vercel (403). Por isso corre em série e, se definires
+// E2E_TOKEN, envia-o no cabeçalho x-e2e-token: cria na Vercel (Firewall → Custom
+// Rules) uma regra "Se x-e2e-token = <valor> → Bypass" para estes testes passarem.
+const cabecalhosExtra: Record<string, string> = process.env.E2E_TOKEN ? { 'x-e2e-token': process.env.E2E_TOKEN } : {}
 
 export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
   expect: { timeout: 10_000 },
-  fullyParallel: true,
+  fullyParallel: !contraSiteReal,
+  workers: contraSiteReal ? 1 : undefined,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,
+    extraHTTPHeaders: cabecalhosExtra,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },

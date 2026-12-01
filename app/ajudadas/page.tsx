@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense, useEffect, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import type { Comunidade, PontoMapa, ProjetoJeira } from '@/lib/supabase'
@@ -35,6 +35,7 @@ export default function JeiraPage() {
 }
 
 function JeiraConteudo() {
+  const router = useRouter()
   const { t } = useLocale()
   const searchParams = useSearchParams()
   const comunidadeParam = searchParams.get('comunidade')
@@ -109,7 +110,7 @@ function JeiraConteudo() {
   async function publicar(e: React.FormEvent) {
     e.preventDefault()
     if (!userId) {
-      window.location.href = '/login'
+      router.push('/login')
       return
     }
     if (dataFim && prazo && dataFim < prazo) {

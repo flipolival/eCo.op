@@ -10,7 +10,8 @@ import { CATEGORIA_POR_TIPO_NOVIDADE, criarNotificacaoNovidade, limparTexto, lin
  *
  * Exige sessão. A categoria vem sempre do tipo (nunca do pedido), quem pede
  * é excluído pela sessão, o texto é limpo e só se aceitam links internos.
- * Limitada por pessoa.
+ * Limitada por pessoa (falha fechado). O email e o push levam texto fixo por
+ * tipo (TEXTO_FIXO_POR_TIPO); o texto do pedido só aparece dentro da app.
  */
 export async function POST(request: NextRequest) {
   const sessao = await exigirUtilizador()
@@ -26,10 +27,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Dados em falta ou inválidos.' }, { status: 400 })
   }
 
-  if (!(await dentroDoLimite(supabase, `novidade:${user.id}`, 30, 3600))) {
+  if (!(await dentroDoLimite(supabase, `novidade:${user.id}`, 30, 3600, { falharFechado: true }))) {
     return NextResponse.json({ error: 'Demasiados pedidos. Tenta outra vez mais tarde.' }, { status: 429 })
   }
-  if (!(await dentroDoLimite(supabase, `novidade-dia:${user.id}`, 100, 86400))) {
+  if (!(await dentroDoLimite(supabase, `novidade-dia:${user.id}`, 100, 86400, { falharFechado: true }))) {
     return NextResponse.json({ error: 'Demasiados pedidos hoje. Tenta outra vez amanhã.' }, { status: 429 })
   }
 

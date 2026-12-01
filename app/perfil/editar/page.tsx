@@ -46,6 +46,7 @@ function EditarPerfilConteudo() {
   const [loading, setLoading] = useState(true)
   const [aGuardar, setAGuardar] = useState(false)
   const [aEliminar, setAEliminar] = useState(false)
+  const [passwordEliminar, setPasswordEliminar] = useState('')
   const [mensagem, setMensagem] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [produtorId, setProdutorId] = useState<string | null>(null)
@@ -339,6 +340,10 @@ function EditarPerfilConteudo() {
   }
 
   async function handleEliminarConta() {
+    if (!passwordEliminar) {
+      setErro(t('edp.passwordParaEliminar'))
+      return
+    }
     const confirmar = window.confirm(
       t('edp.confirmarEliminarConta')
     )
@@ -357,7 +362,8 @@ function EditarPerfilConteudo() {
 
     const resposta = await fetch('/api/excluir-conta', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
+      headers: { Authorization: `Bearer ${sessionData.session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: passwordEliminar }),
     })
     const resultado = await resposta.json()
 
@@ -540,6 +546,15 @@ function EditarPerfilConteudo() {
 
       <div className="produtor-box" style={{ marginTop: '1.5rem' }}>
         <p>{t('edp.eliminarContaAviso')}</p>
+        <label>
+          {t('edp.passwordParaEliminar')}
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={passwordEliminar}
+            onChange={(e) => setPasswordEliminar(e.target.value)}
+          />
+        </label>
         <button
           className="btn btn-secondary"
           style={{ borderColor: 'var(--cor-logo)', color: '#614051' }}

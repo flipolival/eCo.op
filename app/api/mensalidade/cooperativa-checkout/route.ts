@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { obterClienteAdmin, blocosDeProdutores } from '@/lib/mensalidade'
+import { obterClienteAdmin, blocosDeProdutores, limparSubscricaoCooperativa, obterSubscricaoOuNull, subscricaoTerminada } from '@/lib/mensalidade'
 import { stripe } from '@/lib/stripe'
 import { exigirAdmin } from '@/lib/adminSessao'
 
@@ -41,7 +41,12 @@ async function processar(cooperativaId: string, emailFaturacao: string) {
   }
 
   if (cooperativa.stripe_subscription_id) {
-    return NextResponse.json({ error: 'Esta cooperativa já tem subscrição.' }, { status: 400 })
+    // Uma subscrição cancelada (ou que já não existe) não conta: limpa-se e deixa-se criar outra.
+    const existente = await obterSubscricaoOuNull(cooperativa.stripe_subscription_id)
+    if (!subscricaoTerminada(existente)) {
+      return NextResponse.json({ error: 'Esta cooperativa já tem subscrição.' }, { status: 400 })
+    }
+    await limparSubscricaoCooperativa(admin, cooperativaId)
   }
 
   if (!process.env.STRIPE_PRICE_ID_COOPERATIVA) {

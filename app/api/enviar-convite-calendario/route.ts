@@ -34,10 +34,10 @@ export async function POST(request: NextRequest) {
     return resposta('Dados em falta.', 400)
   }
 
-  if (!(await dentroDoLimite(supabase, `convite:${user.id}`, 10, 3600))) {
+  if (!(await dentroDoLimite(supabase, `convite:${user.id}`, 10, 3600, { falharFechado: true }))) {
     return resposta('Demasiados convites enviados. Tenta outra vez mais tarde.', 429)
   }
-  if (!(await dentroDoLimite(supabase, `convite-dia:${user.id}`, 40, 86400))) {
+  if (!(await dentroDoLimite(supabase, `convite-dia:${user.id}`, 40, 86400, { falharFechado: true }))) {
     return resposta('Demasiados convites enviados hoje. Tenta outra vez amanhã.', 429)
   }
 

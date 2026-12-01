@@ -87,6 +87,14 @@ export async function POST(request: NextRequest) {
       const tipo = subscricao.metadata?.tipo
 
       if (tipo === 'cooperativa') {
+        // Eventos atrasados de uma subscrição antiga (já cancelada e substituída)
+        // não podem mexer no estado da subscrição nova.
+        const { data: atual } = await admin
+          .from('cooperativas')
+          .select('stripe_subscription_id')
+          .eq('id', subscricao.metadata.cooperativa_id)
+          .maybeSingle()
+        if (atual?.stripe_subscription_id && atual.stripe_subscription_id !== subscriptionId) return
         await admin.from('cooperativas').update({ estado }).eq('id', subscricao.metadata.cooperativa_id)
       } else {
         await admin.from('mensalidades').update({ estado, atualizado_em: new Date().toISOString() }).eq('stripe_subscription_id', subscriptionId)

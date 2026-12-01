@@ -16,6 +16,7 @@ import {
   obterProjetoJeira,
 } from '@/lib/jeira'
 import BotaoPartilhar from '@/components/BotaoPartilhar'
+import GaleriaFotosProduto from '@/components/GaleriaFotosProduto'
 
 export default function ProjetoJeiraDetalhePage() {
   const { t } = useLocale()
@@ -132,9 +133,18 @@ export default function ProjetoJeiraDetalhePage() {
   if (!projeto) return <p>{t('jeira.naoEncontrado')}</p>
 
   const souCriador = projeto.criado_por === userId
+  const fotos = projeto.fotos_urls || []
+  const temFotos = fotos.length > 0
 
   return (
     <section className="produto-detalhe-pagina">
+      <div className={temFotos ? 'produto-detalhe' : undefined}>
+      {temFotos && (
+        <div className="produto-detalhe-imagem">
+          <GaleriaFotosProduto fotos={fotos} titulo={projeto.titulo} />
+        </div>
+      )}
+      <div className="produto-detalhe-info" style={{ minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
         <h1>{projeto.titulo}</h1>
         <div style={{ marginTop: '2.75rem', display: 'flex', alignItems: 'stretch', gap: '0.5rem', flexShrink: 0 }}>
@@ -142,7 +152,7 @@ export default function ProjetoJeiraDetalhePage() {
         </div>
       </div>
 
-      <div className="ajudada-layout">
+      <div className="ajudada-layout" style={temFotos ? { gridTemplateColumns: 'minmax(0, 1fr)' } : undefined}>
         <div className="ajudada-principal">
           <p className="produto-local">
             {t('bsd.por')}: <a href={`/utilizadores/${projeto.criado_por}`}>{projeto.perfis?.nome_exibicao || t('bsd.utilizador')}</a>
@@ -155,16 +165,6 @@ export default function ProjetoJeiraDetalhePage() {
           )}
           {projeto.localizacao && (
             <p className="produto-local">📍 {projeto.localizacao}</p>
-          )}
-          {projeto.fotos_urls && projeto.fotos_urls.length > 0 && (
-            <div className="ajudada-fotos">
-              {projeto.fotos_urls.map((url) => (
-                <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image */}
-                  <img src={url} alt={projeto.titulo} />
-                </a>
-              ))}
-            </div>
           )}
           {projeto.descricao && <p style={{ whiteSpace: 'pre-wrap' }}>{projeto.descricao}</p>}
         </div>
@@ -194,6 +194,8 @@ export default function ProjetoJeiraDetalhePage() {
             </div>
           )}
         </aside>
+      </div>
+      </div>
       </div>
 
       {(tarefas.length > 0 || souCriador) && (

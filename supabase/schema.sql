@@ -305,7 +305,8 @@ create policy "Perfis visíveis para quem tem sessão iniciada"
   on perfis for select using (auth.uid() is not null);
 
 -- Escrita: só no próprio perfil. As colunas eh_admin e cooperativa_* são
--- protegidas por trigger em migration_proteger_colunas_perfis.sql.
+-- protegidas pelo trigger trg_proteger_colunas_perfis (secção
+-- "migration_proteger_colunas_perfis.sql", no fim deste ficheiro).
 create policy "Utilizador cria o próprio perfil"
   on perfis for insert with check (auth.uid() = user_id);
 
@@ -6078,3 +6079,66 @@ revoke all on function public.obter_comunidade_por_codigo(text) from public, ano
 grant execute on function public.obter_comunidade_por_codigo(text) to authenticated;
 
 notify pgrst, 'reload schema';
+
+-- ###########################################
+-- MIGRAÇÃO: migration_ajudadas_fotos.sql
+-- ###########################################
+
+alter table jeira_projetos
+  add column if not exists fotos_urls text[] not null default '{}';
+
+-- ###########################################
+-- MIGRAÇÃO: migration_proteger_colunas_perfis.sql
+-- ###########################################
+-- Impede que os papéis do browser (authenticated/anon) definam ou alterem
+-- eh_admin, cooperativa_* e user_id em "perfis". Fica no fim do ficheiro
+-- porque cooperativa_id e cooperativa_coberto só existem depois das
+-- secções anteriores. Idempotente.
+
+create or replace function public.proteger_colunas_perfis()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  -- Só restringe pedidos vindos diretamente do browser.
+  if current_user not in ('authenticated', 'anon') then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    -- Um perfil criado pelo browser nasce sempre sem privilégios.
+    new.eh_admin                  := false;
+    new.cooperativa_nome          := null;
+    new.cooperativa_confirmada    := false;
+    new.cooperativa_confirmada_por := null;
+    new.cooperativa_id            := null;
+    new.cooperativa_coberto       := false;
+    return new;
+  end if;
+
+  -- UPDATE: qualquer alteração a estas colunas é recusada.
+  if new.eh_admin                   is distinct from old.eh_admin
+  or new.cooperativa_nome           is distinct from old.cooperativa_nome
+  or new.cooperativa_confirmada     is distinct from old.cooperativa_confirmada
+  or new.cooperativa_confirmada_por is distinct from old.cooperativa_confirmada_por
+  or new.cooperativa_id             is distinct from old.cooperativa_id
+  or new.cooperativa_coberto        is distinct from old.cooperativa_coberto then
+    raise exception 'Não tens permissão para alterar estes campos do perfil.'
+      using errcode = '42501';
+  end if;
+
+  -- user_id é a chave que liga o perfil à conta: nunca muda.
+  if new.user_id is distinct from old.user_id then
+    raise exception 'Não tens permissão para alterar este campo do perfil.'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_proteger_colunas_perfis on public.perfis;
+create trigger trg_proteger_colunas_perfis
+  before insert or update on public.perfis
+  for each row execute function public.proteger_colunas_perfis();

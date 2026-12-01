@@ -356,9 +356,9 @@ function JeiraConteudo() {
           lista.length === 0 ? (
             <p className="empty-state">{t('jeira.semProjetos')}</p>
           ) : (
-            <div className="produtos-grid">
+            <div className="produtos-grid produtos-grid--lateral">
               {lista.map((p) => (
-                <a key={p.id} href={`/ajudadas/${p.id}`} className="produto-card" style={{ display: 'block' }}>
+                <a key={p.id} href={`/ajudadas/${p.id}`} className="produto-card produto-card--lateral">
                   <div className="produto-imagem">
                     {p.fotos_urls?.[0] ? (
                       // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image

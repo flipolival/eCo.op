@@ -514,6 +514,35 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; }
   border-radius: var(--radius-pill);
 }
 
+/* ---- Cartões com a imagem ao lado do texto (Ajudadas) ---- */
+.produtos-grid--lateral {
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+.produto-card--lateral {
+  display: flex !important;
+  flex-direction: row;
+  align-items: stretch;
+}
+.produto-card--lateral .produto-imagem {
+  flex: 0 0 38%;
+  max-width: 190px;
+  min-width: 110px;
+  aspect-ratio: auto;
+  min-height: 120px;
+}
+.produto-card--lateral .produto-imagem img {
+  position: absolute;
+  inset: 0;
+}
+.produto-card--lateral .produto-imagem-placeholder { font-size: 2rem; padding: 0; }
+.produto-card--lateral .produto-info { flex: 1 1 auto; min-width: 0; }
+.produto-card--lateral .produto-info h3 { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .produto-card--lateral .produto-imagem { flex-basis: 34%; min-width: 96px; }
+  .produto-card--lateral .produto-info { padding: 0.75rem; }
+}
+
 .empty-state {
   color: var(--texto-suave);
   padding: 2.5rem 1.5rem;

@@ -12,11 +12,16 @@ export default function GrelhaProjetosJeira({ projetos }: { projetos: ProjetoJei
   }
 
   return (
-    <div className="produtos-grid">
+    <div className="produtos-grid produtos-grid--lateral">
       {projetos.map((projeto) => (
-        <a key={projeto.id} href={`/ajudadas/${projeto.id}`} className="produto-card" style={{ display: 'block', position: 'relative' }}>
+        <a key={projeto.id} href={`/ajudadas/${projeto.id}`} className="produto-card produto-card--lateral" style={{ position: 'relative' }}>
           <div className="produto-imagem">
-            <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>
+            {projeto.fotos_urls?.[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
+              <img src={projeto.fotos_urls[0]} alt={projeto.titulo} />
+            ) : (
+              <div className="produto-imagem-placeholder" aria-hidden="true">🤝</div>
+            )}
             <span className="produto-badge" style={{ background: 'var(--verde-oliva)', color: 'white' }}>
               {t('jeira.titulo')}
             </span>

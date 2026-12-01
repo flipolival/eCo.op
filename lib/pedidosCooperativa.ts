@@ -42,16 +42,30 @@ export async function aplicarRespostaPedido(
   supabase: SupabaseClient,
   carregado: PedidoCarregado,
   acao: 'confirmar' | 'rejeitar'
-): Promise<{ ok: true } | { ok: false; erro: string }> {
+): Promise<{ ok: true } | { ok: false; erro: string; jaRespondido?: boolean }> {
   const { pedido, cooperativa, perfil } = carregado
   const agora = new Date().toISOString()
+
+  // "Reserva" o pedido de forma atómica: o update só acontece se o estado ainda
+  // for 'pendente'. Se duas respostas chegarem ao mesmo tempo, só uma ganha; a
+  // outra não encontra nenhuma linha e é recusada (em vez de aplicar duas vezes).
+  const novoEstado = acao === 'confirmar' ? 'confirmado' : 'rejeitado'
+  const { data: reservado, error: erroReserva } = await supabase
+    .from('cooperativa_pedidos')
+    .update({ estado: novoEstado, respondido_em: agora })
+    .eq('id', pedido.id)
+    .eq('estado', 'pendente')
+    .select('id')
+  if (erroReserva) return { ok: false, erro: erroReserva.message }
+  if (!reservado || reservado.length === 0) {
+    return { ok: false, erro: 'Este pedido já foi respondido.', jaRespondido: true }
+  }
 
   // Pedido pendente guardado no perfil só para quem ainda não tem nenhuma cooperativa.
   const pendenteNoPerfil =
     !!perfil && !perfil.cooperativa_confirmada && perfil.cooperativa_nome?.toLowerCase() === cooperativa.nome.toLowerCase()
 
   if (acao === 'rejeitar') {
-    await supabase.from('cooperativa_pedidos').update({ estado: 'rejeitado', respondido_em: agora }).eq('id', pedido.id)
     if (pendenteNoPerfil) {
       await supabase
         .from('perfis')
@@ -72,9 +86,16 @@ export async function aplicarRespostaPedido(
   const { error } = await supabase
     .from('cooperativa_membros')
     .upsert({ user_id: pedido.user_id, cooperativa_id: cooperativa.id }, { onConflict: 'user_id,cooperativa_id', ignoreDuplicates: true })
-  if (error) return { ok: false, erro: error.message }
+  if (error) {
+    // Falhou: devolve o pedido a 'pendente' para se poder tentar outra vez.
+    await supabase
+      .from('cooperativa_pedidos')
+      .update({ estado: 'pendente', respondido_em: null })
+      .eq('id', pedido.id)
+      .eq('estado', 'confirmado')
+    return { ok: false, erro: error.message }
+  }
 
-  await supabase.from('cooperativa_pedidos').update({ estado: 'confirmado', respondido_em: agora }).eq('id', pedido.id)
   await recalcularSubscricaoCooperativa(cooperativa.id)
   await notificar(
     supabase,

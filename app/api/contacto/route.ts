@@ -28,9 +28,10 @@ export async function POST(request: Request) {
   }
 
   // Cada mensagem vira um email para a equipa: limita por IP e com um teto global.
+  // Falha fechado: se não for possível verificar o limite, o pedido é recusado.
   const servico = criarClienteServico()
-  if (!(await dentroDoLimite(servico, `contacto:ip:${chaveCliente(request)}`, 5, 3600))) return respostaLimite()
-  if (!(await dentroDoLimite(servico, 'contacto:global', 200, 3600))) return respostaLimite()
+  if (!(await dentroDoLimite(servico, `contacto:ip:${chaveCliente(request)}`, 5, 3600, { falharFechado: true }))) return respostaLimite()
+  if (!(await dentroDoLimite(servico, 'contacto:global', 200, 3600, { falharFechado: true }))) return respostaLimite()
 
   const resendApiKey = process.env.RESEND_API_KEY
   if (!resendApiKey) {

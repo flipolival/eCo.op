@@ -1,6 +1,7 @@
 'use client'
 
 import { useLocale } from '@/lib/i18n'
+import { urlImagemPermitida } from '@/lib/imagemForum'
 type Props = {
   url?: string | null
   nome?: string | null
@@ -11,7 +12,7 @@ export default function AnexoForum({ url, nome, tipo }: Props) {
   const { t } = useLocale()
   if (!url) return null
 
-  const ehImagem = tipo?.startsWith('image/')
+  const ehImagem = tipo?.startsWith('image/') && urlImagemPermitida(url)
 
   if (ehImagem) {
     return (

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
 import { useLocale } from '@/lib/i18n'
+import { urlImagemPermitida } from '@/lib/imagemForum'
 
 const REGEX_IMAGEM_MD = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g
 
@@ -20,7 +21,12 @@ function markdownParaHtml(texto: string): string {
 
   while ((match = REGEX_IMAGEM_MD.exec(texto)) !== null) {
     html += escapeHtml(texto.slice(ultimoIndex, match.index)).replace(/\n/g, '<br>')
-    html += `<img src="${escapeHtml(match[2])}" alt="${escapeHtml(match[1] || 'imagem')}" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0.4rem 0;">`
+    if (urlImagemPermitida(match[2])) {
+      html += `<img src="${escapeHtml(match[2])}" alt="${escapeHtml(match[1] || 'imagem')}" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0.4rem 0;">`
+    } else {
+      // Imagem de fora da app: não se carrega, fica o texto.
+      html += escapeHtml(match[0])
+    }
     ultimoIndex = match.index + match[0].length
   }
   html += escapeHtml(texto.slice(ultimoIndex)).replace(/\n/g, '<br>')

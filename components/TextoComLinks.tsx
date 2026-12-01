@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { urlImagemPermitida } from '@/lib/imagemForum'
 
 const REGEX_URL = /(https?:\/\/[^\s]+)/g
 const REGEX_IMAGEM_OU_URL = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s]+)/g
@@ -25,8 +26,8 @@ export default function TextoComLinks({ texto, className }: { texto: string; cla
       nos.push(<span key={chave++}>{texto.slice(ultimoIndex, match.index)}</span>)
     }
 
-    if (match[2]) {
-      // ![nome](url) — imagem embutida
+    if (match[2] && urlImagemPermitida(match[2])) {
+      // ![nome](url) — imagem embutida (só do armazenamento da app)
       nos.push(
         // eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded photo, host not configured for next/image
         <img
@@ -37,10 +38,11 @@ export default function TextoComLinks({ texto, className }: { texto: string; cla
         />
       )
     } else {
-      // URL simples
+      // URL simples (ou imagem de fora da app: mostra-se como ligação, sem a carregar)
+      const destino = match[3] || match[2]
       nos.push(
-        <a key={chave++} href={match[3]} target="_blank" rel="noopener noreferrer nofollow ugc">
-          {match[3]}
+        <a key={chave++} href={destino} target="_blank" rel="noopener noreferrer nofollow ugc">
+          {destino}
         </a>
       )
     }

@@ -41,6 +41,8 @@ export async function POST(request: NextRequest) {
   }
 
   const resultado = await aplicarRespostaPedido(supabase, carregado, acao as 'confirmar' | 'rejeitar')
-  if (!resultado.ok) return NextResponse.json({ error: resultado.erro }, { status: 500 })
+  if (!resultado.ok) {
+    return NextResponse.json({ error: resultado.erro }, { status: resultado.jaRespondido ? 409 : 500 })
+  }
   return NextResponse.json({ ok: true })
 }

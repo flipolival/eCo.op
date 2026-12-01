@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { TAXA_DEPRECIACAO_DIARIA } from '@/lib/boletos'
 import { criarNotificacao } from '@/lib/notificacoesServidor'
+import { compararSegredo } from '@/lib/compararSegredo'
+import { lerEnv } from '@/lib/env'
 
 function obterClienteAdmin() {
   return createClient(
@@ -28,14 +30,14 @@ const TAMANHO_PAGINA = 500
 export async function GET(request: NextRequest) {
   // Sem CRON_SECRET definido a rota fica fechada (antes, o "segredo" passava
   // a ser a string "Bearer undefined" e qualquer pessoa conseguia chamá-la).
-  const segredo = process.env.CRON_SECRET
+  const segredo = lerEnv('CRON_SECRET')
   if (!segredo) {
     console.error('CRON_SECRET não está definido — pedido ao cron recusado.')
     return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
   }
 
-  const cabecalhoAutorizacao = request.headers.get('authorization')
-  if (cabecalhoAutorizacao !== `Bearer ${segredo}`) {
+  const cabecalhoAutorizacao = request.headers.get('authorization') ?? ''
+  if (!compararSegredo(cabecalhoAutorizacao, `Bearer ${segredo}`)) {
     return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
   }
 

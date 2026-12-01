@@ -31,9 +31,17 @@ function lerTipo(valor: string | null | undefined): TipoProduto {
 //   - termos populares desse tipo já pesquisados por outros utilizadores
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
-  const termo = (searchParams.get('q') || '').trim()
+  const termo = (searchParams.get('q') || '').trim().slice(0, 100)
   const limite = Math.min(parseInt(searchParams.get('limit') || '8', 10) || 8, 20)
   const tipo = lerTipo(searchParams.get('tipo'))
+
+  // Também a leitura é limitada por IP (o autocompletar faz um pedido por pausa
+  // na escrita, por isso o teto é generoso). Falha fechado, como o POST.
+  const servico = criarClienteServico()
+  if (!(await dentroDoLimite(servico, `pesquisas-leitura:ip:${chaveCliente(request)}`, 600, 3600, { falharFechado: true }))) {
+    return respostaLimite()
+  }
+
   const supabase = getSupabase()
 
   if (!termo) {
@@ -51,7 +59,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ populares: data || [] })
   }
 
-  const termoEscapado = termo.replace(/[%,]/g, ' ').trim()
+  // No ilike, % e _ são caracteres especiais (e a barra invertida é o escape): escapam-se para
+  // o termo ser procurado tal como foi escrito. As vírgulas viram espaços.
+  const termoEscapado = termo.replace(/,/g, ' ').replace(/[\\%_]/g, '\\$&').trim()
 
   const [{ data: produtos }, { data: populares }] = await Promise.all([
     // Vai buscar mais linhas do que o limite porque o tipo (produtos /

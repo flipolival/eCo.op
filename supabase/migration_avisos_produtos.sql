@@ -31,8 +31,9 @@ create policy "Utilizador autenticado cria o seu próprio aviso"
   on avisos_produtos for insert
   with check (auth.uid() = user_id);
 
--- Um produtor precisa de poder marcar como disponível avisos que não
--- são seus (foram criados por quem procurou o produto).
+-- Sem política de UPDATE: marcar um aviso como disponível faz-se no servidor
+-- (/api/marcar-produto-disponivel, service role), que confirma que quem pede é
+-- um produtor aprovado. Antes havia aqui um "for update using (true)" que
+-- depois era removido por migration_avisos_produtos_restringir_update.sql; já
+-- não se cria, para o resultado não depender da ordem das migrações.
 drop policy if exists "Produtores podem marcar avisos como disponíveis" on avisos_produtos;
-create policy "Produtores podem marcar avisos como disponíveis"
-  on avisos_produtos for update using (true);

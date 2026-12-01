@@ -13,23 +13,23 @@ import { erroServidor } from '@/lib/erroServidor'
 export async function POST(request: NextRequest) {
   const sessao = await exigirUtilizador()
   if (sessao.erro) return sessao.erro
-  const { user, supabase } = sessao
+  const { user, servico } = sessao
 
   const corpo = await request.json().catch(() => ({}))
   const nomeLimpo = limparTexto(corpo?.cooperativaNome, 150)
   const userId = user.id
 
-  if (!(await dentroDoLimite(supabase, `definir-cooperativa:${userId}`, 20, 3600))) return respostaLimite()
+  if (!(await dentroDoLimite(servico, `definir-cooperativa:${userId}`, 20, 3600))) return respostaLimite()
 
   // Quem já é membro confirmado de alguma cooperativa gere as suas cooperativas
   // em "As minhas cooperativas"; este campo antigo do perfil não lhes mexe.
-  const { count: pertencas } = await supabase
+  const { count: pertencas } = await servico
     .from('cooperativa_membros')
     .select('cooperativa_id', { count: 'exact', head: true })
     .eq('user_id', userId)
   if ((pertencas || 0) > 0) return NextResponse.json({ ok: true, semAlteracao: true })
 
-  const { data: existente } = await supabase
+  const { data: existente } = await servico
     .from('perfis')
     .select('cooperativa_nome')
     .eq('user_id', userId)
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, semAlteracao: true })
   }
 
-  const { error } = await supabase
+  const { error } = await servico
     .from('perfis')
     .update({ cooperativa_nome: nomeLimpo, cooperativa_confirmada: false })
     .eq('user_id', userId)

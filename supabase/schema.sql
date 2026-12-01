@@ -3417,14 +3417,10 @@ create table if not exists interessados_negocio (
 
 alter table interessados_negocio enable row level security;
 
--- Qualquer pessoa (mesmo sem sessão) pode deixar o email — é um
--- formulário público na página "Em construção". Não permitimos select
--- público: só é consultável a partir do backend (service role) para
--- gerar a mailing list.
+-- Sem políticas: a RLS bloqueia tudo o que venha do browser. A inscrição faz-se
+-- em /api/interessados-negocio (service role, com limite por IP) e a lista só é
+-- consultável no backend. (Já não se cria o insert "with check (true)".)
 drop policy if exists "Qualquer pessoa pode inscrever-se na lista de negócio" on interessados_negocio;
-create policy "Qualquer pessoa pode inscrever-se na lista de negócio"
-  on interessados_negocio for insert
-  with check (true);
 
 -- ============================================================
 -- MIGRAÇÃO: migration_categoria_feedback.sql
@@ -6142,3 +6138,36 @@ drop trigger if exists trg_proteger_colunas_perfis on public.perfis;
 create trigger trg_proteger_colunas_perfis
   before insert or update on public.perfis
   for each row execute function public.proteger_colunas_perfis();
+
+-- ============================================================
+-- MIGRAÇÃO: migration_fechar_politicas_abertas.sql
+-- ============================================================
+-- ============================================================
+-- Fecha políticas abertas que ficaram de migrações antigas.
+--
+-- Idempotente: pode correr-se em qualquer altura e em qualquer ordem
+-- relativamente às outras migrações (não depende de nenhuma delas).
+--
+--   1. boletos_carteiras: "with check (true)" no insert (criado por
+--      migration_corrigir_criacao_carteiras.sql, antes da correção). Hoje o
+--      REVOKE de migration_boletos_transferencia_segura.sql protege, mas a
+--      política não devia existir: bastava um "grant insert" por engano.
+--   2. avisos_produtos: "for update using (true)".
+--   3. interessados_negocio: "for insert with check (true)", que permitia
+--      inserir direto do browser sem passar pelo rate-limit da rota
+--      /api/interessados-negocio (que já grava com a service role).
+--
+-- Também repete o REVOKE nas carteiras e transações, para o estado final
+-- ficar certo mesmo que a migração de transferência segura tenha corrido
+-- antes da que recriava a política.
+-- Executar no editor SQL do Supabase.
+-- ============================================================
+
+drop policy if exists "Utilizador cria a própria carteira" on boletos_carteiras;
+drop policy if exists "Carteiras podem ser criadas ao concluir uma transação" on boletos_carteiras;
+revoke insert, update, delete, truncate on boletos_carteiras from anon, authenticated;
+revoke insert, update, delete, truncate on boletos_transacoes from anon, authenticated;
+
+drop policy if exists "Produtores podem marcar avisos como disponíveis" on avisos_produtos;
+
+drop policy if exists "Qualquer pessoa pode inscrever-se na lista de negócio" on interessados_negocio;

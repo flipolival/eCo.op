@@ -12,6 +12,11 @@ export function criarClienteServico() {
  * enviado pelo cliente. Devolve o utilizador, o cliente de sessão (sujeito
  * à RLS, para ler como esta pessoa) e o cliente de serviço, ou uma resposta
  * 401 pronta a devolver.
+ *
+ * ATENÇÃO: `servico` ignora a RLS (service role). Foi de propósito que deixou
+ * de se chamar `supabase`: quem lê o código não deve achar que a consulta
+ * corre "como o utilizador". Para consultar com os direitos da pessoa, usa
+ * `sessao`.
  */
 export async function exigirUtilizador() {
   const sessao = await createClientServer()
@@ -19,7 +24,7 @@ export async function exigirUtilizador() {
   if (!data.user) {
     return { erro: NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 }) }
   }
-  return { user: data.user, sessao, supabase: criarClienteServico() }
+  return { user: data.user, sessao, servico: criarClienteServico() }
 }
 
 /** Como exigirUtilizador, mas sem sessão devolve null em vez de um erro. */

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
 import { obterClienteAdmin } from '@/lib/mensalidade'
 import Stripe from 'stripe'
+import { UUID_REGEX } from '@/lib/notificacoesServidor'
 
 type EstadoMensalidade = 'ativa' | 'atrasada' | 'cancelada'
 
@@ -19,6 +20,17 @@ function idSubscricaoDaFatura(fatura: Stripe.Invoice): string | null {
   const bruto = antigo ?? novo
   if (!bruto) return null
   return typeof bruto === 'string' ? bruto : bruto.id
+}
+
+/**
+ * Id da cooperativa guardado nos metadados da subscrição, ou null se faltar ou
+ * não for um UUID. Sem esta validação, um evento sem `cooperativa_id` fazia
+ * `update ... eq('id', undefined)`, que falha na base de dados e deixava o
+ * Stripe a reenviar o evento para sempre (um reenvio nunca o corrigiria).
+ */
+function cooperativaIdDaSubscricao(subscricao: Stripe.Subscription): string | null {
+  const id = subscricao.metadata?.cooperativa_id
+  return typeof id === 'string' && UUID_REGEX.test(id) ? id : null
 }
 
 /** Estado da app para cada estado de subscrição do Stripe (null = não alterar). */
@@ -87,15 +99,22 @@ export async function POST(request: NextRequest) {
       const tipo = subscricao.metadata?.tipo
 
       if (tipo === 'cooperativa') {
+        const cooperativaId = cooperativaIdDaSubscricao(subscricao)
+        if (!cooperativaId) {
+          // Dados inválidos: repetir o evento não os corrige, por isso confirma-se
+          // (200) e regista-se, em vez de devolver 500 e ser reenviado.
+          console.error('Webhook: subscrição de cooperativa sem cooperativa_id válido nos metadados', subscriptionId)
+          return
+        }
         // Eventos atrasados de uma subscrição antiga (já cancelada e substituída)
         // não podem mexer no estado da subscrição nova.
         const { data: atual } = await admin
           .from('cooperativas')
           .select('stripe_subscription_id')
-          .eq('id', subscricao.metadata.cooperativa_id)
+          .eq('id', cooperativaId)
           .maybeSingle()
         if (atual?.stripe_subscription_id && atual.stripe_subscription_id !== subscriptionId) return
-        await admin.from('cooperativas').update({ estado }).eq('id', subscricao.metadata.cooperativa_id)
+        await admin.from('cooperativas').update({ estado }).eq('id', cooperativaId)
       } else {
         await admin.from('mensalidades').update({ estado, atualizado_em: new Date().toISOString() }).eq('stripe_subscription_id', subscriptionId)
       }
@@ -108,25 +127,31 @@ export async function POST(request: NextRequest) {
           const subscriptionId = sessao.subscription as string
           const subscricao = await stripe.subscriptions.retrieve(subscriptionId)
           if (subscricao.metadata?.tipo === 'cooperativa') {
+            const cooperativaId = cooperativaIdDaSubscricao(subscricao)
+            if (!cooperativaId) {
+              // Ver cooperativaIdDaSubscricao: confirma-se o evento em vez de o repetir.
+              console.error('Webhook: checkout de cooperativa sem cooperativa_id válido nos metadados', subscriptionId)
+              break
+            }
             await admin.from('cooperativas')
               .update({ stripe_subscription_id: subscriptionId, estado: 'ativa' })
-              .eq('id', subscricao.metadata.cooperativa_id)
+              .eq('id', cooperativaId)
 
-          // A cooperativa passa a cobrir por omissão os produtores já
-          // confirmados — só agora que a subscrição existe de facto.
-          const { data: produtores } = await admin
-            .from('cooperativa_membros')
-            .select('user_id, perfis!inner(tipo)')
-            .eq('cooperativa_id', subscricao.metadata.cooperativa_id)
-            .eq('perfis.tipo', 'produtor')
-          const ids = (produtores || []).map((p: { user_id: string }) => p.user_id)
-          if (ids.length > 0) {
-            await admin
+            // A cooperativa passa a cobrir por omissão os produtores já
+            // confirmados — só agora que a subscrição existe de facto.
+            const { data: produtores } = await admin
               .from('cooperativa_membros')
-              .update({ coberto: true })
-              .eq('cooperativa_id', subscricao.metadata.cooperativa_id)
-              .in('user_id', ids)
-          }
+              .select('user_id, perfis!inner(tipo)')
+              .eq('cooperativa_id', cooperativaId)
+              .eq('perfis.tipo', 'produtor')
+            const ids = (produtores || []).map((p: { user_id: string }) => p.user_id)
+            if (ids.length > 0) {
+              await admin
+                .from('cooperativa_membros')
+                .update({ coberto: true })
+                .eq('cooperativa_id', cooperativaId)
+                .in('user_id', ids)
+            }
           } else if (subscricao.metadata?.user_id) {
             await admin.from('mensalidades')
               .update({ stripe_subscription_id: subscriptionId, estado: 'ativa' })

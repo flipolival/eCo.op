@@ -18,13 +18,13 @@ import { criarNotificacao, limparTexto } from '@/lib/notificacoesServidor'
 export async function POST(request: NextRequest) {
   const sessao = await exigirUtilizador()
   if (sessao.erro) return sessao.erro
-  const { user, supabase } = sessao
+  const { user, servico } = sessao
 
   const corpo = await request.json().catch(() => null)
   const termo = limparTexto(corpo?.termo, 100)
   if (!termo) return NextResponse.json({ error: 'Termo inválido.' }, { status: 400 })
 
-  const { data: produtor } = await supabase
+  const { data: produtor } = await servico
     .from('produtores')
     .select('id')
     .eq('user_id', user.id)
@@ -34,11 +34,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Só produtores aprovados podem marcar um produto como disponível.' }, { status: 403 })
   }
 
-  if (!(await dentroDoLimite(supabase, `marcar-aviso:${user.id}`, 60, 3600))) {
+  if (!(await dentroDoLimite(servico, `marcar-aviso:${user.id}`, 60, 3600))) {
     return NextResponse.json({ error: 'Demasiados pedidos. Tenta outra vez mais tarde.' }, { status: 429 })
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await servico
     .from('avisos_produtos')
     .update({
       estado: 'disponivel',
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
   after(async () => {
     for (const userId of utilizadores) {
       try {
-        await criarNotificacao(supabase, {
+        await criarNotificacao(servico, {
           userId,
           tipo: 'produto_disponivel',
           titulo: 'Um produto que procuraste já está disponível!',

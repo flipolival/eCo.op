@@ -8,6 +8,10 @@ const emDev = process.env.NODE_ENV !== 'production'
 // scripts nem estilos de terceiros em script-src / style-src.
 // Para voltar a só registar violações sem bloquear, usa o cabeçalho
 // 'Content-Security-Policy-Report-Only'.
+// Limitação conhecida: 'unsafe-inline' em script-src enfraquece o CSP (um XSS
+// por injeção de HTML continuaria a executar). É o habitual no Next sem nonces.
+// Melhoria futura: gerar um nonce por pedido em proxy.ts e usar 'nonce-...' +
+// 'strict-dynamic'; obriga a renderização dinâmica de todas as páginas.
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${emDev ? " 'unsafe-eval'" : ''}`,

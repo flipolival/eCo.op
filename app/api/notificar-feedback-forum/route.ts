@@ -24,7 +24,7 @@ type TopicoFeedback = {
 export async function POST(request: NextRequest) {
   const sessao = await exigirUtilizador()
   if (sessao.erro) return sessao.erro
-  const { user, supabase } = sessao
+  const { user, servico } = sessao
 
   const corpo = await request.json().catch(() => null)
   const topicoId = typeof corpo?.topicoId === 'string' ? corpo.topicoId : ''
@@ -32,11 +32,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
   }
 
-  if (!(await dentroDoLimite(supabase, `feedback-forum:${user.id}`, 10, 3600))) {
+  if (!(await dentroDoLimite(servico, `feedback-forum:${user.id}`, 10, 3600))) {
     return NextResponse.json({ error: 'Demasiados pedidos. Tenta outra vez mais tarde.' }, { status: 429 })
   }
 
-  const { data } = await supabase
+  const { data } = await servico
     .from('forum_topicos')
     .select('titulo, autor_id, forum_categorias(nome)')
     .eq('id', topicoId)
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
   // user_id, não email). Percorre todas as páginas.
   let contaApoio: { id: string } | undefined
   for (let pagina = 1; !contaApoio; pagina++) {
-    const { data: listaUsers, error } = await supabase.auth.admin.listUsers({ page: pagina, perPage: 1000 })
+    const { data: listaUsers, error } = await servico.auth.admin.listUsers({ page: pagina, perPage: 1000 })
     if (error || !listaUsers?.users?.length) break
     contaApoio = listaUsers.users.find((u) => u.email?.toLowerCase() === EMAIL_ADMIN)
     if (listaUsers.users.length < 1000) break
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Chamada direta (o tipo "feedback_forum" é só do servidor, não passa por /api/notificar).
-  const notificado = await criarNotificacao(supabase, {
+  const notificado = await criarNotificacao(servico, {
     userId: contaApoio.id,
     tipo: 'feedback_forum',
     titulo: 'Novo feedback no fórum',

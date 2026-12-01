@@ -10,9 +10,12 @@
 -- Executar no editor SQL do Supabase.
 -- ============================================================
 
+-- ATENÇÃO (segurança): esta migração já NÃO recria a política de insert
+-- "with check (true)" que aqui existia. Essa política deixava qualquer pessoa
+-- com a chave anon criar carteiras, e ficava à espera de um "grant insert"
+-- para ser explorável. As carteiras são criadas pelas funções seguras de
+-- migration_boletos_transferencia_segura.sql (security definer), por isso
+-- nenhuma política de insert é necessária — e o resultado é o mesmo seja qual
+-- for a ordem em que as duas migrações forem corridas.
 drop policy if exists "Utilizador cria a própria carteira" on boletos_carteiras;
-
 drop policy if exists "Carteiras podem ser criadas ao concluir uma transação" on boletos_carteiras;
-create policy "Carteiras podem ser criadas ao concluir uma transação"
-  on boletos_carteiras for insert
-  with check (true);

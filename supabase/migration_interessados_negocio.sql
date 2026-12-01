@@ -15,11 +15,9 @@ create table if not exists interessados_negocio (
 
 alter table interessados_negocio enable row level security;
 
--- Qualquer pessoa (mesmo sem sessão) pode deixar o email — é um
--- formulário público na página "Em construção". Não permitimos select
--- público: só é consultável a partir do backend (service role) para
--- gerar a mailing list.
+-- Sem políticas: a RLS bloqueia tudo o que venha do browser (anon/authenticated).
+-- A inscrição faz-se em /api/interessados-negocio (service role), que limita
+-- por IP e com um teto global por hora; e a lista só é consultável no backend
+-- para gerar a mailing list. Antes existia aqui um "for insert with check
+-- (true)", que deixava inserir direto do browser e contornar esse limite.
 drop policy if exists "Qualquer pessoa pode inscrever-se na lista de negócio" on interessados_negocio;
-create policy "Qualquer pessoa pode inscrever-se na lista de negócio"
-  on interessados_negocio for insert
-  with check (true);

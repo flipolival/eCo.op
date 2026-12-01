@@ -16,7 +16,7 @@ import { CATEGORIA_POR_TIPO_NOVIDADE, criarNotificacaoNovidade, limparTexto, lin
 export async function POST(request: NextRequest) {
   const sessao = await exigirUtilizador()
   if (sessao.erro) return sessao.erro
-  const { user, supabase } = sessao
+  const { user, servico } = sessao
 
   const corpo = await request.json().catch(() => null)
   const tipo = typeof corpo?.tipo === 'string' ? corpo.tipo : ''
@@ -27,14 +27,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Dados em falta ou inválidos.' }, { status: 400 })
   }
 
-  if (!(await dentroDoLimite(supabase, `novidade:${user.id}`, 30, 3600, { falharFechado: true }))) {
+  if (!(await dentroDoLimite(servico, `novidade:${user.id}`, 30, 3600, { falharFechado: true }))) {
     return NextResponse.json({ error: 'Demasiados pedidos. Tenta outra vez mais tarde.' }, { status: 429 })
   }
-  if (!(await dentroDoLimite(supabase, `novidade-dia:${user.id}`, 100, 86400, { falharFechado: true }))) {
+  if (!(await dentroDoLimite(servico, `novidade-dia:${user.id}`, 100, 86400, { falharFechado: true }))) {
     return NextResponse.json({ error: 'Demasiados pedidos hoje. Tenta outra vez amanhã.' }, { status: 429 })
   }
 
-  const avisados = await criarNotificacaoNovidade(supabase, {
+  const avisados = await criarNotificacaoNovidade(servico, {
     categoria,
     excluirUserId: user.id,
     tipo,

@@ -20,7 +20,7 @@ import { existeRelacao } from '@/lib/relacoesNotificacao'
 export async function POST(request: NextRequest) {
   const sessao = await exigirUtilizador()
   if (sessao.erro) return sessao.erro
-  const { user, supabase } = sessao
+  const { user, servico } = sessao
 
   const corpo = await request.json().catch(() => null)
   const userId = typeof corpo?.userId === 'string' ? corpo.userId : ''
@@ -39,24 +39,24 @@ export async function POST(request: NextRequest) {
   const limiteExcedido = (mensagem: string) => NextResponse.json({ error: mensagem }, { status: 429 })
 
   // 1) Limites por pessoa (antes de qualquer consulta, para não deixar martelar a base de dados).
-  if (!(await dentroDoLimite(supabase, `notificar:${user.id}`, 120, 3600, falharFechado))) {
+  if (!(await dentroDoLimite(servico, `notificar:${user.id}`, 120, 3600, falharFechado))) {
     return limiteExcedido('Demasiados pedidos. Tenta outra vez mais tarde.')
   }
-  if (!(await dentroDoLimite(supabase, `notificar-dia:${user.id}`, 500, 86400, falharFechado))) {
+  if (!(await dentroDoLimite(servico, `notificar-dia:${user.id}`, 500, 86400, falharFechado))) {
     return limiteExcedido('Demasiados pedidos hoje. Tenta outra vez amanhã.')
   }
 
   // 2) Tem de existir uma relação real (conversa, encomenda, pedido, troca...) entre os dois.
-  if (!(await existeRelacao(supabase, user.id, userId, tipo))) {
+  if (!(await existeRelacao(servico, user.id, userId, tipo))) {
     return NextResponse.json({ error: 'Não é possível notificar esta pessoa.' }, { status: 403 })
   }
 
   // 3) Limites por destinatário: só depois da relação, para que quem não a tem
   //    não consiga gastar a quota de outra pessoa.
-  if (!(await dentroDoLimite(supabase, `notificar-par:${user.id}:${userId}`, 60, 3600, falharFechado))) {
+  if (!(await dentroDoLimite(servico, `notificar-par:${user.id}:${userId}`, 60, 3600, falharFechado))) {
     return limiteExcedido('Demasiados pedidos para esta pessoa. Tenta outra vez mais tarde.')
   }
-  if (!(await dentroDoLimite(supabase, `notificar-dest:${userId}`, 200, 3600, falharFechado))) {
+  if (!(await dentroDoLimite(servico, `notificar-dest:${userId}`, 200, 3600, falharFechado))) {
     return limiteExcedido('Esta pessoa já recebeu muitas notificações. Tenta outra vez mais tarde.')
   }
 
@@ -66,10 +66,10 @@ export async function POST(request: NextRequest) {
   // ser devolvida (na Vercel, trabalho pendente sem isto pode ser cortado).
   after(async () => {
     try {
-      await criarNotificacao(supabase, dados, {
+      await criarNotificacao(servico, dados, {
         // Teto de emails do mesmo remetente para a mesma pessoa; acima disto a
         // notificação na app e o push continuam, só o email pára.
-        autorizarEmail: () => dentroDoLimite(supabase, `notificar-email:${user.id}:${userId}`, 10, 3600, falharFechado),
+        autorizarEmail: () => dentroDoLimite(servico, `notificar-email:${user.id}:${userId}`, 10, 3600, falharFechado),
       })
     } catch (e) {
       console.error('Falha ao criar a notificação:', e)

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { IconeEnvelope } from './Icones'
@@ -43,7 +44,7 @@ export default function MensagensCabecalho({ ativo = false }: { ativo?: boolean 
   }, [])
 
   return (
-    <a
+    <Link
       href="/mensagens"
       aria-current={ativo ? 'page' : undefined}
       aria-label={t('nav.mensagens')}
@@ -68,6 +69,6 @@ export default function MensagensCabecalho({ ativo = false }: { ativo?: boolean 
           {naoLidas > 9 ? '9+' : naoLidas}
         </span>
       )}
-    </a>
+    </Link>
   )
 }

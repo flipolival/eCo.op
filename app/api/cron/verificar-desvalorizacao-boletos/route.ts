@@ -5,6 +5,10 @@ import { criarNotificacao } from '@/lib/notificacoesServidor'
 import { compararSegredo } from '@/lib/compararSegredo'
 import { lerEnv } from '@/lib/env'
 
+// Limite de duração da função na Vercel (segundos). Sem isto vale o padrão do
+// plano, e com muitos utilizadores o envio de emails esbarrava nele a meio.
+export const maxDuration = 60
+
 function obterClienteAdmin() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -17,6 +21,15 @@ function obterClienteAdmin() {
 const LIMIARES = [0.9, 0.75, 0.5, 0.25, 0.1]
 
 const TAMANHO_PAGINA = 500
+
+// Notificações (com email) enviadas em simultâneo, para não correr uma a uma
+// mas também sem rebentar o limite de pedidos por segundo do serviço de email.
+const TAMANHO_LOTE = 5
+
+// Pára de começar lotes novos um pouco antes do maxDuration. O que ficar por
+// avisar não se perde: "ultimo_limiar_notificado" só é gravado depois do aviso,
+// por isso a execução seguinte continua daí.
+const ORCAMENTO_MS = (maxDuration - 10) * 1000
 
 /**
  * Verificação periódica (Vercel Cron, ver vercel.json): percorre todas
@@ -42,10 +55,12 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = obterClienteAdmin()
+  const inicio = Date.now()
 
   let desde = 0
   let notificados = 0
   let verificados = 0
+  let parcial = false
 
   while (true) {
     // order() dá uma paginação estável (sem ele, range() pode saltar/repetir linhas).
@@ -72,6 +87,7 @@ export async function GET(request: NextRequest) {
     )
 
     const agora = Date.now()
+    const pendentes: { userId: string; limiar: number; diasSemUso: number }[] = []
     for (const carteira of carteiras) {
       verificados++
 
@@ -85,28 +101,43 @@ export async function GET(request: NextRequest) {
       )
       if (!limiarAtingido) continue
 
-      const percentagem = Math.round(limiarAtingido * 100)
-      // Chamada direta (sem HTTP para /api/notificar).
-      const enviado = await criarNotificacao(supabase, {
-        userId: carteira.user_id,
-        tipo: 'boletos_desvalorizado',
-        titulo: `Os teus boletos já perderam ${percentagem}% do valor`,
-        mensagem: `Não usas os teus boletos há mais de ${Math.floor(diasSemUso)} dias e já perderam ${percentagem}% do valor desde a última vez que os usaste. Usa-os antes que percam mais valor.`,
-        link: '/banco-boletos/carteira',
-      })
+      pendentes.push({ userId: carteira.user_id, limiar: limiarAtingido, diasSemUso })
+    }
 
-      if (enviado) {
-        await supabase
-          .from('boletos_carteiras')
-          .update({ ultimo_limiar_notificado: limiarAtingido })
-          .eq('user_id', carteira.user_id)
-        notificados++
+    // Os avisos vão em lotes pequenos em paralelo (e não um a um) e param
+    // antes de a função ser cortada pela Vercel.
+    for (let i = 0; i < pendentes.length; i += TAMANHO_LOTE) {
+      if (Date.now() - inicio > ORCAMENTO_MS) {
+        parcial = true
+        break
+      }
+      const resultados = await Promise.allSettled(
+        pendentes.slice(i, i + TAMANHO_LOTE).map(async ({ userId, limiar, diasSemUso }) => {
+          const percentagem = Math.round(limiar * 100)
+          // Chamada direta (sem HTTP para /api/notificar).
+          const enviado = await criarNotificacao(supabase, {
+            userId,
+            tipo: 'boletos_desvalorizado',
+            titulo: `Os teus boletos já perderam ${percentagem}% do valor`,
+            mensagem: `Não usas os teus boletos há mais de ${Math.floor(diasSemUso)} dias e já perderam ${percentagem}% do valor desde a última vez que os usaste. Usa-os antes que percam mais valor.`,
+            link: '/banco-boletos/carteira',
+          })
+          if (!enviado) return false
+
+          await supabase.from('boletos_carteiras').update({ ultimo_limiar_notificado: limiar }).eq('user_id', userId)
+          return true
+        })
+      )
+      for (const r of resultados) {
+        if (r.status === 'fulfilled' && r.value) notificados++
+        else if (r.status === 'rejected') console.error('Cron boletos: falha ao notificar', r.reason)
       }
     }
+    if (parcial) break
 
     if (carteiras.length < TAMANHO_PAGINA) break
     desde += TAMANHO_PAGINA
   }
 
-  return NextResponse.json({ ok: true, verificados, notificados })
+  return NextResponse.json({ ok: true, verificados, notificados, parcial })
 }

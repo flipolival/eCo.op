@@ -24,7 +24,7 @@ const resposta = (motivo: string, status: number) => NextResponse.json({ enviado
 export async function POST(request: NextRequest) {
   const sessao = await exigirUtilizador()
   if (sessao.erro) return resposta('Inicia sessão para enviar o convite.', 401)
-  const { user, sessao: clienteSessao, supabase } = sessao
+  const { user, sessao: clienteSessao, servico } = sessao
 
   const corpo = await request.json().catch(() => null)
   const email = (typeof corpo?.email === 'string' ? corpo.email : '').trim().toLowerCase()
@@ -34,10 +34,10 @@ export async function POST(request: NextRequest) {
     return resposta('Dados em falta.', 400)
   }
 
-  if (!(await dentroDoLimite(supabase, `convite:${user.id}`, 10, 3600, { falharFechado: true }))) {
+  if (!(await dentroDoLimite(servico, `convite:${user.id}`, 10, 3600, { falharFechado: true }))) {
     return resposta('Demasiados convites enviados. Tenta outra vez mais tarde.', 429)
   }
-  if (!(await dentroDoLimite(supabase, `convite-dia:${user.id}`, 40, 86400, { falharFechado: true }))) {
+  if (!(await dentroDoLimite(servico, `convite-dia:${user.id}`, 40, 86400, { falharFechado: true }))) {
     return resposta('Demasiados convites enviados hoje. Tenta outra vez amanhã.', 429)
   }
 

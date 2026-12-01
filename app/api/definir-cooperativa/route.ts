@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { exigirUtilizador } from '@/lib/sessao'
 import { dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 import { limparTexto } from '@/lib/notificacoesServidor'
+import { erroServidor } from '@/lib/erroServidor'
 
 /**
  * Define (ou remove) a cooperativa do utilizador que faz o pedido, fora do
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
     .update({ cooperativa_nome: nomeLimpo, cooperativa_confirmada: false })
     .eq('user_id', userId)
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('definir-cooperativa', error, 'Não foi possível definir a cooperativa.', 500)
 
   return NextResponse.json({ ok: true, confirmada: false })
 }

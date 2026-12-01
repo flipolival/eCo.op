@@ -418,8 +418,8 @@ create policy "Carteiras são visíveis para gerir trocas"
 create policy "Utilizador cria a própria carteira"
   on boletos_carteiras for insert with check (auth.uid() = user_id);
 
-create policy "Utilizador atualiza a própria carteira"
-  on boletos_carteiras for update using (true);
+-- (Sem políticas de INSERT/UPDATE para o cliente: as carteiras só são
+-- alteradas pelas funções seguras de migration_boletos_transferencia_segura.)
 
 create table boletos_servicos (
   id uuid primary key default uuid_generate_v4(),
@@ -571,8 +571,8 @@ alter table boletos_transacoes enable row level security;
 create policy "Utilizador vê as suas transações"
   on boletos_transacoes for select using (auth.uid() = user_id);
 
-create policy "Sistema regista transações"
-  on boletos_transacoes for insert with check (true);
+-- (Sem política de INSERT para o cliente: as transações só são registadas
+-- pelas funções seguras de migration_boletos_transferencia_segura.)
 
 -- ############################################################
 -- PARTE 2: MIGRAÇÕES
@@ -625,11 +625,9 @@ create policy "Utilizador autenticado cria o seu próprio aviso"
   on avisos_produtos for insert
   with check (auth.uid() = user_id);
 
--- Um produtor precisa de poder marcar como disponível avisos que não
--- são seus (foram criados por quem procurou o produto).
+-- Sem política de UPDATE: marcar um aviso como disponível faz-se no servidor
+-- (/api/marcar-produto-disponivel, service role).
 drop policy if exists "Produtores podem marcar avisos como disponíveis" on avisos_produtos;
-create policy "Produtores podem marcar avisos como disponíveis"
-  on avisos_produtos for update using (true);
 
 -- ============================================================
 -- MIGRAÇÃO: migration_categorias_servicos_biblioteca.sql
@@ -756,9 +754,7 @@ create policy "Autor apaga o seu comentário sobre um produtor"
 drop policy if exists "Utilizador cria a própria carteira" on boletos_carteiras;
 
 drop policy if exists "Carteiras podem ser criadas ao concluir uma transação" on boletos_carteiras;
-create policy "Carteiras podem ser criadas ao concluir uma transação"
-  on boletos_carteiras for insert
-  with check (true);
+-- (Já não se recria: as carteiras são criadas pelas funções seguras.)
 
 -- ============================================================
 -- MIGRAÇÃO: migration_corrigir_troca_id_transacoes.sql

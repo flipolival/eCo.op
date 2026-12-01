@@ -85,14 +85,6 @@ export default function RegistoConsumidorPage() {
       return
     }
 
-    if (souCooperativa && cooperativaNome.trim()) {
-      fetch('/api/notificar-admin-cooperativa', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nomePessoa: nome, cooperativaNome: cooperativaNome.trim() }),
-      }).catch(() => {})
-    }
-
     // 2. Se foi escolhida uma foto, faz o upload para o bucket "avatares".
     // Só é possível já aqui se houver sessão ativa imediatamente (ou seja,
     // se a confirmação de email estiver desativada) — caso contrário, a

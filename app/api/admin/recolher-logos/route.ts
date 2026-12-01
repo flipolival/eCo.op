@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { lookup } from 'node:dns/promises'
 import net from 'node:net'
 import { exigirAdmin } from '@/lib/adminSessao'
-import { mensagemDeErro } from '@/lib/erros'
+import { erroServidor } from '@/lib/erroServidor'
 
 export const maxDuration = 60
 
@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
   const { supabase } = autorizacao
 
   const { data: cooperativas, error } = await supabase.from('cooperativas').select('id, nome, site, foto_url').order('nome')
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('admin/recolher-logos', error, 'Não foi possível carregar as cooperativas.', 500)
 
   async function tratar(c: { id: string; nome: string; site: string | null; foto_url: string | null }): Promise<Resultado> {
     const base = { id: c.id, nome: c.nome }
@@ -151,16 +151,23 @@ export async function POST(request: NextRequest) {
 
         const caminho = `cooperativas/${c.id}/logo-${Date.now()}.${TIPOS_IMAGEM[tipo]}`
         const { error: erroUpload } = await supabase.storage.from('avatares').upload(caminho, imagem.corpo, { contentType: tipo })
-        if (erroUpload) return { ...base, estado: 'erro', fonte: erroUpload.message }
+        if (erroUpload) {
+          console.error('[admin/recolher-logos] upload', c.id, erroUpload)
+          return { ...base, estado: 'erro', fonte: 'Falha ao guardar a imagem.' }
+        }
 
         const { data: publica } = supabase.storage.from('avatares').getPublicUrl(caminho)
         const { error: erroUpdate } = await supabase.from('cooperativas').update({ foto_url: publica.publicUrl }).eq('id', c.id)
-        if (erroUpdate) return { ...base, estado: 'erro', fonte: erroUpdate.message }
+        if (erroUpdate) {
+          console.error('[admin/recolher-logos] update', c.id, erroUpdate)
+          return { ...base, estado: 'erro', fonte: 'Falha ao atualizar a cooperativa.' }
+        }
         return { ...base, estado: 'atualizada', fonte: candidato }
       }
       return { ...base, estado: 'sem_logo' }
     } catch (e) {
-      return { ...base, estado: 'erro', fonte: mensagemDeErro(e, 'Erro.') }
+      console.error('[admin/recolher-logos]', c.id, e)
+      return { ...base, estado: 'erro', fonte: 'Erro ao obter o logo.' }
     }
   }
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { obterClienteAdmin, recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
 import { exigirUtilizador } from '@/lib/sessao'
+import { erroServidor } from '@/lib/erroServidor'
 
 /**
  * Marca (ou desmarca) um produtor como coberto pela mensalidade da
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
     .eq('user_id', targetUserId)
     .eq('cooperativa_id', cooperativaId)
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('cooperativa/definir-cobertura', error, 'Não foi possível atualizar a cobertura.', 500)
 
   await recalcularSubscricaoCooperativa(cooperativaId)
 

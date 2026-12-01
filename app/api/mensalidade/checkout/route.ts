@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 import { obterClienteAdmin } from '@/lib/mensalidade'
 import { stripe } from '@/lib/stripe'
-import { mensagemDeErro } from '@/lib/erros'
 
 /**
  * Cria uma sessão de checkout Stripe para a mensalidade individual
@@ -22,7 +21,7 @@ export async function POST(_request: NextRequest) {
     return await processar(user)
   } catch (erro) {
     console.error('mensalidade checkout falhou:', erro)
-    return NextResponse.json({ error: mensagemDeErro(erro, 'Erro ao contactar o Stripe.') }, { status: 500 })
+    return NextResponse.json({ error: 'Erro ao contactar o Stripe.' }, { status: 500 })
   }
 }
 

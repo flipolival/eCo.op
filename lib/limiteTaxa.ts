@@ -48,7 +48,7 @@ export function chaveCliente(request: Request): string {
     request.headers.get('x-real-ip') ||
     'desconhecido'
   return createHash('sha256')
-    .update(ip + (process.env.SUPABASE_SERVICE_ROLE_KEY || ''))
+    .update(ip + (process.env.RATE_LIMIT_SALT || process.env.SUPABASE_SERVICE_ROLE_KEY || ''))
     .digest('hex')
     .slice(0, 32)
 }

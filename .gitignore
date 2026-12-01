@@ -36,3 +36,6 @@ supabase/.temp/
 /fora-do-repo/
 /imagens/
 .claude/
+
+# Gerado por scripts/copiar-leaflet.mjs (postinstall)
+/public/leaflet/

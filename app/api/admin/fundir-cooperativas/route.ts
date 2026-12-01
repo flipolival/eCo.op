@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
+import { erroServidor } from '@/lib/erroServidor'
 
 /**
  * Funde duas cooperativas duplicadas: tudo o que era de `removerId`
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { error } = await supabase.rpc('fundir_cooperativas', { p_manter: manterId, p_remover: removerId })
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  if (error) return erroServidor('admin/fundir-cooperativas', error, 'Não foi possível fundir as cooperativas.', 400)
 
   // O número de produtores cobertos pode ter mudado: ajusta a mensalidade.
   try {

@@ -3,16 +3,15 @@ import type { NextConfig } from 'next'
 const emDev = process.env.NODE_ENV !== 'production'
 
 // CSP em modo ENFORCE: o browser bloqueia o que não estiver na lista.
-// O Leaflet (mapas) é carregado de https://unpkg.com (versão fixa 1.9.4, ver
-// os componentes de mapa), por isso unpkg.com está permitido em script-src e
-// style-src. Se instalares o Leaflet localmente (npm i leaflet), tira-o daqui.
+// O Leaflet (mapas) é servido pelo próprio site (public/leaflet/, copiado de
+// node_modules por scripts/copiar-leaflet.mjs no postinstall), por isso não há
+// scripts nem estilos de terceiros em script-src / style-src.
 // Para voltar a só registar violações sem bloquear, usa o cabeçalho
 // 'Content-Security-Policy-Report-Only'.
-const UNPKG = 'https://unpkg.com'
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${UNPKG}${emDev ? " 'unsafe-eval'" : ''}`,
-  `style-src 'self' 'unsafe-inline' ${UNPKG}`,
+  `script-src 'self' 'unsafe-inline'${emDev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org",

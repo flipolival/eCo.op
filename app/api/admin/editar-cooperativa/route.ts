@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
 import { normalizarRamos } from '@/lib/ramosCooperativa'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
+import { erroServidor } from '@/lib/erroServidor'
 
 const vazioParaNulo = (v: unknown) => {
   const texto = typeof v === 'string' ? v.trim() : ''
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
       foto_url: vazioParaNulo(foto_url),
     })
     .eq('id', id)
-  if (error) return NextResponse.json({ error: error.message }, { status: error.code === '23505' ? 409 : 400 })
+  if (error) return erroServidor('admin/editar-cooperativa', error, error.code === '23505' ? 'Já existe uma cooperativa com esse nome.' : 'Não foi possível editar a cooperativa.', error.code === '23505' ? 409 : 400)
 
   // O nome da cooperativa principal guardado nos perfis dos membros acompanha o novo nome.
   await supabase.from('perfis').update({ cooperativa_nome: nomeLimpo }).eq('cooperativa_id', id)

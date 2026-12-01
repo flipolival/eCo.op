@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
 import { gerarConteudoICS } from '@/lib/calendario'
+import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 
 /**
  * Serve o mesmo evento do email de convite (ver /api/enviar-convite-calendario)
@@ -11,6 +13,9 @@ import { gerarConteudoICS } from '@/lib/calendario'
  * manualmente em Calendário → Definições → Importar calendário.
  */
 export async function GET(request: Request) {
+  const servico = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  if (!(await dentroDoLimite(servico, `convite-ics:ip:${chaveCliente(request)}`, 60, 3600))) return respostaLimite()
+
   const { searchParams } = new URL(request.url)
   const titulo = searchParams.get('titulo')
   const dataInicio = searchParams.get('dataInicio')

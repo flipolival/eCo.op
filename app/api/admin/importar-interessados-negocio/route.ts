@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
+import { erroServidor } from '@/lib/erroServidor'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
       { onConflict: 'email', ignoreDuplicates: true }
     )
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('admin/importar-interessados-negocio', error, 'Não foi possível importar os interessados.', 500)
 
   return NextResponse.json({ ok: true, importados: emailsValidos.length, ignorados })
 }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
 import { normalizarNomeCooperativa } from '@/lib/nomeCooperativa'
 import { idsAdministradoresGerais } from '@/lib/pedidosCooperativa'
+import { erroServidor } from '@/lib/erroServidor'
 
 /** Só administradores, identificados pela sessão (cookies). */
 export async function GET() {
@@ -21,7 +22,7 @@ export async function GET() {
     .from('cooperativa_registos')
     .select('user_id, nome')
     .eq('estado', 'pendente')
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('admin/listar-cooperativas-pendentes', error, 'Não foi possível carregar as cooperativas pendentes.', 500)
   for (const r of (registos || []) as { user_id: string; nome: string }[]) {
     mapa.set(chave(r.user_id, r.nome), { user_id: r.user_id, cooperativa_nome: r.nome })
   }

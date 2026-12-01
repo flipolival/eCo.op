@@ -5,6 +5,8 @@ import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
 import { listarAdministradores } from '@/lib/pedidosCooperativa'
 import { criarNotificacao } from '@/lib/notificacoesServidor'
+import { erroServidor } from '@/lib/erroServidor'
+import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 
 /**
  * Pedido de entrada numa cooperativa já existente, de quem declara estar
@@ -26,6 +28,7 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 })
 
   const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  if (!(await dentroDoLimite(supabase, `pedir-entrada:user:${user.id}`, 10, 3600, { falharFechado: true }))) return respostaLimite()
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
 
   const { data: perfil } = await supabase
@@ -65,7 +68,7 @@ export async function POST(request: NextRequest) {
     token,
     enviado_para: destinatario,
   })
-  if (erroPedido) return NextResponse.json({ error: erroPedido.message }, { status: 500 })
+  if (erroPedido) return erroServidor('cooperativa/pedir-entrada', erroPedido, 'Não foi possível enviar o pedido de entrada.', 500)
 
   // Quem ainda não tem nenhuma cooperativa fica também com o pedido pendente no
   // perfil (compatível com o resto da app e com /admin/cooperativas).
@@ -78,7 +81,7 @@ export async function POST(request: NextRequest) {
       .from('perfis')
       .update({ cooperativa_nome: cooperativa.nome, cooperativa_confirmada: false, cooperativa_id: null })
       .eq('user_id', user.id)
-    if (erroPerfil) return NextResponse.json({ error: erroPerfil.message }, { status: 500 })
+    if (erroPerfil) return erroServidor('cooperativa/pedir-entrada', erroPerfil, 'Não foi possível atualizar o perfil.', 500)
   }
 
   // Avisa os administradores da cooperativa dentro da app.

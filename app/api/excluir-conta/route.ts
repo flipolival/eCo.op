@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { erroServidor } from '@/lib/erroServidor'
 
 export async function POST(req: NextRequest) {
   const authHeader = req.headers.get('authorization')
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
   const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userData.user.id)
 
   if (deleteError) {
-    return NextResponse.json({ error: deleteError.message }, { status: 500 })
+    return erroServidor('excluir-conta', deleteError, 'Não foi possível excluir a conta.', 500)
   }
 
   // Como as tabelas produtores, perfis, forum_topicos e forum_respostas têm

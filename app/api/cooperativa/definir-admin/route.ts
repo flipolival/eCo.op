@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
+import { erroServidor } from '@/lib/erroServidor'
 
 /**
  * Um administrador da cooperativa ou um administrador da eCo.op nomeia outro
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest) {
     .update({ e_admin: eAdmin })
     .eq('cooperativa_id', cooperativaId)
     .eq('user_id', userId)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('cooperativa/definir-admin', error, 'Não foi possível definir o administrador.', 500)
 
   return NextResponse.json({ ok: true })
 }

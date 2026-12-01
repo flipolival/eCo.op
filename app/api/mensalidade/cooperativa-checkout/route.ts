@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { obterClienteAdmin, blocosDeProdutores } from '@/lib/mensalidade'
 import { stripe } from '@/lib/stripe'
-import { mensagemDeErro } from '@/lib/erros'
 import { exigirAdmin } from '@/lib/adminSessao'
 
 /**
@@ -24,7 +23,7 @@ export async function POST(request: NextRequest) {
     return await processar(cooperativaId, emailFaturacao.trim())
   } catch (erro) {
     console.error('cooperativa-checkout falhou:', erro)
-    return NextResponse.json({ error: mensagemDeErro(erro, 'Erro ao contactar o Stripe.') }, { status: 500 })
+    return NextResponse.json({ error: 'Erro ao contactar o Stripe.' }, { status: 500 })
   }
 }
 

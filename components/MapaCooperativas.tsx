@@ -24,11 +24,11 @@ function carregarLeaflet(): Promise<LeafletObjeto> {
     }
     const css = document.createElement('link')
     css.rel = 'stylesheet'
-    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+    css.href = '/leaflet/leaflet.css'
     document.head.appendChild(css)
 
     const script = document.createElement('script')
-    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+    script.src = '/leaflet/leaflet.js'
     script.async = true
     script.onload = () => resolve(janela.L)
     script.onerror = () => reject(new Error(tAtual('dir.mapaErro')))

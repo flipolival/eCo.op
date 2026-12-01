@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
+import { erroServidor } from '@/lib/erroServidor'
 
 /**
  * A própria pessoa desvincula-se de uma cooperativa (deixa de ser membro).
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
     .delete()
     .eq('cooperativa_id', cooperativaId)
     .eq('user_id', user.id)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('cooperativa/sair', error, 'Não foi possível sair da cooperativa.', 500)
 
   return NextResponse.json({ ok: true })
 }

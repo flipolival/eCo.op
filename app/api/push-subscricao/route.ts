@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { erroServidor } from '@/lib/erroServidor'
 
 function obterClienteAdmin() {
   return createClient(
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
   )
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return erroServidor('push-subscricao', error, 'Não foi possível guardar a subscrição.', 500)
   }
   return NextResponse.json({ ok: true })
 }

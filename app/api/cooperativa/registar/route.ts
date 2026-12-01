@@ -4,6 +4,8 @@ import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
 import { normalizarRamos } from '@/lib/ramosCooperativa'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
+import { erroServidor } from '@/lib/erroServidor'
+import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 
 /**
  * Pedido para registar uma cooperativa nova na eCo.op. Fica pendente até um
@@ -11,19 +13,50 @@ import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
  * criada (com os dados indicados aqui) e passa a aparecer na lista de
  * "Entrar numa cooperativa".
  */
+const MAX_NOME = 100
+const MAX_EMAIL = 254
+const MAX_LOCALIDADE = 100
+const MAX_DESCRICAO = 2000
+
 export async function POST(request: NextRequest) {
-  const corpo = await request.json()
+  // Corpo ausente, JSON inválido ou que não seja um objeto → 400 em vez de erro 500.
+  const corpo = (await request.json().catch(() => null)) as {
+    nome?: unknown
+    email?: unknown
+    localidade?: unknown
+    descricao?: unknown
+    ramos?: unknown
+    fotoUrl?: unknown
+    ponto?: { lat?: number; lng?: number } | null
+  } | null
+  if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) {
+    return NextResponse.json({ error: 'Pedido inválido.' }, { status: 400 })
+  }
   const nome = String(corpo.nome || '').trim()
   const email = String(corpo.email || '').trim()
   const localidade = String(corpo.localidade || '').trim()
   const descricao = String(corpo.descricao || '').trim() || null
   const ramos = normalizarRamos(corpo.ramos)
   const fotoUrl = typeof corpo.fotoUrl === 'string' && /^https:\/\//.test(corpo.fotoUrl) ? corpo.fotoUrl : null
+  const lat = corpo.ponto?.lat
+  const lng = corpo.ponto?.lng
   const ponto =
-    corpo.ponto && Number.isFinite(corpo.ponto.lat) && Number.isFinite(corpo.ponto.lng)
-      ? { lat: Number(corpo.ponto.lat), lng: Number(corpo.ponto.lng) }
+    typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+      ? { lat, lng }
       : null
 
+  if (nome.length > MAX_NOME) {
+    return NextResponse.json({ error: `O nome da cooperativa não pode ter mais de ${MAX_NOME} caracteres.` }, { status: 400 })
+  }
+  if (email.length > MAX_EMAIL) {
+    return NextResponse.json({ error: 'O email da cooperativa é demasiado longo.' }, { status: 400 })
+  }
+  if (localidade.length > MAX_LOCALIDADE) {
+    return NextResponse.json({ error: `A localidade não pode ter mais de ${MAX_LOCALIDADE} caracteres.` }, { status: 400 })
+  }
+  if (descricao && descricao.length > MAX_DESCRICAO) {
+    return NextResponse.json({ error: `A descrição não pode ter mais de ${MAX_DESCRICAO} caracteres.` }, { status: 400 })
+  }
   if (!nome || !email) return NextResponse.json({ error: 'Indica o nome e o email da cooperativa.' }, { status: 400 })
   if (!localidade) return NextResponse.json({ error: 'Indica a localidade da cooperativa.' }, { status: 400 })
   if (ramos.length === 0) return NextResponse.json({ error: 'Escolhe pelo menos um ramo da cooperativa.' }, { status: 400 })
@@ -37,6 +70,7 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 })
 
   const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  if (!(await dentroDoLimite(supabase, `registar-coop:user:${user.id}`, 5, 86400, { falharFechado: true }))) return respostaLimite()
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
 
   const { data: perfil } = await supabase
@@ -56,7 +90,7 @@ export async function POST(request: NextRequest) {
   const { error: erroRegisto } = await supabase
     .from('cooperativa_registos')
     .insert({ user_id: user.id, nome, email, localidade, descricao, ponto, ramos, foto_url: fotoUrl })
-  if (erroRegisto) return NextResponse.json({ error: erroRegisto.message }, { status: 500 })
+  if (erroRegisto) return erroServidor('cooperativa/registar', erroRegisto, 'Não foi possível registar a cooperativa.', 500)
 
   // Quem ainda não tem nenhuma cooperativa fica também com o pedido pendente no perfil.
   const { count: pertencas } = await supabase
@@ -68,7 +102,7 @@ export async function POST(request: NextRequest) {
       .from('perfis')
       .update({ cooperativa_nome: nome, cooperativa_confirmada: false, cooperativa_id: null })
       .eq('user_id', user.id)
-    if (erroPerfil) return NextResponse.json({ error: erroPerfil.message }, { status: 500 })
+    if (erroPerfil) return erroServidor('cooperativa/registar', erroPerfil, 'Não foi possível atualizar o perfil.', 500)
   }
 
   const enviado = await enviarEmail({

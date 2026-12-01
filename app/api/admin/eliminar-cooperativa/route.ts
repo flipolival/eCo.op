@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
+import { erroServidor } from '@/lib/erroServidor'
 
 /**
  * Elimina uma cooperativa. Os membros, pedidos de entrada e mensagens do
@@ -30,7 +31,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { error } = await supabase.from('cooperativas').delete().eq('id', id)
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  if (error) return erroServidor('admin/eliminar-cooperativa', error, 'Não foi possível eliminar a cooperativa.', 400)
 
   return NextResponse.json({ ok: true })
 }

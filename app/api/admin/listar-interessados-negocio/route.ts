@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
+import { erroServidor } from '@/lib/erroServidor'
 
 /** Só administradores, identificados pela sessão (cookies). */
 export async function GET() {
@@ -12,7 +13,7 @@ export async function GET() {
     .select('email, criado_em')
     .order('criado_em', { ascending: false })
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('admin/listar-interessados-negocio', error, 'Não foi possível carregar os interessados.', 500)
 
   return NextResponse.json({ interessados: data || [] })
 }

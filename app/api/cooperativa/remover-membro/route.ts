@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
+import { erroServidor } from '@/lib/erroServidor'
 
 /**
  * Remove um membro da cooperativa, como nas comunidades: os administradores
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
     .delete()
     .eq('cooperativa_id', cooperativaId)
     .eq('user_id', userId)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('cooperativa/remover-membro', error, 'Não foi possível remover o membro.', 500)
 
   return NextResponse.json({ ok: true })
 }

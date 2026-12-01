@@ -83,6 +83,14 @@ function EditarPerfilConteudo() {
         .eq('user_id', userData.user.id)
         .maybeSingle()
 
+      // O telefone privado vive numa tabela só legível pelo próprio.
+      const { data: privados } = await supabase
+        .from('perfis_privados')
+        .select('telefone')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+      setTelefone(privados?.telefone || '')
+
       if (perfil) {
         setNomeExibicao(perfil.nome_exibicao)
         setLocalidade(perfil.localidade || '')
@@ -90,7 +98,6 @@ function EditarPerfilConteudo() {
         setTipoInicial(perfil.tipo)
         setFotoUrl(perfil.foto_url || null)
         setRegiaoInicial((perfil.regiao as PontoMapa[]) || null)
-        setTelefone(perfil.telefone || '')
         setWebsite(perfil.website || '')
         setTemCooperativaConfirmada(!!perfil.cooperativa_confirmada)
         if (perfil.cooperativa_nome) {
@@ -197,7 +204,6 @@ function EditarPerfilConteudo() {
           foto_url: novoFotoUrl,
           localidade: localidade.trim() || null,
           regiao: regiao.length >= 3 ? regiao : null,
-          telefone: telefone.trim() || null,
           website: website.trim() || null,
         },
         { onConflict: 'user_id' }
@@ -205,6 +211,15 @@ function EditarPerfilConteudo() {
 
     if (error) {
       setErro(error.message)
+      setAGuardar(false)
+      return
+    }
+
+    const { error: erroTelefone } = await supabase
+      .from('perfis_privados')
+      .upsert({ user_id: userId, telefone: telefone.trim().slice(0, 30) || null, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' })
+    if (erroTelefone) {
+      setErro(erroTelefone.message)
       setAGuardar(false)
       return
     }
@@ -267,14 +282,6 @@ function EditarPerfilConteudo() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cooperativaNome: novoNomeCooperativa }),
       }).catch(() => {})
-
-      if (novoNomeCooperativa) {
-        fetch('/api/notificar-admin-cooperativa', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nomePessoa: nomeExibicao, cooperativaNome: novoNomeCooperativa }),
-        }).catch(() => {})
-      }
     }
 
     setAGuardar(false)

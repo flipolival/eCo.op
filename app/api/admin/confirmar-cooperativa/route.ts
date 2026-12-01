@@ -5,6 +5,7 @@ import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
 import { listarAdministradores } from '@/lib/pedidosCooperativa'
 import { criarNotificacao } from '@/lib/notificacoesServidor'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { erroServidor } from '@/lib/erroServidor'
 
 async function notificar(supabase: SupabaseClient, userId: string, tipo: string, titulo: string, mensagem: string, link: string) {
   try {
@@ -122,7 +123,7 @@ export async function POST(request: NextRequest) {
     if (erroNova) {
       // Nome repetido (índice único): usa a cooperativa que já existe.
       const igual = erroNova.code === '23505' ? await encontrarCooperativaPorNome(supabase, nome) : null
-      if (!igual) return NextResponse.json({ error: erroNova.message }, { status: 500 })
+      if (!igual) return erroServidor('admin/confirmar-cooperativa', erroNova, 'Não foi possível criar a cooperativa.', 500)
       cooperativaId = igual.id
     } else {
       cooperativaId = nova.id
@@ -138,7 +139,7 @@ export async function POST(request: NextRequest) {
       { user_id: targetUserId, cooperativa_id: cooperativaId, ...(criadaAgora ? { e_admin: true } : {}) },
       { onConflict: 'user_id,cooperativa_id', ignoreDuplicates: true }
     )
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('admin/confirmar-cooperativa', error, 'Não foi possível confirmar a cooperativa.', 500)
 
   await supabase.from('cooperativa_registos').update({ estado: 'confirmado' }).eq('user_id', targetUserId).eq('estado', 'pendente').ilike('nome', nome)
   await supabase

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
+import { erroServidor } from '@/lib/erroServidor'
 
 /**
  * Só o administrador geral da eCo.op (perfis.eh_admin) pode retirar o título
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
     .eq('comunidade_id', comunidadeId)
     .eq('user_id', userId)
     .select('user_id')
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return erroServidor('comunidade/destituir-admin', error, 'Não foi possível destituir o administrador.', 500)
   if (!data || data.length === 0) return NextResponse.json({ error: 'Esta pessoa não é membro da comunidade.' }, { status: 400 })
 
   return NextResponse.json({ ok: true })

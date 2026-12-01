@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { obterTipoProduto, type TipoProduto } from '@/lib/categorias'
 import { criarClienteServico } from '@/lib/sessao'
 import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
+import { erroServidor } from '@/lib/erroServidor'
 
 type ProdutoPesquisa = {
   titulo: string
@@ -125,7 +126,7 @@ export async function POST(request: NextRequest) {
   })
 
   if (error) {
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
+    return erroServidor('pesquisas', error, 'Não foi possível registar a pesquisa.', 500, { ok: false })
   }
   return NextResponse.json({ ok: true })
 }

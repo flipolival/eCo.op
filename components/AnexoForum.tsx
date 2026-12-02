@@ -1,7 +1,7 @@
 'use client'
 
 import { useLocale } from '@/lib/i18n'
-import { urlImagemPermitida } from '@/lib/imagemForum'
+import { urlAnexoPermitido } from '@/lib/imagemForum'
 type Props = {
   url?: string | null
   nome?: string | null
@@ -10,9 +10,10 @@ type Props = {
 
 export default function AnexoForum({ url, nome, tipo }: Props) {
   const { t } = useLocale()
-  if (!url) return null
+  // Qualquer anexo, imagem ou ficheiro, tem de estar no armazenamento da app.
+  if (!url || !urlAnexoPermitido(url)) return null
 
-  const ehImagem = tipo?.startsWith('image/') && urlImagemPermitida(url)
+  const ehImagem = tipo?.startsWith('image/')
 
   if (ehImagem) {
     return (

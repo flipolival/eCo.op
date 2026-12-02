@@ -78,11 +78,23 @@ export default function ChatGrupo({
   const { t, idioma } = useLocale()
   const listaRef = useRef<HTMLUListElement>(null)
 
+  // Se a pessoa subiu para ler mensagens antigas, uma mensagem nova não a deve
+  // arrastar para o fim (a não ser que a tenha escrito ela).
+  const noFimRef = useRef(true)
+
+  function aoRolar() {
+    const lista = listaRef.current
+    if (lista) noFimRef.current = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 80
+  }
+
   useEffect(() => {
     // Desce só a lista (e não a página inteira) até à mensagem mais recente.
     const lista = listaRef.current
-    if (lista) lista.scrollTo({ top: lista.scrollHeight, behavior: 'smooth' })
-  }, [mensagens])
+    const ultima = mensagens[mensagens.length - 1]
+    if (lista && (noFimRef.current || ultima?.autor_id === userId)) {
+      lista.scrollTo({ top: lista.scrollHeight, behavior: 'smooth' })
+    }
+  }, [mensagens, userId])
 
   function rotuloDia(iso: string): string {
     const d = new Date(iso)
@@ -115,7 +127,7 @@ export default function ChatGrupo({
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
-      <ul className="msg-conversa-lista" ref={listaRef}>
+      <ul className="msg-conversa-lista" ref={listaRef} onScroll={aoRolar}>
         {mensagens.length === 0 && <li className="empty-state">{textoVazio}</li>}
         {mensagens.map((m, i) => {
           const enviadaPorMim = m.autor_id === userId

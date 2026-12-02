@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import { enviarNotificacao } from '@/lib/notificacoes'
+import { enviarNotificacaoGrupo } from '@/lib/notificacoes'
+import { juntarMensagens, useMensagensAoVivo } from '@/lib/useMensagensAoVivo'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
 import ChatGrupo, { type MembroChat, type MensagemGrupo } from '@/components/ChatGrupo'
 import { useLocale } from '@/lib/i18n'
@@ -75,6 +76,32 @@ export default function MensagensCooperativaPage() {
     carregar()
   }, [router])
 
+  // Mensagens novas na hora (Realtime) e, como reserva, a cada 20 s com o separador visível.
+  const mensagensRef = useRef<MensagemCooperativa[]>([])
+  useEffect(() => {
+    mensagensRef.current = mensagens
+  }, [mensagens])
+
+  useMensagensAoVivo<MensagemCooperativa>({
+    ativo: !!cooperativaId,
+    canal: `chat-cooperativa-${cooperativaId}`,
+    tabela: 'mensagens_cooperativa',
+    filtro: `cooperativa_id=eq.${cooperativaId}`,
+    buscarNovas: async () => {
+      const ultima = mensagensRef.current[mensagensRef.current.length - 1]?.criado_em
+      let consulta = createClient()
+        .from('mensagens_cooperativa')
+        .select('*')
+        .eq('cooperativa_id', cooperativaId as string)
+        .order('criado_em', { ascending: true })
+        .limit(200)
+      if (ultima) consulta = consulta.gt('criado_em', ultima)
+      const { data } = await consulta
+      return (data as MensagemCooperativa[]) || []
+    },
+    aoReceber: (novas) => setMensagens((atuais) => juntarMensagens(atuais, novas)),
+  })
+
   async function handleEnviar(e: React.FormEvent) {
     e.preventDefault()
     if (!userId || !cooperativaId || (!novaMensagem.trim() && !ficheiroAnexo)) return
@@ -110,19 +137,10 @@ export default function MensagensCooperativaPage() {
       return
     }
 
-    const meuNome = membrosPorUserId[userId]?.nome || 'alguém'
-    for (const destinatarioId of Object.keys(membrosPorUserId)) {
-      if (destinatarioId === userId) continue
-      enviarNotificacao({
-        userId: destinatarioId,
-        tipo: 'nova_mensagem',
-        titulo: `${meuNome} escreveu à cooperativa ${cooperativaNome || ''}`,
-        mensagem: novaMensagem.trim() || (anexo ? `Enviou um anexo: ${anexo.nome}` : ''),
-        link: `/perfil/cooperativa/mensagens?cooperativa=${cooperativaId}`,
-      })
-    }
+    // Um único pedido: o servidor descobre os membros e monta o aviso a partir da mensagem.
+    void enviarNotificacaoGrupo({ tipo: 'cooperativa', mensagemId: (data as MensagemCooperativa).id })
 
-    setMensagens([...mensagens, data as MensagemCooperativa])
+    setMensagens((atuais) => juntarMensagens(atuais, [data as MensagemCooperativa]))
     setNovaMensagem('')
     setFicheiroAnexo(null)
     setAEnviar(false)

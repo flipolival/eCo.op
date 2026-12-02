@@ -90,3 +90,22 @@ export async function enviarNotificacao({ userId, tipo, titulo, mensagem, link }
     // mensagem, publicar a resposta, etc.) por causa da notificação.
   }
 }
+
+/**
+ * Avisa os outros membros de uma cooperativa/comunidade de que há uma nova
+ * mensagem no chat. É UM pedido por mensagem: o servidor descobre os membros,
+ * monta o texto a partir da própria mensagem (não do que o browser enviar) e
+ * aplica as preferências de cada pessoa. Não usar enviarNotificacao em ciclo
+ * por membro: esgota o limite de pedidos de /api/notificar em poucas mensagens.
+ */
+export async function enviarNotificacaoGrupo({ tipo, mensagemId }: { tipo: 'cooperativa' | 'comunidade'; mensagemId: string }) {
+  try {
+    await fetch('/api/notificar-grupo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo, mensagemId }),
+    })
+  } catch {
+    // Falha silenciosa: não deve bloquear o envio da mensagem.
+  }
+}

@@ -127,7 +127,7 @@ type DadosNotificacao = {
   link?: string | null
 }
 
-async function emLotes<T>(itens: T[], tamanho: number, fn: (item: T) => Promise<unknown>) {
+export async function emLotes<T>(itens: T[], tamanho: number, fn: (item: T) => Promise<unknown>) {
   for (let i = 0; i < itens.length; i += tamanho) {
     await Promise.allSettled(itens.slice(i, i + tamanho).map(fn))
   }

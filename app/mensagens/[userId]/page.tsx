@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
+import { juntarMensagens, useMensagensAoVivo } from '@/lib/useMensagensAoVivo'
 import EditorMensagemForum from '@/components/EditorMensagemForum'
 import SeletorAnexoForum from '@/components/SeletorAnexoForum'
 import AnexoForum from '@/components/AnexoForum'
@@ -45,6 +46,15 @@ export default function ConversaPage() {
   const listaRef = useRef<HTMLUListElement>(null)
 
   const chave = chaveConversa('direta', params.userId)
+
+  async function marcarComoLidas(meuId: string) {
+    await createClient()
+      .from('mensagens')
+      .update({ lida: true })
+      .eq('remetente_id', params.userId)
+      .eq('destinatario_id', meuId)
+      .eq('lida', false)
+  }
 
   async function carregar() {
     const supabase = createClient()
@@ -86,12 +96,7 @@ export default function ConversaPage() {
     setLoading(false)
 
     // Marca como lidas as mensagens que o outro utilizador nos enviou
-    await supabase
-      .from('mensagens')
-      .update({ lida: true })
-      .eq('remetente_id', params.userId)
-      .eq('destinatario_id', userData.user.id)
-      .eq('lida', false)
+    await marcarComoLidas(userData.user.id)
 
     // Abrir a conversa tira-lhe a marca manual de "não lida".
     if (prefAtual.nao_lida) {
@@ -109,11 +114,83 @@ export default function ConversaPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.userId])
 
+  // Se a pessoa subiu para ler mensagens antigas, uma mensagem nova não a deve
+  // arrastar para o fim (a não ser que a tenha escrito ela).
+  const noFimRef = useRef(true)
+
+  function aoRolar() {
+    const lista = listaRef.current
+    if (lista) noFimRef.current = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 80
+  }
+
   useEffect(() => {
     // Desce só a lista de mensagens (e não a página inteira) até à mais recente.
     const lista = listaRef.current
-    if (lista) lista.scrollTo({ top: lista.scrollHeight, behavior: 'smooth' })
+    const ultima = mensagens[mensagens.length - 1]
+    if (lista && (noFimRef.current || ultima?.remetente_id === userId)) {
+      lista.scrollTo({ top: lista.scrollHeight, behavior: 'smooth' })
+    }
+  }, [mensagens, userId])
+
+  // Mensagens novas na hora (Realtime) e, como reserva, a cada 20 s com o separador visível.
+  const mensagensRef = useRef<Mensagem[]>([])
+  useEffect(() => {
+    mensagensRef.current = mensagens
   }, [mensagens])
+
+  function daConversa(m: Mensagem): boolean {
+    return (
+      (m.remetente_id === params.userId && m.destinatario_id === userId) ||
+      (m.remetente_id === userId && m.destinatario_id === params.userId)
+    )
+  }
+
+  function receber(novas: Mensagem[]) {
+    const minhas = novas.filter(daConversa)
+    if (minhas.length === 0) return
+    setMensagens((atuais) => juntarMensagens(atuais, minhas))
+    // Com a conversa à vista, o que chega já conta como lido.
+    if (userId && document.visibilityState === 'visible' && minhas.some((m) => m.destinatario_id === userId && !m.lida)) {
+      void marcarComoLidas(userId)
+    }
+  }
+
+  useMensagensAoVivo<Mensagem>({
+    ativo: !!userId && userId !== params.userId && !loading,
+    canal: `chat-direto-${userId}-${params.userId}`,
+    tabela: 'mensagens',
+    filtro: `destinatario_id=eq.${userId}`,
+    buscarNovas: async () => {
+      const ultima = mensagensRef.current[mensagensRef.current.length - 1]?.criado_em
+      let consulta = createClient()
+        .from('mensagens')
+        .select('*')
+        .or(
+          `and(remetente_id.eq.${userId},destinatario_id.eq.${params.userId}),and(remetente_id.eq.${params.userId},destinatario_id.eq.${userId})`
+        )
+        .order('criado_em', { ascending: true })
+        .limit(200)
+      if (ultima) consulta = consulta.gt('criado_em', ultima)
+      const { data } = await consulta
+      return (data as unknown as Mensagem[]) || []
+    },
+    aoReceber: receber,
+    // O outro leu as minhas mensagens: atualiza o "lida" sem recarregar.
+    filtroAtualizacao: `remetente_id=eq.${userId}`,
+    aoAtualizar: (linha) =>
+      setMensagens((atuais) => atuais.map((m) => (m.id === linha.id ? { ...m, lida: linha.lida } : m))),
+  })
+
+  // Ao voltar ao separador, o que chegou entretanto passa a lido.
+  useEffect(() => {
+    if (!userId) return
+    function aoVoltar() {
+      if (document.visibilityState === 'visible') void marcarComoLidas(userId as string)
+    }
+    document.addEventListener('visibilitychange', aoVoltar)
+    return () => document.removeEventListener('visibilitychange', aoVoltar)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, params.userId])
 
   async function alterarPref(alteracao: Partial<PreferenciaConversa>): Promise<boolean> {
     if (!userId) return false
@@ -197,7 +274,7 @@ export default function ConversaPage() {
       link: `/mensagens/${userId}`,
     })
 
-    setMensagens([...mensagens, data as unknown as Mensagem])
+    setMensagens((atuais) => juntarMensagens(atuais, [data as unknown as Mensagem]))
     setNovaMensagem('')
     setFicheiroAnexo(null)
     setAEnviar(false)
@@ -263,7 +340,7 @@ export default function ConversaPage() {
 
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
 
-      <ul className="msg-conversa-lista" ref={listaRef}>
+      <ul className="msg-conversa-lista" ref={listaRef} onScroll={aoRolar}>
         {mensagens.length === 0 && <li className="empty-state">{t('msg.aindaNaoHa')}</li>}
         {mensagens.map((m, i) => {
           const enviadaPorMim = m.remetente_id === userId

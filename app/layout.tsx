@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { connection } from 'next/server'
 import { Fraunces, Inter } from 'next/font/google'
 
 import './globals.css'
@@ -47,7 +48,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Renderiza todas as páginas por pedido: o nonce do CSP (proxy.ts) é novo em
+  // cada pedido e não pode ficar "gravado" numa página pré-gerada no build.
+  await connection()
+
   return (
     <html data-scroll-behavior="smooth" lang="pt" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable}`}>
       <body>

@@ -413,8 +413,8 @@ create table boletos_carteiras (
 
 alter table boletos_carteiras enable row level security;
 
-create policy "Carteiras são visíveis para gerir trocas"
-  on boletos_carteiras for select using (true);
+create policy "Carteira visível só ao próprio"
+  on boletos_carteiras for select using (auth.uid() = user_id);
 
 create policy "Utilizador cria a própria carteira"
   on boletos_carteiras for insert with check (auth.uid() = user_id);
@@ -6233,3 +6233,31 @@ create policy "Utilizador apaga as suas preferências de conversas"
   using (auth.uid() = user_id);
 
 revoke all on public.conversas_preferencias from anon;
+
+
+-- ============================================================
+-- (conteúdo de migration_restringir_leitura_carteiras.sql)
+-- ============================================================
+do $$
+declare
+  pol record;
+begin
+  for pol in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'boletos_carteiras'
+      and cmd in ('SELECT', 'ALL')
+  loop
+    execute format('drop policy %I on %I.%I', pol.policyname, pol.schemaname, pol.tablename);
+  end loop;
+end $$;
+
+alter table boletos_carteiras enable row level security;
+
+create policy "Carteira visível só ao próprio"
+  on boletos_carteiras for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+revoke select on boletos_carteiras from anon;

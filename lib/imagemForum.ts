@@ -18,3 +18,11 @@ export function urlImagemPermitida(url: string | null | undefined): boolean {
     return false
   }
 }
+
+/**
+ * Mesma regra para qualquer anexo (não só imagens): só se abre um endereço do
+ * próprio armazenamento da app. A coluna anexo_url aceita texto livre, por
+ * isso sem esta verificação alguém podia pôr um link de phishing num botão
+ * que parece um ficheiro.
+ */
+export const urlAnexoPermitido = urlImagemPermitida

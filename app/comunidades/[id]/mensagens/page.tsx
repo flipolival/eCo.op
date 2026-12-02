@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
-import { enviarNotificacao } from '@/lib/notificacoes'
+import { enviarNotificacaoGrupo } from '@/lib/notificacoes'
+import { juntarMensagens, useMensagensAoVivo } from '@/lib/useMensagensAoVivo'
 import { enviarAnexoForum } from '@/lib/forumAnexos'
 import ChatGrupo, { type MembroChat, type MensagemGrupo } from '@/components/ChatGrupo'
 import { useLocale } from '@/lib/i18n'
@@ -63,6 +64,32 @@ export default function MensagensComunidadePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id])
 
+  // Mensagens novas na hora (Realtime) e, como reserva, a cada 20 s com o separador visível.
+  const mensagensRef = useRef<MensagemComunidade[]>([])
+  useEffect(() => {
+    mensagensRef.current = mensagens
+  }, [mensagens])
+
+  useMensagensAoVivo<MensagemComunidade>({
+    ativo: !!userId,
+    canal: `chat-comunidade-${params.id}`,
+    tabela: 'mensagens_comunidade',
+    filtro: `comunidade_id=eq.${params.id}`,
+    buscarNovas: async () => {
+      const ultima = mensagensRef.current[mensagensRef.current.length - 1]?.criado_em
+      let consulta = createClient()
+        .from('mensagens_comunidade')
+        .select('*')
+        .eq('comunidade_id', params.id as string)
+        .order('criado_em', { ascending: true })
+        .limit(200)
+      if (ultima) consulta = consulta.gt('criado_em', ultima)
+      const { data } = await consulta
+      return (data as MensagemComunidade[]) || []
+    },
+    aoReceber: (novas) => setMensagens((atuais) => juntarMensagens(atuais, novas)),
+  })
+
   async function handleEnviar(e: React.FormEvent) {
     e.preventDefault()
     if (!userId || (!novaMensagem.trim() && !ficheiroAnexo)) return
@@ -98,19 +125,10 @@ export default function MensagensComunidadePage() {
       return
     }
 
-    const meuNome = membrosPorUserId[userId]?.nome || 'alguém'
-    for (const destinatarioId of Object.keys(membrosPorUserId)) {
-      if (destinatarioId === userId) continue
-      enviarNotificacao({
-        userId: destinatarioId,
-        tipo: 'nova_mensagem',
-        titulo: `${meuNome} escreveu à comunidade ${comunidadeNome || ''}`,
-        mensagem: novaMensagem.trim() || (anexo ? `Enviou um anexo: ${anexo.nome}` : ''),
-        link: `/comunidades/${params.id}/mensagens`,
-      })
-    }
+    // Um único pedido: o servidor descobre os membros e monta o aviso a partir da mensagem.
+    void enviarNotificacaoGrupo({ tipo: 'comunidade', mensagemId: (data as MensagemComunidade).id })
 
-    setMensagens([...mensagens, data as MensagemComunidade])
+    setMensagens((atuais) => juntarMensagens(atuais, [data as MensagemComunidade]))
     setNovaMensagem('')
     setFicheiroAnexo(null)
     setAEnviar(false)

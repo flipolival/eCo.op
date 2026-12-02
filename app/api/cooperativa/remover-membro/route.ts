@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { erroServidor } from '@/lib/erroServidor'
+import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
 
 /**
  * Remove um membro da cooperativa, como nas comunidades: os administradores
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
 
   const { data: alvo } = await supabase
     .from('cooperativa_membros')
-    .select('user_id, e_admin')
+    .select('user_id, e_admin, coberto')
     .eq('cooperativa_id', cooperativaId)
     .eq('user_id', userId)
     .maybeSingle()
@@ -57,6 +58,18 @@ export async function POST(request: NextRequest) {
     .eq('cooperativa_id', cooperativaId)
     .eq('user_id', userId)
   if (error) return erroServidor('cooperativa/remover-membro', error, 'Não foi possível remover o membro.', 500)
+
+  // Se o membro removido estava coberto pelo plano, o número de blocos
+  // faturados pode ter baixado: ajusta a subscrição Stripe. A remoção já
+  // aconteceu, por isso uma falha aqui não a desfaz; fica registada e a
+  // quantidade corrige-se no próximo recálculo desta cooperativa.
+  if (alvo.coberto) {
+    try {
+      await recalcularSubscricaoCooperativa(cooperativaId)
+    } catch (e) {
+      console.error('[cooperativa/remover-membro] não foi possível recalcular a subscrição da cooperativa', cooperativaId, e)
+    }
+  }
 
   return NextResponse.json({ ok: true })
 }

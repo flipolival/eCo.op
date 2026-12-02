@@ -20,7 +20,7 @@ export default function RodapeApp() {
           <Link href="/ajudadas">{t('nav.jeira')}</Link>
         </div>
         <Link href="/" className="site-footer-logo site-footer-logo--meio">
-          <Image src="/logo.png" alt="Logo eCo.op" width={521} height={470} />
+          <Image src="/logo.png" alt="Logo eCo.op" width={520} height={463} />
         </Link>
         <div>
           <strong>{t('footer.comunidade')}</strong>
@@ -32,7 +32,7 @@ export default function RodapeApp() {
         </div>
       </div>
       <Link href="/" className="site-footer-logo site-footer-logo--fim">
-        <Image src="/logo.png" alt="Logo eCo.op" width={521} height={470} />
+        <Image src="/logo.png" alt="Logo eCo.op" width={520} height={463} />
       </Link>
       <div className="site-footer-linha-wrapper">
         <p className="site-footer-linha">{t('footer.linha')}</p>

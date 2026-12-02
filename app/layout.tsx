@@ -77,7 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="cabecalho-wrapper">
             <header className="site-header">
               <Link href="/" className="logo" style={{ display: 'flex', alignItems: 'center', alignSelf: 'center' }}>
-                <Image src="/logo.png" alt="Logo eCo.op" width={521} height={470} style={{ height: '5.6rem', width: 'auto' }} priority />
+                <Image src="/logo.png" alt="Logo eCo.op" width={520} height={463} style={{ height: '5.6rem', width: 'auto' }} priority />
               </Link>
               <NavMenu />
             </header>

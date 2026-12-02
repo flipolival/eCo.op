@@ -3,7 +3,7 @@
 // da app, para a app abrir mais depressa e sobreviver a perdas de rede
 // muito curtas. Os dados em si vêm sempre da rede.
 
-const CACHE_NAME = 'ecoop-shell-v4'
+const CACHE_NAME = 'ecoop-shell-v5'
 
 const FICHEIROS_PARA_CACHE = [
   '/',

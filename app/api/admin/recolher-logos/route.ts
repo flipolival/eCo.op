@@ -7,8 +7,24 @@ import zlib from 'node:zlib'
 import { exigirAdmin } from '@/lib/adminSessao'
 import { erroServidor } from '@/lib/erroServidor'
 import { ipPrivado } from '@/lib/ipPrivado'
+import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 
 export const maxDuration = 60
+
+// Pára de começar cooperativas novas um pouco antes do maxDuration (mesma margem do cron
+// verificar-desvalorizacao-boletos). O que ficar por tratar não se perde: a resposta traz
+// "parcial" e "proximo" e o cliente continua daí (ver recolherLogos em app/cooperativas/page.tsx).
+const ORCAMENTO_MS = (maxDuration - 10) * 1000
+// Teto por cooperativa: um site lento (vários timeouts de 8 s em páginas, redirecionamentos e
+// candidatos) não pode gastar o orçamento todo, e garante que cada pedido avança pelo menos uma.
+const TEMPO_MAX_COOPERATIVA_MS = 20_000
+const TEMPO_MAX_PEDIDO_MS = 8000
+
+class TempoEsgotado extends Error {
+  constructor() {
+    super('Tempo esgotado')
+  }
+}
 
 const TIPOS_IMAGEM: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }
 const REDES_SOCIAIS = /(^|\.)(facebook|instagram|linkedin|twitter|x)\.com$/i
@@ -36,8 +52,10 @@ const resolverSeguro: net.LookupFunction = (hostname, opcoes, callback) => {
 type RespostaHttp = { redirecionarPara: string } | { tipo: string; corpo: Buffer }
 
 /** Um único GET (sem seguir redirecionamentos). null = recusado ou grande demais. */
-function pedir(alvo: URL, maxBytes: number): Promise<RespostaHttp | null> {
+function pedir(alvo: URL, maxBytes: number, prazo: number): Promise<RespostaHttp | null> {
   return new Promise((resolver, rejeitar) => {
+    const restante = prazo - Date.now()
+    if (restante <= 0) return rejeitar(new TempoEsgotado())
     const modulo = alvo.protocol === 'https:' ? https : http
     const pedido = modulo.request(
       alvo,
@@ -45,7 +63,7 @@ function pedir(alvo: URL, maxBytes: number): Promise<RespostaHttp | null> {
         method: 'GET',
         agent: false, // sem reutilizar ligações entre pedidos
         lookup: resolverSeguro,
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(Math.min(TEMPO_MAX_PEDIDO_MS, restante)),
         headers: {
           'User-Agent': 'Mozilla/5.0 (compatible; eCo.op logo-bot)',
           Accept: 'text/html,image/*;q=0.8,*/*;q=0.5',
@@ -104,7 +122,7 @@ function pedir(alvo: URL, maxBytes: number): Promise<RespostaHttp | null> {
  * (também em cada redirecionamento e na própria ligação, ver resolverSeguro),
  * com limite de tempo e de tamanho.
  */
-async function obter(urlInicial: string, maxBytes: number): Promise<{ url: string; tipo: string; corpo: Buffer } | null> {
+async function obter(urlInicial: string, maxBytes: number, prazo: number): Promise<{ url: string; tipo: string; corpo: Buffer } | null> {
   let url = urlInicial
   for (let salto = 0; salto < 4; salto++) {
     const alvo = new URL(url)
@@ -114,7 +132,7 @@ async function obter(urlInicial: string, maxBytes: number): Promise<{ url: strin
     const anfitriao = alvo.hostname.replace(/^\[|\]$/g, '')
     if (net.isIP(anfitriao) && ipPrivado(anfitriao)) return null
 
-    const resposta = await pedir(alvo, maxBytes)
+    const resposta = await pedir(alvo, maxBytes, prazo)
     if (!resposta) return null
     if ('redirecionarPara' in resposta) {
       url = new URL(resposta.redirecionarPara, alvo).toString()
@@ -184,32 +202,41 @@ type Resultado = { id: string; nome: string; estado: 'atualizada' | 'ja_tem' | '
  * com { substituir: true } troca também os já definidos.
  */
 export async function POST(request: NextRequest) {
+  const inicio = Date.now()
+  const prazoGlobal = inicio + ORCAMENTO_MS
   const corpo = await request.json().catch(() => ({}))
   const substituir = corpo?.substituir === true
+  const apartirDe = Number.isInteger(corpo?.apartirDe) && corpo.apartirDe > 0 ? (corpo.apartirDe as number) : 0
 
   const autorizacao = await exigirAdmin()
   if (autorizacao.erro) return autorizacao.erro
   const { supabase } = autorizacao
 
-  const { data: cooperativas, error } = await supabase.from('cooperativas').select('id, nome, site, foto_url').order('nome')
+  const { data: cooperativas, error } = await supabase.from('cooperativas').select('id, nome, site, foto_url').order('nome').order('id')
   if (error) return erroServidor('admin/recolher-logos', error, 'Não foi possível carregar as cooperativas.', 500)
 
-  async function tratar(c: { id: string; nome: string; site: string | null; foto_url: string | null }): Promise<Resultado> {
+  /**
+   * Trata uma cooperativa. Devolve null se o orçamento global acabou a meio (fica por tratar e
+   * o cliente repete a partir dela); se foi só o teto desta cooperativa, devolve estado 'erro'.
+   */
+  async function tratar(c: { id: string; nome: string; site: string | null; foto_url: string | null }): Promise<Resultado | null> {
     const base = { id: c.id, nome: c.nome }
     if (c.foto_url && !substituir) return { ...base, estado: 'ja_tem' }
     if (!c.site) return { ...base, estado: 'sem_site' }
 
+    const prazo = Math.min(prazoGlobal, Date.now() + TEMPO_MAX_COOPERATIVA_MS)
     try {
       const urlSite = new URL(/^https?:\/\//i.test(c.site) ? c.site : `https://${c.site}`)
       if (REDES_SOCIAIS.test(urlSite.hostname)) return { ...base, estado: 'rede_social' }
 
-      const pagina = await obter(urlSite.toString(), MAX_HTML)
+      const pagina = await obter(urlSite.toString(), MAX_HTML, prazo)
       if (!pagina) return { ...base, estado: 'sem_logo' }
 
       for (const candidato of candidatosLogo(pagina.corpo.toString('utf8'), pagina.url)) {
+        if (Date.now() >= prazo) throw new TempoEsgotado()
         let imagem
         try {
-          imagem = await obter(candidato, MAX_IMAGEM)
+          imagem = await obter(candidato, MAX_IMAGEM, prazo)
         } catch {
           continue
         }
@@ -228,23 +255,49 @@ export async function POST(request: NextRequest) {
         const { error: erroUpdate } = await supabase.from('cooperativas').update({ foto_url: publica.publicUrl }).eq('id', c.id)
         if (erroUpdate) {
           console.error('[admin/recolher-logos] update', c.id, erroUpdate)
+          // A imagem nova ficou sem uso: não deixar ficheiros órfãos no bucket.
+          await removerFicheirosPorUrl(supabase, [publica.publicUrl])
           return { ...base, estado: 'erro', fonte: 'Falha ao atualizar a cooperativa.' }
         }
+        // Só depois de a cooperativa apontar para o logo novo se apaga o antigo.
+        await removerFicheirosPorUrl(supabase, [c.foto_url], [publica.publicUrl])
         return { ...base, estado: 'atualizada', fonte: candidato }
       }
       return { ...base, estado: 'sem_logo' }
     } catch (e) {
+      if (e instanceof TempoEsgotado || Date.now() >= prazo) {
+        // Orçamento global esgotado: fica por tratar. Só o teto desta cooperativa: segue-se.
+        if (Date.now() >= prazoGlobal) return null
+        return { ...base, estado: 'erro', fonte: 'O site demorou demasiado a responder.' }
+      }
       console.error('[admin/recolher-logos]', c.id, e)
       return { ...base, estado: 'erro', fonte: 'Erro ao obter o logo.' }
     }
   }
 
-  // Poucas de cada vez, para não sobrecarregar os sites nem estourar o tempo.
+  // Poucas de cada vez, para não sobrecarregar os sites nem estourar o tempo. Não se
+  // começa um lote novo depois do orçamento; o que fica por tratar vai em "proximo".
   const resultados: Resultado[] = []
   const lista = cooperativas || []
-  for (let i = 0; i < lista.length; i += 4) {
-    resultados.push(...(await Promise.all(lista.slice(i, i + 4).map(tratar))))
+  let proximo = Math.min(apartirDe, lista.length)
+  let parcial = false
+  while (proximo < lista.length) {
+    if (Date.now() >= prazoGlobal) {
+      parcial = true
+      break
+    }
+    const lote = lista.slice(proximo, proximo + 4)
+    const feitos = await Promise.all(lote.map(tratar))
+    // Só conta o prefixo contínuo de tratadas: se uma ficou a meio, repete-se a partir dela.
+    const primeiraPendente = feitos.findIndex((r) => r === null)
+    const concluidos = primeiraPendente === -1 ? feitos : feitos.slice(0, primeiraPendente)
+    resultados.push(...(concluidos as Resultado[]))
+    proximo += concluidos.length
+    if (primeiraPendente !== -1) {
+      parcial = true
+      break
+    }
   }
 
-  return NextResponse.json({ resultados })
+  return NextResponse.json({ resultados, parcial, proximo, total: lista.length })
 }

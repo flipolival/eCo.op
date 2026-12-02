@@ -15,7 +15,7 @@ export async function enviarEmail(opcoes: {
   const remetente = process.env.RESEND_FROM_EMAIL || 'eCo.op <naoresponda@ecoop-app.com>'
 
   if (!chave) {
-    console.log('[email - RESEND_API_KEY não configurado]', { para: opcoes.para, assunto: opcoes.assunto })
+    console.warn('[email] RESEND_API_KEY não configurado: email não enviado')
     return false
   }
 

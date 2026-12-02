@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
-import { transferirBoletos } from '@/lib/boletos'
+import { confirmarTrocaBoletos } from '@/lib/boletos'
 import type { ServicoBoleto, TrocaBoleto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
@@ -87,24 +87,25 @@ export default function PainelBancoServicosPage() {
     setErro('')
 
     if (novoEstado === 'concluida' && troca.estado === 'aguarda_confirmacao') {
-      const custoTotal = troca.horas * (troca.boletos_servicos?.boletos_por_hora || 1)
+      // Confirmar a receção cobra o custo guardado na troca e muda o estado
+      // numa só transação, no servidor: o browser já não escolhe o valor.
       try {
-        await transferirBoletos(
-          troca.prestador_id,
-          custoTotal,
-          troca.id,
-          `Troca: ${troca.boletos_servicos?.titulo || 'serviço'}`
-        )
+        await confirmarTrocaBoletos(troca.id)
       } catch (e) {
         setErro(mensagemDeErro(e, t('erro.confirmarTroca')))
         return
       }
-    }
+    } else {
+      const { error } = await supabase
+        .from('boletos_trocas')
+        .update({ estado: novoEstado, atualizado_em: new Date().toISOString() })
+        .eq('id', troca.id)
 
-    await supabase
-      .from('boletos_trocas')
-      .update({ estado: novoEstado, atualizado_em: new Date().toISOString() })
-      .eq('id', troca.id)
+      if (error) {
+        setErro(mensagemDeErro(error, t('erro.confirmarTroca')))
+        return
+      }
+    }
 
     const outroUserId = userId === troca.prestador_id ? troca.solicitante_id : troca.prestador_id
     await enviarNotificacao({

@@ -1013,6 +1013,7 @@ export const EN: Record<string, string> = {
   'editcoop.semAcesso': 'Only confirmed members of this cooperative can edit the profile.',
   'editcoop.foto': 'Cooperative photo',
   'editcoop.erroEnviarFoto': 'Error uploading photo: ',
+  'editcoop.erroSite': 'The website address is not valid. Use, for example, https://www.example.com.',
   'editcoop.descricao': 'Description',
   'editcoop.localidade': 'Location',
   'editcoop.email': 'Email',

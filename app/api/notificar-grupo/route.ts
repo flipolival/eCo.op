@@ -3,6 +3,7 @@ import { exigirUtilizador } from '@/lib/sessao'
 import { dentroDoLimite } from '@/lib/limiteTaxa'
 import { UUID_REGEX, criarNotificacao, emLotes } from '@/lib/notificacoesServidor'
 import { previaMensagem } from '@/lib/previaMensagem'
+import { erroServidor } from '@/lib/erroServidor'
 
 /** Tudo o que difere entre o chat da cooperativa e o da comunidade. */
 const GRUPOS = {
@@ -26,6 +27,11 @@ const GRUPOS = {
 
 /** Só se avisa de mensagens acabadas de enviar (evita reavisar mensagens antigas). */
 const IDADE_MAXIMA_MS = 10 * 60 * 1000
+
+// O Supabase devolve no máximo ~1000 linhas por pedido (max-rows), por isso os membros
+// lêem-se por páginas. MAX_DESTINATARIOS protege o envio em grupos enormes.
+const TAMANHO_PAGINA = 1000
+const MAX_DESTINATARIOS = 2000
 
 /**
  * Avisa os outros membros de uma cooperativa/comunidade de que há uma nova
@@ -73,17 +79,39 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Mensagem demasiado antiga para notificar.' }, { status: 400 })
   }
 
-  // Quem escreve tem de ser membro (pode ter saído entretanto).
-  const { data: membrosLinhas } = await servico
+  // Quem escreve tem de ser membro (pode ter saído entretanto). Consulta exata por esta pessoa:
+  // não depende do tamanho do grupo (antes procurava-a numa lista truncada e dava 403 a membros legítimos).
+  const { data: sou, error: erroMembro } = await servico
     .from(grupo.tabelaMembros)
     .select('user_id')
     .eq(grupo.colunaGrupo, grupoId)
-    .limit(2000)
-  const membros = ((membrosLinhas ?? []) as { user_id: string }[]).map((m) => m.user_id)
-  if (!membros.includes(user.id)) {
+    .eq('user_id', user.id)
+    .limit(1)
+    .maybeSingle()
+  if (erroMembro) return erroServidor('notificar-grupo', erroMembro, 'Não foi possível verificar a participação no grupo.', 500)
+  if (!sou) {
     return NextResponse.json({ error: 'Não és membro deste grupo.' }, { status: 403 })
   }
-  const destinatarios = membros.filter((id) => id !== user.id)
+
+  // Destinatários: os outros membros, por páginas e com ordem estável (user_id).
+  const destinatarios: string[] = []
+  for (let de = 0; destinatarios.length <= MAX_DESTINATARIOS; de += TAMANHO_PAGINA) {
+    const { data: pagina, error: erroPagina } = await servico
+      .from(grupo.tabelaMembros)
+      .select('user_id')
+      .eq(grupo.colunaGrupo, grupoId)
+      .neq('user_id', user.id)
+      .order('user_id')
+      .range(de, de + TAMANHO_PAGINA - 1)
+    if (erroPagina) return erroServidor('notificar-grupo', erroPagina, 'Não foi possível obter os membros do grupo.', 500)
+    const ids = ((pagina ?? []) as { user_id: string }[]).map((m) => m.user_id)
+    destinatarios.push(...ids)
+    if (ids.length < TAMANHO_PAGINA) break
+  }
+  if (destinatarios.length > MAX_DESTINATARIOS) {
+    console.warn(`[notificar-grupo] grupo ${grupoId} com mais de ${MAX_DESTINATARIOS} membros: só os primeiros são avisados`)
+    destinatarios.length = MAX_DESTINATARIOS
+  }
   if (destinatarios.length === 0) return NextResponse.json({ ok: true, notificados: 0 })
 
   // Cada mensagem só dispara uma ronda de avisos (cliques repetidos, reenvios).

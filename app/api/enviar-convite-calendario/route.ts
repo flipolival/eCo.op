@@ -21,8 +21,18 @@ const resposta = (motivo: string, status: number) => NextResponse.json({ enviado
  * Exige sessão e só aceita o id da Ajudada e o email de destino: o título, a
  * descrição, as datas e o link são lidos da base de dados (com as permissões
  * de quem pede), por isso a rota não serve para enviar texto à escolha.
- * Limitada por pessoa (10 por hora, 40 por dia).
+ *
+ * Só o criador da Ajudada pode enviar convites dela: caso contrário qualquer
+ * conta (mesmo recém-criada) podia pôr texto seu numa Ajudada e mandá-lo, a
+ * partir do nosso domínio, para qualquer endereço.
+ *
+ * Limitada por pessoa (10 por hora, 40 por dia) e por um teto GLOBAL (por
+ * hora e por dia), que protege o domínio de envio e a quota do Resend mesmo
+ * que se criem muitas contas.
  */
+const LIMITE_GLOBAL_HORA = 60
+const LIMITE_GLOBAL_DIA = 250
+
 export async function POST(request: NextRequest) {
   const sessao = await exigirUtilizador()
   if (sessao.erro) return resposta('Inicia sessão para enviar o convite.', 401)
@@ -46,9 +56,14 @@ export async function POST(request: NextRequest) {
   // Lido com a sessão de quem pede, para respeitar a RLS (ex.: Ajudadas partilhadas só com certas comunidades).
   const { data: projeto } = await clienteSessao
     .from('jeira_projetos')
-    .select('id, titulo, descricao, prazo, data_fim, hora_inicio, hora_fim')
+    .select('id, criado_por, titulo, descricao, prazo, data_fim, hora_inicio, hora_fim')
     .eq('id', projetoId)
     .maybeSingle()
+
+  // 404 (e não 403) para quem não vê a Ajudada; 403 para quem a vê mas não a criou.
+  if (projeto && projeto.criado_por !== user.id) {
+    return resposta('Só quem criou a ajudada pode enviar convites.', 403)
+  }
 
   const titulo = limparTexto(projeto?.titulo, 200)
   const dataInicio = projeto?.prazo as string | undefined
@@ -60,10 +75,19 @@ export async function POST(request: NextRequest) {
   const horaInicio = projeto.hora_inicio && HORA_REGEX.test(projeto.hora_inicio) ? (projeto.hora_inicio as string).slice(0, 5) : null
   const horaFim = projeto.hora_fim && HORA_REGEX.test(projeto.hora_fim) ? (projeto.hora_fim as string).slice(0, 5) : null
 
+  // Teto global, consumido só quando o envio vai mesmo acontecer (depois de
+  // todas as validações), para pedidos recusados não gastarem a quota de todos.
+  if (!(await dentroDoLimite(servico, 'convite-global:hora', LIMITE_GLOBAL_HORA, 3600, { falharFechado: true }))) {
+    return resposta('O envio de convites está temporariamente indisponível. Tenta outra vez mais tarde.', 429)
+  }
+  if (!(await dentroDoLimite(servico, 'convite-global:dia', LIMITE_GLOBAL_DIA, 86400, { falharFechado: true }))) {
+    return resposta('O envio de convites está temporariamente indisponível. Tenta outra vez amanhã.', 429)
+  }
+
   const resendApiKey = process.env.RESEND_API_KEY
   const remetente = process.env.RESEND_FROM_EMAIL || 'eCo.op <naoresponda@ecoop-app.com>'
   if (!resendApiKey) {
-    console.log('[email de convite - RESEND_API_KEY não configurado]', { email, titulo })
+    console.warn('[email de convite] RESEND_API_KEY não configurado: convite não enviado')
     return NextResponse.json({ enviado: false, motivo: 'RESEND_API_KEY não configurado.' })
   }
 

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { gerarConteudoICS } from '@/lib/calendario'
 import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
 import { criarClienteServico } from '@/lib/sessao'
+import { assinaturaConviteValida } from '@/lib/assinaturaIcs'
 
 /**
  * Serve o mesmo evento do email de convite (ver /api/enviar-convite-calendario)
@@ -29,6 +30,14 @@ export async function GET(request: Request) {
 
   if (!titulo || !dataInicio) {
     return NextResponse.json({ erro: 'Dados em falta.' }, { status: 400 })
+  }
+
+  // Só serve eventos que nós gerámos (link do email): sem assinatura válida, ninguém
+  // consegue fabricar um .ics com título/descrição/link à escolha a partir do nosso domínio.
+  // Falha fechado: sem chave configurada também devolve 403.
+  const assinatura = searchParams.get('sig')
+  if (!assinaturaConviteValida({ titulo, dataInicio, descricao, dataFim, horaInicio, horaFim, link, uid }, assinatura)) {
+    return NextResponse.json({ erro: 'Assinatura inválida.' }, { status: 403 })
   }
 
   // Tudo o que vem do URL é validado: o .ics é servido a partir do nosso domínio.

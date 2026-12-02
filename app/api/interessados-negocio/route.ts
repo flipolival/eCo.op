@@ -23,8 +23,9 @@ export async function POST(request: NextRequest) {
 
   const supabase = criarClienteServico()
 
-  if (!(await dentroDoLimite(supabase, `negocio:ip:${chaveCliente(request)}`, 5, 3600))) return respostaLimite()
-  if (!(await dentroDoLimite(supabase, 'negocio:global', 300, 3600))) return respostaLimite()
+  // Falha fechado (como /api/contacto): se não for possível verificar o limite, o pedido é recusado.
+  if (!(await dentroDoLimite(supabase, `negocio:ip:${chaveCliente(request)}`, 5, 3600, { falharFechado: true }))) return respostaLimite()
+  if (!(await dentroDoLimite(supabase, 'negocio:global', 300, 3600, { falharFechado: true }))) return respostaLimite()
 
   // Já pode estar inscrito de uma vez anterior — não é um erro, apenas
   // confirmamos que está na lista.

@@ -173,7 +173,7 @@ export default function ProjetoJeiraDetalhePage() {
 
         <aside className="ajudada-lateral">
 
-          {projeto.prazo && (
+          {projeto.prazo && souCriador && (
             <div className="produtor-box" style={{ marginTop: '0.75rem' }}>
               <h2 style={{ fontSize: '1.05rem', marginTop: 0 }}>{t('jeira.calendario.titulo')}</h2>
 

@@ -4,6 +4,7 @@ import { obterSubscricaoOuNull, subscricaoTerminada } from '@/lib/mensalidade'
 import { criarClienteServico } from '@/lib/sessao'
 import { dentroDoLimite } from '@/lib/limiteTaxa'
 import { stripe } from '@/lib/stripe'
+import { urlBaseDoPedido } from '@/lib/urlBase'
 
 /**
  * Cria uma sessão de checkout Stripe para a mensalidade individual
@@ -11,7 +12,7 @@ import { stripe } from '@/lib/stripe'
  * do período de teste já gravado em mensalidades.data_fim_teste é
  * respeitado mesmo que a pessoa só subscreva mais tarde.
  */
-export async function POST(_request: NextRequest) {
+export async function POST(request: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -20,14 +21,14 @@ export async function POST(_request: NextRequest) {
   }
 
   try {
-    return await processar(user)
+    return await processar(user, urlBaseDoPedido(request))
   } catch (erro) {
     console.error('mensalidade checkout falhou:', erro)
     return NextResponse.json({ error: 'Erro ao contactar o Stripe.' }, { status: 500 })
   }
 }
 
-async function processar(user: { id: string; email?: string }) {
+async function processar(user: { id: string; email?: string }, urlBase: string) {
   const admin = criarClienteServico()
 
   const { data: mensalidade } = await admin
@@ -98,8 +99,8 @@ async function processar(user: { id: string; email?: string }) {
       trial_end: trialEndUnix > agoraUnix + 60 ? trialEndUnix : undefined,
       metadata: { tipo: 'individual', user_id: user.id },
     },
-    success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/perfil?mensalidade=ok`,
-    cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/perfil?mensalidade=cancelado`,
+    success_url: `${urlBase}/perfil?mensalidade=ok`,
+    cancel_url: `${urlBase}/perfil?mensalidade=cancelado`,
   })
 
   return NextResponse.json({ url: sessao.url })

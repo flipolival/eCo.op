@@ -1019,6 +1019,7 @@ export const PT: Record<string, string> = {
   'editcoop.semAcesso': 'Só membros confirmados desta cooperativa podem editar o perfil.',
   'editcoop.foto': 'Foto da cooperativa',
   'editcoop.erroEnviarFoto': 'Erro ao enviar a foto: ',
+  'editcoop.erroSite': 'O endereço do site não é válido. Usa, por exemplo, https://www.exemplo.pt.',
   'editcoop.descricao': 'Descrição',
   'editcoop.localidade': 'Localização',
   'editcoop.email': 'Email',

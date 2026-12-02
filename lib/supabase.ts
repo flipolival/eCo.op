@@ -210,6 +210,7 @@ export type TrocaCircular = {
   publicador_id: string
   quantidade: number | null
   metodo_pagamento: string
+  custo?: number // boletos a pagar, fixado pelo servidor ao criar o pedido
   mensagem: string | null
   estado: string
   criado_em: string
@@ -364,6 +365,7 @@ export type TrocaBoleto = {
   prestador_id: string
   solicitante_id: string
   horas: number
+  custo?: number // boletos a pagar, fixado pelo servidor ao criar o pedido
   mensagem: string | null
   estado: string
   criado_em: string

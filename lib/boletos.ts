@@ -67,8 +67,10 @@ export async function obterSaldoAtual(_userId: string, cliente: SupabaseClient =
 export const SALDO_MINIMO = -10
 
 /**
- * Transfere boletos do utilizador com sessão iniciada para outro (usado ao
- * concluir uma troca). Quem paga é sempre o utilizador autenticado: a origem
+ * Transfere boletos do utilizador com sessão iniciada para outro (usado pelas
+ * encomendas do Mercado). Os fluxos da Biblioteca, do Banco de Serviços e do
+ * Roteiro de Materiais NÃO a usam: confirmam com confirmarEmprestimo /
+ * confirmarTrocaBoletos / confirmarTrocaCircular, que ligam o pagamento à troca. Quem paga é sempre o utilizador autenticado: a origem
  * é decidida no servidor (auth.uid()) e não pode ser passada pelo cliente.
  *
  * A transferência é atómica e feita numa única função Postgres
@@ -96,6 +98,38 @@ export async function transferirBoletos(
   if (error) {
     throw new Error(error.message)
   }
+}
+
+/**
+ * Confirmação da receção nos três fluxos com pagamento em boletos.
+ *
+ * Cada uma chama uma função Postgres que, numa única transação e com a
+ * linha bloqueada, valida quem chama e o estado, cobra o custo GUARDADO na
+ * linha (nunca um valor vindo do cliente) e passa a troca ao estado final.
+ * O browser já não pode mudar esse estado diretamente nem escolher o valor
+ * (ver supabase/migration_proteger_pagamentos_trocas.sql). Repetir a chamada
+ * é seguro: não cobra duas vezes. Lançam um erro com a mensagem do servidor
+ * se a confirmação for recusada (ex.: saldo abaixo do limite mínimo).
+ */
+async function confirmarComPagamento(funcao: string, id: string) {
+  const supabase = createClient()
+  const { error } = await supabase.rpc(funcao, { p_id: id })
+  if (error) throw new Error(error.message)
+}
+
+/** Biblioteca de Coisas: aguarda_confirmacao -> emprestado (paga a taxa de desgaste). */
+export function confirmarEmprestimo(emprestimoId: string) {
+  return confirmarComPagamento('confirmar_emprestimo', emprestimoId)
+}
+
+/** Banco de Serviços: aguarda_confirmacao -> concluida (paga horas x boletos/hora). */
+export function confirmarTrocaBoletos(trocaId: string) {
+  return confirmarComPagamento('confirmar_troca_boletos', trocaId)
+}
+
+/** Roteiro de Materiais: aguarda_confirmacao -> concluida (paga se o método for boletos). */
+export function confirmarTrocaCircular(trocaId: string) {
+  return confirmarComPagamento('confirmar_troca_circular', trocaId)
 }
 
 /**

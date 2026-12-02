@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase'
 import { metadadosDePartilha, resumir } from '@/lib/metadados'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import T from '@/components/T'
+import { hrefDoSite } from '@/lib/urlSite'
 import BotaoConvidarMembro from '@/components/BotaoConvidarMembro'
 
 export const dynamic = 'force-dynamic'
@@ -169,7 +170,7 @@ export default async function CooperativaPublicaPage({ params }: { params: Promi
               </li>
             )}
             {cooperativa.site && (
-              <li>🔗 <strong><T k="coop.labelSite" />:</strong> <a href={cooperativa.site} target="_blank" rel="noopener noreferrer">{cooperativa.site}</a></li>
+              <li>🔗 <strong><T k="coop.labelSite" />:</strong> {hrefDoSite(cooperativa.site) ? <a href={hrefDoSite(cooperativa.site)!} target="_blank" rel="noopener noreferrer">{cooperativa.site}</a> : cooperativa.site}</li>
             )}
           </ul>
         </>

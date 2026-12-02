@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { loginComRetorno } from '@/lib/proximo'
 import { listarCooperativasDoMembro } from '@/lib/cooperativasMembro'
+import { hrefDoSite } from '@/lib/urlSite'
 
 type CooperativaOpcao = {
   id: string
@@ -174,9 +175,13 @@ export default function EntrarCooperativaPage() {
                   {escolhida.site && (
                     <p>
                       🔗{' '}
-                      <a href={escolhida.site} target="_blank" rel="noopener noreferrer">
-                        {escolhida.site}
-                      </a>
+                      {hrefDoSite(escolhida.site) ? (
+                        <a href={hrefDoSite(escolhida.site)!} target="_blank" rel="noopener noreferrer">
+                          {escolhida.site}
+                        </a>
+                      ) : (
+                        escolhida.site
+                      )}
                     </p>
                   )}
                   <p style={{ color: 'var(--texto-suave)' }}>{t('mcoop.depoisDeRegistar')}</p>

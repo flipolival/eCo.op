@@ -141,7 +141,7 @@ export async function enviarEmailNotificacao(supabase: SupabaseClient, { userId,
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ecoop-app.com'
 
   if (!resendApiKey) {
-    console.log('[email de notificação - RESEND_API_KEY não configurado]', { userId, titulo })
+    console.warn('[email de notificação] RESEND_API_KEY não configurado: email não enviado')
     return false
   }
 

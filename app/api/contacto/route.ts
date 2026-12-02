@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { criarClienteServico } from '@/lib/sessao'
 import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
+import { lerCorpoJson } from '@/lib/corpoJson'
 
 const DESTINO = process.env.CONTACT_EMAIL || 'apoio@ecoop-app.com'
 
@@ -14,7 +15,8 @@ function escaparHtml(texto: string): string {
  * "reply_to", para se poder responder diretamente.
  */
 export async function POST(request: Request) {
-  const corpo = await request.json().catch(() => ({}))
+  // Nunca lança: corpo ausente, JSON inválido ou que não seja um objeto (null, lista, texto) dão {}.
+  const corpo = await lerCorpoJson(request)
   const nome = String(corpo.nome ?? '').trim().slice(0, 100)
   const email = String(corpo.email ?? '').trim().slice(0, 200)
   const assunto = String(corpo.assunto ?? '').trim().slice(0, 150)
@@ -35,7 +37,7 @@ export async function POST(request: Request) {
 
   const resendApiKey = process.env.RESEND_API_KEY
   if (!resendApiKey) {
-    console.log('[contacto - RESEND_API_KEY não configurado]', { nome, email, assunto })
+    console.warn('[contacto] RESEND_API_KEY não configurado: mensagem não enviada')
     return NextResponse.json({ enviado: false, error: 'O envio de email não está configurado.' }, { status: 503 })
   }
 

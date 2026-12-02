@@ -102,6 +102,18 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    /**
+     * Vai buscar a subscrição ao Stripe e aplica o estado ATUAL dela. Os eventos
+     * podem chegar fora de ordem (ex.: `invoice.payment_failed` depois de
+     * `invoice.paid`), por isso nunca se grava um estado fixo deduzido do tipo
+     * de evento: o estado do payload pode já estar desatualizado.
+     */
+    async function sincronizarSubscricao(subscriptionId: string) {
+      const atual = await stripe.subscriptions.retrieve(subscriptionId)
+      const estado = estadoDaSubscricao(atual.status)
+      if (estado) await aplicarEstado(atual.id, estado, atual)
+    }
+
     switch (evento.type) {
       case 'checkout.session.completed': {
         const sessao = evento.data.object as Stripe.Checkout.Session
@@ -145,22 +157,20 @@ export async function POST(request: NextRequest) {
       case 'invoice.paid': {
         const fatura = evento.data.object as Stripe.Invoice
         const idSub = idSubscricaoDaFatura(fatura)
-        if (idSub) await aplicarEstado(idSub, 'ativa')
+        if (idSub) await sincronizarSubscricao(idSub)
         break
       }
       case 'invoice.payment_failed': {
         const fatura = evento.data.object as Stripe.Invoice
         const idSub = idSubscricaoDaFatura(fatura)
-        if (idSub) await aplicarEstado(idSub, 'atrasada')
+        if (idSub) await sincronizarSubscricao(idSub)
         break
       }
       case 'customer.subscription.updated': {
         // Vai-se buscar o estado atual ao Stripe: os eventos podem chegar fora
         // de ordem e o do payload pode já estar desatualizado.
         const doEvento = evento.data.object as Stripe.Subscription
-        const atual = await stripe.subscriptions.retrieve(doEvento.id)
-        const estado = estadoDaSubscricao(atual.status)
-        if (estado) await aplicarEstado(atual.id, estado, atual)
+        await sincronizarSubscricao(doEvento.id)
         break
       }
       case 'customer.subscription.deleted': {

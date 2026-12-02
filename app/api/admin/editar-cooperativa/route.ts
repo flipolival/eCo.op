@@ -4,6 +4,7 @@ import { normalizarRamos } from '@/lib/ramosCooperativa'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
 import { erroServidor } from '@/lib/erroServidor'
 import { lerCorpoJson } from '@/lib/corpoJson'
+import { normalizarSite } from '@/lib/urlSite'
 
 const vazioParaNulo = (v: unknown) => {
   const texto = typeof v === 'string' ? v.trim() : ''
@@ -26,6 +27,10 @@ export async function POST(request: NextRequest) {
   const nomeLimpo = typeof nome === 'string' ? nome.trim() : ''
   if (!nomeLimpo) return NextResponse.json({ error: 'O nome não pode ficar vazio.' }, { status: 400 })
 
+  // Site com esquema (https://) e formato válido; a base de dados tem um CHECK equivalente.
+  const siteNormalizado = normalizarSite(site)
+  if (!siteNormalizado.ok) return NextResponse.json({ error: 'O endereço do site não é válido (ex.: https://www.exemplo.pt).' }, { status: 400 })
+
   const { data: atual } = await supabase.from('cooperativas').select('id').eq('id', id).maybeSingle()
   if (!atual) return NextResponse.json({ error: 'A cooperativa não existe.' }, { status: 404 })
 
@@ -42,7 +47,7 @@ export async function POST(request: NextRequest) {
       descricao: vazioParaNulo(descricao),
       localidade: vazioParaNulo(localidade),
       email_publico: vazioParaNulo(email_publico),
-      site: vazioParaNulo(site),
+      site: siteNormalizado.url,
       telefone: vazioParaNulo(telefone),
       ramos: normalizarRamos(ramos),
       foto_url: vazioParaNulo(foto_url),

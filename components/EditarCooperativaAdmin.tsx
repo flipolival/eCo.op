@@ -6,6 +6,7 @@ import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import { useLocale } from '@/lib/i18n'
 import { RAMOS_COOPERATIVA } from '@/lib/ramosCooperativa'
 import { mensagemDeErro } from '@/lib/erros'
+import { normalizarSite } from '@/lib/urlSite'
 
 export type CooperativaEditavel = {
   id: string
@@ -48,6 +49,13 @@ export default function EditarCooperativaAdmin({
   async function guardar() {
     setAGuardar(true)
     setErro('')
+    // "www.x.pt" passa a "https://www.x.pt"; um valor sem forma de site é recusado antes de enviar o logo.
+    const siteNormalizado = normalizarSite(site)
+    if (!siteNormalizado.ok) {
+      setErro(t('editcoop.erroSite'))
+      setAGuardar(false)
+      return
+    }
     try {
       let urlFinal = fotoUrl
       if (novoLogo) {
@@ -71,7 +79,7 @@ export default function EditarCooperativaAdmin({
           descricao,
           localidade,
           email_publico: emailPublico,
-          site,
+          site: siteNormalizado.url ?? '',
           telefone,
           ramos,
           foto_url: urlFinal,
@@ -141,7 +149,7 @@ export default function EditarCooperativaAdmin({
       </label>
       <label>
         {t('editcoop.site')}
-        <input type="url" value={site} placeholder="https://..." onChange={(e) => setSite(e.target.value)} />
+        <input type="text" inputMode="url" autoCapitalize="none" value={site} placeholder="https://..." onChange={(e) => setSite(e.target.value)} />
       </label>
       <label>
         {t('editcoop.telefone')}

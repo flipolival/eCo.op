@@ -9,6 +9,7 @@ import { ehMembroConfirmado } from '@/lib/cooperativasMembro'
 import RecortarFoto from '@/components/RecortarFoto'
 import BotaoDesvincularCooperativa from '@/components/BotaoDesvincularCooperativa'
 import { mensagemDeErro } from '@/lib/erros'
+import { normalizarSite } from '@/lib/urlSite'
 
 export default function EditarCooperativaPage() {
   const { t } = useLocale()
@@ -92,6 +93,15 @@ export default function EditarCooperativaPage() {
     setErro('')
     setSucesso(false)
 
+    // "www.x.pt" passa a "https://www.x.pt"; um valor sem forma de site é recusado antes de enviar fotos.
+    const siteNormalizado = normalizarSite(site)
+    if (!siteNormalizado.ok) {
+      setErro(t('editcoop.erroSite'))
+      setAGuardar(false)
+      return
+    }
+    const siteFinal = siteNormalizado.url ?? ''
+
     const supabase = createClient()
 
     let novoFotoUrl = fotoUrl
@@ -122,7 +132,7 @@ export default function EditarCooperativaPage() {
             descricao,
             localidade,
             email_publico: emailPublico,
-            site,
+            site: siteFinal,
             telefone,
             ramos,
             foto_url: novoFotoUrl,
@@ -139,7 +149,7 @@ export default function EditarCooperativaPage() {
         p_descricao: descricao,
         p_localidade: localidade,
         p_email_publico: emailPublico,
-        p_site: site,
+        p_site: siteFinal,
         p_telefone: telefone,
         p_foto_url: novoFotoUrl,
       })
@@ -232,7 +242,7 @@ export default function EditarCooperativaPage() {
         </label>
         <label>
           {t('editcoop.site')}
-          <input type="url" value={site} onChange={(e) => setSite(e.target.value)} placeholder="https://..." />
+          <input type="text" inputMode="url" autoCapitalize="none" value={site} onChange={(e) => setSite(e.target.value)} placeholder="https://..." />
         </label>
         <label>
           {t('editcoop.telefone')}

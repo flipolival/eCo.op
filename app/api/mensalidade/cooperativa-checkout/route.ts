@@ -3,6 +3,7 @@ import { blocosDeProdutores, limparSubscricaoCooperativa, obterSubscricaoOuNull,
 import { criarClienteServico } from '@/lib/sessao'
 import { stripe } from '@/lib/stripe'
 import { exigirAdmin } from '@/lib/adminSessao'
+import { urlBaseDoPedido } from '@/lib/urlBase'
 
 /**
  * Só para administradores: define o contacto de faturação de uma
@@ -21,14 +22,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    return await processar(cooperativaId, emailFaturacao.trim())
+    return await processar(cooperativaId, emailFaturacao.trim(), urlBaseDoPedido(request))
   } catch (erro) {
     console.error('cooperativa-checkout falhou:', erro)
     return NextResponse.json({ error: 'Erro ao contactar o Stripe.' }, { status: 500 })
   }
 }
 
-async function processar(cooperativaId: string, emailFaturacao: string) {
+async function processar(cooperativaId: string, emailFaturacao: string, urlBase: string) {
   const admin = criarClienteServico()
 
   const { data: cooperativa } = await admin
@@ -96,8 +97,8 @@ async function processar(cooperativaId: string, emailFaturacao: string) {
       trial_end: trialEndUnix > agoraUnix + 60 ? trialEndUnix : undefined,
       metadata: { tipo: 'cooperativa', cooperativa_id: cooperativaId },
     },
-    success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/mensalidades-cooperativas?mensalidade=ok`,
-    cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/mensalidades-cooperativas?mensalidade=cancelado`,
+    success_url: `${urlBase}/admin/mensalidades-cooperativas?mensalidade=ok`,
+    cancel_url: `${urlBase}/admin/mensalidades-cooperativas?mensalidade=cancelado`,
   })
 
   return NextResponse.json({ url: sessao.url })

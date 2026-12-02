@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
-import { transferirBoletos } from '@/lib/boletos'
+import { confirmarEmprestimo } from '@/lib/boletos'
 import type { EmprestimoBiblioteca } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
@@ -81,44 +81,35 @@ export default function EmprestimosPage() {
     const supabase = createClient()
     setErro('')
 
-    // Só cobra a taxa de desgaste quando o beneficiário confirma que
-    // recebeu o item (transição de 'aguarda_confirmacao' para
-    // 'emprestado'), nunca quando o dono marca como entregue — nessa
-    // altura fica só a aguardar confirmação.
-    if (novoEstado === 'emprestado' && emprestimo.estado === 'aguarda_confirmacao' && emprestimo.taxa_desgaste > 0) {
+    if (novoEstado === 'emprestado' && emprestimo.estado === 'aguarda_confirmacao') {
+      // Confirmar a receção cobra a taxa e muda o estado numa só transação,
+      // no servidor: o browser já não escolhe o valor nem o estado final.
       try {
-        await transferirBoletos(
-          emprestimo.dono_id,
-          emprestimo.taxa_desgaste,
-          emprestimo.id,
-          `Empréstimo: ${emprestimo.biblioteca_itens?.titulo || 'item'}`
-        )
+        await confirmarEmprestimo(emprestimo.id)
       } catch (e) {
         setErro(mensagemDeErro(e, t('erro.confirmarEmprestimo')))
         return
       }
-    }
+    } else {
+      const { error } = await supabase
+        .from('biblioteca_emprestimos')
+        .update({ estado: novoEstado, atualizado_em: new Date().toISOString() })
+        .eq('id', emprestimo.id)
 
-    // Ao aceitar, marca o item como indisponível (reservado)
-    if (novoEstado === 'aceite') {
-      await supabase
-        .from('biblioteca_itens')
-        .update({ disponivel: false })
-        .eq('id', emprestimo.item_id)
-    }
+      if (error) {
+        setErro(mensagemDeErro(error, t('erro.confirmarEmprestimo')))
+        return
+      }
 
-    // Ao devolver, o item volta a ficar disponível
-    if (novoEstado === 'devolvido') {
-      await supabase
-        .from('biblioteca_itens')
-        .update({ disponivel: true })
-        .eq('id', emprestimo.item_id)
+      // Só depois de o estado ter mudado é que o item muda de disponibilidade.
+      // Ao aceitar, fica indisponível (reservado); ao devolver, volta a estar disponível.
+      if (novoEstado === 'aceite') {
+        await supabase.from('biblioteca_itens').update({ disponivel: false }).eq('id', emprestimo.item_id)
+      }
+      if (novoEstado === 'devolvido') {
+        await supabase.from('biblioteca_itens').update({ disponivel: true }).eq('id', emprestimo.item_id)
+      }
     }
-
-    await supabase
-      .from('biblioteca_emprestimos')
-      .update({ estado: novoEstado, atualizado_em: new Date().toISOString() })
-      .eq('id', emprestimo.id)
 
     const outroUserId = userId === emprestimo.dono_id ? emprestimo.requisitante_id : emprestimo.dono_id
     await enviarNotificacao({

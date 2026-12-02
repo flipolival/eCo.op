@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { enviarNotificacao } from '@/lib/notificacoes'
-import { transferirBoletos } from '@/lib/boletos'
+import { confirmarTrocaCircular } from '@/lib/boletos'
 import type { TrocaCircular } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import { formatarDataHora } from '@/lib/formatarData'
@@ -87,30 +87,26 @@ export default function TrocasCadeiaCircularPage() {
     const supabase = createClient()
     setErro('')
 
-    // Só transfere os boletos quando o beneficiário confirma a receção
-    // (transição de 'aguarda_confirmacao' para 'concluida'), nunca quando
-    // o publicador marca como entregue — nessa altura fica só a aguardar.
-    if (novoEstado === 'concluida' && troca.estado === 'aguarda_confirmacao' && troca.metodo_pagamento === 'boletos') {
-      const custoTotal = (troca.materiais_circulares?.preco || 0) * (troca.quantidade || 1)
-      if (custoTotal > 0) {
-        try {
-          await transferirBoletos(
-            troca.publicador_id,
-            custoTotal,
-            troca.id,
-            `Roteiro de Materiais: ${troca.materiais_circulares?.titulo || 'material'}`
-          )
-        } catch (e) {
-          setErro(mensagemDeErro(e, t('erro.confirmarTroca')))
-          return
-        }
+    if (novoEstado === 'concluida' && troca.estado === 'aguarda_confirmacao') {
+      // Confirmar a receção cobra o custo guardado na troca (só se o método
+      // for boletos) e muda o estado numa só transação, no servidor.
+      try {
+        await confirmarTrocaCircular(troca.id)
+      } catch (e) {
+        setErro(mensagemDeErro(e, t('erro.confirmarTroca')))
+        return
+      }
+    } else {
+      const { error } = await supabase
+        .from('trocas_circulares')
+        .update({ estado: novoEstado, atualizado_em: new Date().toISOString() })
+        .eq('id', troca.id)
+
+      if (error) {
+        setErro(mensagemDeErro(error, t('erro.confirmarTroca')))
+        return
       }
     }
-
-    await supabase
-      .from('trocas_circulares')
-      .update({ estado: novoEstado, atualizado_em: new Date().toISOString() })
-      .eq('id', troca.id)
 
     const outroUserId = userId === troca.publicador_id ? troca.solicitante_id : troca.publicador_id
     await enviarNotificacao({

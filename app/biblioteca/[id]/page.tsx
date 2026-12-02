@@ -83,7 +83,6 @@ export default function ItemDetalhePage() {
       data_inicio: dataInicio || null,
       data_prevista_devolucao: dataPrevista || null,
       mensagem: mensagem || null,
-      taxa_desgaste: custoTotal,
     })
 
     if (error) {

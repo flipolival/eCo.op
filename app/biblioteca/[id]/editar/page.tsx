@@ -221,7 +221,7 @@ export default function EditarItemPage() {
           <button type="submit" className="btn btn-primary" disabled={aGuardar}>
             {aGuardar ? t('bibe2.aGuardar') : t('bibe2.guardarAlteracoes')}
           </button>
-          <button type="button" className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={eliminarItem}>
+          <button type="button" className="btn btn-secondary" style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }} onClick={eliminarItem}>
             {t('bibe2.eliminarItem')}
           </button>
         </div>

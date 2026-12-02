@@ -229,7 +229,7 @@ export default function EncomendasProdutorPage() {
                   background:
                     encomenda.estado === 'concluida' ? '#748276' :
                     encomenda.estado === 'entregue' ? '#949f95' :
-                    encomenda.estado === 'cancelada' ? '#614051' :
+                    encomenda.estado === 'cancelada' ? '#662d91' :
                     encomenda.estado === 'confirmada' ? '#4d5f4f' : undefined,
                   color: encomenda.estado !== 'pendente' ? 'white' : undefined,
                 }}
@@ -249,7 +249,7 @@ export default function EncomendasProdutorPage() {
                     {t('encp.marcarEntregue')}
                   </button>
                 )}
-                <button className="btn btn-secondary" style={{ color: '#614051', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(encomenda, 'cancelada')}>
+                <button className="btn btn-secondary" style={{ color: '#662d91', borderColor: 'var(--cor-logo)' }} onClick={() => atualizarEstado(encomenda, 'cancelada')}>
                   {t('encp.cancelar')}
                 </button>
               </div>

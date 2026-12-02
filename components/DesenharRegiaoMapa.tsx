@@ -192,8 +192,8 @@ export default function DesenharRegiaoMapa({ valorInicial, onChange, localidade,
         } else {
           candidatoMarkerRef.current = L.circleMarker([resultado.lat, resultado.lon], {
             radius: 9,
-            color: '#614051',
-            fillColor: '#614051',
+            color: '#662d91',
+            fillColor: '#662d91',
             fillOpacity: 0.5,
             dashArray: '4 4',
           }).addTo(mapaInstancia.current)

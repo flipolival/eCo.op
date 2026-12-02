@@ -57,7 +57,7 @@ export default function MensagensCabecalho({ ativo = false }: { ativo?: boolean 
             position: 'absolute',
             top: 0,
             right: 0,
-            background: '#614051',
+            background: '#662d91',
             color: 'white',
             borderRadius: '999px',
             fontSize: '0.65rem',

@@ -567,7 +567,7 @@ function EditarPerfilConteudo() {
         </label>
         <button
           className="btn btn-secondary"
-          style={{ borderColor: 'var(--cor-logo)', color: '#614051' }}
+          style={{ borderColor: 'var(--cor-logo)', color: '#662d91' }}
           onClick={handleEliminarConta}
           disabled={aEliminar}
         >

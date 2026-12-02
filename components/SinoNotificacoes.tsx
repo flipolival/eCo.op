@@ -119,7 +119,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
           {naoLidas > 0 && (
             <span
               style={{
-                background: '#614051',
+                background: '#662d91',
                 color: 'white',
                 borderRadius: '999px',
                 fontSize: '0.7rem',
@@ -146,7 +146,7 @@ export default function SinoNotificacoes({ variante = 'compacto' }: { variante?:
                 position: 'absolute',
                 top: 0,
                 right: 0,
-                background: '#614051',
+                background: '#662d91',
                 color: 'white',
                 borderRadius: '999px',
                 fontSize: '0.65rem',

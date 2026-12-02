@@ -194,7 +194,7 @@ export default function ComentariosProdutor({ produtorId }: { produtorId: string
                 <button className="btn btn-secondary" onClick={iniciarEdicao}>{t('avp.editar')}</button>
                 <button
                   className="btn btn-secondary"
-                  style={{ borderColor: 'var(--cor-logo)', color: '#614051' }}
+                  style={{ borderColor: 'var(--cor-logo)', color: '#662d91' }}
                   onClick={eliminarComentario}
                 >
                   {t('avp.eliminar')}

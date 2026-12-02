@@ -38,6 +38,28 @@ alter table pesquisas_populares
 -- retira-se também o privilégio de base, por defesa em profundidade.
 revoke insert, update, delete, truncate on pesquisas_populares from anon, authenticated;
 
+-- Políticas de escrita criadas à mão no painel (não existem em nenhuma
+-- migração: "Qualquer um pode registar uma pesquisa", "Qualquer um pode
+-- atualizar a contagem"). A escrita é só pela função registar_pesquisa, por
+-- isso apagam-se todas as que não sejam de leitura, seja qual for o nome.
+do $$
+declare
+  p record;
+begin
+  for p in
+    select policyname from pg_policies
+    where schemaname = 'public' and tablename = 'pesquisas_populares'
+      and cmd <> 'SELECT'
+  loop
+    execute format('drop policy %I on public.pesquisas_populares', p.policyname);
+  end loop;
+end
+$$;
+
+drop policy if exists "Pesquisas populares são públicas para leitura" on pesquisas_populares;
+create policy "Pesquisas populares são públicas para leitura"
+  on pesquisas_populares for select using (true);
+
 -- 2) Função: remove a assinatura antiga (que anon podia chamar) e cria a nova
 drop function if exists public.registar_pesquisa(text);
 drop function if exists public.registar_pesquisa(text, text);

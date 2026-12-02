@@ -86,15 +86,17 @@ export default function MinhasEncomendasPage() {
     if (!confirmar) return
 
     const supabase = createClient()
-    const { error } = await supabase
-      .from('encomendas')
-      .update({ estado: 'cancelada', atualizado_em: new Date().toISOString() })
-      .eq('id', encomenda.id)
+    const { error } = await supabase.rpc('atualizar_estado_encomenda', {
+      p_encomenda_id: encomenda.id,
+      p_novo_estado: 'cancelada',
+    })
 
     if (!error) {
       setEncomendas((prev) =>
         prev.map((e) => (e.id === encomenda.id ? { ...e, estado: 'cancelada' } : e))
       )
+    } else {
+      setErro(error.message)
     }
   }
 

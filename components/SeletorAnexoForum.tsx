@@ -39,7 +39,11 @@ export default function SeletorAnexoForum({ onFicheiro }: Props) {
   return (
     <label>
       {t('forum.anexoOpcional', { mb: TAMANHO_MAXIMO_MB })}
-      <input type="file" onChange={handleChange} />
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,text/csv,.doc,.docx,.xls,.xlsx,.odt,.ods"
+        onChange={handleChange}
+      />
       {nomeFicheiro && <small>Selecionado: {nomeFicheiro}</small>}
       {erro && <p className="form-mensagem form-mensagem--erro">{erro}</p>}
     </label>

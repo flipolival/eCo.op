@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import { useLocale } from '@/lib/i18n'
 import { ehMembroConfirmado } from '@/lib/cooperativasMembro'
 import RecortarFoto from '@/components/RecortarFoto'
@@ -146,8 +147,10 @@ export default function EditarCooperativaPage() {
     }
 
     if (mensagemErro) {
+      if (novaFoto) await removerFicheirosPorUrl(supabase, [novoFotoUrl])
       setErro(mensagemErro)
     } else {
+      if (novaFoto) await removerFicheirosPorUrl(supabase, [fotoUrl], [novoFotoUrl])
       setFotoUrl(novoFotoUrl)
       setNovaFoto(null)
       setSucesso(true)

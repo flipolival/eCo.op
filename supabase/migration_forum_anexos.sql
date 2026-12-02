@@ -18,12 +18,12 @@ insert into storage.buckets (id, name, public)
 values ('forum-anexos', 'forum-anexos', true)
 on conflict (id) do nothing;
 
-drop policy if exists "Anexos do fórum são públicos para leitura" on storage;
+drop policy if exists "Anexos do fórum são públicos para leitura" on storage.objects;
 create policy "Anexos do fórum são públicos para leitura"
   on storage.objects for select
   using (bucket_id = 'forum-anexos');
 
-drop policy if exists "Utilizador autenticado envia anexos do fórum" on storage;
+drop policy if exists "Utilizador autenticado envia anexos do fórum" on storage.objects;
 create policy "Utilizador autenticado envia anexos do fórum"
   on storage.objects for insert
-  with check (bucket_id = 'forum-anexos' and auth.uid() is not null);
+  with check (bucket_id = 'forum-anexos' and (storage.foldername(name))[1] = auth.uid()::text);

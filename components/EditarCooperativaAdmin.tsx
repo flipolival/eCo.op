@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import { useLocale } from '@/lib/i18n'
 import { RAMOS_COOPERATIVA } from '@/lib/ramosCooperativa'
 import { mensagemDeErro } from '@/lib/erros'
@@ -78,9 +79,13 @@ export default function EditarCooperativaAdmin({
       })
       const dados = await resposta.json()
       if (!resposta.ok) {
+        // O logo novo já foi enviado: não o deixar órfão.
+        if (novoLogo) await removerFicheirosPorUrl(createClient(), [urlFinal])
         setErro(dados.error || 'Erro.')
         return
       }
+      // O logo anterior deixa de ser usado.
+      if (novoLogo) await removerFicheirosPorUrl(createClient(), [fotoUrl], [urlFinal])
       onGuardado()
     } catch (e) {
       setErro(mensagemDeErro(e, 'Erro.'))

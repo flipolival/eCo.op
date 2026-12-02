@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import { transferirBoletos } from '@/lib/boletos'
 import type { Encomenda, Produto } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
@@ -74,7 +75,9 @@ export default function MinhasEncomendasPage() {
     const confirmar = window.confirm(t('segmao.confirmarEliminar'))
     if (!confirmar) return
     const supabase = createClient()
-    await supabase.from('produtos').delete().eq('id', id)
+    const fotos = meusArtigos.find((a) => a.id === id)?.fotos ?? []
+    const { error } = await supabase.from('produtos').delete().eq('id', id)
+    if (!error) await removerFicheirosPorUrl(supabase, fotos)
     setMeusArtigos((prev) => prev.filter((a) => a.id !== id))
   }
 

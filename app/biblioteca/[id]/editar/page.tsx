@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl, lerUrlsDeFotos } from '@/lib/storageFicheiros'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
 import { useLocale } from '@/lib/i18n'
@@ -86,6 +87,7 @@ export default function EditarItemPage() {
     setErro('')
 
     const supabase = createClient()
+    const fotosAntes = await lerUrlsDeFotos(supabase, 'biblioteca_itens', params.id, ['foto_url', 'fotos_urls'])
 
     let fotosFinais = fotosExistentes
     if (fotosNovas.length > 0 && userId) {
@@ -123,6 +125,7 @@ export default function EditarItemPage() {
       return
     }
 
+    await removerFicheirosPorUrl(supabase, fotosAntes, fotosFinais)
     setAGuardar(false)
     router.push(`/biblioteca/${params.id}`)
   }
@@ -131,7 +134,9 @@ export default function EditarItemPage() {
     if (!window.confirm(t('bibe2.confirmarEliminar'))) return
 
     const supabase = createClient()
-    await supabase.from('biblioteca_itens').delete().eq('id', params.id)
+    const fotos = await lerUrlsDeFotos(supabase, 'biblioteca_itens', params.id, ['foto_url', 'fotos_urls'])
+    const { error } = await supabase.from('biblioteca_itens').delete().eq('id', params.id)
+    if (!error) await removerFicheirosPorUrl(supabase, fotos)
     router.push('/biblioteca')
   }
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import { useLocale } from '@/lib/i18n'
 import type { PontoMapa } from '@/lib/supabase'
 import {
@@ -133,6 +134,7 @@ export default function EditarProjetoJeiraPage() {
     if (resultado.erro) {
       setErro(resultado.erro)
     } else if (fotosUrls) {
+      await removerFicheirosPorUrl(supabase, fotosIniciais, fotosUrls)
       setFotosExistentes(fotosUrls)
       setFotosIniciais(fotosUrls)
       setFotosNovas([])
@@ -143,7 +145,8 @@ export default function EditarProjetoJeiraPage() {
   async function eliminarProjeto() {
     if (!window.confirm(t('jeira.confirmarEliminar'))) return
     const supabase = createClient()
-    await eliminarProjetoJeira(supabase, params.id)
+    const resultado = await eliminarProjetoJeira(supabase, params.id)
+    if (!resultado.erro) await removerFicheirosPorUrl(supabase, fotosIniciais)
     router.push('/ajudadas')
   }
 

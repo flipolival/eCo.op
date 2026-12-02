@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl, lerUrlsDeFotos } from '@/lib/storageFicheiros'
 import SeletorDisponibilidadeSemanal, {
   slotsSemanaVazios,
   type SlotsSemana,
@@ -117,6 +118,7 @@ export default function EditarServicoPage() {
     setErro('')
 
     const supabase = createClient()
+    const fotosAntes = await lerUrlsDeFotos(supabase, 'boletos_servicos', params.id, ['foto_url', 'fotos_urls'])
 
     let fotosFinais = fotosExistentes
     if (fotosNovas.length > 0 && userId) {
@@ -176,6 +178,7 @@ export default function EditarServicoPage() {
       await supabase.from('boletos_disponibilidade').insert(slotsAtivos)
     }
 
+    await removerFicheirosPorUrl(supabase, fotosAntes, fotosFinais)
     setAGuardar(false)
     router.push(`/banco-servicos/${params.id}`)
   }
@@ -184,7 +187,9 @@ export default function EditarServicoPage() {
     if (!window.confirm(t('bse.confirmarEliminar'))) return
 
     const supabase = createClient()
-    await supabase.from('boletos_servicos').delete().eq('id', params.id)
+    const fotos = await lerUrlsDeFotos(supabase, 'boletos_servicos', params.id, ['foto_url', 'fotos_urls'])
+    const { error } = await supabase.from('boletos_servicos').delete().eq('id', params.id)
+    if (!error) await removerFicheirosPorUrl(supabase, fotos)
     router.push('/banco-servicos')
   }
 

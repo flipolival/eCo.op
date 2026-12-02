@@ -10,6 +10,7 @@ import BotaoVoltar from '@/components/BotaoVoltar'
 import RodapeApp from '@/components/RodapeApp'
 import ChatbotAjuda from '@/components/ChatbotAjuda'
 import { LocaleProvider } from '@/lib/i18n'
+import { URL_SITE } from '@/lib/metadados'
 import Link from 'next/link'
 import Image from 'next/image'
 
@@ -28,8 +29,23 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'eCo.op — Uma economia ao serviço da comunidade.',
+  // Base para resolver endereços relativos (imagens e canónicos dos cartões de partilha).
+  metadataBase: new URL(URL_SITE),
+  // As páginas que definem só `title: 'X'` ficam "X · eCo.op".
+  title: {
+    default: 'eCo.op — Uma economia ao serviço da comunidade.',
+    template: '%s · eCo.op',
+  },
   description: 'Uma economia ao serviço da comunidade.',
+  openGraph: {
+    title: 'eCo.op — Uma economia ao serviço da comunidade.',
+    description: 'Mercado local, partilha de bens e serviços, entreajuda e reciclagem de materiais, ao serviço da comunidade.',
+    siteName: 'eCo.op',
+    locale: 'pt_PT',
+    type: 'website',
+    images: [{ url: '/icons/icon-512.png' }],
+  },
+  twitter: { card: 'summary' },
   manifest: '/manifest.json',
   icons: {
     icon: '/icons/icon-192.png',

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import type { PontoMapa } from '@/lib/supabase'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import { useLocale } from '@/lib/i18n'
@@ -211,9 +212,18 @@ function EditarPerfilConteudo() {
       )
 
     if (error) {
+      // O upload já foi feito: não deixar o ficheiro novo órfão.
+      if (novaFoto) await removerFicheirosPorUrl(supabase, [novoFotoUrl])
       setErro(error.message)
       setAGuardar(false)
       return
+    }
+
+    // A foto anterior deixa de ser usada: apaga-a do storage e mantém a foto do
+    // produtor (se existir) em sintonia, para não ficar a apontar para um ficheiro apagado.
+    if (novaFoto && fotoUrl && fotoUrl !== novoFotoUrl) {
+      await supabase.from('produtores').update({ foto_url: novoFotoUrl }).eq('user_id', userId)
+      await removerFicheirosPorUrl(supabase, [fotoUrl], [novoFotoUrl])
     }
 
     const { error: erroTelefone } = await supabase

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl, lerUrlsDeFotos } from '@/lib/storageFicheiros'
 import DesenharRegiaoMapa from '@/components/DesenharRegiaoMapa'
 import GestorFotosPublicacao from '@/components/GestorFotosPublicacao'
 import { enviarFotosPublicacao } from '@/lib/fotoPublicacao'
@@ -137,6 +138,7 @@ export default function EditarMaterialPage() {
 
     setAGuardar(true)
     const supabase = createClient()
+    const fotosAntes = await lerUrlsDeFotos(supabase, 'materiais_circulares', params.id, ['foto_url', 'fotos_urls'])
 
     let fotosFinais = fotosExistentes
     if (fotosNovas.length > 0 && userId) {
@@ -180,6 +182,7 @@ export default function EditarMaterialPage() {
       return
     }
 
+    await removerFicheirosPorUrl(supabase, fotosAntes, fotosFinais)
     setAGuardar(false)
     router.push(`/cadeia-circular/${params.id}`)
   }
@@ -191,6 +194,7 @@ export default function EditarMaterialPage() {
     if (!confirmar) return
 
     const supabase = createClient()
+    const fotos = await lerUrlsDeFotos(supabase, 'materiais_circulares', params.id, ['foto_url', 'fotos_urls'])
     const { error } = await supabase.from('materiais_circulares').delete().eq('id', params.id)
 
     if (error) {
@@ -198,6 +202,7 @@ export default function EditarMaterialPage() {
       return
     }
 
+    await removerFicheirosPorUrl(supabase, fotos)
     router.push('/cadeia-circular/minhas-publicacoes')
   }
 

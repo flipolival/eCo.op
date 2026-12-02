@@ -4,6 +4,7 @@ import type Stripe from 'stripe'
 import { erroServidor } from '@/lib/erroServidor'
 import { dentroDoLimite } from '@/lib/limiteTaxa'
 import { stripe } from '@/lib/stripe'
+import { removerFicheirosDaConta } from '@/lib/storageFicheiros'
 import { obterSubscricaoOuNull, recalcularSubscricaoCooperativa, subscricaoTerminada } from '@/lib/mensalidade'
 
 /**
@@ -122,6 +123,21 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  // RGPD: apaga os ficheiros que esta pessoa enviou (foto de perfil, fotos de serviços,
+  // produtos e artigos, anexos do fórum) ANTES de apagar a conta — depois já não se
+  // sabe de que produtor eram as fotos dos produtos. Se falhar, a conta não é apagada
+  // (não ficam ficheiros sem dono); tentar de novo é seguro.
+  try {
+    await removerFicheirosDaConta(supabaseAdmin, user.id)
+  } catch (erro) {
+    return erroServidor(
+      'excluir-conta',
+      erro,
+      'Não foi possível apagar os teus ficheiros. A conta não foi eliminada; tenta outra vez daqui a pouco.',
+      500
+    )
+  }
+
   const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(user.id)
 
   if (deleteError) {
@@ -130,7 +146,8 @@ export async function POST(req: NextRequest) {
 
   // Como as tabelas produtores, perfis, forum_topicos e forum_respostas têm
   // "on delete cascade" associado ao user_id/autor_id, os dados relacionados
-  // são apagados automaticamente pela base de dados.
+  // são apagados automaticamente pela base de dados; os ficheiros já foram
+  // apagados acima.
 
   for (const cooperativaId of cooperativasAfetadas) {
     try {

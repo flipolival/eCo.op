@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import { useLocale } from '@/lib/i18n'
 import RecortarFoto from '@/components/RecortarFoto'
 import { apagarComunidade, atualizarComunidade, obterComunidade, souAdminDaComunidade } from '@/lib/comunidades'
@@ -89,11 +90,13 @@ export default function EditarComunidadePage() {
     const resultado = await atualizarComunidade(supabase, params.id, { nome, descricao, fotoUrl: novoFotoUrl })
 
     if (resultado.erro) {
+      if (novaFoto) await removerFicheirosPorUrl(supabase, [novoFotoUrl])
       setErro(resultado.erro)
       setAGuardar(false)
       return
     }
 
+    if (novaFoto) await removerFicheirosPorUrl(supabase, [fotoUrl], [novoFotoUrl])
     setFotoUrl(novoFotoUrl)
     setNovaFoto(null)
     setSucesso(true)

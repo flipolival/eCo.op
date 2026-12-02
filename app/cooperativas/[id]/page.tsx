@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase'
+import { metadadosDePartilha, resumir } from '@/lib/metadados'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import T from '@/components/T'
 import BotaoConvidarMembro from '@/components/BotaoConvidarMembro'
@@ -18,7 +21,7 @@ type Cooperativa = {
   ponto: { lat: number; lng: number } | null
 }
 
-async function getCooperativa(id: string): Promise<Cooperativa | null> {
+async function lerCooperativa(id: string): Promise<Cooperativa | null> {
   const supabase = createClient()
   const { data } = await supabase
     .from('cooperativas')
@@ -26,6 +29,23 @@ async function getCooperativa(id: string): Promise<Cooperativa | null> {
     .eq('id', id)
     .maybeSingle()
   return data as Cooperativa | null
+}
+
+// Dedupe: a página e o generateMetadata pedem a mesma cooperativa no mesmo pedido.
+const getCooperativa = cache(lerCooperativa)
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const cooperativa = await getCooperativa(id)
+  if (!cooperativa) return { title: 'Cooperativa não encontrada', robots: { index: false } }
+
+  const descricao = resumir([cooperativa.localidade, resumir(cooperativa.descricao, 160)].filter(Boolean).join(' · '))
+  return metadadosDePartilha({
+    titulo: cooperativa.nome,
+    descricao,
+    imagem: cooperativa.foto_url,
+    caminho: `/cooperativas/${id}`,
+  })
 }
 
 type Estado = { userId: string | null; membroDaqui: boolean; membroDeAlguma: boolean }

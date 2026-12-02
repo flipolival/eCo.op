@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import { enviarNotificacao } from '@/lib/notificacoes'
 import type { ForumTopico, ForumResposta, Perfil } from '@/lib/supabase'
 import TextoComLinks from '@/components/TextoComLinks'
@@ -187,6 +188,7 @@ export default function TopicoPage() {
     if (!confirmar) return
 
     const supabase = createClient()
+    const anexos = [topico?.anexo_url, ...respostas.map((r) => r.anexo_url)]
     const { error } = await supabase.from('forum_topicos').delete().eq('id', params.id)
 
     if (error) {
@@ -194,6 +196,8 @@ export default function TopicoPage() {
       return
     }
 
+    // Só apaga o que as políticas deixam (a própria pasta); o resto fica para a limpeza da conta de cada autor.
+    await removerFicheirosPorUrl(supabase, anexos)
     router.push('/forum')
   }
 
@@ -220,12 +224,15 @@ export default function TopicoPage() {
     if (!confirmar) return
 
     const supabase = createClient()
+    const anexo = respostas.find((r) => r.id === respostaId)?.anexo_url
     const { error } = await supabase.from('forum_respostas').delete().eq('id', respostaId)
 
     if (error) {
       setErro(error.message)
       return
     }
+
+    await removerFicheirosPorUrl(supabase, [anexo])
 
     setRespostas(respostas.filter((r) => r.id !== respostaId))
   }

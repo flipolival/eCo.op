@@ -1,11 +1,14 @@
+import type { Metadata } from 'next'
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase-server'
+import { metadadosDePartilha, resumir } from '@/lib/metadados'
 import type { Produtor, Produto } from '@/lib/supabase'
 import AvaliacoesProdutor from '@/components/AvaliacoesProdutor'
 import T from '@/components/T'
 
 export const dynamic = 'force-dynamic'
 
-async function getProdutor(id: string): Promise<Produtor | null> {
+async function lerProdutor(id: string): Promise<Produtor | null> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('produtores')
@@ -19,6 +22,20 @@ async function getProdutor(id: string): Promise<Produtor | null> {
     return null
   }
   return data as unknown as Produtor
+}
+
+// Dedupe: a página e o generateMetadata pedem o mesmo produtor no mesmo pedido.
+const getProdutor = cache(lerProdutor)
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const produtor = await getProdutor(id)
+  if (!produtor) return { title: 'Produtor não encontrado', robots: { index: false } }
+
+  // Só nome, descrição, localidade e foto: nunca contactos (telefone, email).
+  const nome = produtor.nome_negocio || produtor.nome
+  const descricao = resumir([produtor.localidade, resumir(produtor.descricao, 160)].filter(Boolean).join(' · '))
+  return metadadosDePartilha({ titulo: nome, descricao, imagem: produtor.foto_url, caminho: `/produtores/${id}` })
 }
 
 async function getProdutosDoProdutor(id: string): Promise<Produto[]> {

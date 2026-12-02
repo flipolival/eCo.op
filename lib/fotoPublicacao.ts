@@ -22,7 +22,7 @@ export async function enviarFotoPublicacao(
     console.warn('enviarFotoPublicacao: autorId difere do utilizador da sessão; a usar o da sessão.')
   }
 
-  const extensao = ficheiro.name.split('.').pop()
+  const extensao = (ficheiro.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'jpg'
   const caminho = `${dadosUser.user.id}/${Date.now()}.${extensao}`
 
   const { error } = await supabase.storage.from('publicacoes-fotos').upload(caminho, ficheiro)
@@ -31,6 +31,12 @@ export async function enviarFotoPublicacao(
     console.error('Upload para publicacoes-fotos falhou:', error)
     if (/row-level security/i.test(error.message)) {
       return { erro: 'Não foi possível enviar a foto: sem permissão para guardar ficheiros. Tenta sair e entrar de novo; se continuar, avisa o apoio.' }
+    }
+    if (/maximum allowed size|too large|payload/i.test(error.message)) {
+      return { erro: 'A foto é demasiado grande (máximo 10 MB).' }
+    }
+    if (/mime type|not supported/i.test(error.message)) {
+      return { erro: 'Este tipo de ficheiro não é permitido. Usa fotos JPG, PNG, WebP ou GIF.' }
     }
     return { erro: 'Não foi possível enviar a foto: ' + error.message }
   }

@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase-server'
+import { metadadosDePartilha, resumir } from '@/lib/metadados'
 import type { Produto } from '@/lib/supabase'
 import FormularioEncomenda from '@/components/FormularioEncomenda'
 import GaleriaFotosProduto from '@/components/GaleriaFotosProduto'
@@ -16,7 +19,7 @@ const UNIDADE_ABREVIADA: Record<string, string> = {
   hora: 'h',
 }
 
-async function getProduto(id: string): Promise<Produto | null> {
+async function lerProduto(id: string): Promise<Produto | null> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('produtos')
@@ -32,6 +35,36 @@ async function getProduto(id: string): Promise<Produto | null> {
   return {
     ...produto,
     categorias: achatarCategorias(produto.produto_categorias),
+  }
+}
+
+// Dedupe: a página e o generateMetadata pedem o mesmo produto no mesmo pedido.
+const getProduto = cache(lerProduto)
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const produto = await getProduto(id)
+  if (!produto) return { title: 'Produto não encontrado', robots: { index: false } }
+
+  const preco = produto.eh_doacao
+    ? 'Oferta'
+    : produto.preco
+    ? `${produto.preco.toFixed(2)}${produto.aceita_boletos && !produto.aceita_dinheiro ? 'β' : '€'} / ${produto.unidade}`
+    : 'Preço a combinar'
+  const produtor = produto.produtores?.nome_negocio || produto.produtores?.nome
+  const descricao = resumir(
+    [preco, produtor ? `por ${produtor}` : null, resumir(produto.descricao, 140)].filter(Boolean).join(' · ')
+  )
+
+  return {
+    ...metadadosDePartilha({
+      titulo: produto.titulo,
+      descricao,
+      imagem: produto.fotos?.[0],
+      caminho: `/produtos/${id}`,
+    }),
+    // Um produto desativado deixa de interessar aos motores de busca.
+    ...(produto.ativo === false ? { robots: { index: false } } : {}),
   }
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
+import { removerFicheirosPorUrl } from '@/lib/storageFicheiros'
 import type { Produto, Categoria } from '@/lib/supabase'
 import { useLocale } from '@/lib/i18n'
 import NovaCategoriaGenerica from '@/components/NovaCategoriaGenerica'
@@ -114,7 +115,9 @@ export default function ProdutosProdutorPage() {
 
   async function removerProduto(id: string) {
     const supabase = createClient()
-    await supabase.from('produtos').delete().eq('id', id)
+    const fotos = produtos.find((p) => p.id === id)?.fotos ?? []
+    const { error } = await supabase.from('produtos').delete().eq('id', id)
+    if (!error) await removerFicheirosPorUrl(supabase, fotos)
     setProdutos(produtos.filter((p) => p.id !== id))
   }
 
@@ -222,6 +225,10 @@ export default function ProdutosProdutorPage() {
       setAGuardarEdicao(false)
       return
     }
+
+    // As fotos retiradas nesta edição deixam de ser usadas: apaga-as do storage.
+    const fotosAntes = produtos.find((p) => p.id === id)?.fotos ?? []
+    await removerFicheirosPorUrl(supabase, fotosAntes.filter((u) => !fotosFinais.includes(u)))
 
     // 3. Substituir a categoria associada: apaga a antiga e insere a nova
     await supabase.from('produto_categorias').delete().eq('produto_id', id)

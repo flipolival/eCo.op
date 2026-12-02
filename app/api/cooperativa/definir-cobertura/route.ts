@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { obterClienteAdmin, recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
-import { exigirUtilizador } from '@/lib/sessao'
+import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
+import { exigirUtilizador, criarClienteServico } from '@/lib/sessao'
 import { erroServidor } from '@/lib/erroServidor'
 import { dentroDoLimite } from '@/lib/limiteTaxa'
 import { UUID_REGEX } from '@/lib/notificacoesServidor'
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
   }
 
-  const admin = obterClienteAdmin()
+  const admin = criarClienteServico()
 
   // Cada pedido pode mexer na subscrição Stripe: limita por pessoa (falha fechado).
   if (!(await dentroDoLimite(admin, `cobertura:${requesterId}`, 60, 3600, { falharFechado: true }))) {

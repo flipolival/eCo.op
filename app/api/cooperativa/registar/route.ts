@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
 import { normalizarRamos } from '@/lib/ramosCooperativa'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
 import { erroServidor } from '@/lib/erroServidor'
 import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
+import { criarClienteServico } from '@/lib/sessao'
 
 /**
  * Pedido para registar uma cooperativa nova na eCo.op. Fica pendente até um
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
   const user = userData.user
   if (!user) return NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 })
 
-  const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const supabase = criarClienteServico()
   if (!(await dentroDoLimite(supabase, `registar-coop:user:${user.id}`, 5, 86400, { falharFechado: true }))) return respostaLimite()
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
+import { criarClienteServico } from '@/lib/sessao'
 
 /**
  * Pedidos de entrada pendentes nas cooperativas que a pessoa administra.
@@ -12,7 +12,7 @@ export async function GET() {
   const user = userData.user
   if (!user) return NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 })
 
-  const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const supabase = criarClienteServico()
 
   // O administrador geral da eCo.op trata dos pedidos de entrada na página Admin, não no perfil das cooperativas.
   const { data: perfilAdmin } = await supabase.from('perfis').select('eh_admin').eq('user_id', user.id).maybeSingle()

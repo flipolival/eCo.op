@@ -4,6 +4,8 @@ import { escaparHtml } from '@/lib/enviarEmail'
 import { exigirUtilizador } from '@/lib/sessao'
 import { dentroDoLimite } from '@/lib/limiteTaxa'
 import { UUID_REGEX, limparTexto } from '@/lib/notificacoesServidor'
+import { assinarConviteIcs } from '@/lib/assinaturaIcs'
+import { lerCorpoJson } from '@/lib/corpoJson'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DATA_REGEX = /^\d{4}-\d{2}-\d{2}$/
@@ -26,9 +28,9 @@ export async function POST(request: NextRequest) {
   if (sessao.erro) return resposta('Inicia sessão para enviar o convite.', 401)
   const { user, sessao: clienteSessao, servico } = sessao
 
-  const corpo = await request.json().catch(() => null)
-  const email = (typeof corpo?.email === 'string' ? corpo.email : '').trim().toLowerCase()
-  const projetoId = typeof corpo?.projetoId === 'string' ? corpo.projetoId : ''
+  const corpo = await lerCorpoJson(request)
+  const email = (typeof corpo.email === 'string' ? corpo.email : '').trim().toLowerCase()
+  const projetoId = typeof corpo.projetoId === 'string' ? corpo.projetoId : ''
 
   if (!email || email.length > 254 || !EMAIL_REGEX.test(email) || !UUID_REGEX.test(projetoId)) {
     return resposta('Dados em falta.', 400)
@@ -73,6 +75,9 @@ export async function POST(request: NextRequest) {
   const conteudoIcs = gerarConteudoICS(titulo, descricao, dataInicio, uid, link, dataFim, horaInicio, horaFim)
   const icsBase64 = Buffer.from(conteudoIcs, 'utf-8').toString('base64')
 
+  // O link do .ics leva uma assinatura sobre todos os campos (ver lib/assinaturaIcs.ts).
+  // Sem chave configurada não há link: o .ics em anexo e o Google Calendar continuam a funcionar.
+  const assinatura = assinarConviteIcs({ titulo, dataInicio, descricao, dataFim, horaInicio, horaFim, link, uid })
   const paramsIcs = new URLSearchParams({
     titulo,
     dataInicio,
@@ -82,8 +87,9 @@ export async function POST(request: NextRequest) {
     ...(horaFim ? { horaFim } : {}),
     link,
     uid,
+    ...(assinatura ? { sig: assinatura } : {}),
   })
-  const linkNextcloud = `${baseUrl}/api/convite-ics?${paramsIcs.toString()}`
+  const linkNextcloud = assinatura ? `${baseUrl}/api/convite-ics?${paramsIcs.toString()}` : null
 
   const html = `
     <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2b2620;">
@@ -91,7 +97,7 @@ export async function POST(request: NextRequest) {
       ${descricao ? `<p>${escaparHtml(descricao)}</p>` : ''}
       <p>
         <a href="${escaparHtml(linkGoogle)}" style="background: #4d5f4f; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-right: 0.5rem;">Adicionar ao Google Calendar</a>
-        <a href="${escaparHtml(linkNextcloud)}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 0.5rem;">Adicionar a outro calendário</a>
+        ${linkNextcloud ? `<a href="${escaparHtml(linkNextcloud)}" style="background: #614051; color: white; padding: 0.6rem 1.2rem; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 0.5rem;">Adicionar a outro calendário</a>` : ''}
       </p>
       <p style="font-size: 0.85rem; color: #5a5346;">
         Abre o ficheiro .ics com o teu calendário preferido para adicionares o evento.

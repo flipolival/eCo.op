@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-import { TAXA_DEPRECIACAO_DIARIA } from '@/lib/boletos'
+import { percentagemPerdida } from '@/lib/depreciacao'
+import { criarClienteServico } from '@/lib/sessao'
 import { criarNotificacao } from '@/lib/notificacoesServidor'
 import { compararSegredo } from '@/lib/compararSegredo'
 import { lerEnv } from '@/lib/env'
@@ -8,13 +8,6 @@ import { lerEnv } from '@/lib/env'
 // Limite de duração da função na Vercel (segundos). Sem isto vale o padrão do
 // plano, e com muitos utilizadores o envio de emails esbarrava nele a meio.
 export const maxDuration = 60
-
-function obterClienteAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-}
 
 // Limiares de desvalorização (do maior para o menor, para encontrar
 // logo o mais alto já atingido) desde a última transação de uso.
@@ -54,12 +47,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
   }
 
-  const supabase = obterClienteAdmin()
+  const supabase = criarClienteServico()
   const inicio = Date.now()
 
   let desde = 0
   let notificados = 0
   let verificados = 0
+  let falhas = 0
+  let falhasLimiar = 0
   let parcial = false
 
   while (true) {
@@ -95,9 +90,9 @@ export async function GET(request: NextRequest) {
       if (instanteUso === undefined) continue // nunca usou — sem transação de uso para servir de base
       const diasSemUso = (agora - instanteUso) / (1000 * 60 * 60 * 24)
 
-      const percentagemPerdida = 1 - Math.pow(1 - TAXA_DEPRECIACAO_DIARIA, diasSemUso)
+      const perdida = percentagemPerdida(diasSemUso)
       const limiarAtingido = LIMIARES.find(
-        (limiar) => percentagemPerdida >= limiar && (carteira.ultimo_limiar_notificado || 0) < limiar
+        (limiar) => perdida >= limiar && (carteira.ultimo_limiar_notificado || 0) < limiar
       )
       if (!limiarAtingido) continue
 
@@ -122,9 +117,31 @@ export async function GET(request: NextRequest) {
             mensagem: `Não usas os teus boletos há mais de ${Math.floor(diasSemUso)} dias e já perderam ${percentagem}% do valor desde a última vez que os usaste. Usa-os antes que percam mais valor.`,
             link: '/banco-boletos/carteira',
           })
-          if (!enviado) return false
+          // false = a notificação não chegou a ser gravada (erro de base de dados).
+          // Fica por avisar e a execução seguinte tenta outra vez. (Pessoa que
+          // desativou os avisos de boletos conta como sucesso: não há nada a
+          // enviar e o limiar avança.)
+          if (!enviado) {
+            falhas++
+            return false
+          }
 
-          await supabase.from('boletos_carteiras').update({ ultimo_limiar_notificado: limiar }).eq('user_id', userId)
+          // Se isto falhar depois de o aviso já ter sido criado, o limiar não
+          // avança e amanhã a pessoa receberia o mesmo aviso outra vez: por isso
+          // tenta-se duas vezes e, se continuar a falhar, fica registado.
+          let erroLimiar: unknown = null
+          for (let tentativa = 0; tentativa < 2; tentativa++) {
+            const { error } = await supabase
+              .from('boletos_carteiras')
+              .update({ ultimo_limiar_notificado: limiar })
+              .eq('user_id', userId)
+            erroLimiar = error
+            if (!error) break
+          }
+          if (erroLimiar) {
+            falhasLimiar++
+            console.error('Cron boletos: aviso enviado mas o limiar não foi gravado (pode repetir-se)', { userId, limiar }, erroLimiar)
+          }
           return true
         })
       )
@@ -139,5 +156,5 @@ export async function GET(request: NextRequest) {
     desde += TAMANHO_PAGINA
   }
 
-  return NextResponse.json({ ok: true, verificados, notificados, parcial })
+  return NextResponse.json({ ok: true, verificados, notificados, falhas, falhasLimiar, parcial })
 }

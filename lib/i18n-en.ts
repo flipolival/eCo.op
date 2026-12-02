@@ -990,6 +990,7 @@ export const EN: Record<string, string> = {
   'mcoop.respostaRejeitada': '{pessoa}\'s request for {nome} was rejected.',
   'mcoop.jaRespondido': 'This request has already been answered.',
   'mcoop.linkInvalido': 'This link is not valid or the request no longer exists.',
+  'mcoop.linkExpirado': 'This link has expired. Ask the person to send the membership request again on eCo.op.',
   'mcoop.umaPessoa': 'Someone',
   'convite.partilhar': 'Share invitation',
   'convite.copiar': 'Copy invitation link',

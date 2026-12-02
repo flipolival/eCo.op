@@ -3,6 +3,7 @@ import { exigirAdmin } from '@/lib/adminSessao'
 import { normalizarRamos } from '@/lib/ramosCooperativa'
 import { encontrarCooperativaPorNome } from '@/lib/nomeCooperativa'
 import { erroServidor } from '@/lib/erroServidor'
+import { lerCorpoJson } from '@/lib/corpoJson'
 
 const vazioParaNulo = (v: unknown) => {
   const texto = typeof v === 'string' ? v.trim() : ''
@@ -14,15 +15,16 @@ const vazioParaNulo = (v: unknown) => {
  * ramos e logo (foto_url). Só administradores (perfis.eh_admin).
  */
 export async function POST(request: NextRequest) {
-  const { id, nome, descricao, localidade, email_publico, site, telefone, ramos, foto_url } = await request.json()
+  // Primeiro as permissões, depois o corpo.
+  const autorizacao = await exigirAdmin()
+  if (autorizacao.erro) return autorizacao.erro
+  const { supabase } = autorizacao
+
+  const { id, nome, descricao, localidade, email_publico, site, telefone, ramos, foto_url } = await lerCorpoJson(request)
   if (typeof id !== 'string') return NextResponse.json({ error: 'Cooperativa em falta.' }, { status: 400 })
 
   const nomeLimpo = typeof nome === 'string' ? nome.trim() : ''
   if (!nomeLimpo) return NextResponse.json({ error: 'O nome não pode ficar vazio.' }, { status: 400 })
-
-  const autorizacao = await exigirAdmin()
-  if (autorizacao.erro) return autorizacao.erro
-  const { supabase } = autorizacao
 
   const { data: atual } = await supabase.from('cooperativas').select('id').eq('id', id).maybeSingle()
   if (!atual) return NextResponse.json({ error: 'A cooperativa não existe.' }, { status: 404 })

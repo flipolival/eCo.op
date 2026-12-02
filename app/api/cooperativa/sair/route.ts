@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { erroServidor } from '@/lib/erroServidor'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
+import { criarClienteServico } from '@/lib/sessao'
 
 /**
  * A própria pessoa desvincula-se de uma cooperativa (deixa de ser membro).
@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
   const user = userData.user
   if (!user) return NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 })
 
-  const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const supabase = criarClienteServico()
 
   const { data: membro } = await supabase
     .from('cooperativa_membros')

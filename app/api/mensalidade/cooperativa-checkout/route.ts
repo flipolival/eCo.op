@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { obterClienteAdmin, blocosDeProdutores, limparSubscricaoCooperativa, obterSubscricaoOuNull, subscricaoTerminada } from '@/lib/mensalidade'
+import { blocosDeProdutores, limparSubscricaoCooperativa, obterSubscricaoOuNull, subscricaoTerminada } from '@/lib/mensalidade'
+import { criarClienteServico } from '@/lib/sessao'
 import { stripe } from '@/lib/stripe'
 import { exigirAdmin } from '@/lib/adminSessao'
 
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
 }
 
 async function processar(cooperativaId: string, emailFaturacao: string) {
-  const admin = obterClienteAdmin()
+  const admin = criarClienteServico()
 
   const { data: cooperativa } = await admin
     .from('cooperativas')

@@ -1,20 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
 import { erroServidor } from '@/lib/erroServidor'
+import { lerCorpoJson } from '@/lib/corpoJson'
 
 /**
  * O administrador geral da eCo.op (perfis.eh_admin) remove um membro de uma
  * comunidade (mesmo sem ser membro dela).
  */
 export async function POST(request: NextRequest) {
-  const { comunidadeId, userId } = await request.json()
-  if (typeof comunidadeId !== 'string' || typeof userId !== 'string') {
-    return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
-  }
-
   const autorizacao = await exigirAdmin()
   if (autorizacao.erro) return autorizacao.erro
   const { supabase } = autorizacao
+
+  const { comunidadeId, userId } = await lerCorpoJson(request)
+  if (typeof comunidadeId !== 'string' || typeof userId !== 'string') {
+    return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
+  }
 
   const { data: comunidade } = await supabase.from('comunidades').select('id').eq('id', comunidadeId).maybeSingle()
   if (!comunidade) return NextResponse.json({ error: 'Comunidade não encontrada.' }, { status: 404 })

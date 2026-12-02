@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
-import { obterClienteAdmin, obterSubscricaoOuNull, subscricaoTerminada } from '@/lib/mensalidade'
+import { obterSubscricaoOuNull, subscricaoTerminada } from '@/lib/mensalidade'
+import { criarClienteServico } from '@/lib/sessao'
 import { dentroDoLimite } from '@/lib/limiteTaxa'
 import { stripe } from '@/lib/stripe'
 
@@ -27,7 +28,7 @@ export async function POST(_request: NextRequest) {
 }
 
 async function processar(user: { id: string; email?: string }) {
-  const admin = obterClienteAdmin()
+  const admin = criarClienteServico()
 
   const { data: mensalidade } = await admin
     .from('mensalidades')

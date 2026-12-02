@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
-import { obterClienteAdmin } from '@/lib/mensalidade'
+import { criarClienteServico } from '@/lib/sessao'
+import { estadoDaSubscricao, type EstadoMensalidade } from '@/lib/subscricao'
 import Stripe from 'stripe'
 import { UUID_REGEX } from '@/lib/notificacoesServidor'
-
-type EstadoMensalidade = 'ativa' | 'atrasada' | 'cancelada'
 
 /**
  * Id da subscrição de uma fatura. O formato do evento depende da versão de API
@@ -33,23 +32,6 @@ function cooperativaIdDaSubscricao(subscricao: Stripe.Subscription): string | nu
   return typeof id === 'string' && UUID_REGEX.test(id) ? id : null
 }
 
-/** Estado da app para cada estado de subscrição do Stripe (null = não alterar). */
-function estadoDaSubscricao(status: Stripe.Subscription.Status): EstadoMensalidade | null {
-  switch (status) {
-    case 'active':
-    case 'trialing':
-      return 'ativa'
-    case 'past_due':
-    case 'unpaid':
-      return 'atrasada'
-    case 'canceled':
-    case 'incomplete_expired':
-      return 'cancelada'
-    default:
-      return null // incomplete, paused: sem alteração
-  }
-}
-
 /**
  * Sincroniza o estado da subscrição Stripe (mensalidade individual ou
  * de cooperativa, distinguidas por subscription.metadata.tipo) com as
@@ -70,7 +52,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Assinatura inválida.' }, { status: 400 })
   }
 
-  const admin = obterClienteAdmin()
+  const admin = criarClienteServico()
 
   // Idempotência: o Stripe pode reenviar o mesmo evento. Regista-se o id
   // antes de processar; se já existir (violação de chave primária), ignora-se.

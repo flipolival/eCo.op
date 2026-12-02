@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
 import { aplicarRespostaPedido, carregarPedido } from '@/lib/pedidosCooperativa'
 import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
-
-function obterClienteAdmin() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
-}
+import { criarClienteServico } from '@/lib/sessao'
 
 /** Dados do pedido para a página de confirmação (o token é o segredo). */
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get('token')
   if (!token) return NextResponse.json({ error: 'Link inválido.' }, { status: 400 })
 
-  const admin = obterClienteAdmin()
+  const admin = criarClienteServico()
   if (!(await dentroDoLimite(admin, `pedido-coop:ip:${chaveCliente(request)}`, 60, 3600, { falharFechado: true }))) return respostaLimite()
 
   const carregado = await carregarPedido(admin, { token })
@@ -32,7 +28,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
   }
 
-  const supabase = obterClienteAdmin()
+  const supabase = criarClienteServico()
   if (!(await dentroDoLimite(supabase, `pedido-coop:ip:${chaveCliente(request)}`, 60, 3600, { falharFechado: true }))) return respostaLimite()
   const carregado = await carregarPedido(supabase, { token })
   if (!carregado) return NextResponse.json({ error: 'Pedido não encontrado.' }, { status: 404 })

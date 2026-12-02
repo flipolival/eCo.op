@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { erroServidor } from '@/lib/erroServidor'
+import { criarClienteServico } from '@/lib/sessao'
 
 /**
  * Um administrador da cooperativa ou um administrador da eCo.op nomeia outro
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   const user = userData.user
   if (!user) return NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 })
 
-  const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const supabase = criarClienteServico()
 
   const { data: cooperativa } = await supabase.from('cooperativas').select('id').eq('id', cooperativaId).maybeSingle()
   if (!cooperativa) return NextResponse.json({ error: 'Cooperativa não encontrada.' }, { status: 404 })

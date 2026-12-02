@@ -94,17 +94,28 @@ export default function DiretorioCooperativasPage() {
     setErroAdmin('')
     setResultadosLogos(null)
     try {
-      const resposta = await fetch('/api/admin/recolher-logos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ substituir: substituirLogos }),
-      })
-      const dados = await resposta.json()
-      if (!resposta.ok) setErroAdmin(dados.error || 'Erro.')
-      else {
-        setResultadosLogos(dados.resultados || [])
-        await carregar()
+      // O servidor trabalha dentro de um orçamento de tempo; se não chegar para todas as
+      // cooperativas devolve "proximo" e continua-se a partir daí, mostrando o progresso.
+      let apartirDe = 0
+      let acumulados: ResultadoLogo[] = []
+      while (true) {
+        const resposta = await fetch('/api/admin/recolher-logos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ substituir: substituirLogos, apartirDe }),
+        })
+        const dados = await resposta.json()
+        if (!resposta.ok) {
+          setErroAdmin(dados.error || 'Erro.')
+          break
+        }
+        acumulados = [...acumulados, ...(dados.resultados || [])]
+        setResultadosLogos(acumulados)
+        // Só continua se o servidor avançou: nunca fica num ciclo sem fim.
+        if (!dados.parcial || typeof dados.proximo !== 'number' || dados.proximo <= apartirDe) break
+        apartirDe = dados.proximo
       }
+      await carregar()
     } catch (e) {
       setErroAdmin(mensagemDeErro(e, 'Erro.'))
     } finally {

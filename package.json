@@ -9,6 +9,8 @@
     "start": "next start",
     "postinstall": "node scripts/copiar-leaflet.mjs",
     "lint": "eslint .",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/unit/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
     "verificar:i18n": "node scripts/verificar-i18n.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"

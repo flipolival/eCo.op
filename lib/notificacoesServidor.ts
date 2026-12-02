@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
 import { escaparHtml } from '@/lib/enviarEmail'
+import { endpointPushValido } from '@/lib/pushEndpoint'
 
 // Tudo aqui corre só no servidor, com o cliente de serviço. As rotas /api
 // chamam estas funções diretamente (em vez de se chamarem umas às outras por
@@ -195,6 +196,12 @@ export async function enviarPushNotificacao(supabase: SupabaseClient, { userId, 
 
   await Promise.all(
     subscricoes.map(async (sub) => {
+      // Subscrições gravadas antes de haver validação podem apontar para
+      // qualquer URL: nunca lhes fazemos pedidos, e apagam-se.
+      if (!endpointPushValido(sub.endpoint)) {
+        await supabase.from('push_subscriptions').delete().eq('id', sub.id)
+        return
+      }
       try {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.chave_p256dh, auth: sub.chave_auth } },

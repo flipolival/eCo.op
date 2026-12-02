@@ -129,8 +129,10 @@ export async function POST(request: NextRequest) {
     return respostaLimite()
   }
 
-  const supabase = getSupabase()
-  const { error } = await supabase.rpc('registar_pesquisa', {
+  // A função só é executável pelo service_role (ver
+  // migration_pesquisas_tipo_e_acesso.sql): é este limite por IP que protege
+  // o ranking, por isso a chamada tem de passar sempre por aqui.
+  const { error } = await servico.rpc('registar_pesquisa', {
     termo_pesquisado: termoLimpo,
     tipo_pesquisa: lerTipo(tipo),
   })

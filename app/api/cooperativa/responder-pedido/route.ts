@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { aplicarRespostaPedido, carregarPedido, ehAdministrador } from '@/lib/pedidosCooperativa'
+import { criarClienteServico } from '@/lib/sessao'
 
 /**
  * Um administrador da cooperativa confirma ou rejeita um pedido de entrada
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   const user = userData.user
   if (!user) return NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 })
 
-  const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const supabase = criarClienteServico()
 
   const carregado = await carregarPedido(supabase, { id: pedidoId })
   if (!carregado) return NextResponse.json({ error: 'Pedido não encontrado.' }, { status: 404 })

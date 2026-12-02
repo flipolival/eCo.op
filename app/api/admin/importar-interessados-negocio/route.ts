@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
 import { erroServidor } from '@/lib/erroServidor'
+import { lerCorpoJson } from '@/lib/corpoJson'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (autorizacao.erro) return autorizacao.erro
   const { supabase } = autorizacao
 
-  const { emails } = (await request.json()) as { emails?: string[] }
+  const { emails } = await lerCorpoJson(request)
 
   if (!Array.isArray(emails) || emails.length === 0) {
     return NextResponse.json({ error: 'Nenhum email para importar.' }, { status: 400 })
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
   const emailsValidos = Array.from(
     new Set(
       emails
-        .map((e) => (e || '').trim().toLowerCase())
+        .map((e) => (typeof e === 'string' ? e : '').trim().toLowerCase())
         .filter((e) => EMAIL_REGEX.test(e))
     )
   )

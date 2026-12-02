@@ -652,6 +652,7 @@ export const ES: Record<string, string> = {
   "mcoop.respostaRejeitada": "La solicitud de {pessoa} para {nome} fue rechazada.",
   "mcoop.jaRespondido": "Esta solicitud ya fue respondida.",
   "mcoop.linkInvalido": "Este enlace no es válido o la solicitud ya no existe.",
+  "mcoop.linkExpirado": "Este enlace ha caducado. Pide a la persona que vuelva a enviar la solicitud de ingreso en eCo.op.",
   "mcoop.umaPessoa": "Una persona",
   "mcoop.geridasEmAsMinhas": "Tus cooperativas se gestionan en",
   "mcoop.localidade": "Localidad de la cooperativa (obligatorio)",

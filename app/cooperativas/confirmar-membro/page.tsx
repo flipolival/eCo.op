@@ -36,7 +36,7 @@ function ConfirmarMembroConteudo() {
       }
       const r = await fetch(`/api/cooperativa/pedido?token=${encodeURIComponent(token)}`)
       const dados = await r.json()
-      if (!r.ok) setErro(t('mcoop.linkInvalido'))
+      if (!r.ok) setErro(r.status === 410 ? t('mcoop.linkExpirado') : t('mcoop.linkInvalido'))
       else setPedido(dados)
       setLoading(false)
     }
@@ -53,7 +53,7 @@ function ConfirmarMembroConteudo() {
       body: JSON.stringify({ token, acao }),
     })
     const dados = await r.json()
-    if (!r.ok) setErro(dados.error || t('mcoop.erroGenerico'))
+    if (!r.ok) setErro(r.status === 410 ? t('mcoop.linkExpirado') : dados.error || t('mcoop.erroGenerico'))
     else setRespondido(acao)
     setAResponder(false)
   }

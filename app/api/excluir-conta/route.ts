@@ -6,6 +6,7 @@ import { dentroDoLimite } from '@/lib/limiteTaxa'
 import { stripe } from '@/lib/stripe'
 import { removerFicheirosDaConta } from '@/lib/storageFicheiros'
 import { obterSubscricaoOuNull, recalcularSubscricaoCooperativa, subscricaoTerminada } from '@/lib/mensalidade'
+import { criarClienteServico } from '@/lib/sessao'
 
 /**
  * Cancela, no Stripe, tudo o que ainda pode cobrar a esta pessoa: as subscrições
@@ -75,10 +76,7 @@ export async function POST(req: NextRequest) {
 
   // Cliente com privilégios de administrador, só usado no servidor,
   // nunca exposto ao browser.
-  const supabaseAdmin = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
+  const supabaseAdmin = criarClienteServico()
 
   // Limite por pessoa, antes de testar a palavra-passe (também trava tentativas
   // de a adivinhar com um token roubado). Falha fechado.

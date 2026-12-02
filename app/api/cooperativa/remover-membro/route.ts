@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { erroServidor } from '@/lib/erroServidor'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
+import { criarClienteServico } from '@/lib/sessao'
 
 /**
  * Remove um membro da cooperativa, como nas comunidades: os administradores
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Não podes remover-te a ti próprio por aqui.' }, { status: 400 })
   }
 
-  const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const supabase = criarClienteServico()
 
   const { data: cooperativa } = await supabase.from('cooperativas').select('id').eq('id', cooperativaId).maybeSingle()
   if (!cooperativa) return NextResponse.json({ error: 'Cooperativa não encontrada.' }, { status: 404 })

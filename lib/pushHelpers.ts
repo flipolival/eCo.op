@@ -74,16 +74,11 @@ export async function ativarPushNotifications(userId: string): Promise<Resultado
     })
   }
 
-  const { data: sessao } = await supabase.auth.getSession()
-  const accessToken = sessao.session?.access_token
-  if (!accessToken) {
-    return { ok: false, motivo: 'Sessão inválida.' }
-  }
-
+  // A rota identifica a pessoa pela sessão (cookies), não por dados do corpo.
   const resposta = await fetch('/api/push-subscricao', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId, accessToken, subscription: subscricao.toJSON() }),
+    body: JSON.stringify({ subscription: subscricao.toJSON() }),
   })
 
   if (!resposta.ok) {

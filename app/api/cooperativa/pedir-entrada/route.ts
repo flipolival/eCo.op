@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
-import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
 import { EMAIL_ADMIN, enviarEmail, escaparHtml } from '@/lib/enviarEmail'
 import { listarAdministradores } from '@/lib/pedidosCooperativa'
 import { criarNotificacao } from '@/lib/notificacoesServidor'
 import { erroServidor } from '@/lib/erroServidor'
 import { chaveCliente, dentroDoLimite, respostaLimite } from '@/lib/limiteTaxa'
+import { criarClienteServico } from '@/lib/sessao'
 
 /**
  * Pedido de entrada numa cooperativa já existente, de quem declara estar
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   const user = userData.user
   if (!user) return NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 })
 
-  const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const supabase = criarClienteServico()
   if (!(await dentroDoLimite(supabase, `pedir-entrada:user:${user.id}`, 10, 3600, { falharFechado: true }))) return respostaLimite()
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
 

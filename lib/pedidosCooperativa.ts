@@ -2,10 +2,25 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { recalcularSubscricaoCooperativa } from '@/lib/mensalidade'
 import { criarNotificacao } from '@/lib/notificacoesServidor'
 
+/** Durante quantos dias o link do email (token) de um pedido de entrada pode ser usado. */
+export const VALIDADE_LINK_PEDIDO_DIAS = 14
+
 export type PedidoCarregado = {
-  pedido: { id: string; user_id: string; cooperativa_id: string; estado: string }
+  pedido: { id: string; user_id: string; cooperativa_id: string; estado: string; criado_em: string | null }
   cooperativa: { id: string; nome: string }
   perfil: { nome_exibicao: string | null; cooperativa_nome: string | null; cooperativa_confirmada: boolean | null } | null
+}
+
+/**
+ * O link do email deste pedido já passou do prazo? Conta desde a criação do pedido.
+ * Só vale para o link (token): os administradores da cooperativa continuam a poder
+ * responder na app a um pedido pendente, e um novo pedido de entrada gera um link novo.
+ * Sem data, conta como expirado (falha fechado).
+ */
+export function linkPedidoExpirado(pedido: { criado_em: string | null }, agora = Date.now()): boolean {
+  const criado = pedido.criado_em ? new Date(pedido.criado_em).getTime() : NaN
+  if (Number.isNaN(criado)) return true
+  return agora - criado > VALIDADE_LINK_PEDIDO_DIAS * 24 * 3600 * 1000
 }
 
 /** Carrega um pedido de entrada (pelo token do email ou pelo id) com a cooperativa e a pessoa. */
@@ -13,7 +28,7 @@ export async function carregarPedido(
   supabase: SupabaseClient,
   filtro: { token?: string; id?: string }
 ): Promise<PedidoCarregado | null> {
-  let consulta = supabase.from('cooperativa_pedidos').select('id, user_id, cooperativa_id, estado')
+  let consulta = supabase.from('cooperativa_pedidos').select('id, user_id, cooperativa_id, estado, criado_em')
   if (filtro.token) consulta = consulta.eq('token', filtro.token)
   else if (filtro.id) consulta = consulta.eq('id', filtro.id)
   else return null

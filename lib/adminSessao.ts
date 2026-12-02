@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { createClient as createClientAdmin } from '@supabase/supabase-js'
 import { createClient as createClientServer } from '@/lib/supabase-server'
+import { criarClienteServico } from '@/lib/sessao'
 
 /**
  * Confirma, pela sessão iniciada, que quem faz o pedido é administrador
@@ -14,7 +14,7 @@ export async function exigirAdmin() {
     return { erro: NextResponse.json({ error: 'Inicia sessão para continuar.' }, { status: 401 }) }
   }
 
-  const supabase = createClientAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const supabase = criarClienteServico()
   const { data: perfil } = await supabase.from('perfis').select('eh_admin').eq('user_id', userData.user.id).maybeSingle()
   if (!perfil?.eh_admin) {
     return { erro: NextResponse.json({ error: 'Sem permissões de administrador.' }, { status: 403 }) }

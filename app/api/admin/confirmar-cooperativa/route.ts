@@ -6,6 +6,7 @@ import { listarAdministradores } from '@/lib/pedidosCooperativa'
 import { criarNotificacao } from '@/lib/notificacoesServidor'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { erroServidor } from '@/lib/erroServidor'
+import { lerCorpoJson } from '@/lib/corpoJson'
 
 async function notificar(supabase: SupabaseClient, userId: string, tipo: string, titulo: string, mensagem: string, link: string) {
   try {
@@ -32,9 +33,9 @@ export async function POST(request: NextRequest) {
   if (autorizacao.erro) return autorizacao.erro
   const { supabase } = autorizacao
 
-  const { targetUserId, acao, cooperativaNome } = await request.json()
+  const { targetUserId, acao, cooperativaNome } = await lerCorpoJson(request)
 
-  if (!targetUserId || !['confirmar', 'rejeitar'].includes(acao)) {
+  if (typeof targetUserId !== 'string' || !targetUserId || (acao !== 'confirmar' && acao !== 'rejeitar')) {
     return NextResponse.json({ error: 'Dados em falta.' }, { status: 400 })
   }
 

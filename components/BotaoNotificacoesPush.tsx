@@ -72,15 +72,11 @@ export default function BotaoNotificacoesPush() {
         await subscricaoAtual.unsubscribe()
 
         if (userData.user) {
-          const { data: sessao } = await supabase.auth.getSession()
-          const accessToken = sessao.session?.access_token
-          if (accessToken) {
-            await fetch('/api/push-subscricao', {
-              method: 'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ userId: userData.user.id, accessToken, endpoint }),
-            })
-          }
+          await fetch('/api/push-subscricao', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint }),
+          })
         }
       }
 

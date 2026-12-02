@@ -30,7 +30,7 @@ export async function obterDiasSemUso(userId: string, cliente: SupabaseClient = 
   return diasPassados
 }
 
-export const TAXA_DEPRECIACAO_DIARIA = 0.01 // 1% ao dia
+export { TAXA_DEPRECIACAO_DIARIA } from '@/lib/depreciacao'
 
 /**
  * Vai buscar o saldo atual do utilizador com sessão iniciada, já com a

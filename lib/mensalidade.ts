@@ -1,18 +1,10 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
 import { stripe } from '@/lib/stripe'
+import { criarClienteServico } from '@/lib/sessao'
+import { blocosDeProdutores } from '@/lib/subscricao'
 
-export function obterClienteAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-}
-
-// 10€ por cada bloco de 5 produtores confirmados na cooperativa.
-export function blocosDeProdutores(numProdutores: number) {
-  return Math.ceil(numProdutores / 5)
-}
+export { blocosDeProdutores }
 
 /** Subscrição Stripe que já não pode ser alterada (cancelada ou expirada), ou que já nem existe (null). */
 export function subscricaoTerminada(subscricao: Stripe.Subscription | null): boolean {
@@ -50,7 +42,7 @@ export async function limparSubscricaoCooperativa(supabase: SupabaseClient, coop
  * ou alguém é adicionado/removido da cobertura).
  */
 export async function recalcularSubscricaoCooperativa(cooperativaId: string) {
-  const supabase = obterClienteAdmin()
+  const supabase = criarClienteServico()
 
   const { count, error: erroContagem } = await supabase
     .from('cooperativa_membros')

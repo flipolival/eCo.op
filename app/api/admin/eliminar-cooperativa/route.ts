@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exigirAdmin } from '@/lib/adminSessao'
 import { erroServidor } from '@/lib/erroServidor'
+import { lerCorpoJson } from '@/lib/corpoJson'
 import { removerFicheirosPorUrl, removerPasta } from '@/lib/storageFicheiros'
 
 /**
@@ -10,12 +11,12 @@ import { removerFicheirosPorUrl, removerPasta } from '@/lib/storageFicheiros'
  * Só administradores (perfis.eh_admin).
  */
 export async function POST(request: NextRequest) {
-  const { id } = await request.json()
-  if (typeof id !== 'string') return NextResponse.json({ error: 'Cooperativa em falta.' }, { status: 400 })
-
   const autorizacao = await exigirAdmin()
   if (autorizacao.erro) return autorizacao.erro
   const { supabase } = autorizacao
+
+  const { id } = await lerCorpoJson(request)
+  if (typeof id !== 'string') return NextResponse.json({ error: 'Cooperativa em falta.' }, { status: 400 })
 
   const { data: cooperativa } = await supabase
     .from('cooperativas')

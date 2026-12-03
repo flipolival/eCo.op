@@ -98,7 +98,7 @@ eCo.op-twa/     projeto Android (Trusted Web Activity)
 
 ## Licença
 
-O código está licenciado sob a licença MIT (ver `LICENSE`). O nome e o logótipo
+O código está licenciado sob a licença AGPL-3.0-or-later (ver `LICENSE`). O nome e o logótipo
 eCo.op não estão cobertos por esta licença.
 
 ## Segurança

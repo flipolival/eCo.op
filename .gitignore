@@ -39,3 +39,6 @@ supabase/.temp/
 
 # Gerado por scripts/copiar-leaflet.mjs (postinstall)
 /public/leaflet/
+
+# Caminho do SDK Android (local)
+local.properties

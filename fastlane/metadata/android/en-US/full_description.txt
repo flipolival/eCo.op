@@ -10,6 +10,6 @@ With eCo.op you can:
 
 The app is available in Portuguese, English and Spanish.
 
-This Android app is a Trusted Web Activity that gives full-screen access to the eCo.op web app at https://ecoop-app.com. It needs a compatible browser and an internet connection. An account is required to take part.
+This Android app is a Trusted Web Activity that gives full-screen access to the eCo.op web app at https://www.ecoop-app.com. It needs a compatible browser and an internet connection. An account is required to take part.
 
 No ads and no trackers. The source code of this app is released under the MIT license.

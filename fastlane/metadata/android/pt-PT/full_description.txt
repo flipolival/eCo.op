@@ -1,0 +1,15 @@
+eCo.op (Economia Cooperativa) Ã© uma plataforma para comunidades que querem organizar-se de forma mais justa, dependendo menos dos mercados capitalistas e reforÃ§ando os laÃ§os de proximidade, solidariedade e entreajuda.
+
+Com a eCo.op podes:
+- Comprar e vender sem intermediÃ¡rios num Mercado local de produtores e prestadores de serviÃ§os
+- Trocar tempo e competÃªncias no Banco de ServiÃ§os
+- Emprestar e pedir emprestados objetos na Biblioteca de Coisas
+- Dar um destino Ãºtil a materiais que seriam desperdiÃ§ados, com o Roteiro de Materiais
+- Pedir e oferecer ajuda na rede de entreajuda
+- Conversar com a tua comunidade no FÃ³rum
+
+A app estÃ¡ disponÃ­vel em portuguÃªs, inglÃªs e espanhol.
+
+Esta app Android Ã© uma Trusted Web Activity que dÃ¡ acesso em ecrÃ£ inteiro Ã  aplicaÃ§Ã£o web eCo.op em https://www.ecoop-app.com. Precisa de um navegador compatÃ­vel e de ligaÃ§Ã£o Ã  Internet. Ã‰ necessÃ¡ria uma conta para participar.
+
+Sem anÃºncios e sem rastreadores. O cÃ³digo-fonte desta app Ã© publicado sob a licenÃ§a MIT.

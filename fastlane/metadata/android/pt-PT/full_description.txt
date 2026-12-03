@@ -12,4 +12,4 @@ A app está disponível em português, inglês e espanhol.
 
 Esta app Android é uma Trusted Web Activity que dá acesso em ecrã inteiro à aplicação web eCo.op em https://www.ecoop-app.com. Precisa de um navegador compatível e de ligação à Internet. É necessária uma conta para participar.
 
-Sem anúncios e sem rastreadores. O código-fonte desta app é publicado sob a licença MIT.
+Sem anúncios e sem rastreadores. O código-fonte desta app é publicado sob a licença AGPL-3.0-or-later.
